@@ -1,0 +1,13 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  diagnostic-pack:accountId: "563373298995"
+  diagnostic-pack:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  diagnostic-pack:baseDomain: "stage2-api.centercard.com"
+  diagnostic-pack:configBucket: "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  diagnostic-pack:env: "stage"
+  diagnostic-pack:serviceName: "diagnostic-pack"
+  diagnostic-pack:slackWEBHook: "https://hooks.slack.com/services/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"
+  diagnostic-pack:slotDomain: "<<slot>>-stage-api.centercard.com"
+  diagnostic-pack:slotsCount: 24

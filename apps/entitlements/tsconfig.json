@@ -1,0 +1,12 @@
+{
+  "extends": "@core/tsconfig/base.json",
+  "include": ["."],
+  "compilerOptions": {
+    "module": "commonjs",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": "./"
+  }
+}

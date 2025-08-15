@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  cardtemplates:accountId: 563373298995
+  cardtemplates:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  cardtemplates:baseDomain: api.centercard.com
+  cardtemplates:slotDomain: <<slot>>-prod-api.centercard.com
+  cardtemplates:env: prod
+  cardtemplates:devServiceAccountId: "066666635659"
+  cardtemplates:serviceName: card-templates
+  cardtemplates:slotsCount: 1

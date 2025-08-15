@@ -1,0 +1,6 @@
+/packages/cache-injector/src @ElvenMonky
+/packages/dynamodb/src @ElvenMonky
+/packages/rule-builder/src @ElvenMonky
+/apps/erp-connectors/src @ElvenMonky
+/apps/global-policy-run/src @ElvenMonky
+/apps/jobs/src @ElvenMonky

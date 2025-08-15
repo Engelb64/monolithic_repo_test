@@ -1,0 +1,21 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "expenseid": $ctx.args.expenseId,
+  "userid": $ctx.args.userId,
+  "fileid": $ctx.args.fileId,
+  "delegateof": $ctx.args.delegateOf,
+  "getmapscreenshot": $ctx.args.getMapScreenshot
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}receipts/v3.0/imageuris${queryString}"
+}

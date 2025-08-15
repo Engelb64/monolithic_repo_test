@@ -1,0 +1,1463 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Dwolla API",
+    "version": "3.0"
+  },
+  "host": "dev-api.centercard.com",
+  "basePath": "/dwolla",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "token", "description": "Auth token retrieval" },
+    { "name": "customer", "description": "Manage customers" },
+    { "name": "funding", "description": "Manage funding-sources" }
+  ],
+  "securityDefinitions": {
+    "api_key": {
+      "type": "apiKey",
+      "name": "X-FC-API-KEY",
+      "in": "header"
+    },
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "LinkType": {
+      "type": "object",
+      "properties": {
+        "href": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "resourceType": {
+          "type": "string"
+        }
+      },
+      "required": ["href", "type", "resource-type"]
+    },
+    "GetCustomerResponse": {
+      "type": "object",
+      "properties": {
+        "_links": {
+          "type": "object",
+          "properties": {
+            "deactivate": { "$ref": "#/definitions/LinkType" },
+            "self": { "$ref": "#/definitions/LinkType" },
+            "edit-form": { "$ref": "#/definitions/LinkType" },
+            "edit": { "$ref": "#/definitions/LinkType" },
+            "funding-sources": { "$ref": "#/definitions/LinkType" },
+            "transfers": { "$ref": "#/definitions/LinkType" }
+          }
+        },
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "created": { "type": "string" },
+        "correlationId": { "type": "string" }
+      },
+      "required": ["id", "firstName", "lastName", "email", "type", "status", "created"]
+    },
+    "GetTransfersResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "orgID": { "type": "string" },
+            "amount": {
+              "type": "object",
+              "properties": {
+                "value": { "type": "string" },
+                "currency": { "type": "string" }
+              }
+            },
+            "status": { "type": "string" },
+            "individualAchId": { "type": "string" },
+            "source": {
+              "type": "object",
+              "properties": {
+                "first": { "type": "string" },
+                "last": { "type": "string" },
+                "email": { "type": "string" },
+                "businessName": { "type": "string" },
+                "bankName": { "type": "string" },
+                "accountName": { "type": "string" },
+                "accountType": { "type": "string" },
+                "customerID": { "type": "string" },
+                "fundingSourceID": { "type": "string" }
+              }
+            },
+            "destination": {
+              "type": "object",
+              "properties": {
+                "first": { "type": "string" },
+                "last": { "type": "string" },
+                "email": { "type": "string" },
+                "userID": { "type": "string" },
+                "businessName": { "type": "string" },
+                "bankName": { "type": "string" },
+                "accountName": { "type": "string" },
+                "accountType": { "type": "string" },
+                "customerID": { "type": "string" },
+                "fundingSourceID": { "type": "string" }
+              }
+            },
+            "destinationUser": {
+              "type": { "type": "object" },
+              "properties": {
+                "ID": { "type": "string" },
+                "archived": { "type": "boolean" },
+                "avatarBackgroundColor": { "type": "string" },
+                "avatarURI": { "type": "string" },
+                "dwollaIntegration": {
+                  "type": "object",
+                  "properties": {
+                    "externalID": { "type": "string" },
+                    "fundingSources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "firstName": { "type": "string" },
+                "lastName": { "type": "string" }
+              }
+            }
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": "string" },
+            "offset": { "type": "string" },
+            "pages": { "type": "number" },
+            "previous": { "type": "string" },
+            "previousOffset": { "type": "string" },
+            "totalItems": { "type": "number" }
+          }
+        }
+      }
+    },
+    "GetBalanceResponse": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "currency": { "type": "string" }
+      }
+    },
+    "PostTransfersRequest": {
+      "type": "object",
+      "properties": {
+        "fromFundingSourceID": { "type": "string" },
+        "toFundingSourceID": { "type": "string" },
+        "amount": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "expenseID": { "type": "string" }
+      },
+      "required": [
+        "fromFundingSourceID",
+        "toFundingSourceID",
+        "amount",
+        "currencyCode",
+        "expenseID"
+      ]
+    },
+    "PostRetryTransferRequest": {
+      "type": "object",
+      "properties": {
+        "fromFundingSourceID": { "type": "string" },
+        "toFundingSourceID": { "type": "string" },
+        "amount": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "expenseID": { "type": "string" }
+      },
+      "required": [
+        "fromFundingSourceID",
+        "toFundingSourceID",
+        "amount",
+        "currencyCode",
+        "expenseID"
+      ]
+    },
+    "CreateTransfersRequest": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "status": { "type": "string" },
+        "amount": { "type": "number" },
+        "destinationUser": {
+          "type": "object",
+          "properties": {
+            "firstName": { "type": "string" },
+            "lastName": { "type": "string" },
+            "ID": { "type": "string" },
+            "avatarBackgroundColor": { "type": "string" },
+            "avatarURI": { "type": "string" }
+          }
+        }
+      },
+      "required": ["id", "status", "amount", "destinationUser"]
+    },
+    "UpdateTransfersRequest": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": "string",
+              "amount": "string"
+            }
+          }
+        },
+        "status": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "spender": {
+          "type": "object",
+          "properties": {
+            "firstName": { "type": "string" },
+            "lastName": { "type": "string" },
+            "prefix": { "type": "string" },
+            "userID": { "type": "string" },
+            "avatar": {
+              "type": "object",
+              "properties": {
+                "color": { "type": "string" },
+                "uri": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetTransfersResponseByExpense": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": "string",
+              "amount": "string"
+            }
+          }
+        },
+        "status": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "spender": {
+          "type": "object",
+          "properties": {
+            "firstName": { "type": "string" },
+            "lastName": { "type": "string" },
+            "prefix": { "type": "string" },
+            "userID": { "type": "string" },
+            "avatar": {
+              "type": "object",
+              "properties": {
+                "color": { "type": "string" },
+                "uri": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PrepareTransferInfoForPaymentResponse": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": "string",
+              "amount": "string"
+            }
+          }
+        },
+        "status": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "spender": {
+          "type": "object",
+          "properties": {
+            "firstName": { "type": "string" },
+            "lastName": { "type": "string" },
+            "prefix": { "type": "string" },
+            "userID": { "type": "string" },
+            "avatar": {
+              "type": "object",
+              "properties": {
+                "color": { "type": "string" },
+                "uri": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetCustomerFundingSourcesResponse": {
+      "type": "object",
+      "properties": {
+        "_links": {
+          "type": "object",
+          "properties": {
+            "self": { "$ref": "#/definitions/LinkType" },
+            "customer": { "$ref": "#/definitions/LinkType" }
+          }
+        },
+        "fundingSources": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/GetFundingSourceResponse" }
+        }
+      }
+    },
+    "PostCustomerRequest": {
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["firstName", "lastName", "email"]
+    },
+    "PostClientTokenRequest": {
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" }
+      },
+      "required": ["action"]
+    },
+    "PutCustomerRequest": {
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" }
+      }
+    },
+    "GetFundingSourceResponse": {
+      "type": "object",
+      "properties": {
+        "_links": {
+          "type": "object",
+          "properties": {
+            "transfer-from-balance": { "$ref": "#/definitions/LinkType" },
+            "self": { "$ref": "#/definitions/LinkType" },
+            "remove": { "$ref": "#/definitions/LinkType" },
+            "initiate-micro-deposits": { "$ref": "#/definitions/LinkType" },
+            "customer": { "$ref": "#/definitions/LinkType" },
+            "transfer-receive": { "$ref": "#/definitions/LinkType" }
+          }
+        },
+        "id": { "type": "string" },
+        "status": { "type": "string" },
+        "type": { "type": "string" },
+        "bankAccountType": { "type": "string" },
+        "name": { "type": "string" },
+        "created": { "type": "string" },
+        "removed": { "type": "boolean" },
+        "channels": {
+          "type": "array",
+          "items": [{ "type": "string" }]
+        },
+        "bankName": { "type": "string" },
+        "fingerprint": { "type": "string" }
+      },
+      "required": [
+        "id",
+        "status",
+        "type",
+        "bankAccountType",
+        "name",
+        "created",
+        "removed",
+        "bankName"
+      ]
+    },
+    "PostFundingSourceRequest": {
+      "type": "object",
+      "required": ["routingNumber", "accountNumber", "bankAccountType", "name"],
+      "properties": {
+        "routingNumber": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "bankAccountType": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "PutFundingSourceRequest": {
+      "type": "object",
+      "properties": {
+        "routingNumber": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "bankAccountType": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "GetMicroDepositResponse": {
+      "type": "object",
+      "properties": {
+        "_links": {
+          "type": "object",
+          "properties": {
+            "self": { "$ref": "#/definitions/LinkType" },
+            "verify-micro-deposits": { "$ref": "#/definitions/LinkType" }
+          }
+        },
+        "created": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["created", "status"]
+    },
+    "PutMicroDepositRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount1", "amount2"],
+      "properties": {
+        "amount1": { "type": "string" },
+        "amount2": { "type": "string" },
+        "currencyCode": { "type": "string" }
+      }
+    },
+    "SubbatchResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transfer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" },
+              "fullName": { "type": "string" },
+              "orgID": { "type": "string" },
+              "reimbursementExpenses": {
+                "type": "array",
+                "items": {
+                  "ID": { "type": "string" },
+                  "amount": { "type": "number" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetReimbursementReportItemsRequest": {
+      "type": "object",
+      "required": ["orgIDs"],
+      "properties": {
+        "orgIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The Ids of organizations"
+        },
+        "reportType": {
+          "type": "string"
+        },
+        "dateTimeRangeTo": {
+          "type": "string"
+        },
+        "dateTimeRangeFrom": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "balance": {
+      "name": "Balance",
+      "in": "query",
+      "description": "If dwolla fund transfer involves a balance funding source",
+      "required": false,
+      "type": "string"
+    },
+    "customerId": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of customer",
+      "required": true,
+      "type": "string"
+    },
+    "expenseID": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of expense",
+      "required": true,
+      "type": "string"
+    },
+    "transferId": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of expense",
+      "required": true,
+      "type": "string"
+    },
+    "orgId": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of organization",
+      "required": true,
+      "type": "string"
+    },
+    "fundingSourceId": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of funding-source",
+      "required": true,
+      "type": "string"
+    },
+    "subscriptionId": {
+      "name": "id",
+      "in": "path",
+      "description": "The Id of WebHooks subscription",
+      "required": true,
+      "type": "string"
+    },
+    "limit": {
+      "name": "Limit",
+      "in": "query",
+      "description": "The maximum number of items to get",
+      "required": false,
+      "type": "number"
+    },
+    "batchID": {
+      "name": "batchID",
+      "in": "query",
+      "required": false,
+      "type": "string"
+    },
+    "offset": {
+      "name": "Offset",
+      "in": "query",
+      "description": "The offset of the first item to get",
+      "required": false,
+      "type": "number"
+    },
+    "status": {
+      "name": "Status",
+      "in": "query",
+      "description": "The status of the items to get",
+      "required": false,
+      "type": "string"
+    },
+    "startDate": {
+      "name": "Start Date",
+      "in": "query",
+      "description": "Only get items created after this date, YYYY-MM-DD",
+      "required": false,
+      "type": "string",
+      "format": "date"
+    },
+    "endDate": {
+      "name": "End Date",
+      "in": "query",
+      "description": "Only get items created before this date, YYYY-MM-DD",
+      "required": false,
+      "type": "string",
+      "format": "date"
+    },
+    "search": {
+      "name": "Search Term",
+      "in": "query",
+      "description": "Only get items that match the search term",
+      "required": false,
+      "type": "string"
+    }
+  },
+  "schemes": ["https"],
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/webhook-subscriptions": {
+      "post": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/webhook-subscriptions/{subscriptionId}": {
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/subscriptionId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/subscriptionId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/subscriptionId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/webhook-subscriptions/{subscriptionId}/webhooks": {
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/subscriptionId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/client-token": {
+      "post": {
+        "tags": ["token"],
+        "description": "Gets new client token",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "client token",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostClientTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/report": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Create reimbursements report",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Create Report",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GetReimbursementReportItemsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Initiate transfer",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/balance" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "initiate transfer",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostTransfersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "tags": ["transfers"],
+        "description": "Get transfers for user's org",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" },
+          { "$ref": "#/parameters/limit" },
+          { "$ref": "#/parameters/offset" },
+          { "$ref": "#/parameters/batchID" }
+        ],
+        "responses": {
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "tags": ["transfers"],
+        "description": "Delete all transfers",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer": {
+      "post": {
+        "tags": ["transfer"],
+        "description": "Create a transfer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Create transfer",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateTransfersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer/{transferId}": {
+      "get": {
+        "tags": ["customer", "transfer"],
+        "description": "Get transfers for a customer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/transferId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetTransfersResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["transfer"],
+        "description": "Update a transfer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/transferId" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Update transfer",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateTransfersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer/expense/{expenseID}": {
+      "get": {
+        "tags": ["customer", "transfer"],
+        "description": "Get transfers by expenseID",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/expenseID" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetTransfersResponseByExpense" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer/payment/{transferId}": {
+      "post": {
+        "tags": ["customer", "transfer"],
+        "description": "Prepare transfer info for payment",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/transferId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/PrepareTransferInfoForPaymentResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers/findOrCreate": {
+      "post": {
+        "tags": ["transfer"],
+        "description": "findOrCreate a transfer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "findOrCreate transfer",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateTransfersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer/initiate-retry/{transferId}": {
+      "post": {
+        "tags": ["transfer"],
+        "description": "initiate retry of transfer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/transferId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfer/finalize-retry/{transferId}": {
+      "post": {
+        "tags": ["transfer"],
+        "description": "finalize retry of transfer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/transferId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers/prepare/{orgId}": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Prepare sub-batch transfer from expense finder",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgId" },
+          {
+            "name": "batchID",
+            "in": "query",
+            "description": "scheduledPaymentDateTime",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "schema": { "$ref": "#/definitions/SubbatchResponse" } },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers/process": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Process transfers on the Dwolla side for simulation",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers/direct-to-indirect": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Convert all pending payment transfers to payment error",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/iav-token/{customerId}": {
+      "get": {
+        "tags": ["token"],
+        "description": "Gets a fresh iav-token",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["token"],
+              "properties": {
+                "token": { "type": "string" }
+              }
+            }
+          },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/funding-sources-token/{customerId}": {
+      "get": {
+        "tags": ["token"],
+        "description": "Gets a fresh funding-sources-token",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["token"],
+              "properties": {
+                "token": { "type": "string" }
+              }
+            }
+          },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/business-classifications": {
+      "get": {
+        "tags": ["customer"],
+        "description": "Get list of business-classigications",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" },
+                  "industries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": { "type": "string" },
+                        "name": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customers": {
+      "post": {
+        "tags": ["customer"],
+        "description": "Create a customer",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The customer properties",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCustomerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customers/{customerId}": {
+      "get": {
+        "tags": ["customer"],
+        "description": "Get a customer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" }
+        ],
+        "responses": {
+          "200": { "description": "OK", "schema": { "$ref": "#/definitions/GetCustomerResponse" } },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["customer"],
+        "description": "Update a customer",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The customer properties to update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutCustomerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "schema": { "$ref": "#/definitions/GetCustomerResponse" } },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customers/{customerId}/funding-sources": {
+      "get": {
+        "tags": ["funding"],
+        "description": "List a customer's funding-sources",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetCustomerFundingSourcesResponse" }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["funding"],
+        "description": "Create a funding-source",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The funding-source properties",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostFundingSourceRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customers/{customerId}/transfers": {
+      "get": {
+        "tags": ["customer", "transfer"],
+        "description": "Get transfers for a customer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" },
+          { "$ref": "#/parameters/limit" },
+          { "$ref": "#/parameters/offset" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetTransfersResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customers/{customerId}/balance": {
+      "get": {
+        "tags": ["customer", "balance"],
+        "description": "Get transfers for a customer",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/customerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetBalanceResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/funding-sources/{fundingSourceId}": {
+      "get": {
+        "tags": ["funding"],
+        "description": "Get a funding-source",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetFundingSourceResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["funding"],
+        "description": "Update a funding-source",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The funding-source propreties",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutFundingSourceRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "400": { "$ref": "#/responses/400" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "tags": ["funding"],
+        "description": "Delete a funding-source",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/funding-sources/{fundingSourceId}/micro-deposits": {
+      "get": {
+        "tags": ["funding"],
+        "description": "Get micro-deposit details",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetMicroDepositResponse" }
+          },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["funding"],
+        "description": "Initiate a micro-deposit",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" }
+        ],
+        "responses": {
+          "201": { "$ref": "#/responses/200" },
+          "404": { "$ref": "#/responses/404" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["funding"],
+        "description": "Verify micro-deposit amounts",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/fundingSourceId" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The micro-deposit amounts",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutMicroDepositRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/200" },
+          "202": { "$ref": "#/responses/202" },
+          "400": { "$ref": "#/responses/400" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/webhooks": {
+      "post": {
+        "tags": ["customer", "funding"],
+        "description": "Dwolla WebHooks callback",
+        "parameters": [],
+        "responses": {
+          "204": { "$ref": "#/responses/204" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/transfers/summary-notification/{orgID}": {
+      "post": {
+        "tags": ["transfers"],
+        "description": "Prepare summary-transfer-notification from transfers",
+        "security": [{ "Authorizer": [] }],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/orgID" }],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "403": { "$ref": "#/responses/403" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "responses": {
+    "200": { "description": "OK" },
+    "201": { "description": "Created" },
+    "202": { "description": "Accpted or Not Ready", "schema": { "$ref": "#/definitions/Error" } },
+    "204": { "description": "No Content" },
+    "400": { "description": "Bad Request", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not Found", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Internal Server Error", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

@@ -1,0 +1,16 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+        #set( $result = [] )
+        #foreach ($id in $ctx.arguments.listItemIDs)
+          #set( $item = {
+            "ID": $id,
+            "isDeleted": false
+          } )
+          $util.qr($result.add($item))
+        #end
+        $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

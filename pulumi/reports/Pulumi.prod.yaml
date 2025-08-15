@@ -1,0 +1,14 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  reports:accountId: "563373298995"
+  reports:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  reports:baseDomain: "api.centercard.com"
+  reports:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  reports:devServiceAccountId: "066666635659"
+  reports:env: "prod"
+  reports:reportsBucketName: "cid-prod-reports-bucket-4f8a6548-c194-4cbe-82ac-53fee32ea1e5"
+  reports:serviceName: "reports"
+  reports:slotDomain: "<<slot>>-prod-api.centercard.com"
+  reports:slotsCount: 1

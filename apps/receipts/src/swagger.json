@@ -1,0 +1,573 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Receipts",
+    "version": "3.0",
+    "description": "The API for the Expenses service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/receipts",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "Receipts", "description": "Manage Expense Receipts" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "expenseid": {
+      "name": "expenseid",
+      "in": "query",
+      "description": "The ID of expense the receipt is for",
+      "required": false,
+      "type": "string"
+    },
+    "contenttype": {
+      "name": "contenttype",
+      "in": "query",
+      "description": "The content type of the file that going to be uploaded, in MIME format.",
+      "required": false,
+      "type": "string"
+    },
+    "fileid": {
+      "name": "fileid",
+      "in": "query",
+      "description": "The ID of receipt image file",
+      "required": true,
+      "type": "string"
+    },
+    "mapscreenshot": {
+      "name": "mapscreenshot",
+      "in": "query",
+      "description": "A boolean flag that indicates whether a receipt is a screenshot of the map or not.",
+      "required": false,
+      "type": "boolean"
+    },
+    "getmapscreenshot": {
+      "name": "getmapscreenshot",
+      "in": "query",
+      "description": "A boolean flag that indicates that item has to be retrieved from map-screenshots bucket.",
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/deletionuri": {
+      "get": {
+        "tags": ["Receipts"],
+        "summary": "Get deletion URI",
+        "description": "Gets a URI to delete a receipt image",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/expenseid" },
+          { "$ref": "#/parameters/fileid" },
+          { "$ref": "#/parameters/contenttype" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSignedURIResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/deletereceipts": {
+      "delete": {
+        "tags": ["Receipts"],
+        "summary": "Delete receipts",
+        "description": "Delete all receipts in a bucket",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/expenseid" },
+          { "$ref": "#/parameters/mapscreenshot" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSignedURIResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/imageuris": {
+      "get": {
+        "tags": ["Receipts"],
+        "summary": "Get receipt image URIs for an expense",
+        "description": "Gets a list of URIs to receipt images",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/expenseid" },
+          { "$ref": "#/parameters/getmapscreenshot" },
+          {
+            "name": "meta",
+            "in": "query",
+            "description": "To get the metadata for the receipts",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "userid",
+            "in": "query",
+            "description": "for specific user",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "expenseid",
+            "in": "query",
+            "description": "associated with specific expense",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "fileid",
+            "in": "query",
+            "description": "request specific fileID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "onlycount",
+            "in": "query",
+            "description": "To get the count for the receipts",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "paginated",
+            "in": "query",
+            "description": "To get receipts paginated",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetImageURIsResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/thumbnails": {
+      "post": {
+        "tags": ["Receipts", "Thumbnails"],
+        "summary": "Get thumbnails for specified expenses",
+        "description": "Gets a list of receipt thumbnail URIs for given expenses, returns an object, properties is expenseID and values is thumbnailURI. { expenseID: URI }",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "List of expenses to fetch thumbnails for",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostThumbnailsRequestBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PostThumbnailsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/uploaduri": {
+      "get": {
+        "tags": ["Receipts"],
+        "summary": "Get upload URI",
+        "description": "Gets a URI to upload a receipt image",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/expenseid" },
+          { "$ref": "#/parameters/fileid" },
+          { "$ref": "#/parameters/mapscreenshot" },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "The MIME type of receipt image file",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSignedURIResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/swap": {
+      "post": {
+        "tags": ["Receipts"],
+        "summary": "Move receipt from bin to expense",
+        "description": "Move receipt from bin to expense",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "input and target URI",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostSwapRequestBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSignedURIResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/smartreceipts": {
+      "post": {
+        "tags": ["Receipts"],
+        "summary": "Create smart receipt",
+        "description": "Create smart receipt",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "orgID and expenseID of the expense to create the smart receipt  ",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostSmartReceiptRequestBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CreateSmartReceiptResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "GetImageURIsResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fileID": { "type": "string" },
+          "URI": { "type": "string" },
+          "type": { "type": "string" },
+          "uploadDate": { "type": "string" },
+          "lowResThumbURI": { "type": "string" },
+          "medResThumbURI": { "type": "string" },
+          "hdResThumbURI": { "type": "string" }
+        }
+      }
+    },
+    "PostThumbnailsRequestBody": {
+      "type": "object",
+      "properties": {
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "userID": { "type": "string" },
+              "expenseID": { "type": "string" },
+              "getThumbnailAsData": {
+                "type": "boolean",
+                "description": "Instead of a signed URI, return a base64 encoded data string that can be used directly as an image source"
+              },
+              "getMapScreenshot": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "required": ["expenses"]
+    },
+    "PostSwapRequestBody": {
+      "type": "object",
+      "properties": {
+        "inputPath": {
+          "type": "string"
+        },
+        "targetPath": {
+          "type": "string"
+        },
+        "contentType": {
+          "type": "string"
+        }
+      },
+      "required": ["inputPath", "targetPath", "contentType"]
+    },
+    "PostSmartReceiptRequestBody": {
+      "type": "object",
+      "properties": {
+        "expenseID": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        }
+      },
+      "required": ["expenseID", "orgID"]
+    },
+    "PostThumbnailsResponse": {
+      "type": "object",
+      "description": "Returns an object, properties is expenseID and values is thumbnailURI"
+    },
+    "GetSignedURIResponse": {
+      "type": "object",
+      "properties": {
+        "URI": { "type": "string" }
+      }
+    },
+    "CreateSmartReceiptResponse": {
+      "type": "object",
+      "properties": {
+        "receiptUri": { "type": "string" }
+      }
+    }
+  },
+  "responses": {
+    "204": { "description": "No content." },
+    "400": {
+      "description": "Invalid request.",
+      "schema": { "$ref": "#/definitions/Error" }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": { "$ref": "#/definitions/Error" }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": { "$ref": "#/definitions/Error" }
+    },
+    "404": {
+      "description": "Not found.",
+      "schema": { "$ref": "#/definitions/Error" }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": { "$ref": "#/definitions/Error" }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": { "$ref": "#/definitions/Error" }
+    }
+  }
+}

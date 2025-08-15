@@ -1,0 +1,10 @@
+{
+  "name": "@core/cloudfront-lambda-edge",
+  "version": "0.0.0",
+  "main": "index.js",
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.9.0"
+  }
+}

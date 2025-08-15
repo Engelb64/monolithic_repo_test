@@ -1,0 +1,529 @@
+{
+  "mappings": ["../../../../deploy/cloud-formation-templates/cf-mappings.json"],
+  "includes": [
+    "../../../../deploy/cloud-formation-templates/${Env}/cf-api-authorizer-lambda-logs-eks.json"
+  ],
+  "template": {
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Parameters": {
+      "APIDescription": {
+        "Type": "String"
+      },
+      "APIName": {
+        "Type": "String"
+      },
+      "APIRoleName": {
+        "Type": "String"
+      },
+      "Env": {
+        "Type": "String"
+      },
+      "DBEnv": {
+        "Type": "String"
+      },
+      "LambdaAlias": { "Type": "String" },
+      "LambdaDescription": {
+        "Type": "String"
+      },
+      "LambdaName": {
+        "Type": "String"
+      },
+      "LambdaRoleName": {
+        "Type": "String"
+      },
+      "MajorVersion": {
+        "Type": "Number"
+      },
+      "MinorVersion": {
+        "Type": "Number"
+      },
+      "PatchNumber": {
+        "Type": "Number"
+      },
+      "ResourceName": {
+        "Type": "String"
+      },
+      "Runtime": {
+        "Type": "String"
+      },
+      "ServiceName": {
+        "Type": "String"
+      },
+      "ServiceNameMappingKey": {
+        "Type": "String"
+      },
+      "ServiceDescription": {
+        "Type": "String"
+      },
+      "ZipFileName": {
+        "Type": "String"
+      },
+      "Architecture": {
+        "Type": "String"
+      }
+    },
+    "Resources": {
+      "Lambda": {
+        "Type": "AWS::Lambda::Function",
+        "Properties": {
+          "Architectures": [{ "Ref": "Architecture" }]
+        }
+      },
+      "API": {
+        "Type": "AWS::ApiGateway::RestApi",
+        "DependsOn": "APIRole",
+        "Properties": {
+          "Name": {
+            "Ref": "APIName"
+          },
+          "Description": {
+            "Ref": "APIDescription"
+          },
+          "MinimumCompressionSize": 500
+        }
+      },
+      "APIResourceV31": {
+        "Type": "AWS::ApiGateway::Resource",
+        "DependsOn": "API",
+        "Properties": {
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ParentId": {
+            "Fn::GetAtt": ["API", "RootResourceId"]
+          },
+          "PathPart": "v3.1"
+        }
+      },
+      "APIResourceCard": {
+        "DependsOn": "APIResourceV31",
+        "Type": "AWS::ApiGateway::Resource",
+        "Properties": {
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ParentId": {
+            "Ref": "APIResourceV31"
+          },
+          "PathPart": "card"
+        }
+      },
+      "APIResourceCardStatus": {
+        "DependsOn": "APIResourceCard",
+        "Type": "AWS::ApiGateway::Resource",
+        "Properties": {
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ParentId": {
+            "Ref": "APIResourceCard"
+          },
+          "PathPart": "status"
+        }
+      },
+      "APIResourceCardTransaction": {
+        "DependsOn": "APIResourceCard",
+        "Type": "AWS::ApiGateway::Resource",
+        "Properties": {
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ParentId": {
+            "Ref": "APIResourceCard"
+          },
+          "PathPart": "transaction"
+        }
+      },
+      "PostStatusMethod": {
+        "DependsOn": ["APIResourceCardStatus", "LambdaRole", "Lambda"],
+        "Type": "AWS::ApiGateway::Method",
+        "Properties": {
+          "ResourceId": {
+            "Ref": "APIResourceCardStatus"
+          },
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ApiKeyRequired": true,
+          "HttpMethod": "POST",
+          "Integration": {
+            "IntegrationResponses": [
+              {
+                "StatusCode": "200"
+              }
+            ],
+            "ContentHandling": "CONVERT_TO_TEXT",
+            "TimeoutInMillis": 29000,
+            "Uri": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/",
+                  {
+                    "Fn::GetAtt": ["Lambda", "Arn"]
+                  },
+                  ":${stageVariables.lambdaAlias}/invocations"
+                ]
+              ]
+            },
+            "IntegrationHttpMethod": "POST",
+            "PassthroughBehavior": "WHEN_NO_MATCH",
+            "Credentials": {
+              "Fn::GetAtt": ["LambdaRole", "Arn"]
+            },
+            "Type": "AWS_PROXY",
+            "CacheKeyParameters": []
+          },
+          "MethodResponses": [
+            {
+              "StatusCode": "204"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "404"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "403"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "401"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "400"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "503"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "500"
+            }
+          ],
+          "AuthorizationType": "NONE"
+        }
+      },
+      "PostTransactionMethod": {
+        "DependsOn": ["APIResourceCardTransaction", "LambdaRole", "Lambda"],
+        "Type": "AWS::ApiGateway::Method",
+        "Properties": {
+          "ResourceId": {
+            "Ref": "APIResourceCardTransaction"
+          },
+          "RestApiId": {
+            "Ref": "API"
+          },
+          "ApiKeyRequired": true,
+          "HttpMethod": "POST",
+          "Integration": {
+            "IntegrationResponses": [
+              {
+                "StatusCode": "200"
+              }
+            ],
+            "ContentHandling": "CONVERT_TO_TEXT",
+            "TimeoutInMillis": 29000,
+            "Uri": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/",
+                  {
+                    "Fn::GetAtt": ["Lambda", "Arn"]
+                  },
+                  ":${stageVariables.lambdaAlias}/invocations"
+                ]
+              ]
+            },
+            "IntegrationHttpMethod": "POST",
+            "PassthroughBehavior": "WHEN_NO_MATCH",
+            "Credentials": {
+              "Fn::GetAtt": ["LambdaRole", "Arn"]
+            },
+            "Type": "AWS_PROXY",
+            "CacheKeyParameters": []
+          },
+          "MethodResponses": [
+            {
+              "StatusCode": "204"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "404"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "403"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "401"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "400"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "503"
+            },
+            {
+              "ResponseModels": {
+                "application/json": "Error"
+              },
+              "StatusCode": "500"
+            }
+          ],
+          "AuthorizationType": "NONE"
+        }
+      },
+      "IssuerProcessorDeadLetterQueue": {
+        "Type": "AWS::SQS::Queue",
+        "Properties": {
+          "QueueName": {
+            "Fn::Sub": "cid-${Env}-processor-dlq-e427e-8942-4485.fifo"
+          },
+          "FifoQueue": true
+        }
+      },
+      "SQSIssuerProcessorTransaction": {
+        "Type": "AWS::SQS::Queue",
+        "DependsOn": "IssuerProcessorDeadLetterQueue",
+        "Properties": {
+          "QueueName": {
+            "Fn::Sub": "cid-${Env}-processor-xaction-e427e-8942-4485.fifo"
+          },
+          "FifoQueue": true,
+          "ContentBasedDeduplication": true,
+          "RedrivePolicy": {
+            "deadLetterTargetArn": { "Fn::GetAtt": ["IssuerProcessorDeadLetterQueue", "Arn"] },
+            "maxReceiveCount": 5
+          }
+        }
+      },
+      "SQSIssuerProcessorCard": {
+        "Type": "AWS::SQS::Queue",
+        "DependsOn": "IssuerProcessorDeadLetterQueue",
+        "Properties": {
+          "QueueName": {
+            "Fn::Sub": "cid-${Env}-processor-card-e427e-8942-4485.fifo"
+          },
+          "FifoQueue": true,
+          "ContentBasedDeduplication": true,
+          "RedrivePolicy": {
+            "deadLetterTargetArn": { "Fn::GetAtt": ["IssuerProcessorDeadLetterQueue", "Arn"] },
+            "maxReceiveCount": 5
+          },
+          "VisibilityTimeout": 120
+        }
+      },
+      "SQSPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "SendReceiveSQSMessage",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["sqs:SendMessage", "sqs:ReceiveMessage", "sqs:DeleteMessage"],
+                "Resource": [
+                  { "Fn::GetAtt": ["SQSIssuerProcessorTransaction", "Arn"] },
+                  { "Fn::GetAtt": ["SQSIssuerProcessorCard", "Arn"] }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeCardsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["LambdaRole"],
+        "Properties": {
+          "PolicyName": "InvokeCardsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:cards-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "SNSTopicNewTransaction": {
+        "Type": "AWS::SNS::Topic",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "DisplayName": "Card has new transaction",
+          "TopicName": {
+            "Fn::Sub": "card-transaction-${Env}"
+          }
+        }
+      },
+      "SNSPublishNewTransaction": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["LambdaRole"],
+        "Properties": {
+          "PolicyName": "PublishNewTransaction",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["sns:Publish"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:card-transaction-${Env}"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "SNSTopicCardChange": {
+        "Type": "AWS::SNS::Topic",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "DisplayName": "Card has changed",
+          "TopicName": {
+            "Fn::Sub": "card-change-${Env}"
+          }
+        }
+      },
+      "SNSPublishCardChange": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["LambdaRole"],
+        "Properties": {
+          "PolicyName": "PublishCardChange",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["sns:Publish"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:card-change-${Env}"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "WebHookTransactionTable": {
+        "Type": "AWS::DynamoDB::Table",
+        "Properties": {
+          "TableName": { "Fn::Sub": "WebHookTransaction_${Env}" },
+          "BillingMode": "PAY_PER_REQUEST",
+          "KeySchema": [
+            {
+              "AttributeName": "idMatchNumber",
+              "KeyType": "HASH"
+            },
+            {
+              "AttributeName": "approvalCode",
+              "KeyType": "RANGE"
+            }
+          ],
+          "AttributeDefinitions": [
+            {
+              "AttributeName": "idMatchNumber",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "approvalCode",
+              "AttributeType": "N"
+            }
+          ],
+          "TimeToLiveSpecification": {
+            "AttributeName": "TTL",
+            "Enabled": true
+          }
+        }
+      },
+      "WebHookTransactionTablePolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["WebHookTransactionTable"],
+        "Properties": {
+          "PolicyName": "AccessWebHookTransactionTables",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:ConditionCheckItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/WebHookTransaction_${Env}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/WebHookTransaction_${Env}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@scripts/hard-delete-list-items-by-name",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "start": "node --trace-warnings ./dist/index",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@opensearch-project/opensearch": "2.12.0",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.19.9",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

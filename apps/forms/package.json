@@ -1,0 +1,69 @@
+{
+  "name": "@core/forms",
+  "version": "0.0.0",
+  "description": "Forms service for Center ID Cloud",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node ./build.mjs",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "prebuild": "rm -rf dist",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/api": "workspace:*",
+    "@core/cache-injector": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/currency": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/elastic": "workspace:*",
+    "@core/feature-flags": "workspace:*",
+    "@core/import-csv": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/rule-builder": "workspace:*",
+    "@core/service": "workspace:*",
+    "@opensearch-project/opensearch": "2.12.0",
+    "bodybuilder": "~2.4",
+    "chardet": "^2.0.0",
+    "csv-parse": "^4.16.0",
+    "express-serve-static-core": "^0.1.1",
+    "iconv-lite": "^0.6.3",
+    "jonrose-dev-words-to-numbers": "1.0.0",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.4",
+    "number-to-words": "~1.2.4"
+  },
+  "devDependencies": {
+    "@core/sqs": "workspace: *",
+    "@core/test-utils": "workspace: *",
+    "@core/vitest-config": "workspace:*",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "aws-sdk": "2.1502.0",
+    "dd-trace": "^5.24.0",
+    "esbuild": "^0.19.9",
+    "prettier": "^3.5.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

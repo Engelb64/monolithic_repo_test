@@ -1,0 +1,15 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "policy_compliance_endpoint_read_0463" READ
+
+NODE policy_compliance_0
+SQL >
+
+    SELECT 
+    sum(amount) as value,
+    CASE WHEN isCompliant = 'true' THEN 'Compliant' ELSE 'Not compliant' END AS label,
+    CASE WHEN isCompliant = 'true' THEN 'Compliant' ELSE 'Not compliant' END AS id
+    FROM apply_param_filters
+    GROUP BY id
+
+

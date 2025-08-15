@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "userid": $ctx.args.userID,
+  "listitemid": $ctx.args.listItemID,
+  "fieldid": $ctx.args.fieldID
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "DELETE",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/purposes${queryString}"
+}
+

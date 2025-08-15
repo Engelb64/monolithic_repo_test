@@ -1,0 +1,239 @@
+[
+  {
+    "costCenterName": "Unity Stage",
+    "receiptAffidavit": {
+      "receiptAffidavitAvailable": false
+    },
+    "dateTime": "2021-03-19T17:41:08.000Z",
+    "isApproved": false,
+    "customFields": {},
+    "hasReceipts": false,
+    "status": "unsubmitted",
+    "requiresAttention": true,
+    "transactionID": "04C88DDQYW",
+    "isPersonal": false,
+    "isMileage": false,
+    "policyID": "0586b38d-96c8-4be7-a92b-b57eede8132d",
+    "isOOP": false,
+    "isTransactionSettled": true,
+    "orgID": "1dde52a2-2c26-49a0-bf81-09d6aa541f12",
+    "expenseTypeID": "1f22014c-9b19-4e0e-b9ee-ae81fdd4a426",
+    "splits": [],
+    "ID": "1b8814a8-66ab-4d3d-a9cd-49eefbb06dde",
+    "relatedTransactions": [
+      {
+        "amount": 101,
+        "id": "326L96W9N2|04C88DDQYW|193175|Authorized|N|2021-03-19|12:41:08|101",
+        "type": 0,
+        "responseCode": "00"
+      },
+      {
+        "id": "326L96W9N2|04C88DDQYW|193175|Posted|N|2021-03-20|03:14:33|101",
+        "type": 3,
+        "amount": 101,
+        "responseCode": "00"
+      }
+    ],
+    "flags": [
+      {
+        "description": "This expense is missing a receipt",
+        "ID": "422cc162-6778-402f-b96f-be09b88464ef",
+        "source": "policy",
+        "title": "Receipt Missing",
+        "type": "amountExceedsPolicy",
+        "group": {
+          "name": "Policy Violation",
+          "type": "policyViolation"
+        }
+      }
+    ],
+    "hasSplits": false,
+    "card": {
+      "type": "credit",
+      "last4": "9324",
+      "referenceID": "326L96W9N2"
+    },
+    "merchant": {
+      "name": "CENTER ID              +1",
+      "categoryCode": "5734",
+      "ID": "5b508be7-248b-409a-b071-26c84bfb4ce0",
+      "rawName": "CENTER ID"
+    },
+    "expenseTypeName": "Legal Expenses",
+    "costCenterID": "d4dd31e3-19ee-4b1c-a063-59ba44f87b02",
+    "userID": "5f04d13e93ce6e00194e5192",
+    "userFullName": "Arju Spender Twenty-Three",
+    "postedDateTime": "2021-03-20T08:14:33.000Z",
+    "amount": 101,
+    "isASplit": false,
+    "currencyCode": "USD",
+    "approvers": [
+      {
+        "userFullName": "Arju Approver Twenty-Eight",
+        "dateTime": "2021-03-19T17:41:54.527Z",
+        "userID": "5f072d4393ce6e0019776396",
+        "status": "conditional"
+      }
+    ],
+    "lastEventTimeStamp": "2021-03-20T08:15:34.900Z",
+    "approvals": []
+  },
+  {
+    "costCenterName": "Marketing",
+    "receiptAffidavit": {
+      "receiptAffidavitAvailable": false
+    },
+    "dateTime": "2021-03-20T22:06:34.000Z",
+    "isApproved": false,
+    "customFields": {},
+    "hasReceipts": false,
+    "status": "unsubmitted",
+    "requiresAttention": true,
+    "transactionID": "04C88F0YFD",
+    "isPersonal": false,
+    "isMileage": false,
+    "policyID": "0586b38d-96c8-4be7-a92b-b57eede8132d",
+    "isOOP": false,
+    "isTransactionSettled": true,
+    "orgID": "1dde52a2-2c26-49a0-bf81-09d6aa541f12",
+    "expenseTypeID": "87beb988-cc04-407f-a5be-aef78a694f95",
+    "splits": [],
+    "ID": "85c35196-93d3-4687-9715-2f7cfc82f0f9",
+    "relatedTransactions": [
+      {
+        "amount": 102,
+        "id": "326L43G4V6|04C88F0YFD|554349|Authorized|N|2021-03-20|17:06:34|102",
+        "type": 0,
+        "responseCode": "00"
+      },
+      {
+        "id": "326L43G4V6|04C88F0YFD|554349|Posted|N|2021-03-22|03:31:00|102",
+        "type": 3,
+        "amount": 102,
+        "responseCode": "00"
+      }
+    ],
+    "flags": [
+      {
+        "description": "This expense is missing a receipt",
+        "ID": "422cc162-6778-402f-b96f-be09b88464ef",
+        "source": "policy",
+        "title": "Receipt Missing",
+        "type": "amountExceedsPolicy",
+        "group": {
+          "name": "Policy Violation",
+          "type": "policyViolation"
+        }
+      }
+    ],
+    "hasSplits": false,
+    "card": {
+      "type": "credit",
+      "last4": "5587",
+      "referenceID": "326L43G4V6"
+    },
+    "merchant": {
+      "name": "CENTER ID              +1",
+      "categoryCode": "5734",
+      "ID": "5b508be7-248b-409a-b071-26c84bfb4ce0",
+      "rawName": "CENTER ID"
+    },
+    "expenseTypeName": "AR-Retainagent23",
+    "costCenterID": "293beaec-ea71-48c0-b52d-6e0818518f0c",
+    "userID": "5f033c660f9b7b00138749c0",
+    "userFullName": "Vadim Spender Six Android Only",
+    "postedDateTime": "2021-03-22T08:31:00.000Z",
+    "amount": 102,
+    "isASplit": false,
+    "currencyCode": "USD",
+    "approvers": [
+      {
+        "userFullName": "Artem Test User",
+        "dateTime": "2021-03-20T22:07:29.016Z",
+        "userID": "5f033f90d2c2fb0013f617e2",
+        "status": "conditional"
+      }
+    ],
+    "lastEventTimeStamp": "2021-03-22T08:31:13.204Z",
+    "approvals": []
+  },
+  {
+    "costCenterName": "Unity Stage",
+    "receiptAffidavit": {
+      "receiptAffidavitAvailable": false
+    },
+    "dateTime": "2021-03-21T17:39:22.000Z",
+    "isApproved": false,
+    "customFields": {},
+    "hasReceipts": false,
+    "status": "unsubmitted",
+    "requiresAttention": true,
+    "transactionID": "04C88F6383",
+    "isPersonal": false,
+    "isMileage": false,
+    "policyID": "0586b38d-96c8-4be7-a92b-b57eede8132d",
+    "isOOP": false,
+    "isTransactionSettled": true,
+    "orgID": "1dde52a2-2c26-49a0-bf81-09d6aa541f12",
+    "expenseTypeID": "1f22014c-9b19-4e0e-b9ee-ae81fdd4a426",
+    "splits": [],
+    "ID": "87a08b81-9b36-483b-8eea-73c7d7939e39",
+    "relatedTransactions": [
+      {
+        "amount": 101,
+        "id": "326L96W9N2|04C88F6383|633740|Authorized|N|2021-03-21|12:39:22|101",
+        "type": 0,
+        "responseCode": "00"
+      },
+      {
+        "id": "326L96W9N2|04C88F6383|633740|Posted|N|2021-03-22|03:31:01|101",
+        "type": 3,
+        "amount": 101,
+        "responseCode": "00"
+      }
+    ],
+    "flags": [
+      {
+        "description": "This expense is missing a receipt",
+        "ID": "422cc162-6778-402f-b96f-be09b88464ef",
+        "source": "policy",
+        "title": "Receipt Missing",
+        "type": "amountExceedsPolicy",
+        "group": {
+          "name": "Policy Violation",
+          "type": "policyViolation"
+        }
+      }
+    ],
+    "hasSplits": false,
+    "card": {
+      "type": "credit",
+      "last4": "9324",
+      "referenceID": "326L96W9N2"
+    },
+    "merchant": {
+      "name": "CENTER ID              +1",
+      "categoryCode": "5734",
+      "ID": "5b508be7-248b-409a-b071-26c84bfb4ce0",
+      "rawName": "CENTER ID"
+    },
+    "expenseTypeName": "Legal Expenses",
+    "costCenterID": "d4dd31e3-19ee-4b1c-a063-59ba44f87b02",
+    "userID": "5f04d13e93ce6e00194e5192",
+    "userFullName": "Arju Spender Twenty-Three",
+    "postedDateTime": "2021-03-22T08:31:01.000Z",
+    "amount": 101,
+    "isASplit": false,
+    "currencyCode": "USD",
+    "approvers": [
+      {
+        "userFullName": "Arju Approver Twenty-Eight",
+        "dateTime": "2021-03-21T17:40:28.321Z",
+        "userID": "5f072d4393ce6e0019776396",
+        "status": "conditional"
+      }
+    ],
+    "lastEventTimeStamp": "2021-03-22T08:31:15.649Z",
+    "approvals": []
+  }
+]

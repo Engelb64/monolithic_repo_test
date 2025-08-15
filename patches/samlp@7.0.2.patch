@@ -1,0 +1,121 @@
+diff --git a/lib/templates/form.ejs b/lib/templates/form.ejs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e884dd52850345550805072df6d70202c7ad012
+--- /dev/null
++++ b/lib/templates/form.ejs
+@@ -0,0 +1,21 @@
++<html>
++<head>
++    <title>Working...</title>
++</head>
++<body>
++    <form method="post" name="hiddenform" action="<%= callback %>">
++        <input type="hidden" 
++               name="<%= type %>" 
++               value="<%= token %>">
++        <input type="hidden" name="RelayState" value="<%= RelayState %>">
++        <noscript>
++            <p>
++                Script is disabled. Click Submit to continue.
++            </p><input type="submit" value="Submit">
++        </noscript>
++    </form>
++    <script language="javascript" type="text/javascript">
++        window.setTimeout(function(){document.forms[0].submit();}, 0);
++    </script>
++</body>
++</html>
+\ No newline at end of file
+diff --git a/lib/templates/logoutrequest.ejs b/lib/templates/logoutrequest.ejs
+new file mode 100644
+index 0000000000000000000000000000000000000000..054b2965e742eb09133ae029a823b30121edbe21
+--- /dev/null
++++ b/lib/templates/logoutrequest.ejs
+@@ -0,0 +1,17 @@
++<samlp:LogoutRequest
++    ID="_<%= ID %>"
++    Version="2.0"
++    IssueInstant="<%= IssueInstant %>"
++    Destination="<%= Destination %>"
++    Consent="urn:oasis:names:tc:SAML:2.0:consent:unspecified"
++    xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol">
++  <Issuer xmlns="urn:oasis:names:tc:SAML:2.0:assertion"><%= Issuer %></Issuer>
++  <NameID xmlns="urn:oasis:names:tc:SAML:2.0:assertion"
++<% if (NameID.NameQualifier) { %> NameQualifier="<%= NameID.NameQualifier %>"<% } -%>
++<% if (NameID.SPNameQualifier) { %> SPNameQualifier="<%= NameID.SPNameQualifier %>"<% } -%>
++<% if (NameID.Format) { %> Format="<%= NameID.Format %>"<% } -%>
++<% if (NameID.SPProvidedID) { %> SPProvidedID="<%= NameID.SPProvidedID %>"<% } -%>><%= NameID.value %></NameID>
++  <% if (locals.SessionIndex) { %>
++  <samlp:SessionIndex><%= locals.SessionIndex %></samlp:SessionIndex>
++  <% } %>
++</samlp:LogoutRequest>
+\ No newline at end of file
+diff --git a/lib/templates/logoutresponse.ejs b/lib/templates/logoutresponse.ejs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ab929b99e28ac3fef2f3283f4e4f791a6a56ab7
+--- /dev/null
++++ b/lib/templates/logoutresponse.ejs
+@@ -0,0 +1 @@
++<samlp:LogoutResponse xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" ID="<%= id %>" <% if (inResponseTo) { %> InResponseTo="<%= inResponseTo %>" <% } %> Version="2.0" IssueInstant="<%= instant %>" <% if (destination) { %> Destination="<%= destination %>"<% } %>><saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"><%= issuer %></saml:Issuer><samlp:Status><samlp:StatusCode Value="<%= samlStatusCode %>"/><% if (samlStatusMessage) { %><samlp:StatusMessage><%= samlStatusMessage %></samlp:StatusMessage><% } %></samlp:Status></samlp:LogoutResponse>
+\ No newline at end of file
+diff --git a/lib/templates/metadata.ejs b/lib/templates/metadata.ejs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2312b864d9a6e2b26d452e7f427addd916c29303
+--- /dev/null
++++ b/lib/templates/metadata.ejs
+@@ -0,0 +1,25 @@
++<EntityDescriptor entityID="<%= issuer %>" xmlns="urn:oasis:names:tc:SAML:2.0:metadata">
++  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
++    <KeyDescriptor use="signing">
++      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
++        <X509Data>
++          <X509Certificate><%= pem %></X509Certificate>
++        </X509Data>
++      </KeyInfo>
++    </KeyDescriptor>
++    <% if (logoutEndpoints.redirect) { %>
++    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="<%= logoutEndpoints.redirect %>"/>
++    <% } %>
++    <% if (logoutEndpoints.post) { %>
++    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="<%= logoutEndpoints.post %>"/>
++    <% } %>
++    <NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</NameIDFormat>
++    <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</NameIDFormat>
++    <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat>
++    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="<%= redirectEndpoint %>"/>
++    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="<%= postEndpoint %>"/>
++    <% claimTypes.forEach(function(ct) {%>
++    <Attribute Name="<%= ct.id %>" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="<%= ct.displayName %>" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
++    <% }); %>
++  </IDPSSODescriptor>
++</EntityDescriptor>
+\ No newline at end of file
+diff --git a/lib/templates/samlresponse.ejs b/lib/templates/samlresponse.ejs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4a3a2bc8f6135bf733a2301b571e3d09e0c1532
+--- /dev/null
++++ b/lib/templates/samlresponse.ejs
+@@ -0,0 +1 @@
++<samlp:Response xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" ID="<%= id %>" <% if (inResponseTo) { %> InResponseTo="<%= inResponseTo %>" <% } %> Version="2.0" IssueInstant="<%= instant %>" <% if (destination) { %> Destination="<%= destination %>"<% } %>><saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"><%= issuer %></saml:Issuer><samlp:Status><samlp:StatusCode Value="<%= samlStatusCode %>"/><% if (samlStatusMessage) { %><samlp:StatusMessage Value="<%= samlStatusMessage %>"/><% } %></samlp:Status><%- assertion %></samlp:Response>
+\ No newline at end of file
+diff --git a/lib/templates.js b/lib/templates.js
+index 3195114f4f6cbf66e625debe13b1e066dc19ab02..35154972652e2ff062a7aaaba729784e03677159 100644
+--- a/lib/templates.js
++++ b/lib/templates.js
+@@ -1,11 +1,11 @@
+-var ejs = require('ejs');
+-var fs = require('fs');
+-var path = require('path');
++var ejs = require("ejs");
++var fs = require("fs");
++var path = require("path");
+ 
+-var templates = fs.readdirSync(path.join(__dirname, '../templates'));
++var templates = fs.readdirSync(path.join(__dirname, "./templates"));
+ 
+ templates.forEach(function (tmplFile) {
+-  var content = fs.readFileSync(path.join(__dirname, '../templates', tmplFile));
++  var content = fs.readFileSync(path.join(__dirname, "./templates", tmplFile));
+   var template = ejs.compile(content.toString());
+   exports[tmplFile.slice(0, -4)] = template;
+ });

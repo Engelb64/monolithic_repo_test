@@ -1,0 +1,17 @@
+#if( $util.isNullOrEmpty($ctx.stash.costCenter.spenders) )
+  #return($ctx.prev.result)
+#end
+#set($body = { "spenders": $ctx.stash.costCenter.spenders})
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson($body)
+    },
+    "resourcePath": "/${slot}costcenters/v3.0/${ctx.prev.result.ID}/spenders"
+}

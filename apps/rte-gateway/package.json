@@ -1,0 +1,31 @@
+{
+  "name": "@core/rte-gateway",
+  "description": "Center's Real Time Expense Application Gateway",
+  "version": "0.0.0",
+  "scripts": {
+    "format": "prettier --check \"**/*.{js,ts,json,graphql}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'"
+  },
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@core/rule-builder": "workspace:*",
+    "axios": "^1.9.0",
+    "dayjs": "^1.11.11",
+    "lodash": "^4.17.21",
+    "promise.allsettled": "1.0.2"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*"
+  },
+  "eslintConfig": {
+    "root": true,
+    "extends": [
+      "@core/eslint-config/node"
+    ],
+    "parserOptions": {
+      "project": "./tsconfig.eslint.json",
+      "sourceType": "module"
+    }
+  }
+}

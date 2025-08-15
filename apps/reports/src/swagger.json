@@ -1,0 +1,394 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Reports",
+    "version": "3.0",
+    "description": "The API for the reports service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/reports",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "reports", "description": "APIs for reports" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/statements/{year}": {
+      "get": {
+        "tags": ["reports"],
+        "summary": "Get list of statements",
+        "description": "Get the list of statements for all years",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "description": "Year",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ReportInfoList"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/statements/{year}/{ID}/signeduri": {
+      "get": {
+        "tags": ["reports"],
+        "summary": "Get URI to download a statement",
+        "description": "Returns an expiring, signed URI for the specified statement.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "description": "Year",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "ID",
+            "description": "The ID of the statement",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SignedURI"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/invoke": {
+      "post": {
+        "tags": ["reports"],
+        "summary": "raw invoke",
+        "description": "trigger a report job",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "job",
+            "description": "Scheduled job",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ScheduledJobItem"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "ReportInfo": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["csv", "pdf"]
+        }
+      }
+    },
+    "ReportInfoList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ReportInfo"
+      }
+    },
+    "ScheduledJobHistory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timeStamp": {
+            "type": "string"
+          },
+          "activity": {
+            "enum": ["pending", "active", "paused", "complete", "failed"]
+          }
+        }
+      }
+    },
+    "ScheduledJobItem": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["pending", "active", "paused", "complete", "failed"]
+        },
+        "timeStamp": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 24
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScheduledJobHistory"
+          }
+        }
+      }
+    }
+  }
+}

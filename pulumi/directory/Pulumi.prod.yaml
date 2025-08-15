@@ -1,0 +1,9 @@
+config:
+  aws:region: us-west-2
+  directory:accountId: "563373298995"
+  directory:baseDomain: api.centercard.com
+  directory:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  directory:env: prod
+  directory:serviceName: directory
+  directory:slotDomain: <<slot>>-prod-api.centercard.com
+  directory:slotsCount: 1

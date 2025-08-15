@@ -1,0 +1,371 @@
+[
+  {
+    "ID": "cc738657-bdb7-4d5f-9e22-45c8a1bbd779",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Advertising Services",
+    "parentID": null
+  },
+  {
+    "ID": "b27b45f8-c15e-457e-b511-15ebd80f72ed",
+    "group": {
+      "ID": "8efe7f99-e4ef-4a18-a3c5-2d0bb35c025a",
+      "name": "Travel"
+    },
+    "name": "Airfare",
+    "parentID": null
+  },
+  {
+    "ID": "b687b8e8-80e8-414a-8931-8df8cca07401",
+    "group": {
+      "ID": "67aba6ec-8f6d-49c9-aacd-7d57a57cf148",
+      "name": "Other"
+    },
+    "name": "Association Fees",
+    "parentID": null
+  },
+  {
+    "ID": "937de02e-f0ff-4b9b-8fba-f5bf05e0c21a",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Bus",
+    "parentID": null
+  },
+  {
+    "ID": "c14ee321-d2df-4482-87c3-656102598e59",
+    "group": {
+      "ID": "8efe7f99-e4ef-4a18-a3c5-2d0bb35c025a",
+      "name": "Travel"
+    },
+    "name": "Car Rental",
+    "parentID": null
+  },
+  {
+    "ID": "158331b9-5da1-47a5-9cb0-36ee34fc1383",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Cleaning Services",
+    "parentID": null
+  },
+  {
+    "ID": "c96d7ec6-b20e-495e-aef0-f7dfc53eac97",
+    "group": {
+      "ID": "bae02554-404f-49bd-935b-208aab3fc231",
+      "name": "Meals and Entertainment"
+    },
+    "name": "Clothing",
+    "parentID": null
+  },
+  {
+    "ID": "c914c634-2b8a-4d04-8be9-38369625326d",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Contracting Services",
+    "parentID": null
+  },
+  {
+    "ID": "deb39990-3b29-4a99-a484-3706527a19cd",
+    "group": {
+      "ID": "bae02554-404f-49bd-935b-208aab3fc231",
+      "name": "Meals and Entertainment"
+    },
+    "name": "Digital Goods",
+    "parentID": null
+  },
+  {
+    "ID": "73b9c620-e2c5-4822-80a1-c2a897119345",
+    "group": {
+      "ID": "bae02554-404f-49bd-935b-208aab3fc231",
+      "name": "Meals and Entertainment"
+    },
+    "name": "Dining & Meals",
+    "parentID": null
+  },
+  {
+    "ID": "fa3c4d27-98bb-4a41-8c3f-e422b82bf915",
+    "group": {
+      "ID": "67aba6ec-8f6d-49c9-aacd-7d57a57cf148",
+      "name": "Other"
+    },
+    "name": "Education and Training",
+    "parentID": null
+  },
+  {
+    "ID": "23d5dbf7-8d53-4fea-879b-93ec896151c4",
+    "group": {
+      "ID": "bae02554-404f-49bd-935b-208aab3fc231",
+      "name": "Meals and Entertainment"
+    },
+    "name": "Entertainment",
+    "parentID": null
+  },
+  {
+    "ID": "6b4a5dcb-ea59-4600-a998-bbbd4a58319c",
+    "group": {
+      "ID": "f047c5ee-e6be-4024-8dcb-0a4c83641b93",
+      "name": "Office Expenses"
+    },
+    "name": "Equipment",
+    "parentID": null
+  },
+  {
+    "ID": "daab81c9-e739-40c5-9ae7-7570a8e077c9",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Financial Services",
+    "parentID": null
+  },
+  {
+    "ID": "00623008-79ee-4f64-a243-a0bba4c7feb7",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Fuel",
+    "parentID": null
+  },
+  {
+    "ID": "04a8b27f-66b8-4d12-ac3c-c2b6577f191d",
+    "group": {
+      "ID": "67aba6ec-8f6d-49c9-aacd-7d57a57cf148",
+      "name": "Other"
+    },
+    "name": "Government Expenses",
+    "parentID": null
+  },
+  {
+    "ID": "7fed87f3-5298-4a11-8a64-0e81b0fe7e7e",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Ground Transportation",
+    "parentID": null
+  },
+  {
+    "ID": "06dd65c5-2c00-46e5-b8b9-a8828733a4c5",
+    "group": {
+      "ID": "8efe7f99-e4ef-4a18-a3c5-2d0bb35c025a",
+      "name": "Travel"
+    },
+    "name": "Hotel",
+    "parentID": null
+  },
+  {
+    "ID": "608c41fe-bb75-49a9-b6d0-40cd55e9d7d5",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Insurance",
+    "parentID": null
+  },
+  {
+    "ID": "58f76e71-8983-413c-8221-9bb3132f7c47",
+    "group": {
+      "ID": "f2df5a44-6265-4dbf-9311-7a1824cf2948",
+      "name": "Communications"
+    },
+    "name": "Internet Services",
+    "parentID": null
+  },
+  {
+    "ID": "be2d2598-db2f-41a9-90c3-845d07d99727",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Laundry Services",
+    "parentID": null
+  },
+  {
+    "ID": "84397104-4610-4c1b-bab3-da47d9d028d9",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Legal Expenses",
+    "parentID": null
+  },
+  {
+    "ID": "2d807d16-1c7b-4306-b197-cb03bc812c9a",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Medical Services",
+    "parentID": null
+  },
+  {
+    "ID": "9935a6e3-c40c-4d8e-ad50-794c6ddc4170",
+    "group": {
+      "ID": "67aba6ec-8f6d-49c9-aacd-7d57a57cf148",
+      "name": "Other"
+    },
+    "name": "Medical Supplies",
+    "parentID": null
+  },
+  {
+    "ID": "938ac79b-e730-4f4e-b3c6-9c08ef1e4df7",
+    "group": {
+      "ID": "f047c5ee-e6be-4024-8dcb-0a4c83641b93",
+      "name": "Office Expenses"
+    },
+    "name": "Office Expenses",
+    "parentID": null
+  },
+  {
+    "ID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Parking",
+    "parentID": null
+  },
+  {
+    "ID": "8b034bea-b9ef-4e6d-a8e3-74852d609dfb",
+    "group": {
+      "ID": "f2df5a44-6265-4dbf-9311-7a1824cf2948",
+      "name": "Communications"
+    },
+    "name": "Phone Services",
+    "parentID": null
+  },
+  {
+    "ID": "7ed943db-053c-41de-bd5a-28c92fb33392",
+    "group": {
+      "ID": "f047c5ee-e6be-4024-8dcb-0a4c83641b93",
+      "name": "Office Expenses"
+    },
+    "name": "Postage",
+    "parentID": null
+  },
+  {
+    "ID": "dc07d263-bbbd-403e-997f-c53490becc12",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Professional Services",
+    "parentID": null
+  },
+  {
+    "ID": "694b66e0-b0de-4641-909e-891f3659b023",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Railway",
+    "parentID": null
+  },
+  {
+    "ID": "cf1a96ce-c856-47e7-8eeb-235fcf2d83b3",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Real Estate Services",
+    "parentID": null
+  },
+  {
+    "ID": "fa2815d3-4754-4499-9385-67c8909f479f",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Recruiting Services",
+    "parentID": null
+  },
+  {
+    "ID": "bc7b5578-c673-4d7b-9f8d-2aae18d96a64",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Repair Services",
+    "parentID": null
+  },
+  {
+    "ID": "302b71b3-d8fb-486a-a181-495415d9065d",
+    "group": {
+      "ID": "bae02554-404f-49bd-935b-208aab3fc231",
+      "name": "Meals and Entertainment"
+    },
+    "name": "Retail",
+    "parentID": null
+  },
+  {
+    "ID": "ad305a52-37e8-4a8e-969d-4585060e96bc",
+    "group": {
+      "ID": "f047c5ee-e6be-4024-8dcb-0a4c83641b93",
+      "name": "Office Expenses"
+    },
+    "name": "Software Licenses",
+    "parentID": null
+  },
+  {
+    "ID": "b2da74db-91b3-4816-a72d-a22a15d199a4",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Taxi/Rideshare",
+    "parentID": null
+  },
+  {
+    "ID": "7b18cb6d-a74f-45c6-b0da-cc77ed9cca69",
+    "group": {
+      "ID": "5405ff4b-64dd-4e16-9867-83bf1c41c00b",
+      "name": "Transportation"
+    },
+    "name": "Tolls and Road Charges",
+    "parentID": null
+  },
+  {
+    "ID": "206e3181-b61e-44d3-aa6d-9bdf7e5023df",
+    "group": {
+      "ID": "8efe7f99-e4ef-4a18-a3c5-2d0bb35c025a",
+      "name": "Travel"
+    },
+    "name": "Travel Agency",
+    "parentID": null
+  },
+  {
+    "ID": "85a0d0fa-a185-4d7f-ac20-6f44e6426a52",
+    "group": {
+      "ID": "f047c5ee-e6be-4024-8dcb-0a4c83641b93",
+      "name": "Office Expenses"
+    },
+    "name": "Utilities",
+    "parentID": null
+  },
+  {
+    "ID": "3ae48ce6-2188-4e3e-b37b-a58ad5a26d19",
+    "group": {
+      "ID": "67aba6ec-8f6d-49c9-aacd-7d57a57cf148",
+      "name": "Other"
+    },
+    "name": "Vehicle Purchases",
+    "parentID": null
+  },
+  {
+    "ID": "b10a4780-b890-456a-bf92-d39d23aaabe5",
+    "group": {
+      "ID": "95fdc3be-535b-43d1-b655-ddac569282fe",
+      "name": "Services"
+    },
+    "name": "Vehicle Services",
+    "parentID": null
+  }
+]

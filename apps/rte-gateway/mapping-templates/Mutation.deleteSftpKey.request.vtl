@@ -1,0 +1,12 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "DELETE",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}sftp/v3.0/keys/${ctx.args.sshPublicKeyId}"
+}

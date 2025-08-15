@@ -1,0 +1,3 @@
+name: jobs
+runtime: nodejs
+description: Pulumi stacks for jobs service

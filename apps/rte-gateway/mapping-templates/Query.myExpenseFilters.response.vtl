@@ -1,0 +1,13 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+     ##if response is 200
+    $ctx.result.body
+#else
+    #set( $body = $util.parseJson($ctx.result.body) )
+    ##if response is not 200, append the response to error block.
+    #if ($body.errorMessage)
+        $util.error($body.errorMessage, $body.statusCode)
+    #else
+        $util.error($body.message, $body.statusCode)
+    #end
+#end

@@ -1,0 +1,9 @@
+config:
+  aws:region: us-west-2
+  reporter:region: us-west-2
+  reporter:env: stage
+  reporter:cpuMax: 600m
+  reporter:cpuRequest: 200m
+  reporter:memMax: 1Gi
+  reporter:memRequest: 256Mi
+  reporter:loggingLevel: verbose

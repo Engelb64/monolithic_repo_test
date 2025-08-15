@@ -1,0 +1,80 @@
+version: "3"
+services:
+  ddb:
+    container_name: dynamodb
+    image: amazon/dynamodb-local:latest
+    tty: true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data.dynamodb:/data:z
+    entrypoint: java
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory"]
+    restart: always
+    networks:
+      - center-cloud
+  mdb:
+    container_name: mongodb
+    # Version should match what we use on Atlas
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./data.mongodb:/data:z
+    restart: always
+    networks:
+      - center-cloud
+  opensearch:
+    container_name: opensearch
+    image: "opensearchproject/opensearch:2"
+    tty: true
+    restart: always
+    volumes:
+      - ./data.opensearch:/usr/share/opensearch/data:z
+    environment:
+      # For future help, see:
+      #  - https://github.com/olivere/elastic-with-docker
+      #  - https://logz.io/blog/opensearch-tutorial-installation-configuration/
+      - cluster.name=dev-cluster
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - network.host=_local_,_site_
+      - transport.host=_local_,_site_
+      - network.publish_host=_local_
+      - "memlock=-1:-1"
+      # Explicitly disable security for local development
+      - "plugins.security.disabled=true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nproc: 65536
+      nofile:
+        soft: 65536
+        hard: 65536
+    networks:
+      - center-cloud
+    ports:
+      - 9200:9200
+      - 9300:9300
+      - 9600:9600 # required for Performance Analyzer
+  opensearch-dashboards:
+    # We have to build our own. See:
+    # - https://opensearch.org/docs/latest/security-plugin/configuration/disable#remove-opensearch-dashboards-plugin
+    # - https://medium.com/analytics-vidhya/how-to-understand-building-images-with-docker-compose-24cbdbc0641f
+    build: opensearch-dashboards/
+    container_name: opensearch-dashboards
+    depends_on:
+      - opensearch
+    image: opensearch-dashboards-no-security:2
+    ports:
+      - "5601:5601"
+    environment:
+      - "SERVER_NAME=opensearch-dashboards"
+      - "OPENSEARCH_HOSTS=http://opensearch:9200"
+    restart: always
+    networks:
+      - center-cloud
+networks:
+  center-cloud:

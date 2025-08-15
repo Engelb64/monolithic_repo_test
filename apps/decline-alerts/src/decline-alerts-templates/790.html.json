@@ -1,0 +1,6 @@
+{
+  "subject": "CenterCard Decline Notification",
+  "plainText": "Hey {{fname}},\n\nWe noticed your ${{amount}} {{merchant}} transaction on your card ending in {{cardLastFour}} was declined. This is due to the fact that your company limits transactions at these types of merchants.\n\nIf you would like to complete this transaction, please reach out to your account Admin for permission to unblock this merchant. If your admin is fine with this action, Center can make this change for you immediately.\n\nIf you need help with anything, please feel free to reach out to us at {{fromEmailAddress}}\n\nThanks,\nCenter Team",
+  "sendCopy": true,
+  "notifySupport": true
+}

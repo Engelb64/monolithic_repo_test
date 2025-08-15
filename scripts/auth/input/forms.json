@@ -1,0 +1,517 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "forms"
+      }
+    ],
+    "name": "exports.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "forms"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "PATCH",
+        "paths": ["v3.0/toggle-smart-receipts"],
+        "service": "utils"
+      }
+    ],
+    "name": "forms.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "policies"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/fields", "v3.0/fields/*", "v3.0/values", "v3.0/values/*"],
+        "service": "forms"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0"],
+        "service": "costcenters"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/forms/values/import", "v3.0/policies/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "fields.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "forms"
+      }
+    ],
+    "name": "exports.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "forms"
+      }
+    ],
+    "name": "forms.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/fields", "v3.0/fields/*", "v3.0/values", "v3.0/values/*"],
+        "service": "forms"
+      }
+    ],
+    "name": "fields.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_custom_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/customfields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_field_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*/rules/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_form_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_list_items",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*/values/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_sections",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/sections/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_visibility_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*/visibilityRules", "v3.0/fields/*/visibilityRules/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_actions",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/actions", "v3.0/actions/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_export_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/exportforms", "v3.0/exportforms/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields", "v3.0/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_list_items",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/fields/*/values",
+      "v3.0/fields/*/values/*",
+      "v3.0/fields/*/values/export",
+      "v3.0/fields/*/values/uploaduri",
+      "v3.0/fields/values/verifyfile",
+      "v3.0/values",
+      "v3.0/values/*"
+    ],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_sections",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/sections"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_field_decorations",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*/decorations"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_actions",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/actions", "v3.0/actions/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_field_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*/rules"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_form_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields", "v3.0/*/fieldsBulk"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_list_items",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/fields/*/values",
+      "v3.0/fields/*/values/list",
+      "v3.0/fields/*/values/private",
+      "v3.0/values/search"
+    ],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_visibility_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*/visibilityRules"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "evaluate_form",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expense/evaluation"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "evaluate_rule",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/ruleitems/evaluation"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_actions",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/actions/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_field_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*/rules/*", "v3.0/*/fields/*/rules/order"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_form_fields",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/*/order", "v3.0/*/status"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_list_items",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/fields/*/values",
+      "v3.0/fields/*/values/*",
+      "v3.0/fields/*/values/importlistitems",
+      "v3.0/fields/*/values/status"
+    ],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_sections",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/sections/*", "v3.0/sections/*/fields/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_visibility_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/fields/*/visibilityRules/*"],
+    "service": "forms"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_actions",
+      "get_export_forms",
+      "get_fields",
+      "get_forms",
+      "get_list_items",
+      "get_sections"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_actions",
+      "get_export_forms",
+      "get_fields",
+      "get_forms",
+      "get_list_items",
+      "get_sections"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": ["create_actions", "delete_custom_fields"]
+  },
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": ["get_forms"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_actions",
+      "create_field_rules",
+      "create_fields",
+      "create_form_fields",
+      "create_forms",
+      "create_list_items",
+      "create_visibility_rules",
+      "delete_custom_fields",
+      "delete_field_rules",
+      "delete_fields",
+      "delete_form_fields",
+      "delete_forms",
+      "delete_list_items",
+      "delete_sections",
+      "delete_visibility_rules",
+      "evaluate_form",
+      "evaluate_rule",
+      "exports.admin",
+      "fields.admin",
+      "forms.admin",
+      "get_export_forms",
+      "get_fields",
+      "get_forms",
+      "get_list_items",
+      "get_sections",
+      "update_field_decorations",
+      "update_field_rules",
+      "update_fields",
+      "update_form_fields",
+      "update_forms",
+      "update_list_items",
+      "update_sections",
+      "update_visibility_rules"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_actions",
+      "create_field_rules",
+      "create_fields",
+      "create_form_fields",
+      "create_forms",
+      "create_list_items",
+      "create_visibility_rules",
+      "delete_custom_fields",
+      "delete_field_rules",
+      "delete_fields",
+      "delete_form_fields",
+      "delete_forms",
+      "delete_list_items",
+      "delete_sections",
+      "delete_visibility_rules",
+      "evaluate_form",
+      "evaluate_rule",
+      "get_export_forms",
+      "get_fields",
+      "get_forms",
+      "get_list_items",
+      "get_sections",
+      "update_field_decorations",
+      "update_field_rules",
+      "update_fields",
+      "update_form_fields",
+      "update_forms",
+      "update_list_items",
+      "update_sections",
+      "update_visibility_rules"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_actions",
+      "create_list_items",
+      "evaluate_form",
+      "get_fields",
+      "get_forms",
+      "get_list_items"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": ["create_list_items", "get_sections", "update_list_items", "update_sections"]
+  }
+]

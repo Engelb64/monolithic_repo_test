@@ -1,0 +1,6 @@
+
+> @core/pulumi-diagnostic-pack@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/diagnostic-pack
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

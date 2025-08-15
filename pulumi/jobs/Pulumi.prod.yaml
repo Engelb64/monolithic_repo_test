@@ -1,0 +1,14 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  jobs:accountId: "563373298995"
+  jobs:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  jobs:baseDomain: "api.centercard.com"
+  jobs:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  jobs:devServiceAccountId: "066666635659"
+  jobs:env: "prod"
+  jobs:serviceName: "jobs"
+  jobs:slotDomain: "<<slot>>-prod-api.centercard.com"
+  jobs:slotsCount: 1
+  jobs:virtualCardsBucket: "cid-prod-virtual-cards-export"

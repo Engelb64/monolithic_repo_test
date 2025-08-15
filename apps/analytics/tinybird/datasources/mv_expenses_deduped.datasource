@@ -1,0 +1,31 @@
+
+SCHEMA >
+    `ID` String,
+    `orgID` String,
+    `amount` Int64,
+    `areSplitsInDraft` Nullable(String),
+    `costCenterID` Nullable(String),
+    `co2Emissions` Nullable(Int64),
+    `customFields` Nullable(String),
+    `bookingType` Nullable(String),
+    `bookingPlatform` Nullable(String),
+    `isCompliant` String,
+    `hasSplits` Nullable(String),
+    `isOOP` Nullable(String),
+    `isTransactionSettled` Nullable(String),
+    `lastEventTimeStamp` DateTime,
+    `merchantCategoryCode` Nullable(String),
+    `merchantID` Nullable(String),
+    `merchantName` Nullable(String),
+    `merchantLogo` Nullable(String),
+    `parentID` Nullable(String),
+    `postedDateTime` DateTime,
+    `rejectedDateTime` Nullable(DateTime),
+    `status` String,
+    `travelerID` Nullable(String),
+    `customFieldsMap` Map(LowCardinality(String), LowCardinality(String))
+
+ENGINE "ReplacingMergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(postedDateTime)"
+ENGINE_SORTING_KEY "orgID, postedDateTime, ID"
+ENGINE_VER "lastEventTimeStamp"

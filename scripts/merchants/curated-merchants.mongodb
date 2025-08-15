@@ -1,0 +1,88 @@
+/**
+ * This aggregation retrieves the list of curated merchants intended to be exported as
+ * CSV that can easily be pasted into the working copy in Excel mentioned in README.md
+ */
+
+use("Center");
+
+// Run the aggregation and open a cursor to the results.
+// Use toArray() to exhaust the cursor to return the whole result set.
+// You can use hasNext()/next() to iterate through the cursor page by page.
+db.Merchant.aggregate([
+  {
+    $match: {
+      searchable: true,
+    },
+  },
+  {
+    $lookup: {
+      from: "MerchantRule",
+      localField: "_id",
+      foreignField: "merchantID",
+      as: "MerchantRuleByID",
+    },
+  },
+  {
+    $lookup: {
+      from: "MerchantRule",
+      localField: "mergedIDs",
+      foreignField: "merchantID",
+      as: "MerchantRuleByMergedID",
+    },
+  },
+  {
+    $sort: {
+      name: 1,
+    },
+  },
+  {
+    // Use of $replaceRoot along with $ifNull...null ensures columns stay in the same order
+    $replaceRoot: {
+      newRoot: {
+        name: "$name",
+        mcc: "$mcc",
+        bookingType: { $ifNull: ["$bookingType", null] },
+        rename: "",
+        mergeInto: "",
+        keywords: {
+          $toLower: {
+            $reduce: {
+              input: "$keywords",
+              initialValue: "",
+              in: {
+                $concat: [
+                  "$$value",
+                  {
+                    $cond: [
+                      {
+                        $eq: ["$$value", ""],
+                      },
+                      "",
+                      ", ",
+                    ],
+                  },
+                  "$$this",
+                ],
+              },
+            },
+          },
+        },
+        notes: { $ifNull: ["$notes", null] },
+        hasTravelData: {
+          $ne: [
+            {
+              $ifNull: ["$airfare", "$hotel", "$vehicleRental", null],
+            },
+            null,
+          ],
+        },
+        numberOfRulesByID: {
+          $size: "$MerchantRuleByID",
+        },
+        numberOfRulesByMergedID: {
+          $size: "$MerchantRuleByMergedID",
+        },
+      },
+    },
+  },
+]);

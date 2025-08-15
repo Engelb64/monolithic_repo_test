@@ -1,0 +1,6 @@
+{
+  "subject": "CenterCard Decline Notification - {{cardholder}} - Potential Fraud",
+  "plainText": "Hey {{fname}},\n\nWe noticed your ${{amount}} {{merchant}} transaction on your card ending in {{cardLastFour}} was declined. This is due to the fact that this transaction has been flagged as potential fraud.\n\nIf this transaction is LEGITIMATE and you are enrolled in text alerts, then text CNF to 57911 to confirm the transaction. You can then reattempt the transaction and it will process successfully.\nIf this transaction is FRAUD and you are enrolled in text alerts, then text DEN to 57911 to block the transaction. This will block your card and we will reissue you a new card immediately.\n\nIf you are NOT enrolled in Text Fraud Alerts, please reach out to us at {{fromEmailAddress}} and we will help resolve this issue.\n\nThanks,\nCenter Team",
+  "sendCopy": false,
+  "notifySupport": true
+}

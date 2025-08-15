@@ -1,0 +1,3945 @@
+scalar Long
+
+type Query {
+  cardActivity(
+    id: ID!
+    limit: Int
+    offset: String
+    status: String
+    showpendingfirst: String
+    to: AWSDateTime
+    from: AWSDateTime
+  ): CardActivity!
+  mfaActivity(
+    id: ID!
+    limit: Int
+    offset: String
+    status: String
+    showpendingfirst: String
+    to: AWSDateTime
+    from: AWSDateTime
+  ): MFAActivity!
+
+  bankAccounts(orgId: ID): [BankAccount!]
+  autoDeposits(orgId: ID): [AutoDepositToMFA!]
+
+  me: User!
+  user(id: ID!, orgId: ID, showcarditems: Boolean): User!
+  users(
+    orgId: ID
+    limit: Int
+    offset: String
+    status: String
+    archived: Boolean
+    prefix: String
+    sortby: String
+    order: String
+    showcarditems: Boolean
+    usertype: String
+    prioritizeRole: String
+    omitprops: Boolean
+    roles: String
+  ): Users!
+  simpleUsers(
+    limit: Int
+    offset: String
+    prefix: String
+    archived: Boolean
+    usertype: String
+  ): SimpleUsers!
+  travelers(offset: String, prefix: String): Users!
+  userForm(user: DynamicFormUserInput): UserForm
+
+  defaultCardLimit(id: String!): CardLimit!
+  cards(
+    limit: Int
+    offset: String
+    behavior: String
+    ispendingclose: Boolean
+    search: String
+    format: String
+    status: String
+    includeguestcards: Boolean
+    sort: String
+    userids: String
+    templateids: String
+  ): Cards!
+  cardSearch(limit: Int, offset: String, status: String, userids: [String!]): Cards!
+  myCards(limit: Int, offset: String, status: String, search: String, sort: String): Cards!
+  card(ID: ID!): Card
+  cardSecurityInfo(ID: ID!): CardSecurityInfo
+
+  statements(year: String!): [Statement!]
+
+  expenses(
+    costCenterId: ID
+    isPersonal: Boolean
+    requiresAttention: Boolean
+    prioritizeRole: String
+    status: String
+    statusOop: String
+    approvalStatus: String
+    userId: ID
+    limit: Int
+    offset: String
+    filter: String
+    sort: String
+    withoutCheckRoles: Boolean
+  ): Expenses
+  myExpenses(
+    isPersonal: Boolean
+    requiresAttention: Boolean
+    status: String
+    limit: Int
+    offset: String
+    filter: String
+    sort: String
+    delegateOf: ID
+  ): Expenses
+  expensesByIDs(ids: [ID!], delegateOf: ID): [Expense]
+  expense(id: ID!, delegateOf: ID, prioritizeRole: String): Expense
+  expenseFilters: [ExpenseFilter!]
+  myExpenseFilters(delegateOf: ID): [ExpenseFilter!]
+  expenseTypes(showDeleted: Boolean, showParents: Boolean): [ExpenseType!]
+  expensePurposes(userID: ID, returnObjects: Boolean): ExpensePurposes
+  expensesView(
+    viewName: String!
+    limit: Int
+    offset: String
+    filter: String
+    sort: String
+    delegateOf: ID
+    status: String
+  ): Expenses
+  expensesViewOnlyIDs(
+    viewName: String!
+    limit: Int
+    offset: String
+    filter: String
+    sort: String
+    delegateOf: ID
+    returnOnlyIDs: Boolean
+  ): [ExpensesViewOnlyIDs]
+  split(expenseId: ID!, id: ID!, delegateOf: ID, prioritizeRole: String): Expense
+  nextExpenseIDs(searchParams: NextExpenseIDsRequest!): [Expense!]
+  expenseBulkActionInfo(bulkActionInfoID: ID!): BulkActionInfo!
+
+  generalLedgerAccounts(orgId: String, limit: Int, offset: String): GeneralLedgerAccounts
+  generalLedgerAccount(id: ID!): GeneralLedgerAccount
+
+  spendBy(drillDownPath: String!, pivotType: String!, filter: String): [SpendData!]
+  spendKPI(id: ID!, prioritizeRole: String, approvalStatus: String, filter: String): SpendKPI!
+  spendSummary(
+    drillDownPath: String!
+    pivotType: String!
+    itemID: ID!
+    filter: String
+  ): SpendSummary!
+
+  receipts(
+    expenseId: ID
+    userId: ID
+    fileId: ID
+    delegateOf: ID
+    getMapScreenshot: Boolean
+  ): [Receipt]!
+  expensesThumbnails(expenses: [ThumbnailInput]!): AWSJSON!
+
+  alerts(limit: Int, offset: String): Alerts!
+
+  costCenters(
+    archived: Boolean
+    searchString: String
+    limit: Int
+    applyConstraints: String
+  ): [CostCenter!]
+  searchCostCenters(
+    archived: Boolean
+    searchString: String
+    offset: String
+    pagination: Boolean
+    limit: Int
+    applyConstraints: String
+  ): UserCostCenters
+  roles(offset: String, search: String): RolesPaginatedResponse
+  myCostCenters(delegateOf: ID): [CostCenter!]
+  costCenter(id: ID!): CostCenter!
+
+  expenseForms: [ExpenseForm]
+  exportForms(showCenterManagedFields: Boolean): [ExpenseForm]
+  expenseForm(id: ID!, injectusers: Boolean): ExpenseForm
+
+  expenseFields(
+    sort: String
+    filter: String
+    showDeleted: Boolean
+    showCenterManagedFields: Boolean
+  ): [ExpenseField]
+  expenseField(id: ID!, injectusers: Boolean, insertlistitems: Boolean): ExpenseField
+  expenseFieldValues(
+    fieldID: ID!
+    limit: Int
+    offset: String
+    contains: String
+    showDeleted: Boolean
+    ruleIDs: String
+    showHidden: Boolean
+    includeVisibilityRules: Boolean
+  ): ExpenseFieldValueList
+  expenseFieldValuesCount(fieldID: ID!): ImportCSV
+  expenseFieldValue(fieldID: ID!, listItemID: ID!): ExpenseFieldValue
+
+  merchants(prefix: String, limit: Int, offset: String): Merchants
+
+  jobs(
+    status: String
+    jobType: String
+    operationType: String
+    userId: ID
+    limit: Int
+    offset: String
+  ): Jobs!
+  job(id: ID!): Job!
+  expenseExport(id: ID): ExpenseExport!
+  expenseExports: ExpenseExports!
+
+  customFields: [PolicyFormField!]
+  policyRules(type: String, injectusers: Boolean): [PolicyRule!]
+  policyRuleOrder(type: String!): RuleOrder
+  policyRule(id: ID!, injectusers: Boolean): PolicyRule!
+  policyRuleItems(ruleID: ID!, limit: Int, offset: String): PolicyRuleItemsList
+  travelPolicyGroups: [TravelPolicyGroup]
+  travelPolicyRuleGroup(policyID: ID!): [TravelPolicyRuleGroup]
+
+  travelerMe(tmc: String): Traveler
+  travelerByID(tmc: String, userID: ID!): Traveler
+  travelPreferencesMe(tmc: String): TravelPreferences
+  travelPreferencesByID(tmc: String, userID: ID!): TravelPreferences
+  travelPreferencesTypes(tmc: String): TravelPreferencesTypes
+  emailPreferencesMe(tmc: String): EmailPreferences
+  emailPreferencesByID(tmc: String, userID: ID!): EmailPreferences
+  loyaltyProgramsMe(tmc: String): LoyaltyProgram
+  loyaltyProgramsByID(tmc: String, userID: ID!): LoyaltyProgram
+  airLoyaltyProgramsList(tmc: String): [LoyaltyProgramsOption]
+  hotelLoyaltyProgramsList(tmc: String): [LoyaltyProgramsOption]
+  carLoyaltyProgramsList(tmc: String): [LoyaltyProgramsOption]
+
+  authorizationURL(url: AWSURL!, connectorType: String!): AuthorizationURL!
+  erpAuthenticationForm(
+    connectorType: String!
+    forCenter: Boolean = false
+    isUpdate: Boolean = false
+  ): ERPFormFields!
+  erpConnectors: [ERPConnector!]
+  erpSourceTypes: [ERPSourceType!]
+  erpConfiguration: ERPConfiguration
+  erpAccounts: [ERPAccount!]
+  erpCostCenters(source: String): [ERPCostCenter!]
+  erpChangeList(
+    from: AWSDateTime!
+    to: AWSDateTime!
+    postingDate: AWSDateTime
+  ): ERPChangeListResponse
+  erpCustomForms(formType: String!): [ERPCustomForm!]
+  erpDimensions(type: String): [ERPDimension!]
+
+  sftpFiles(limit: Int, offset: String, sortby: String, order: String): SftpFiles
+  sftpKeys: SftpKeys
+  configureSftp: SftpMessage
+  generateTemplateSftp: SftpDownloadFileLink
+  getSftpFile(filepath: String!): SftpDownloadFileLink
+
+  dwollaFundingSources(customerID: ID!): [DwollaFundingSource!]!
+  dwollaClientToken(action: String, links: DwollaClientTokenLinks): DwollaClientToken
+  orgDwollaCustomerInfo(orgID: ID!): DwollaCustomerOrgInfo
+  userDwollaCustomerInfo(userID: ID!): DwollaCustomerUserInfo
+  dwollaCustomer(customerID: ID!): DwollaCustomer
+  dwollaTransfers(limit: Int, offset: Int): DwollaTransfers
+  dwollaTransferForPayment(transferID: ID!): DwollaTransfer
+  dwollaTransferByExpense(expenseID: ID!): [DwollaTransfer]
+  dwollaCustomerBalance(customerID: ID!): DwollaAmount
+  dwollaInitiateRetryTransfer(transferID: ID!): DwollaTransfer
+
+  notificationsEmails(withFullName: Boolean): [NotificationsEmail]!
+
+  countries: [Countries]
+
+  sections: [Section]!
+
+  booking(bookingID: ID!): BookingField
+  bookingMatches(bookingID: ID!, tmc: String): BookingMatchesField
+
+  trip(tripID: ID!, withExpenses: Boolean): Trip
+  trips(userid: ID!, search: Boolean, name: String, sort: String, withExpenses: Boolean): [Trip]
+
+  airportsSearch(input: String): [Airport]
+
+  airlines: [Airline]
+
+  cardRequests(statuses: [CardRequestStatus!]!): [CardRequest!]!
+  cardRequest(cardRequestID: ID!): CardRequest!
+  cardRequestSearch(input: CardRequestSearch): [CardRequest]
+
+  travelPolicies(orgID: ID!): [TravelPolicy!]!
+  tokenExchange(tmc: String!, refreshToken: String): TokenExchange!
+
+  offices(tmc: String): [TmcReference]
+
+  userOrgs(loginID: String): [UserOrg]
+}
+
+type Mutation {
+  createBankAccount(input: BankAccountInput!, cardProgramInstanceId: ID, orgId: ID): BankAccount!
+  updateBankAccount(id: ID!, nickname: String!, orgId: ID): BankAccount!
+  deleteBankAccount(id: ID!, orgId: ID): BankAccount!
+  verifyBankAccount(
+    id: ID!
+    input: BankAccountVerifyInput!
+    cardProgramInstanceId: ID
+    orgId: ID
+  ): BankAccount!
+
+  createAutoDepositToMFA(input: AutoDepositToMFAInput!, orgId: ID): AutoDepositToMFA
+  updateAutoDepositToMFA(id: ID!, thresholdAmount: Int!): AutoDepositToMFA!
+  deleteAutoDepositToMFA(id: ID!, orgId: ID): AutoDepositToMFA!
+  depositAmountToMFA(id: ID!, amount: Int!, orgId: ID): DepositAmountToMFAPayload
+
+  createUser(input: UserInput!, flags: Flags): User!
+  updateUser(id: ID!, input: UpdateUserInput!, flags: Flags): User
+  reactivateUser(id: ID!): User!
+  deactivateUser(id: ID!): User!
+  importUsers(fileName: String!): ImportCSVJob
+  fraudAlert(enable: Boolean!): String
+
+  createCostCenter(input: CostCenterInput!): CostCenter!
+  updateCostCenter(id: ID!, input: CostCenterInput!): CostCenter!
+  deactivateCostCenter(id: ID!): CostCenter!
+  importCostCenters(fileName: String!, deactivateExistingItems: Boolean!): ImportCSVJob
+
+  issueCard(input: IssueCardInput!): Card
+  cardApprovalRequest(input: CardApprovalRequestInput!): CardApprovalRequest
+  updateCardApprovalRequest(cardRequestID: ID!, input: CardApprovalRequestInput): CardRequest!
+  issueReplacementCard(input: IssueReplacementCardInput!): User!
+  issueReplacementCardRaw(input: IssueReplacementCardInput!): IssueReplacementCardRawResponse!
+  updateCardStatus(id: ID!, statusCode: String!, isAdminLocked: Boolean): Card
+  updateCardLimit(id: ID!, limit: Int!): Card
+  activateCard(cardID: ID!, last4: String!): String
+
+  sendBackExpense(id: ID!, comment: String!): Expense
+  updateExpenseStatus(id: ID!, status: String!, delegateOf: ID, prioritizeRole: String): Expense
+  updateExpensesStatus(
+    ids: [ID!]
+    status: String!
+    delegateOf: ID
+    prioritizeRole: String
+  ): [Expense]
+  updateExpense(id: ID!, input: ExpenseInput!, delegateOf: ID, prioritizeRole: String): Expense!
+  updateExpenseV2(
+    id: ID!
+    splitID: ID
+    input: AWSJSON!
+    delegateOf: ID
+    prioritizeRole: String
+  ): Expense!
+  updateExpenses(ids: [ID!], input: ExpenseInput!, delegateOf: ID): [Expense]
+  addCommentToExpense(id: ID!, comment: String!, delegateOf: ID): ExpenseEvent
+  attachReceiptsToExpense(expenseId: ID!, fileIds: [ID!], userId: ID, delegateOf: ID): [Receipt]
+  detachReceiptsFromExpense(
+    expenseId: ID!
+    fileIds: [ID!]
+    spenderId: ID
+    delegateOf: ID
+  ): [Receipt]
+  removePurpose(fieldID: ID!, listItemID: ID!, userID: ID!): RemovePurposeResponse
+  unarchiveExpense(id: ID!): Expense
+
+  updateEmailPreferencesMe(tmc: String, input: EmailPreferencesInput): EmailPreferences
+  updateEmailPreferencesByID(
+    tmc: String
+    userID: ID!
+    input: EmailPreferencesInput
+  ): EmailPreferences
+  updateLoyaltyProgramsMe(tmc: String, input: LoyaltyProgramInput): LoyaltyProgram
+  updateLoyaltyProgramsByID(tmc: String, userID: ID!, input: LoyaltyProgramInput): LoyaltyProgram
+  updateTravelerMe(tmc: String, input: TravelerInput): Traveler
+  updateTravelerByID(tmc: String, userID: ID!, input: TravelerInput): Traveler
+  updateTravelPreferencesMe(tmc: String, input: TravelPreferencesInput): TravelPreferences
+  updateTravelPreferencesByID(
+    tmc: String
+    userID: ID!
+    input: TravelPreferencesInput
+  ): TravelPreferences
+
+  createExpenseType(input: ExpenseTypeInput!): ExpenseType!
+  updateExpenseType(id: ID!, input: ExpenseTypeInput!): ExpenseType!
+  deactivateExpenseType(id: ID!): ExpenseType!
+
+  createGeneralLedgerAccount(input: GeneralLedgerAccountInput): GeneralLedgerAccount!
+  updateGeneralLedgerAccount(id: ID!, input: GeneralLedgerAccountInput): GeneralLedgerAccount!
+
+  createOutOfPocket(input: OutOfPocketInput, delegateOf: ID): Expense!
+  deleteOutOfPocket(id: ID!, delegateOf: ID): Expense!
+
+  createSplit(expenseId: ID!, input: ExpenseInput, delegateOf: ID, prioritizeRole: String): Expense!
+  updateSplit(
+    expenseId: ID!
+    id: ID!
+    input: ExpenseInput!
+    delegateOf: ID
+    prioritizeRole: String
+  ): Expense!
+  deleteSplit(expenseId: ID!, id: ID!, delegateOf: ID, prioritizeRole: String): Expense!
+  createExpenseBulkAction(
+    bulkAction: ExpenseBulkActionStatus!
+    entities: [String!]!
+    prioritizeRole: String
+  ): CreateExpenseBulkActionResponse!
+  cancelExpenseBulkAction(
+    bulkActionInfoID: String!
+    bulkActionExecutionID: String!
+  ): CancelExpenseBulkActionResponse!
+
+  updateAlertsReadStatus(ids: [ID]!, isRead: Boolean!): [Alert]
+
+  createBulkJob(input: JobBulkInput): JobID!
+  updateJobStatus(id: ID!, status: String!): JobID!
+  approveAllExpenses: JobID!
+  archiveAllExpenses: JobID!
+  createExpenseExport(
+    name: String
+    start: AWSDateTime!
+    end: AWSDateTime!
+    filePostingDate: String
+    expenseStatuses: [String]
+    filterByDate: String
+    format: String
+    isOOP: Boolean
+    filter: String
+    jobType: String
+    viewName: String
+  ): ExpenseExport!
+  deleteExpenseExport(id: ID!): ExpenseExport!
+  createExpenseExportChanges(expenseExportId: ID!): ExpenseExport!
+
+  createPolicyRule(input: PolicyRuleInput): PolicyRule
+  updatePolicyRule(id: ID!, input: PolicyRuleInput!): PolicyRuleUpdate
+  deletePolicyRule(id: ID!): PolicyRule
+  # original default approver bulk update using policies service
+  updateDefaultApprover(input: [DefaultApproverInput]): [Approver]
+  # new default approver bulk update using dynamo rather than policies service
+  updateDefaultApprovers(input: [DefaultApproversInput]): [User]
+  updatePolicyRuleOrder(ruleIDs: [ID!], type: String!): RuleOrder
+  createPolicyRuleItem(ruleID: ID!, input: PolicyRuleItemInput!): PolicyRuleItem
+  updatePolicyRuleItem(ruleID: ID!, itemID: ID!, input: PolicyRuleItemInput!): PolicyRuleItemUpdate
+  updateSetMappingPolicyRuleItems(ruleID: ID!, itemIDs: [ID!], set: AWSJSON!): [String]
+  deletePolicyRuleItems(ruleID: ID!, itemIDs: [ID!]): [String]
+  validatePolicyRuleItems(id: ID!): PolicyRuleValidationResult
+
+  addFieldToForm(
+    id: ID!
+    referenceID: ID
+    decorations: DecorationsInput
+    createdDateTime: String
+    fieldPosition: Int
+  ): ExpenseForm
+  addFieldsToForm(
+    id: ID!
+    newFields: [ExportFormField]
+    createdDateTime: String
+    fieldPosition: Int
+  ): ExpenseForm
+  deleteFieldFromForm(id: ID!, fieldID: ID!, createdDateTime: String): ExpenseForm
+  publishDraftForm(id: ID!, createdDateTime: String): ExpenseForm
+  deleteDraftForm(id: ID!, createdDateTime: String): ExpenseForm
+  updateFormFieldOrder(
+    id: ID!
+    fieldIDs: [ID!]
+    showCenterManagedFields: Boolean
+    createdDateTime: String
+  ): ExpenseForm
+  updateFormFieldState(id: ID!, createdDateTime: String!, input: FormFieldStateInput!): ExpenseForm
+  addFormFieldRule(
+    id: ID!
+    fieldID: ID!
+    createdDateTime: AWSDateTime!
+    injectusers: Boolean
+    input: FormFieldRuleInput!
+  ): ExpenseForm
+  updateFormFieldRule(
+    formID: ID!
+    fieldID: ID!
+    ruleID: ID!
+    createdDateTime: AWSDateTime!
+    injectusers: Boolean
+    input: FormFieldRuleInput!
+  ): ExpenseForm
+  deleteFormFieldRule(
+    formID: ID!
+    fieldID: ID!
+    ruleID: ID!
+    createdDateTime: AWSDateTime!
+    injectusers: Boolean
+  ): ExpenseForm
+  updateFormFieldRuleOrder(
+    formID: ID!
+    fieldID: ID!
+    ruleIDs: [ID!]
+    createdDateTime: AWSDateTime!
+    injectusers: Boolean
+  ): ExpenseForm
+  updateFormFieldDecorations(
+    formID: ID!
+    fieldID: ID
+    createdDateTime: String!
+    input: DecorationsInput!
+  ): ExpenseForm
+  importMappingRules(
+    ruleID: ID!
+    fileName: String!
+    deactivateExistingItems: Boolean!
+  ): ImportCSVJob
+
+  createExpenseField(input: ExpenseFieldInput!): ExpenseField
+  updateExpenseField(id: ID!, input: ExpenseFieldUpdateInput!): ExpenseField
+  deactivateExpenseField(id: ID!): ExpenseField
+  addVisibilityRule(fieldID: ID!, input: VisibilityRuleInput!, injectusers: Boolean): VisibilityRule
+  replaceVisibilityRule(
+    fieldID: ID!
+    input: VisibilityRuleInput!
+    injectusers: Boolean
+  ): VisibilityRule
+  updateVisibilityRule(
+    fieldID: ID!
+    ruleID: ID!
+    input: VisibilityRuleUpdateInput!
+    injectusers: Boolean
+  ): VisibilityRule
+  deleteVisibilityRule(fieldID: ID!, ruleID: ID!, listItemIDs: [ID!]): DeletedVisibilityRule
+  deleteVisibilityRules(fieldID: ID!, listItemIDs: [ID!]): [String]
+  addExpenseFieldValue(
+    fieldID: ID!
+    input: ExpenseFieldValueInput
+  ): ExpenseFieldValuesUpdatingResult
+  updateExpenseFieldValueNames(
+    fieldID: ID!
+    input: ExpenseFieldValueNamesInput!
+  ): ExpenseFieldValuesUpdatingResult
+  updateExpenseFieldItemValues(
+    fieldID: ID!
+    listItemID: ID!
+    input: ExpenseFieldValueNameInput!
+  ): ExpenseFieldValue
+  deactivateExpenseFieldValues(fieldID: ID!, listItemIDs: [ID!]): [ExpenseFieldValue]
+  reactivateExpenseFieldValues(fieldID: ID!, listItemIDs: [ID!]): [ExpenseFieldValue]
+  importListItems(
+    fieldID: ID!
+    fileName: String!
+    deactivateExistingItems: Boolean
+    deactivateVisibilityRules: Boolean
+    expenseTypesImport: Boolean
+    importListItemsWithVisibilityRules: Boolean
+  ): ImportCSVJob
+  runAction(actionID: ID!, input: AWSJSON): ActionRun
+
+  updateErpConfiguration(input: ERPConfigurationInput): ERPConfiguration
+  disconnectErp(id: ID!): ERPConnector!
+  createErpCredentials(input: ERPCredentialsInput!): ERPConnector
+  createErpConnection(input: ERPConnectionInput!): ERPConnector
+  createERPSourceType(sourceType: String!, input: ERPSourceTypeInput): ERPSourceType!
+  updateERPSourceType(sourceType: String!, input: ERPSourceTypeUpdateInput!): ERPSourceType!
+
+  updateSftpKey(sshPublicKey: String!): SshPublicKey
+  deleteSftpKey(sshPublicKeyId: String!): SshPublicKeyId
+  deleteSftpFiles(originalFilePath: String!, errorFilePath: String): SftpMessage
+
+  createDwollaCustomer(
+    firstName: String!
+    lastName: String!
+    email: String!
+    ipAddress: String
+    type: String
+    dateOfBirth: String
+    ssn: String
+    address1: String
+    address2: String
+    city: String
+    state: String
+    postalCode: String
+    businessClassification: String
+    businessType: String
+    businessName: String
+    doingBusinessAs: String
+    ein: String
+  ): DwollaCustomerID
+  deleteDwollaFundingSource(fundingSourceID: ID!): SuccessResponse!
+  updateDwollaFundingSource(fundingSourceID: ID!, name: String!): SuccessResponse!
+  verifyDwollaMicroDeposits(
+    fundingSourceID: ID!
+    amount1: String!
+    amount2: String!
+  ): DwollaVerifyMicroDepositsResponse!
+  attachDwollaCustomerToOrg(orgID: ID!, customerID: ID!): SuccessResponse
+  attachDwollaCustomerToUser(userID: ID!, customerID: ID!): SuccessResponse
+  updateDirectReimbursementOrgPolicy(
+    orgID: ID!
+    isDirectReimbursable: Boolean!
+    paymentSchedule: DwollaPaymentScheduleInput
+  ): SuccessResponse
+  updateDwollaTransfer(transferID: ID!, transferStatus: String): SuccessResponse
+  finalizeRetryDwollaTransfer(transferID: ID!): SuccessResponse
+
+  updateNotificationsEmails(notificationsEmails: [NotificationsEmailInput]): [NotificationsEmail]
+
+  updateFieldSection(sectionID: ID!, fieldID: ID!, input: SectionFieldInput): SectionField
+
+  createTrip(input: TripInput!, orgID: ID): Trip
+  updateTrip(id: ID!, input: [PatchInput]!, orgID: ID): Trip
+  removeDwollaFundingSourceFromOrg(orgID: ID!, fundingSourceID: ID!): SuccessResponse
+
+  updateBooking(expenseID: ID!, input: [BookingUpdateInput], bookingID: ID): UpdateBooking
+  detachBooking(bookingID: ID!, sourceName: String!): BookingField
+
+  approveCardRequest(
+    cardRequestID: ID!
+    limit: Int
+    cardFormat: String
+    cardBehavior: String
+    shippingMethod: String
+    firstName: String
+    lastName: String
+  ): CardRequest!
+  denyCardRequest(cardRequestID: ID!): CardRequest!
+
+  syncTravelPolicies(tmc: String, policyID: String, operation: String): SyncTravelPolicies
+  deleteCardRequest(cardRequestID: ID!): CardApprovalRequest!
+
+  switchOrg(orgID: ID!): TokenExchange!
+
+  toggleSmartReceiptsFeature(input: SmartReceiptEnabledInput!): TargetGroupUpdate
+
+  sendCardNotReceivedMail(input: SendCardNotReceivedInput!): String
+
+  verifyAddress(input: VerifyAddressInput!): String
+}
+
+type TargetGroupUpdate {
+  key: String
+}
+
+type Subscription {
+  updatedCardStatus: Card @aws_subscribe(mutations: ["updateCardStatus"])
+}
+
+type Address {
+  address: String
+  address1: String
+  address2: String
+  city: String
+  country: String
+  postalCode: String
+  state: String
+  isChanged: Boolean
+  isVerified: Boolean
+  timestamp: String
+}
+
+type ActionRun {
+  actionID: String
+  result: AWSJSON
+}
+
+type ImportCSVJob {
+  ID: ID
+}
+
+type ImportCSV {
+  totalCount: Int!
+  deactivateItemsCount: Int!
+}
+
+input AddressInput {
+  address: String
+  address2: String
+  city: String
+  country: String
+  postalCode: String
+  state: String
+}
+
+input CardInfoInput {
+  address: AddressInput
+  limit: Int!
+  shippingMethod: String
+  userID: ID!
+  cardProgramInstanceID: String!
+  firstName: String
+  lastName: String
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+}
+
+type Alert {
+  ID: ID!
+  isRead: Boolean
+  orgID: ID
+  meta: AWSJSON
+  pushNotificationTitle: String
+  pushNotificationBody: String
+  sentDateTime: String!
+  subjectCode: String!
+  text: String
+  userID: ID
+  user: User
+  version: String
+}
+
+type Alerts {
+  items: [Alert!]
+  pagination: Pagination
+  alertsCount: Int
+  actionsCount: Int
+}
+
+type Approver {
+  ID: ID
+  name: String
+  ruleID: ID
+}
+
+type ApproverSchedule {
+  ID: ID
+  defaultApprover: ApproverScheduleApprover
+  defaultApproverID: String
+  effectiveDate: String
+  fromEffectiveDate: Boolean
+}
+
+type ApproverScheduleApprover {
+  ID: ID
+  name: String
+}
+
+type Attendee {
+  firstName: String
+  lastName: String
+  fullName: String
+  relationship: String
+}
+
+input AttendeeInput {
+  fullName: String
+  relationship: String
+}
+
+type AuthorizationURL {
+  URL: AWSURL!
+}
+
+type AutoDepositToMFA {
+  ID: ID!
+  thresholdAmount: Int
+  fromBankAccountID: ID
+}
+
+input AutoDepositToMFAInput {
+  thresholdAmount: Int!
+  fromBankAccountID: ID!
+}
+
+type BankAccount {
+  ID: ID!
+  accountNumber: String!
+  type: String!
+  autoDepositEnabled: Boolean!
+  error: String
+  nickname: String!
+  routingNumber: String!
+  verification: String!
+}
+
+input BankAccountInput {
+  accountNumber: String!
+  type: String!
+  nickname: String!
+  routingNumber: String!
+}
+
+input BankAccountVerifyInput {
+  amount1: Int!
+  amount2: Int!
+}
+
+type BankSetupInfo {
+  name: String!
+  error: String!
+  infoEntered: Boolean!
+  pennyTransfersVerified: Boolean!
+}
+
+type CalculatedProperty {
+  property: String
+  value: Int
+  rate: Float
+  rateCurrencyCode: String
+}
+
+input CalculatedPropertyInput {
+  property: String
+  value: Int
+  rate: Float
+}
+
+enum CanBeUsedOnInput {
+  export
+  expenseDetails
+  approvalRule
+  visibilityRule
+  ruleCondition
+  searchCriteria
+  insights
+}
+
+type Cardholder {
+  firstName: String
+  lastName: String
+}
+
+input CardHolderInput {
+  firstName: String
+  lastName: String
+}
+
+enum CardBehavior {
+  standard
+  neverReset
+  singleTransaction
+  customCycle
+}
+
+enum CardBillingCycle {
+  daily
+  monthly
+  never
+  weekly
+}
+
+type CardControls {
+  ID: String
+  amount: Int
+  amountBalance: Int
+  amountHold: Int
+  amountUsed: Int
+  dailyAmountLimit: Int
+  dailyAmountLimitBalance: Int
+  dailyAmountLimitHold: Int
+  dailyAmountLimitUsed: Int
+  transactionAmountLimit: Int
+}
+
+enum CardFormat {
+  physical
+  virtual
+}
+
+type SelectedMccGroup {
+  ID: String!
+  code: String!
+}
+
+type MerchantRestrictionRule {
+  mccGroups: [SelectedMccGroup!]!
+  mccs: [String!]!
+  controlType: String!
+}
+
+type MerchantLimitRule {
+  mccGroups: [SelectedMccGroup!]!
+  mccs: [String!]!
+  cardLimit: Int!
+  controlType: String!
+  dailyLimit: Int
+  transactionLimit: Int
+}
+
+type CardMerchantRules {
+  enabled: Boolean!
+  limit: [MerchantLimitRule!]
+  restrict: MerchantRestrictionRule
+}
+
+type CardTemplate {
+  ID: String!
+  createdAt: String!
+  modifiedAt: String!
+  orgID: String!
+  cardBehavior: String!
+  isDefault: Boolean!
+  name: String!
+  cadence: String
+  cardLimit: Int
+  dailyLimit: Int
+  description: String
+  rules: CardMerchantRules
+  transactionLimit: Int
+}
+
+type Card {
+  ID: ID!
+  displayLabel: String
+  cardholderID: ID!
+  cardInfo: CardInfo
+  cardProgramInstanceID: ID!
+  cardReferenceID: ID!
+  last4: String!
+  limit: Int!
+  orgID: ID!
+  reissued: Reissued
+  statusCode: String
+  statusLabel: String
+  type: String!
+  typeLabel: String
+  billingCycle: CardBillingCycle
+  cadence: String
+  cardBehavior: CardBehavior
+  cardControls: CardControls
+  cardFormat: CardFormat
+  balance: Int
+  firstName: String
+  lastName: String
+  cardholder: Cardholder
+  expirationYYMM: String
+  isProvisioning: Boolean!
+  isPendingClose: Boolean
+  isActive: Boolean
+  isAdminLocked: Boolean
+  mccControls: [CardControls]
+  mccGroupControls: [CardControls]
+  scheduledEvents: [CardScheduledEvent]
+  defaultCostCenterID: String
+  template: CardTemplate
+  templateID: String
+  templateName: String
+}
+
+type CardScheduledEvent {
+  id: String!
+  type: String!
+  effectiveDate: String!
+  status: String!
+  endDate: String
+  limit: Int
+  originalLimit: Int
+}
+
+type CardProfileLimits {
+  cycleDollarLimit: String
+}
+
+input CardScheduledEventInput {
+  type: String!
+  effectiveDate: String!
+  endDate: String
+  limit: Int
+}
+
+type CardApprovalRequest {
+  ID: ID!
+}
+
+input CardRequestSearch {
+  requestedForIDs: [ID]
+  statuses: [CardRequestStatus!]!
+}
+
+type CardInfo {
+  ID: ID!
+  activeState: Boolean
+  canUnlock: Boolean
+  isClosed: Boolean
+  isLocked: Boolean
+  isRequested: Boolean
+}
+
+input CardInput {
+  address: AddressInput
+  cardProgramInstanceID: ID!
+  limit: Int!
+  requestor: String
+  requestPurpose: String
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+  firstName: String
+  lastName: String
+  templateID: String
+  cadence: String
+}
+
+type CardActivity {
+  balance: Int!
+  card(id: ID!): Card
+  items: [Transaction]
+  limit: Int!
+  pagination: Pagination
+  spent: Int!
+  statementBalance: Int!
+}
+
+type CardId {
+  ID: ID!
+}
+
+type CardProgram {
+  ID: ID!
+  active: Boolean!
+  bankAccountReferenceID: ID!
+  bankSetup: BankSetupInfo!
+  issueCards: Boolean!
+  masterFundingAccountReferenceID: ID!
+  name: String!
+  shippingAddress: Address!
+  stakeholderID: String!
+  expirationYYMM: String
+}
+
+type CardLimit {
+  ID: ID!
+  limit: Int!
+}
+
+type ChangeReport {
+  ID: ID!
+  changeCount: Int
+  timeStamp: AWSDateTime!
+  uri: String
+}
+
+type SpenderWithName {
+  ID: ID!
+  fullName: String
+}
+
+type Role {
+  ID: ID!
+  name: String!
+  isCustom: Boolean!
+}
+
+type RolesPaginatedResponse {
+  items: [Role!]
+  pagination: Pagination
+}
+
+type UserCostCenters {
+  items: [CostCenter!]
+  pagination: Pagination
+}
+
+type CostCenter {
+  ID: ID!
+  archived: Boolean
+  externalID: String
+  name: String!
+  parentID: ID
+  spenders: [ID]
+  spendersWithNames: [SpenderWithName]
+}
+
+input CostCenterInput {
+  name: String
+  externalID: String
+  parentCostCenterID: ID
+  spenders: [ID]
+  archived: Boolean
+}
+
+type CurrentApprover {
+  user: CurrentApproverUser
+}
+
+type CurrentApproverUser {
+  ID: ID
+  fullName: String
+  avatarBackgroundColor: String
+}
+
+input DefaultApproverInput {
+  approverID: ID
+  approverName: String
+  ruleID: ID
+  schedule: [UserDefaultApproverScheduleInput]
+  userID: ID
+}
+
+input DefaultApproverSchedule {
+  ID: ID
+  effectiveDate: String
+  fromEffectiveDate: Boolean
+  defaultApproverID: String
+  approverName: String
+}
+
+input DefaultApproversInput {
+  schedule: [DefaultApproverSchedule]
+  approverID: ID
+  approverName: String
+  userID: ID
+}
+
+type Delegate {
+  ID: ID!
+  avatarURI: String
+  avatarBackgroundColor: String
+  firstName: String
+  lastName: String
+}
+
+type DepositAmountToMFAPayload {
+  ID: ID!
+}
+
+type ERPAccount {
+  ID: ID!
+  name: String!
+  code: String
+  type: String
+}
+
+type ERPAccountToCredit {
+  externalID: ID!
+  name: String!
+}
+
+input ERPAccountToCreditInput {
+  externalID: ID!
+  name: String!
+}
+
+input ERPCredentialsInput {
+  ID: ID!
+  connectorType: String!
+  credentials: AWSJSON!
+  forCenter: Boolean
+  isUpdate: Boolean
+}
+
+input ERPConnectionInput {
+  ID: ID!
+  connectorType: String!
+  isUpdate: Boolean
+}
+
+type ERPCostCenter {
+  ID: ID!
+  name: String!
+  parentID: ID
+}
+
+type ERPChangeListResponse {
+  total: Int!
+  changeSets: [ERPChangeList!]
+}
+
+type ERPChangeList {
+  expenseID: ID!
+  changes: [ERPChangeListItem!]!
+  errors: [String!]!
+}
+
+type ERPChangeListItem {
+  data: AWSJSON!
+  target: String!
+  entityType: String!
+}
+
+input ERPChangeListItemInput {
+  data: AWSJSON!
+  target: String!
+  entityType: String!
+}
+
+type ERPConfiguration {
+  advancedSettings: ERPAdvancedSettings!
+  exportSettings: ERPExportSettings!
+  importSettings: ERPImportSettings!
+}
+
+input ERPConfigurationInput {
+  advancedSettings: ERPAdvancedSettingsInput
+  exportSettings: ERPExportSettingsInput
+  importSettings: ERPImportSettingsInput
+}
+
+type ERPConnector {
+  ID: ID!
+  authorizationURL: String
+  connected: Boolean
+  configured: Boolean
+  name: String
+  type: String!
+  imageURL: String
+  areCredentialsValid: Boolean
+}
+
+type ERPExternalField {
+  key: String!
+  meta: AWSJSON
+}
+
+input ERPExternalFieldInput {
+  key: String!
+  meta: AWSJSON
+}
+
+type ERPFormField {
+  label: String!
+  maxLength: Int
+  minLength: Int
+  passwordMustBeVerified: Boolean
+  propertyName: String!
+  required: Boolean
+  type: String!
+}
+
+type ERPFormFields {
+  fields: [ERPFormField!]
+}
+
+type ERPSourceType {
+  dateTime: AWSDateTime
+  description: String
+  error: String
+  label: String
+  mappingField: ERPExternalField
+  sourceField: ERPExternalField
+  mappingName: String
+  sourceType: String!
+  synced: Boolean!
+  syncEnabled: Boolean
+  syncEnabledOn: AWSDateTime
+  lastSyncCheck: AWSDateTime
+  internalID: String!
+  scriptID: String
+  syncInternalID: String
+  syncDateTime: AWSDateTime
+  type: String
+  isNameField: Boolean
+  forceSync: Boolean
+}
+
+input ERPSourceTypeInput {
+  name: String
+  type: String
+  mappingField: ERPExternalFieldInput
+  sourceField: ERPExternalFieldInput
+  internalID: String
+  syncInternalID: String
+  scriptID: String
+  syncEnabled: Boolean!
+  mappingName: String
+  isNameField: Boolean
+}
+
+input ERPSourceTypeUpdateInput {
+  synced: Boolean
+  scriptID: String
+  mappingField: ERPExternalFieldInput
+  mappingName: String
+  isNameField: Boolean
+  syncEnabled: Boolean
+  forceSync: Boolean
+}
+
+type ERPAdvancedSettings {
+  exportReadyToPost: Boolean
+  exportReviewed: Boolean
+  exportSubmitted: Boolean
+  exportUnsubmitted: Boolean
+}
+
+input ERPAdvancedSettingsInput {
+  exportReadyToPost: Boolean
+  exportReviewed: Boolean
+  exportSubmitted: Boolean
+  exportUnsubmitted: Boolean
+}
+
+type ERPCustomForm {
+  name: String
+  internalID: String
+}
+
+type ERPDimension {
+  name: String
+  key: String
+  meta: AWSJSON
+  internalID: String
+  syncInternalID: String
+  scriptID: String
+  type: String
+}
+
+type ERPDimensionType {
+  name: String
+  type: String
+  isMappable: Boolean
+  parameter: String
+}
+
+type ERPExportSettings {
+  archiveExpenses: Boolean
+  businessExpenses: ERPExportTypeSelection
+  personalExpenses: ERPExportTypeSelection
+  reimbursableExpenses: ERPExportTypeSelection
+}
+
+input ERPExportSettingsInput {
+  archiveExpenses: Boolean
+  businessExpenses: ERPExportTypeSelectionInput
+  personalExpenses: ERPExportTypeSelectionInput
+  reimbursableExpenses: ERPExportTypeSelectionInput
+}
+
+type ERPExportTypeSelection {
+  accountToCredit: ERPAccountToCredit
+  exportType: String
+  form: ERPCustomFormSelection
+  possibleExportTypes: [String!]
+  accountTypeFilter: [String!]
+}
+
+input ERPExportTypeSelectionInput {
+  accountToCredit: ERPAccountToCreditInput
+  exportType: String
+  form: ERPCustomFormInput
+}
+
+type ERPCustomFormSelection {
+  ID: String!
+  name: String
+}
+
+input ERPCustomFormInput {
+  ID: String!
+  name: String
+}
+
+type ERPImportSettings {
+  costCenters: ERPSourceSelection
+  dimensionTypes: [ERPDimensionType]
+}
+
+input ERPImportSettingsInput {
+  costCenters: ERPSourceSelectionInput
+}
+
+type ERPSourceSelection {
+  possibleSources: [String!]
+  source: String
+}
+
+input ERPSourceSelectionInput {
+  source: String
+}
+
+type AreSplitsReadyToSubmit {
+  ID: ID
+  isExpenseReadyToSubmit: Boolean
+  notReadyToSubmitReasons: [String]
+}
+
+type EvaluatedExpenseForm {
+  notReadyToSubmitReasons: [String]
+  ID: String
+  name: String
+  areSplitsReadyToSubmit: [AreSplitsReadyToSubmit]
+  fields: [EvaluatedExpenseFormField]
+}
+
+type EvaluatedExpenseFormField {
+  fields: [EvaluatedExpenseFormField]
+  isEnabled: Boolean
+  isRequired: Boolean
+  isVisible: Boolean
+  property: String
+  type: String
+  name: String
+  uiType: String
+  valueType: String
+  isUserDefined: Boolean
+  ID: ID!
+  referenceID: ID
+  visibilityRuleIDs: [String]
+  values: AWSJSON
+  offset: String
+  totalValuesSize: Int
+  defaultValue: AWSJSON
+
+  calculatedProperties: [CalculatedProperty]
+  definitionParams: [String]
+  isInteractive: Boolean
+  data: EvaluatedExpenseFormFieldData
+}
+
+type EvaluatedExpenseFormFieldData {
+  title: String
+  subtitle: String
+}
+
+type UpdateBooking {
+  ID: ID!
+  form: EvaluatedExpenseForm
+  booking: BookingField
+  bubbles: [Bubble]
+}
+
+type Expense {
+  ID: ID
+  amount: Int
+  attendees: [Attendee!]
+  approvals: [ID]
+  approvedBy: ApprovalActedUser
+  approvedDateTime: AWSDateTime
+  approvers: [ExpenseApprover!]
+  costCenterID: ID
+  costCenterName: String
+  costCenter: CostCenter
+  currentApprover: CurrentApprover
+  currencyCode: String
+  customFields: AWSJSON
+  dateTime: AWSDateTime
+  events: [ExpenseEvent]
+  expenseTypeID: ID
+  expenseTypeName: String
+  expenseType: ExpenseType
+  exportInfo: ExportInfo
+  flags: [Flag!]
+  bubbles: [Bubble]
+  fields: Fields
+  form: EvaluatedExpenseForm
+  hasAutogeneratedReceipt: Boolean
+  hasReceipts: Boolean
+  hasSplits: Boolean
+  isASplit: Boolean
+  isPersonal: Boolean
+  isTransactionSettled: Boolean
+  isOOP: Boolean
+  isMileage: Boolean
+  hasPersonalSplits: Boolean
+  merchant: Merchant
+  notes: ID
+  parent: Expense
+  policyID: ID
+  postedDateTime: AWSDateTime
+  purpose: String
+  receiptAffidavit: ReceiptAffidavit
+  rejectedBy: ApprovalActedUser
+  rejectedDateTime: AWSDateTime
+  requiresAttention: Boolean
+  sentBack: SentBack
+  sentBackDateTime: AWSDateTime
+  splits: [Expense!]
+  status: String
+  transactionData: TransactionData
+  merchantData: MerchantData
+  typesOfReceipts: [String]
+  upatedDateTime: AWSDateTime
+  user: User
+  userAvatarBackgroundColor: String
+  userFullName: String
+  userID: ID
+  card: ExpenseCardInfo
+  lockInfo: LockInfo
+}
+
+type ExpenseCardInfo {
+  last4: String
+  cardFormat: CardFormat
+  cardBehavior: String
+  fullName: String
+}
+
+type Expenses {
+  items: [Expense!]
+  pagination: Pagination
+}
+
+type ExpenseApprover {
+  dateTime: AWSDateTime
+  status: String!
+  userID: ID!
+  userFullName: String
+  avatarBackgroundColor: String
+}
+
+type ExpenseEvent {
+  text: String
+  timeStamp: String
+  transactionID: String
+  type: String!
+  values: AWSJSON
+}
+
+type ExpenseExports {
+  items: [ExpenseExport!]
+  pagination: Pagination
+}
+
+type ExpenseExport {
+  ID: ID!
+  endDate: AWSDateTime!
+  format: String
+  jobType: String!
+  name: String!
+  uri: String
+  startDate: AWSDateTime!
+  status: String!
+  timeStamp: AWSDateTime!
+  changeReports: [ChangeReport]
+  expenseStatuses: [String]
+  filterByDate: String
+  isOOP: Boolean
+  filter: String
+  viewName: String
+}
+
+type ExpenseForm {
+  ID: ID!
+  name: String
+  description: String
+  isDeleted: Boolean
+  isUserDefined: Boolean
+  fields: [ExpenseFormField]
+  formSelectionConditions: [AWSJSON]
+  lockedFields: [String]
+  createdDateTime: String
+}
+
+type ExpenseFormField {
+  ID: ID!
+  referenceID: ID
+  isEnabled: Boolean
+  isRequired: Boolean
+  isRuleManagementAllowedWhenLocked: Boolean
+  isVisible: Boolean
+  rules: [AWSJSON]
+  decorations: AWSJSON
+}
+
+input ExportFormField {
+  referenceID: ID!
+  decorations: DecorationsInput
+}
+
+type Fields {
+  forex: ForexField
+  travel: TravelField
+  mileage: MileageField
+  reimbursement: ReimbursableField
+}
+
+type ForexField {
+  originatingCurrency: CurrencyField
+  billingCurrency: CurrencyField
+  exchangeRate: Float
+}
+
+type TravelField {
+  booking: BookingField
+  isTravelRelated: Boolean
+  tripID: String
+  travelerID: String
+  travelerName: String
+  isTrip: Boolean
+}
+
+type BookingFieldTransaction {
+  hasLevel2: Boolean
+  isSettled: Boolean
+}
+
+type BookingFieldTMC {
+  hasTMC: Boolean
+  tmcName: String
+  tripID: String
+  BookingID: String
+}
+
+type BookingField {
+  airfare: [AirfareField]
+  vehicleRental: [VehicleRentalField]
+  hotel: [HotelField]
+  expenseID: ID
+  ID: ID
+  type: String
+  sourceIDs: [BookingSourceID]
+  isUnmanaged: Boolean
+  platform: String
+  transaction: BookingFieldTransaction
+  tmc: BookingFieldTMC
+}
+
+type ReimbursableField {
+  isOrgDirectPolicy: Boolean
+  isReimbursable: Boolean
+  status: String
+  transferID: String
+  scheduledPaymentDateTime: String
+  paymentDateTime: String
+  errorMessage: String
+}
+
+type BookingSourceID {
+  sourceName: String
+  sourceID: SourceID
+  locked: Boolean
+}
+
+type SourceID {
+  ID: String
+  orgID: String
+}
+
+type AirfareField {
+  flightLegs: [FlightLegField]
+  issuingCarrier: String
+  issuingCarrierName: String
+  issueDate: String
+  passengerName: String
+  ticketNumber: String
+  totalFare: Int
+  totalFees: Int
+  totalTaxes: Int
+  travelAgencyCode: String
+  travelAgencyName: String
+}
+
+type FlightLegField {
+  airlineName: String
+  arrivalTime: String
+  carrierCode: String
+  departureTime: String
+  destinationAirportCode: String
+  destinationAirportCountry: String
+  destinationAirportName: String
+  fare: Int
+  fareBasisCode: String
+  fee: Int
+  flightDuration: String
+  flightNumber: String
+  originAirportCode: String
+  originAirportCountry: String
+  originAirportName: String
+  serviceClassCode: String
+  serviceClassName: String
+  stopOverCode: String
+  travelDate: String
+  departureDate: String
+  arrivalDate: String
+}
+
+type VehicleRentalField {
+  checkoutDate: String
+  rentalAgreementNumber: String
+  customerServiceNumber: String
+  rentalLocationCity: String
+  rentalLocationState: String
+  rentalLocationCountry: String
+  rentalLocationID: String
+  rentalClassID: String
+  rentalClassName: String
+  rentalRateIndicator: String
+  rentalRate: Int
+  renterName: String
+  programCode: String
+  returnCity: String
+  returnState: String
+  returnCountry: String
+  returnDate: String
+  returnLocationID: String
+  totalMiles: Int
+  rentalCompany: String
+}
+
+type HotelField {
+  folioName: String
+  arrivalDate: String
+  departureDate: String
+  roomRate: Float
+  roomTax: Float
+  propertyPhoneNumber: String
+  customerServiceNumber: String
+  renterName: String
+  merchantName: String
+  checkInDate: String
+  checkOutDate: String
+  checkInTime: String
+  checkOutTime: String
+  address: Address
+}
+
+type CurrencyField {
+  amountRaw: Float
+  amountTotal: Float
+  name: String
+  symbol: String
+  namePlural: String
+  crossBorderFee: Float
+}
+
+input FieldsInput {
+  forex: ForexFieldInput
+  travel: TravelFieldInput
+  mileage: MileageFieldInput
+  reimbursement: ReimbursementFieldInput
+}
+
+input ForexFieldInput {
+  originatingCurrency: CurrencyFieldInput
+  billingCurrency: CurrencyFieldInput
+  exchangeRate: Float
+}
+
+input TravelFieldInput {
+  isTravelRelated: Boolean
+  tripID: String
+  travelerID: String
+}
+
+input ReimbursementFieldInput {
+  isReimbursable: Boolean
+  status: String
+  transferID: String
+  scheduledPaymentDateTime: String
+  paymentDateTime: String
+  errorMessage: String
+}
+
+input TripInput {
+  name: String!
+  purpose: String
+  startDateTime: String!
+  endDateTime: String!
+  userID: String
+  type: String!
+  groupEventID: String
+  createdDateTime: String
+  updatedDateTime: String
+}
+
+input PatchInput {
+  op: String
+  path: String
+  value: String
+}
+
+input CurrencyFieldInput {
+  amountRaw: Float!
+  name: String!
+}
+
+input FormFieldStateInput {
+  ID: ID!
+  isRequired: Boolean
+  isVisible: Boolean
+}
+
+input ActionInput {
+  property: String!
+  operator: String!
+  value: Boolean!
+}
+
+input FormFieldRuleInput {
+  actions: [ActionInput]
+  conditions: [AWSJSON!]
+  if: String!
+}
+
+input Subfield {
+  index: Int
+  properties: [String]
+}
+
+input CharacterLimit {
+  start: Int
+  end: Int
+}
+
+input DecorationsInput {
+  subfield: Subfield
+  defaultValue: String
+  name: String
+  uiType: String
+  delimiter: String
+  fieldIDs: [String]
+  characterLimit: CharacterLimit
+  property: String
+  parentOnly: Boolean
+}
+
+type ExpenseField {
+  ID: ID!
+  calculatedProperties: [CalculatedProperty]
+  canBeUsedOn: [String]
+  connectorDimension: String
+  connectorID: String
+  connectorTypeCode: String
+  createdDateTime: AWSDateTime!
+  creatorID: String!
+  defaultValue: AWSJSON
+  description: String
+  isDeleted: Boolean
+  isUserDefined: Boolean
+  name: String
+  property: String
+  uiType: String
+  updatedDateTime: AWSDateTime
+  useMultiSetMap: Boolean
+  mappingRuleID: ID
+  values: [ExpenseFieldValue]
+  visibilityRules: [VisibilityRule]
+  definitionParams: [String]
+  rulesExceedsPayloadSize: Boolean
+}
+
+input ExpenseFieldInput {
+  calculatedProperties: [CalculatedPropertyInput!]
+  connectorID: String
+  connectorTypeCode: String
+  defaultValue: String
+  description: String
+  name: String
+  uiType: String
+  values: [ExpenseFieldValueInput!]
+}
+
+input ExpenseFieldUpdateInput {
+  calculatedProperties: [CalculatedPropertyInput]
+  canBeUsedOn: [CanBeUsedOnInput!]
+  connectorID: String
+  connectorTypeCode: String
+  defaultValue: String
+  description: String
+  isDeleted: Boolean
+  name: String
+  mappingRuleID: ID
+  useMultiSetMap: Boolean
+  values: [ExpenseFieldValueInput]
+  importedDateTime: String
+}
+
+type RemovePurposeResponse {
+  ID: ID
+}
+
+type ExpenseFieldValue {
+  ID: ID
+  description: String
+  name: String!
+  ruleIDs: [String]
+  isDeleted: Boolean
+  glCodeID: String
+  category: String
+  lastExpenseTimeStamp: String
+  externalID: String
+}
+
+type ExpenseFieldValueList {
+  items: [ExpenseFieldValue]
+  visibilityRules: [VisibilityRule]
+  pagination: Pagination
+}
+
+input ExpenseFieldValueInput {
+  name: String!
+  description: String
+  ruleIDs: [String]
+  glCodeID: String
+  category: String
+}
+
+type ExpenseFieldValueUpdatingError {
+  changes: ExpenseFieldValue!
+  reason: String!
+}
+
+type ExpenseFieldValuesUpdatingResult {
+  appliedChanges: [ExpenseFieldValue!]
+  notAppliedChanges: [ExpenseFieldValueUpdatingError!]
+}
+
+input ExpenseFieldValueNamesInput {
+  listItems: [ExpenseFieldValueNameInput!]
+}
+
+input ExpenseFieldValueNameInput {
+  ID: ID!
+  name: String!
+  description: String
+  glCodeID: String
+  isDeleted: Boolean
+  category: String
+}
+
+type VisibilityRule {
+  ID: ID!
+  conditions: [AWSJSON!]
+  if: String!
+}
+
+input VisibilityRuleInput {
+  conditions: [AWSJSON!]
+  if: String!
+  listItems: [ID!]
+}
+
+input VisibilityRuleUpdateInput {
+  conditions: [AWSJSON!]
+  if: String!
+  listItems: [ID!]
+}
+
+type DeletedVisibilityRule {
+  ruleID: ID!
+  listItemIDs: [ID!]
+}
+
+type ExpenseFilter {
+  code: String!
+  count: Int!
+}
+
+input ExpenseInput {
+  ID: ID
+  amount: Int
+  attendees: [AttendeeInput!]
+  costCenterID: ID
+  currencyCode: String
+  customFields: AWSJSON
+  fields: FieldsInput
+  dateTime: String
+  expenseTypeID: ID
+  exportInfo: ExportInfoInput
+  hasAutogeneratedReceipt: Boolean
+  hasReceipts: Boolean
+  isPersonal: Boolean
+  merchantID: ID
+  merchantName: String
+  notes: ID
+  policyID: ID
+  postedDateTime: String
+  purpose: String
+  receiptAffidavit: ReceiptAffidavitInput
+  splits: [ExpenseInput]
+  typesOfReceipts: [String]
+}
+
+type ExpensePolicyFormField {
+  ID: ID
+  referenceID: ID
+  custom: Boolean
+  description: String
+  hidden: Boolean
+  property: String!
+  required: Boolean
+  type: String!
+  valueType: String
+  defaultValue: String
+  values: AWSJSON
+  offset: String
+  totalValuesSize: Int
+  calculatedProperties: [CalculatedProperty]
+  visibilityRuleIDs: [ID]
+}
+
+type ExpensePurposes {
+  recent: [String]
+  suggested: [String]
+  recentFields: [ExpenseFieldValue]
+  suggestedFields: [ExpenseFieldValue]
+}
+
+type ExpenseType {
+  ID: ID!
+  externalID: String
+  children: [ExpenseType]
+  glCode: GeneralLedgerAccount
+  group: ExpenseTypeGroup
+  isDeleted: Boolean
+  name: String!
+  parentID: String
+}
+
+input ExpenseTypeInput {
+  externalID: String
+  glCodeID: String
+  name: String!
+  isDeleted: Boolean
+}
+
+type ExpenseTypeGroup {
+  ID: String!
+  name: String
+}
+
+type ExportInfo {
+  errors: [String]
+  exportDateTime: AWSDateTime
+  status: String
+}
+
+input ExportInfoInput {
+  errors: [String]
+  exportDateTime: AWSDateTime
+  status: String
+}
+
+type Flag {
+  ID: ID!
+  description: String!
+  group: FlagGroup!
+  name: String
+  title: String!
+  type: String!
+}
+
+type FlagGroup {
+  name: String!
+  type: String!
+}
+
+type Bubble {
+  title: String!
+  bgColor: String!
+  titleColor: String!
+  items: [BubbleItem]
+  groupType: String!
+}
+
+type BubbleItem {
+  text: String!
+  title: String
+  flagID: String
+  flagType: String!
+}
+
+type InsightsPermission {
+  costCenters: [CostCenter]
+}
+
+input InsightsViewerOfInput {
+  costCenterIDs: [ID!]
+}
+
+input IssueCardInput {
+  address: AddressInput
+  cardProgramInstanceID: ID!
+  limit: Int!
+  userID: ID!
+  shippingMethod: String
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+  firstName: String
+  lastName: String
+  isAdminLocked: Boolean
+  templateID: String
+  cadence: String
+}
+
+input CardApprovalRequestInput {
+  requestor: ID!
+  cardInfo: CardInfoInput!
+  purpose: String
+}
+
+type GeneralLedgerAccount {
+  ID: ID!
+  code: String!
+  connectorID: String
+  connectorTypeCode: String
+  externalID: ID
+  isDeleted: Boolean
+  name: String!
+  orgID: String
+}
+
+type GeneralLedgerAccounts {
+  items: [GeneralLedgerAccount!]
+  pagination: Pagination
+}
+
+input GeneralLedgerAccountInput {
+  code: String!
+  connectorID: String
+  connectorTypeCode: String
+  externalID: ID
+  name: String!
+}
+
+input IssueReplacementCardInput {
+  replacedCardID: ID!
+  reasonCode: String!
+  userID: ID!
+  shippingMethod: String
+}
+
+type Jobs {
+  items: [Job!]
+  pagination: Pagination
+}
+
+enum ExpenseExportProgressType {
+  expense_gathering
+  export_generation
+  additional_info_gathering
+}
+
+type ExpenseExportProgress {
+  type: ExpenseExportProgressType!
+  total: Int
+  gathered: Int
+}
+
+type Job {
+  ID: ID!
+  jobType: String!
+  operationType: String
+  operations: [JobOperation!]
+  usersCount: String
+  costCentersCount: String
+  downloadURI: String
+  status: String!
+  timeStamp: AWSDateTime
+  warning: String
+  error: String
+  importListItemsWithVisibilityRules: Boolean
+  expenseExportProgress: ExpenseExportProgress
+}
+
+input JobBulkInput {
+  operationType: String!
+  operations: [AWSJSON!]
+}
+
+type JobID {
+  ID: ID!
+  childID: ID
+}
+
+type JobOperation {
+  ID: ID!
+  status: String!
+  name: String
+  progress: AWSJSON
+  response: AWSJSON
+}
+
+type Merchant {
+  ID: ID
+  categoryCode: String
+  logoUri: String
+  name: String
+  rawName: String
+}
+
+type Merchants {
+  items: [Merchant!]
+  pagination: Pagination
+}
+
+type Cards {
+  items: [Card!]
+  pagination: Pagination
+}
+
+type MFAActivity {
+  balance: Int!
+  items: [Transaction]
+  pagination: Pagination
+  statementBalance: Int!
+}
+
+type Organization {
+  ID: ID!
+  cardPrograms: [CardProgram]
+  costCenters: [CostCenter!]
+  createdOn: String
+  currencyCode: String!
+  erpConnectors: [ERPConnector!]
+  name: String!
+  programID: String!
+  sandbox: Boolean
+  shippingAddress: Address
+  timeZone: String
+  partnerFields: TravelPartners
+  travelPartners: [TravelPartner]
+  googleApiKey: String
+  chatbotConfig: ChatbotConfig
+}
+
+type ChatbotConfig {
+  orgID: String!
+  developerName: String!
+  siteURL: String!
+  scrtURL: String!
+}
+
+type TravelPartners {
+  spotnana: TMCPartner
+  test: TMCPartner
+}
+
+type TMCPartner {
+  name: String
+  label: String
+  ssoLink: String
+  orgID: String
+  legalEntityID: String
+  icon: String
+  urlPolicyiFrame: String
+}
+
+type TravelPartner {
+  name: String
+  label: String
+  ssoLink: String
+  urlPolicyiFrame: String
+  icon: String
+  partner: String
+  link: String
+}
+
+input OutOfPocketInput {
+  amount: Int
+  dateTime: AWSDateTime
+  isMileage: Boolean
+}
+
+type Pagination {
+  first: String
+  last: String
+  limit: Int
+  next: String
+  offset: String
+  pages: Int
+  previous: String
+  previousOffset: String
+  totalItems: Int
+}
+
+type PolicyFormField {
+  custom: Boolean
+  description: String
+  hidden: AWSJSON
+  property: String!
+  required: AWSJSON
+  type: String!
+  valueType: String
+  defaultValue: AWSJSON
+  values: AWSJSON
+  calculatedProperties: [CalculatedProperty]
+}
+
+type PolicyRule {
+  ID: ID!
+  createdDateTime: AWSDateTime!
+  creator: ID!
+  description: String
+  effectiveDateTime: AWSDateTime
+  endDateTime: AWSDateTime
+  evaluation: AWSJSON
+
+  isDeleted: Boolean
+  orgID: ID!
+  status: String!
+  type: String!
+  uiRepresenation: AWSJSON
+  updatedDateTime: AWSDateTime
+}
+
+type PolicyRuleUpdate {
+  ID: ID!
+}
+type ExpensesViewOnlyIDs {
+  ID: ID!
+  dateTime: String
+  postedDateTime: String
+}
+
+input PolicyRuleInput {
+  description: String
+  effectiveDateTime: AWSDateTime
+  endDateTime: AWSDateTime
+  evaluation: PolicyRuleEvaluationInput
+  status: String
+  type: String!
+}
+
+type PolicyRuleItem {
+  ID: ID!
+  conditions: AWSJSON!
+  set: AWSJSON!
+  validationErrors: [String]
+}
+
+type TravelPolicyGroupSourceIDs {
+  ID: ID!
+  orgID: ID!
+}
+
+type TravelPolicyGroupSource {
+  sourceName: String
+  sourceID: TravelPolicyGroupSourceIDs
+}
+
+type TravelPolicyGroup {
+  ID: ID!
+  name: String
+  type: String
+  conditions: AWSJSON
+  sourceIDs: [TravelPolicyGroupSource]
+}
+
+type TravelPolicyRuleCondition {
+  value: AWSJSON
+  operator: String
+  property: String
+}
+
+type TravelPolicyRule {
+  description: String
+  conditions: [TravelPolicyRuleCondition]
+}
+
+type TravelPolicyRuleGroup {
+  ID: ID!
+  name: String
+  type: String
+  tmcType: String
+  policyID: String
+  rules: [TravelPolicyRule]
+}
+
+type PolicyRuleItemsList {
+  items: [PolicyRuleItem!]
+  pagination: Pagination
+}
+
+input PolicyRuleItemInput {
+  conditions: AWSJSON!
+  set: AWSJSON!
+}
+
+type PolicyRuleItemUpdate {
+  ID: ID!
+}
+
+type PolicyRuleValidationResult {
+  ID: ID!
+  hasInvalidRuleItems: Boolean
+}
+
+input PolicyRuleEvaluationInput {
+  actions: [AWSJSON!]
+  conditions: [AWSJSON!]
+  if: String!
+}
+
+type Receipt {
+  fileID: String!
+  URI: String!
+  type: String!
+  uploadDate: String
+  lowResThumbURI: String
+  medResThumbURI: String
+  hdResThumbURI: String
+}
+
+type ReceiptAffidavit {
+  receiptAffidavitAvailable: Boolean
+}
+
+input ReceiptAffidavitInput {
+  receiptAffidavitAvailable: Boolean
+}
+
+type Reissued {
+  reasonCode: String!
+}
+
+type RuleOrder {
+  ruleIDs: [ID]
+}
+
+type SentBack {
+  timeStamp: AWSDateTime
+  type: String
+  message: String
+}
+
+input SmartReceiptEnabledInput {
+  isIncluded: Boolean
+}
+
+input SendCardNotReceivedInput {
+  isAddressCorrect: Boolean
+}
+
+input VerifyAddressInput {
+  isVerified: Boolean
+  isChanged: Boolean
+  address: String
+  address2: String
+  city: String
+  country: String
+  postalCode: String
+  state: String
+  timestamp: String
+}
+
+type SpendData {
+  ID: String!
+  key: String!
+  label: String!
+  amount: Int!
+  expenseCount: Int!
+  transactionCount: Int!
+  avatarURI: String
+}
+
+type SpendKPI {
+  ID: ID!
+  amount: Long!
+  currencyCode: String
+  expenseCount: Int!
+  transactionCount: Int!
+}
+
+type SpendSummary {
+  ID: String!
+  spend: Int!
+  expenseCount: Int!
+  transactionCount: Int!
+  average: Float
+  projected: Int
+}
+
+type Transaction {
+  ID: ID!
+  amount: Int!
+  balance: Int!
+  description: String!
+  info: TransactionInfo!
+  location: String
+  merchantCategoryCode: String
+  merchantName: String
+  messageType: String!
+  postedDate: String
+  transactionDate: String!
+  transactionType: String!
+  userID: ID
+}
+
+type TransactionInfo {
+  status: String!
+  typeLabel: String!
+  user: User
+}
+
+input UpdateCardInput {
+  ID: ID!
+  limit: Int!
+}
+
+input UpdateUserInput {
+  avatarBackgroundColor: String
+  billingAddress: AddressInput
+  card: UpdateCardInput
+  costCenterIDs: [ID]
+  defaultCostCenterID: ID
+  defaultApprover: UserDefaultApproverInput
+  defaultApproverSchedule: [UserDefaultApproverScheduleInput]
+  delegateOf: [ID]
+  department: String
+  DOB: String
+  emailAddress: String
+  emailStatus: String
+  undeliverableReason: String
+  addEmailStatus: Boolean
+  emailVerified: Boolean
+  employeeID: ID
+  firstName: String
+  insightsViewerOf: InsightsViewerOfInput
+  lastName: String
+  phone: String
+  roles: [String!]
+  title: String
+  flags: [String]
+  expenseHubConfiguredFields: [String!]
+  travelArrangerOf: [ID]
+  travelArrangerOfInfo: UserTravelArrangerOfInput
+  travelPolicies: [ID!]
+  spotnanaPersonaType: SpotnanaPersonaType
+  loginRestricted: Boolean
+  reimbursementPolicy: String
+  office: String
+}
+
+input UserTravelArrangerOfInput {
+  scope: String
+  userType: String!
+  costCenters: [TravelArrangerOfCostCenterInput!]
+  users: [TravelArrangerOfUserInput!]
+}
+
+input TravelArrangerOfCostCenterInput {
+  ID: String!
+  name: String
+}
+
+input TravelArrangerOfUserInput {
+  ID: String!
+  firstName: String
+  lastName: String
+}
+
+enum UndeliverableReason {
+  manual
+  bounce
+}
+
+input Flags {
+  approverPlannerEnabled: Boolean
+  spotnanaDefaultApproverEnabled: Boolean
+}
+
+type User {
+  ID: ID!
+  avatarBackgroundColor: String
+  billingAddress: Address
+  archived: Boolean
+  cards: [CardId!]
+  cardItems: [Card]
+  costCenters: [CostCenter!]
+  defaultApprover: Approver
+  defaultApproverSchedule: [ApproverSchedule]
+  defaultCostCenter: CostCenter
+  delegateOf: [Delegate]
+  department: String
+  emailAddress: String!
+  employeeID: String
+  firstName: String!
+  fullName: String!
+  fraudEnrolled: Boolean
+  insightsViewerOf: InsightsPermission
+  lastName: String!
+  loginID: String!
+  organization: Organization
+  phone: String
+  roles: [String!]
+  permissions: [String!]
+  constraints: AWSJSON
+  title: String
+  toggles: [String!]
+  emailStatus: String
+  undeliverableReason: UndeliverableReason
+  flags: [String]
+  expenseHubConfiguredFields: [String!]
+  cardOrdering: CardOrderingInfo
+  sanctionStatus: String
+  travelArrangerOf: [Delegate]
+  travelPolicies: [ID!]
+  travelArrangerOfInfo: UserTravelArrangerOfInfo
+  integrationInfo: IntegrationInfo
+  loginRestricted: Boolean
+  reimbursementPolicy: String
+  office: String
+}
+
+type UserTravelArrangerOfInfo {
+  scope: String
+  userType: String
+  costCenters: [CostCenterArrangerOfCostCenter]
+  users: [ArrangerUserReference]
+}
+
+type CostCenterArrangerOfCostCenter {
+  ID: String
+  name: String
+}
+
+type ArrangerUserReference {
+  ID: String
+  firstName: String
+  lastName: String
+}
+
+enum SpotnanaPersonaType {
+  EMPLOYEE
+  GUEST
+}
+
+type SpotnanaIntegrationInfo {
+  externalID: ID
+  persona: SpotnanaPersonaType
+}
+
+type IntegrationInfo {
+  spotnana: SpotnanaIntegrationInfo
+}
+
+type CardOrderingInfo {
+  status: String
+  cardApprovalRequestID: ID
+}
+
+input UserDefaultApproverScheduleInput {
+  ID: ID
+  defaultApproverID: ID
+  effectiveDate: String
+  fromEffectiveDate: Boolean
+}
+
+input UserDefaultApproverInput {
+  ID: ID
+  ruleID: ID
+}
+
+input UserInput {
+  billingAddress: AddressInput!
+  card: CardInput
+  costCenterIDs: [ID!]
+  defaultApprover: UserDefaultApproverInput
+  defaultApproverSchedule: [UserDefaultApproverScheduleInput]
+  defaultCostCenterID: ID
+  delegateOf: [ID]
+  department: String
+  DOB: String
+  emailAddress: String!
+  employeeID: ID
+  firstName: String!
+  insightsViewerOf: InsightsViewerOfInput
+  lastName: String!
+  loginID: ID!
+  orgID: ID
+  password: String
+  phone: String
+  roles: [String!]
+  title: String
+  travelArrangerOf: [ID]
+  spotnanaPersonaType: SpotnanaPersonaType
+  travelArrangerOfInfo: UserTravelArrangerOfInput
+  travelPolicies: [ID!]
+  loginRestricted: Boolean
+  office: String
+  emailsDisabled: Boolean
+}
+
+type SimpleUser {
+  ID: ID!
+  fullName: String
+  firstName: String
+  lastName: String
+  loginID: String
+  emailAddress: String
+}
+
+type SimpleUsers {
+  items: [SimpleUser!]
+  pagination: Pagination
+}
+
+type Users {
+  items: [User!]
+  pagination: Pagination
+}
+
+type Statement {
+  ID: ID!
+  period: String!
+  periodLabel: String!
+  resourceCsv: String
+  resourcePdf: String
+}
+
+type ApprovalActedUser {
+  userID: String
+  fullName: String
+}
+
+type SftpMessage {
+  message: String
+}
+
+type SftpItem {
+  ID: String
+  date: String
+  fileName: String
+  type: String
+  status: String
+  originalFilePath: String
+  errorFilePath: String
+  hasError: Boolean
+  importLogicType: String
+}
+
+type SftpFiles {
+  items: [SftpItem]
+  pagination: Pagination
+}
+
+type SftpKeys {
+  userName: String
+  serverUrl: String
+  sshPublicKeyIds: [String]
+}
+
+type SftpDownloadFileLink {
+  url: String
+}
+
+type SshPublicKeyId {
+  sshPublicKeyId: String
+}
+
+type SshPublicKey {
+  sshPublicKey: String
+}
+
+type UserOrg {
+  userID: ID!
+  orgID: ID!
+  orgName: String
+}
+
+input NextExpenseIDsRequest {
+  expenseID: ID!
+  pageName: String!
+  limit: Int!
+  searchParams: NextExpenseIDsSearchParams
+}
+
+input NextExpenseIDsSearchParams {
+  viewName: String
+  filter: String
+  approvalStatus: String
+  prioritizeRole: String
+  userID: String
+  costCenterID: String
+  personal: Boolean
+  status: String
+  statusOOP: String
+  transactionID: String
+  suppressEvents: String
+  sort: String
+  delegateOf: String
+}
+
+input ThumbnailInput {
+  expenseID: String!
+  userID: String!
+  getMapScreenshot: Boolean!
+  getThumbnailAsData: Boolean
+}
+
+type DwollaClientToken {
+  token: String!
+}
+
+input DwollaClientTokenLinks {
+  customer: DwollaClientCustomerLink
+}
+
+input DwollaClientCustomerLink {
+  href: String
+}
+
+type DwollaFundingSource {
+  _links: DwollaFundingSourceLinks!
+  id: ID!
+  status: String!
+  type: String!
+  bankAccountType: String
+  name: String!
+  created: AWSDateTime!
+  removed: Boolean!
+  channels: [String]!
+  bankName: String
+  fingerprint: String
+  iavAccountHolders: IAVAccountHolders
+}
+
+type DwollaTransfer {
+  type: String
+  status: String
+  currencyCode: String
+  totalAmount: Int
+  spender: DwollaSpender
+  expenses: [TransferExpense]
+  sourceFundingSourceId: ID
+  destinationFundingSourceId: ID
+  createdDateTime: String
+  updatedDateTime: String
+  paymentDateTime: String
+  ID: ID!
+  orgID: ID
+  retryOf: RetryOf
+  retriedByTransferID: ID
+}
+
+type RetryOf {
+  transferID: ID
+  createdDateTime: String
+  retryCount: Int
+}
+
+type TransferExpense {
+  ID: ID
+  amount: Int
+}
+
+type DwollaSpender {
+  firstName: String
+  lastName: String
+  prefix: String
+  userID: ID!
+  avatar: DwollaSpenderAvatar
+}
+
+type DwollaSpenderAvatar {
+  color: String
+  uri: String
+}
+
+type DwollaAmount {
+  value: String
+  currency: String
+}
+
+type DwollaTransfers {
+  items: [DwollaTransfer]
+  pagination: Pagination
+}
+
+type IAVAccountHolders {
+  selected: String!
+  other: [String]
+}
+
+type DwollaFundingSourceLinks {
+  self: DwollaLink!
+  customer: DwollaLink!
+  remove: DwollaLink!
+  balance: DwollaLink
+  onDemandAuthorization: DwollaLink
+  transferFromBalance: DwollaLink
+  transferToBalance: DwollaLink
+  transferSend: DwollaLink
+  transferReceive: DwollaLink
+  initiateMicroDeposits: DwollaLink
+  verifyMicroDeposits: DwollaLink
+  failedVerificationMicroDeposits: DwollaLink
+  microDeposits: DwollaLink
+}
+
+type DwollaLink {
+  href: String!
+  type: String!
+  resourceType: String!
+}
+
+type DwollaVerifyMicroDepositsResponse {
+  status: String!
+  code: String
+  description: String
+}
+
+type DwollaCustomerID {
+  customerID: String
+}
+
+type DwollaCustomerOrgInfo {
+  customerID: String
+  isDirectReimbursable: Boolean
+  isDailyScheduleAllowed: Boolean
+  wasDirectPolicyEverSelected: Boolean
+  fundingSources: [DwollaFundingSource]
+  maxExpenseAmount: Int
+  paymentSchedule: DwollaPaymentSchedule
+}
+
+type DwollaCustomerUserInfo {
+  customerID: String
+  fundingSources: [DwollaFundingSource]
+}
+
+type DwollaPaymentSchedule {
+  cadence: String
+  value: Int
+}
+
+input DwollaPaymentScheduleInput {
+  cadence: String
+  value: Int
+}
+
+type SuccessResponse {
+  response: String
+}
+
+type NotificationsEmail {
+  isEnabled: Boolean!
+  recipients: [String]
+  recipientsWithFullName: [User]
+  meta: MetaProp
+  type: String!
+}
+
+input NotificationsEmailInput {
+  type: String!
+  isEnabled: Boolean!
+  recipients: [String]
+  recipientsWithFullName: [String]
+  meta: MetaPropInput
+}
+
+input MetaPropInput {
+  threshold: Float
+  frequency: String
+  daysOfWeek: [Int]
+}
+
+type MetaProp {
+  threshold: Float
+  frequency: String
+  daysOfWeek: [Int]
+}
+
+type TransactionData {
+  cardPresence: String
+  entryDescription: String
+  deviceType: String
+  acquirerID: String
+}
+
+type MerchantData {
+  name: String
+  location: String
+  code: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  zip: String
+}
+
+type DwollaCustomer {
+  id: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  type: String
+  status: String
+  created: String
+  address1: String
+  address2: String
+  city: String
+  state: String
+  postalCode: String
+  dateOfBirth: String
+  ssn: String
+  correlationId: String
+  doingBusinessAs: String
+  ein: String
+  website: String
+  phone: String
+  controller: DwollaController
+  businessName: String
+  businessType: String
+  businessClassification: String
+  ipAddress: String
+  _links: DwollaCustomerLinks
+}
+
+type DwollaController {
+  firstName: String
+  lastName: String
+  title: String
+  dateOfBirth: String
+  ssn: String
+  address: DwollaControllerAddress
+  passport: DwollaControllerPassport
+}
+
+type DwollaControllerAddress {
+  address1: String
+  address2: String
+  address3: String
+  city: String
+  stateProvinceRegion: String
+  postalCode: String
+  country: String
+}
+
+type DwollaControllerPassport {
+  number: String
+  country: String
+}
+
+type DwollaCustomerLinks {
+  self: DwollaLink!
+  deactive: DwollaLink
+  receive: DwollaLink
+  edit: DwollaLink
+  transfers: DwollaLink
+  send: DwollaLink
+  editForm: DwollaLink
+  fundingSources: DwollaLink
+  retryVerification: DwollaLink
+  documentForm: DwollaLink
+  verifyWithDocument: DwollaLink
+  verifyBusinessWithDocument: DwollaLink
+  verifyControllerAndBusinessWithDocument: DwollaLink
+  uploadDbaDocument: DwollaLink
+  beneficialOwners: DwollaLink
+  certifyBeneficialOwnership: DwollaLink
+}
+
+type TmcName {
+  family1: String
+  family2: String
+  given: String
+  middle: String
+}
+
+input TmcNameInput {
+  family1: String
+  family2: String
+  given: String
+  middle: String
+}
+
+type TmcPhoneNumber {
+  countryCode: Int
+  countryCodeSource: String
+  extension: String
+  isoCountryCode: String
+  italianLeadingZero: Boolean
+  nationalNumber: Int
+  numberOfLeadingZeros: Int
+  preferredDomesticCarrierCode: String
+  rawInput: String
+  type: String
+}
+
+input TmcPhoneNumberInput {
+  countryCode: Int
+  countryCodeSource: String
+  extension: String
+  isoCountryCode: String
+  italianLeadingZero: Boolean
+  nationalNumber: Int
+  numberOfLeadingZeros: Int
+  preferredDomesticCarrierCode: String
+  rawInput: String
+  type: String
+}
+
+type TmcAddress {
+  addressLines: [String]
+  administrativeArea: String
+  continentCode: String
+  description: String
+  isDefault: Boolean
+  languageCode: String
+  locality: String
+  locationCode: String
+  organization: String
+  postalCode: String
+  recipients: [String]
+  regionCode: String
+  regionName: String
+  revision: Int
+  sortingCode: String
+  sublocality: String
+  timezone: String
+}
+
+input TmcAddressInput {
+  addressLines: [String]
+  administrativeArea: String
+  continentCode: String
+  description: String
+  isDefault: Boolean
+  languageCode: String
+  locality: String
+  locationCode: String
+  organization: String
+  postalCode: String
+  recipients: [String]
+  regionCode: String
+  regionName: String
+  revision: Int
+  sortingCode: String
+  sublocality: String
+  timezone: String
+}
+
+type TmcDob {
+  iso8601: String
+}
+
+input TmcDobInput {
+  iso8601: String
+}
+
+type TmcTravelPref {
+  airPref: TmcAirPref
+  preferredCurrency: String
+  railCards: [TmcRailCards]
+}
+
+type TmcFarePref {
+  fareTypes: [String]
+}
+
+input TmcFarePrefInput {
+  fareTypes: [String]
+}
+
+type TmcNumStopPref {
+  numOfStops: Int
+}
+input TmcNumStopPrefInput {
+  numOfStops: Int
+}
+
+type TmcMealPref {
+  exclMealPrefs: [String]
+  inclMealPrefs: [String]
+  specialMealDescription: String
+}
+
+input TmcMealPrefInput {
+  exclMealPrefs: [String]
+  inclMealPrefs: [String]
+  specialMealDescription: String
+}
+
+type TmcSeatAmenityPref {
+  seatAmenityTypes: [String]
+}
+
+input TmcSeatAmenityPrefInput {
+  seatAmenityTypes: [String]
+}
+
+type TmcSeatLocationPrefs {
+  cabins: [String]
+  isBulkHeadPref: Boolean
+  maxFlightDurationInHours: Int
+  position: String
+}
+
+input TmcSeatLocationPrefsInput {
+  cabins: [String]
+  isBulkHeadPref: Boolean
+  maxFlightDurationInHours: Int
+  position: String
+}
+
+type TmcAlliancePref {
+  alliances: [String]
+}
+
+input TmcAlliancePrefInput {
+  alliances: [String]
+}
+
+type TmcAirlinePrefs {
+  airlines: [String]
+  flightType: String
+}
+
+input TmcAirlinePrefsInput {
+  airlines: [String]
+  flightType: String
+}
+
+type TmcAirPref {
+  airlinePrefs: [TmcAirlinePrefs]
+  alliancePref: TmcAlliancePref
+  farePref: TmcFarePref
+  homeAirport: String
+  mealPref: TmcMealPref
+  numStopPref: TmcNumStopPref
+  seatAmenityPref: TmcSeatAmenityPref
+  seatLocationPrefs: [TmcSeatLocationPrefs]
+}
+
+type TmcRailCards {
+  cardNumber: String
+  name: String
+  TmcCode: String
+  vendor: String
+}
+
+type TmcProfilePicture {
+  data: String
+  dimensions: TmcDimensions
+  url: String
+}
+
+type TmcDimensions {
+  height: Int
+  width: Int
+}
+
+type TmcUserOrgId {
+  organizationAgencyId: TmcID
+  organizationId: TmcID
+  tmcBasicInfo: TmcBasicInfo
+  tmcInfo: TmcInfo
+  userId: TmcID
+}
+
+input TmcUserOrgIdInput {
+  organizationAgencyId: TmcIDInput
+  organizationId: TmcIDInput
+  tmcBasicInfo: TmcBasicInfoInput
+  tmcInfo: TmcInfoInput
+  userId: TmcIDInput
+}
+
+type TmcInfo {
+  id: TmcID
+  partnerTmcId: TmcID
+  primaryServiceProviderTmc: TmcPrimaryServiceProviderTmc
+  secondaryServiceProviderTmcs: [TmcSecondaryServiceProviderTmcs]
+}
+
+input TmcInfoInput {
+  id: TmcIDInput
+  partnerTmcId: TmcIDInput
+  primaryServiceProviderTmc: TmcPrimaryServiceProviderTmcInput
+  secondaryServiceProviderTmcs: [TmcSecondaryServiceProviderTmcsInput]
+}
+
+type TmcSecondaryServiceProviderTmcs {
+  supplier: String
+  tmcId: TmcID
+  travelType: String
+}
+
+input TmcSecondaryServiceProviderTmcsInput {
+  supplier: String
+  tmcId: TmcIDInput
+  travelType: String
+}
+
+type TmcPrimaryServiceProviderTmc {
+  tmcId: TmcID
+}
+
+input TmcPrimaryServiceProviderTmcInput {
+  tmcId: TmcIDInput
+}
+
+type TmcBasicInfo {
+  bookingTmc: TmcInfoParams
+  contractingTmc: TmcInfoParams
+}
+
+input TmcBasicInfoInput {
+  bookingTmc: TmcInfoParamsInput
+  contractingTmc: TmcInfoParamsInput
+}
+
+type TmcReference {
+  id: String
+  name: String
+}
+
+input TmcInfoParamsInput {
+  id: TmcIDInput
+  name: String
+}
+
+type TmcInfoParams {
+  id: TmcID
+  name: String
+}
+
+type TmcID {
+  id: String
+}
+
+input TmcIDInput {
+  id: String
+}
+
+type Traveler {
+  spotnana: TmcTraveler
+}
+
+input TravelerInput {
+  spotnana: TmcTravelerInput
+}
+
+input TmcTravelerInput {
+  addresses: [TmcAddressInput]
+  dob: TmcDobInput
+  email: String
+  emergencyContactInfo: TmcEmergencyContactInfoInput
+  gender: String
+  identityDocs: TmcIdentityDocsInput
+  name: TmcNameInput
+  paymentInfos: [TmcPaymentInfosInput]
+  phoneNumbers: [TmcPhoneNumberInput]
+  status: String
+  title: String
+}
+
+type TmcTravelPreferences {
+  preferences: TmcTravelPref
+}
+
+type TravelPreferences {
+  spotnana: TmcTravelPreferences
+}
+
+type TravelPreferencesType {
+  ID: String
+  name: String
+}
+
+type TravelPreferencesTypes {
+  numOfStops: [TravelPreferencesType]
+  alliances: [TravelPreferencesType]
+  seatLocations: [TravelPreferencesType]
+  inclMealPrefs: [TravelPreferencesType]
+}
+
+type EmailPreferencesData {
+  enabled: Boolean
+  ccEmails: [String]
+}
+type TmcEmailPreferences {
+  confirmationEmailsPreference: EmailPreferencesData
+  notificationEmailsPreference: EmailPreferencesData
+}
+type EmailPreferences {
+  spotnana: TmcEmailPreferences
+}
+input EmailPreferencesDataInput {
+  enabled: Boolean
+  ccEmails: [String]
+}
+input TmcEmailPreferencesInput {
+  confirmationEmailsPreference: EmailPreferencesDataInput
+  notificationEmailsPreference: EmailPreferencesDataInput
+}
+input EmailPreferencesInput {
+  spotnana: TmcEmailPreferencesInput
+}
+type TmcLoyaltyProgram {
+  id: String
+  issuedBy: String
+  type: String
+  appliedTo: [String]
+}
+type LoyaltyProgram {
+  spotnana: [TmcLoyaltyProgram]
+}
+type LoyaltyProgramsOption {
+  ID: String
+  name: String
+}
+input TmcLoyaltyProgramInput {
+  id: String
+  issuedBy: String
+  type: String
+  appliedTo: [String]
+}
+input LoyaltyProgramInput {
+  spotnana: [TmcLoyaltyProgramInput]
+}
+input TmcTravelPreferencesInput {
+  preferences: TmcTravelPrefInput
+}
+input TravelPreferencesInput {
+  spotnana: TmcTravelPreferencesInput
+}
+
+input TmcTravelPrefInput {
+  airPref: TmcAirPrefInput
+}
+
+input TmcAirPrefInput {
+  airlinePrefs: [TmcAirlinePrefsInput]
+  alliancePref: TmcAlliancePrefInput
+  farePref: TmcFarePrefInput
+  homeAirport: String
+  mealPref: TmcMealPrefInput
+  numStopPref: TmcNumStopPrefInput
+  seatAmenityPref: TmcSeatAmenityPrefInput
+  seatLocationPrefs: [TmcSeatLocationPrefsInput]
+}
+
+type TmcEmergencyContactInfo {
+  address: TmcAddress
+  designation: String
+  email: String
+  name: TmcName
+  phoneNumber: TmcPhoneNumber
+  userOrgId: TmcUserOrgId
+}
+
+input TmcEmergencyContactInfoInput {
+  address: TmcAddressInput
+  designation: String
+  email: String
+  name: TmcNameInput
+  phoneNumber: TmcPhoneNumberInput
+  userOrgId: TmcUserOrgIdInput
+}
+
+type TmcCard {
+  address: TmcAddress
+  company: String
+  currency: String
+  cvv: String
+  expiryMonth: Int
+  expiryYear: Int
+  id: String
+  label: String
+  name: String
+  number: String
+  type: String
+}
+
+input TmcCardInput {
+  address: TmcAddressInput
+  company: String
+  currency: String
+  cvv: String
+  expiryMonth: Int
+  expiryYear: Int
+  id: String
+  label: String
+  name: String
+  number: String
+  type: String
+}
+
+type TmcAcces {
+  accessType: String
+}
+
+input TmcAccesInput {
+  accessType: String
+}
+
+type TmcPaymentInfos {
+  access: TmcAcces
+  accessType: String
+  applicableTo: [String]
+  card: TmcCard
+}
+
+input TmcPaymentInfosInput {
+  access: TmcAccesInput
+  accessType: String
+  applicableTo: [String]
+  card: TmcCardInput
+}
+
+type TmcKtn {
+  issueCountry: String
+  number: String
+}
+
+input TmcKtnInput {
+  issueCountry: String
+  number: String
+}
+
+type TmcPassport {
+  docId: String
+  expiryDate: TmcDob
+  issueCountry: String
+  issuedDate: TmcDob
+  nationalityCountry: String
+  type: String
+}
+
+input TmcPassportInput {
+  docId: String
+  expiryDate: TmcDobInput
+  issueCountry: String
+  issuedDate: TmcDobInput
+  nationalityCountry: String
+  type: String
+}
+
+type TmcImmigrationDoc {
+  authorizedStayDuration: TmcDob
+  docId: String
+  expiryDate: TmcDob
+  issueCountry: String
+  issuedDate: TmcDob
+  nationalityCountry: String
+  reentryRequirementDuration: TmcDob
+  type: String
+}
+
+input TmcImmigrationDocInput {
+  authorizedStayDuration: TmcDobInput
+  docId: String
+  expiryDate: TmcDobInput
+  issueCountry: String
+  issuedDate: TmcDobInput
+  nationalityCountry: String
+  reentryRequirementDuration: TmcDobInput
+  type: String
+}
+
+type TmcIdentityDocs {
+  immigrationDoc: TmcImmigrationDoc
+  knownTravelerNumber: String
+  ktn: TmcKtn
+  passport: TmcPassport
+  redress: TmcKtn
+  redressNumber: String
+}
+
+input TmcIdentityDocsInput {
+  immigrationDoc: TmcImmigrationDocInput
+  knownTravelerNumber: String
+  ktn: TmcKtnInput
+  passport: TmcPassportInput
+  redress: TmcKtnInput
+  redressNumber: String
+}
+
+type TmcTraveler {
+  addresses: [TmcAddress]
+  dob: TmcDob
+  email: String
+  emergencyContactInfo: TmcEmergencyContactInfo
+  gender: String
+  identityDocs: TmcIdentityDocs
+  name: TmcName
+  paymentInfos: [TmcPaymentInfos]
+  phoneNumbers: [TmcPhoneNumber]
+  profilePicture: TmcProfilePicture
+  status: String
+  title: String
+}
+
+type MileageField {
+  distance: Float
+  distanceMode: String
+  route: AWSJSON
+  distanceUnits: String
+  isRoundTrip: Boolean
+}
+
+input MileageFieldInput {
+  distance: Int
+  distanceMode: String
+  route: AWSJSON
+  isRoundTrip: Boolean
+  distanceUnits: String
+}
+
+type Countries {
+  ID: ID!
+  isoCode: String
+  code: String
+  name: String
+}
+
+type TripExpense {
+  ID: ID!
+  statuses: [String]
+  expenseCount: Int
+  spent: Int
+  bookingTypes: [String]
+}
+
+type Trip {
+  ID: String
+  orgID: String
+  name: String
+  purpose: String
+  type: String
+  startDateTime: String
+  endDateTime: String
+  userID: String
+  groupEventID: String
+  isAutoCreated: Boolean
+  createdDateTime: String
+  updatedDateTime: String
+  status: String
+  expenses: TripExpense
+}
+
+type SectionField {
+  ID: ID!
+  name: String
+  referenceID: ID
+  isEnabled: Boolean
+  isRequired: Boolean
+  isVisible: Boolean
+  decorations: AWSJSON
+  property: String
+}
+
+type Section {
+  ID: ID!
+  lockedFields: [String]
+  fields: [SectionField]
+  name: String!
+  uiType: String
+  createdDateTime: String
+}
+
+input SectionFieldInput {
+  isRequired: Boolean
+}
+
+input BookingUpdateInput {
+  op: String
+  path: String
+  value: String
+}
+
+type Airport {
+  code: String
+  name: String
+  iso_country: String
+  municipality: String
+}
+
+type Airline {
+  airlineName: String
+  country: String
+  carrierCode: String
+  accountCode: String
+  carrierPrefix: String
+  dba: String
+  mcc: String
+}
+
+input DynamicFormUserSpotnanaInput {
+  externalID: ID
+  persona: SpotnanaPersonaType
+}
+
+input DynamicFormUserIntegrationInfoInput {
+  spotnana: DynamicFormUserSpotnanaInput
+}
+
+input DynamicFormUserDefaultApproverScheduleInput {
+  defaultApprover: String
+  effectiveDate: String
+  fromEffectiveDate: Boolean
+}
+
+input DynamicFormUserInput {
+  ID: ID
+  firstName: String
+  lastName: String
+  fullName: String
+  fraudEnrolled: Boolean
+  userType: String
+  roles: [String!]
+  toggles: [String!]
+  costCenters: [String!]
+  insightsViewerOfCostCenters: [String!]
+  insightsForAllCostCenters: Boolean
+  formType: String
+  delegateOf: [String!]
+  billing: DynamicFormUserBillingAddressInput
+  issueCard: Boolean
+  defaultApprover: String
+  defaultApproverSchedule: [DynamicFormUserDefaultApproverScheduleInput]
+  reimbursementPolicy: String
+  sendNotification: Boolean
+  homeAddress: DynamicFormUserBillingAddressInput
+  defaultCostCenter: String
+  travelArrangerOf: [String]
+  travelArrangerOfInfo: DynamicFormTravelArrangerOfInfoInput
+  isCreditProgram: Boolean
+  archived: Boolean
+  avatarBackgroundColor: String
+  employeeID: String
+  restriction: String
+  emailAddress: String
+  undeliverableReason: String
+  loginID: String
+  emailStatus: String
+  cardItems: [DynamicFormUserCardInput]
+  cardLimit: String
+  primaryCard: DynamicFormUserCardInput
+  creatorType: String
+  creatorRoles: [String!]
+  phone: String
+  travelPolicies: [ID!]
+  issueCardSectionToggle: Boolean
+  issueCardLaterMessage: String
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+  customizeCardName: Boolean
+  customCardName: DynamicFormCustomCardNameInput
+  integrationInfo: DynamicFormUserIntegrationInfoInput
+  initialUserType: String
+  spotnanaPersonaType: SpotnanaPersonaType
+  editorRoles: [String!]
+  cardRequestPurpose: String
+  loginRestricted: Boolean
+  office: String
+  partnerField: String
+  areOfficesPresent: Boolean
+  isTemporaryLimitOpen: Boolean
+  isAutoCloseOpen: Boolean
+  isCardLockOpen: Boolean
+  scheduledLockStartDate: AWSDateTime
+  scheduledLockEndDate: AWSDateTime
+  autoCloseDate: AWSDateTime
+  temporaryCardLimit: String
+  temporaryCardLimitDateRange: DynamicFormDateRangeInput
+  temporaryCardLimitDateRangeType: String
+  frequency: String
+  disableCardSection: Boolean
+  creatorPermissions: [String!]
+  cadence: String
+  templateID: String
+}
+
+input DynamicFormDateRangeInput {
+  to: AWSDateTime
+  from: AWSDateTime
+}
+
+input DynamicFormCustomCardNameInput {
+  firstName: String
+  lastName: String
+}
+
+input DynamicFormTravelArrangerOfInfoInput {
+  scope: String
+  userType: String
+  costCenters: [ID]
+  users: [ID]
+}
+
+input DynamicFormUserBillingAddressInput {
+  address: String
+  address2: String
+  state: String
+  city: String
+  postalCode: String
+  country: String
+  phone: String
+  isVerified: Boolean
+  isChanged: Boolean
+  timestamp: String
+}
+
+input DynamicFormUserCardInput {
+  ID: ID
+  displayLabel: String
+  cardholderID: ID
+  cardInfo: DynamicFormUserCardInfoInput
+  cardProgramInstanceID: ID
+  cardReferenceID: ID
+  last4: String
+  limit: Int
+  orgID: ID
+  reissued: DynamicFormUserReissuedInput
+  balance: Int
+  firstName: String
+  lastName: String
+  expirationYYMM: String
+  statusCode: String
+  statusLabel: String
+  type: String
+  typeLabel: String
+  cardholder: CardHolderInput
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+  isPendingClose: Boolean
+  isProvisioning: Boolean
+  isActive: Boolean
+  isAdminLocked: Boolean
+  scheduledEvents: [CardScheduledEventInput]
+  defaultCostCenterID: ID
+  cadence: String
+  templateID: String
+}
+
+input DynamicFormUserCardInfoInput {
+  ID: ID
+  activeState: Boolean
+  canUnlock: Boolean
+  isClosed: Boolean
+  isLocked: Boolean
+  isRequested: Boolean
+  hasReissued: Boolean
+  reissuedReason: String
+}
+
+input DynamicFormUserReissuedInput {
+  reasonCode: String!
+}
+
+type DynamicFormField {
+  ID: ID
+  name: String
+  isVisible: Boolean
+  isEnabled: Boolean
+  isRequired: Boolean
+  readOnly: Boolean
+  property: String
+  uiType: String
+  fields: [DynamicFormField!]
+  valueType: String
+  decorator: String
+  divider: String
+  action: String
+  properties: [String!]
+  delimiter: AWSJSON
+  tooltip: AWSJSON
+  values: AWSJSON
+  defaultValue: AWSJSON
+  options: AWSJSON
+  validationRules: AWSJSON
+}
+
+type UserForm {
+  fields: [DynamicFormField]
+  user: AWSJSON
+}
+
+type BookingMatchesField {
+  matches: [BookingField]
+  matchType: String
+}
+
+enum CardRequestStatus {
+  inReview
+  approved
+  denied
+}
+
+type CardRequestUser {
+  ID: String!
+  name: String!
+  avatarBackgroundColor: String
+}
+
+enum ShippingMethod {
+  standard
+  priority
+}
+
+type CardRequest {
+  ID: ID!
+  requestedDateTime: String
+  requestor: CardRequestUser!
+  requestedFor: CardRequestUser!
+  limit: Int!
+  firstName: String
+  lastName: String
+  cardBehavior: CardBehavior
+  cardFormat: CardFormat
+  status: CardRequestStatus!
+  shippingMethod: ShippingMethod
+  shippingAddress: Address
+  processedAt: String
+  purpose: String
+}
+
+type TravelPolicy {
+  ID: ID!
+  name: String
+  isDefault: Boolean!
+}
+
+type CardSecurityInfo {
+  unmaskedCardNumber: String!
+  securityCode: String!
+}
+
+type IssueReplacementCardRawResponse {
+  cardID: ID!
+  statusCode: String!
+}
+
+type TokenExchange {
+  access_token: String
+  refresh_token: String
+  token_type: String
+  expires_in: Int
+  scope: String
+}
+
+type SyncTravelPolicies {
+  tmc: String
+  policyID: String
+  operation: String
+}
+
+type BulkActionInfo {
+  ID: ID!
+  entityType: String!
+  startedAtUnix: Float!
+  completedAtUnix: Float
+  executionID: String
+  bulkEntityType: String!
+  entities: [BulkActionEntity!]!
+  status: ExpenseBulkActionInfoStatus!
+  action: ExpenseBulkActionStatus!
+  userID: String!
+}
+
+type BulkActionEntity {
+  ID: ID!
+  state: String!
+}
+
+type CreateExpenseBulkActionResponse {
+  ID: ID!
+  executionID: String!
+}
+
+type CancelExpenseBulkActionResponse {
+  deleted: Boolean!
+}
+
+enum ExpenseBulkActionStatus {
+  APPROVE
+  MARK_AS_PERSONAL
+  UNMARK_AS_PERSONAL
+  ARCHIVE
+  UNARCHIVE
+}
+
+enum ExpenseBulkActionInfoStatus {
+  STARTED
+  COMPLETED
+  CANCELLED
+}
+
+type LockInfo {
+  isLocked: Boolean!
+  originatorId: String
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}

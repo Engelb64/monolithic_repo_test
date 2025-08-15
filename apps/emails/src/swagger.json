@@ -1,0 +1,821 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Emails",
+    "version": "3.0",
+    "description": "The API for user emails service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/emails",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "emails", "description": "APIs to dispatch emails" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/dispatch": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send emails",
+        "description": "Send emails",
+        "operationId": "postEmailsDispatch",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DispatchEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/reminders/{service}/{reminderType}": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send reminder emails",
+        "description": "Send reminder emails",
+        "operationId": "postEmailsReminders",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "description": "Service (eg expenses)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "reminderType",
+            "in": "path",
+            "description": "Reminder type",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "searchbarfilter",
+            "in": "query",
+            "description": "Filter from expense hub search bar",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email reminder params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReminderEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customersupport/sendmail": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send client emails to center support",
+        "description": "Send client emails to center support",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SendClientMail"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customersupport/cardnotreceived": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send `reissued card not received` email to center support",
+        "description": "Send `reissued card not received` email to center support",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Request body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SendCardNotReceivedMail"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+
+    "/v3.0/customersupport/uploaduri": {
+      "get": {
+        "tags": ["emails"],
+        "summary": "Get signed url for file  upload",
+        "description": "Get signed url for file  upload",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "contenttype",
+            "in": "query",
+            "description": "The content type of uploading file",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSignedURIResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/locked-card-email/private": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send locked card email",
+        "description": "Send locked card email",
+        "operationId": "sendLockedCardEmail",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LockCardEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/failed-tmc-approver-sync/private": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send failed tmc sync email",
+        "description": "Send failed tmc sync email",
+        "operationId": "failedTmcApproverSyncEmail",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MagicEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/magic-link-email": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send magic emails",
+        "description": "Send magic emails",
+        "operationId": "postMagicLinkMail",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MagicEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sendmail": {
+      "post": {
+        "tags": ["emails"],
+        "summary": "Send emails to any address",
+        "description": "Send emails any address",
+        "operationId": "postSendMail",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Email params",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SendEmail"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RequestReceived"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "DispatchEmail": {
+      "type": "object",
+      "properties": {
+        "sender": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "replyTo": {
+          "type": "string"
+        },
+        "toRecipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ccRecipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bccRecipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subject": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        }
+      }
+    },
+    "SendClientMail": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "htmlBody": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "feature": {
+          "type": "string"
+        },
+        "attachements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permanentlyRemoveAttachments": {
+          "type": "boolean"
+        }
+      },
+      "required": ["subject", "body", "userEmail"]
+    },
+    "SendCardNotReceivedMail": {
+      "type": "object",
+      "properties": {
+        "isAddressCorrect": {
+          "type": "boolean"
+        }
+      },
+      "required": ["isAddressCorrect"]
+    },
+    "LockCardEmail": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "last4": {
+          "type": "string"
+        },
+        "emailAddress": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "last4", "emailAddress"]
+    },
+    "MagicEmail": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        },
+        "code": {
+          "type": "string"
+        },
+        "loginLink": {
+          "type": "string"
+        }
+      }
+    },
+    "SendEmail": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "required": ["template", "emails"]
+    },
+    "ReminderEmail": {
+      "type": "object",
+      "properties": {
+        "customMessage": {
+          "type": "string"
+        },
+        "replyTo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" },
+              "emailAddress": { "type": "string" },
+              "firstName": { "type": "string" },
+              "lastName": { "type": "string" }
+            },
+            "required": ["ID", "emailAddress", "firstName", "lastName"]
+          }
+        }
+      }
+    },
+    "RequestReceived": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "GetSignedURIResponse": {
+      "type": "object",
+      "properties": {
+        "fileID": { "type": "string" },
+        "URI": { "type": "string" }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "Topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "userID": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "204": { "description": "No content." },
+      "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+      "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+      "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+      "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+      "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+    }
+  }
+}

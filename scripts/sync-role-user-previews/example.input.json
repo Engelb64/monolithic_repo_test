@@ -1,0 +1,6 @@
+{
+  "env": "stage",
+  "orgIDs": "all",
+  "roleIDs": "all",
+  "parallelism": 25
+}

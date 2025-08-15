@@ -1,0 +1,900 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Merchants",
+    "version": "3.0",
+    "description": "The API for the Merchants service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/merchants",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "merchants", "description": "Manage Merchants" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["merchants"],
+        "summary": "Get list of merchants",
+        "description": "Gets a global list of merchants.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "mcc",
+            "in": "query",
+            "description": "limit to those merchants matching the given MCC code",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "The encoded ID and friendlyName of the last merchant (paging)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "prefix to match on",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "keywords",
+            "in": "query",
+            "description": "keywords to match on",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingType",
+            "in": "query",
+            "description": "bookingType",
+            "required": false,
+            "type": "string",
+            "enum": ["airfare", "hotel", "vehicleRental"]
+          },
+          {
+            "name": "include_deprecated",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "curated_only",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "search_all",
+            "in": "query",
+            "description": "CR only parameter to get all merchants",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedMerchantsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["merchants"],
+        "summary": "Create a new merchant",
+        "description": "Create new merchant for the given inputs.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "include_deprecated",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "curated_only",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the merchant",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostMerchant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MerchantCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/search": {
+      "post": {
+        "tags": ["merchants"],
+        "summary": "Get matching merchants for the given inputs",
+        "description": "Get matching merchants for the given inputs.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "include_deprecated",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "curated_only",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "create_if_not_found",
+            "in": "query",
+            "description": "pass true to force merchant creation if not found",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostMerchantQuery"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return",
+            "required": false,
+            "type": "number"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedMerchantsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{merchantID}": {
+      "get": {
+        "tags": ["merchants"],
+        "summary": "Get a merchant",
+        "description": "Gets a single merchant by ID.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "merchantID",
+            "in": "path",
+            "description": "ID of merchant",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "include_deprecated",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "curated_only",
+            "in": "query",
+            "description": "DEPRECATED, no longer used after enabling merchants.datasource.usemongo",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Merchant"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/mcc": {
+      "get": {
+        "tags": ["merchants", "mcc"],
+        "summary": "Get all MCC records",
+        "description": "Get all MCC records.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MCCList"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/mcc/{mcc}": {
+      "get": {
+        "tags": ["merchants", "mcc"],
+        "summary": "Get an MCC record",
+        "description": "Gets a single MCC record.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "mcc",
+            "in": "path",
+            "description": "MCC code",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MCCRecord"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/mcc/groups": {
+      "get": {
+        "tags": ["merchants", "mcc"],
+        "summary": "Get MCC Groups",
+        "description": "Get MCC Groups, including MCC records.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MCCGroups"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "CardAcceptor": {
+      "type": "object",
+      "properties": {
+        "MerchantID": {
+          "type": "string"
+        },
+        "TransID": {
+          "type": "string"
+        },
+        "MCC": {
+          "type": "string"
+        },
+        "MerchantCode": {
+          "type": "string"
+        },
+        "MerchantCity": {
+          "type": "string"
+        },
+        "MerchantState": {
+          "type": "string"
+        },
+        "MerchantZipCode": {
+          "type": "string"
+        },
+        "NameAndLocation": {
+          "type": "string"
+        }
+      }
+    },
+    "PostMerchantQuery": {
+      "type": "object",
+      "properties": {
+        "transID": {
+          "type": ["string", "null"]
+        },
+        "merchantCategoryCode": {
+          "type": ["string", "null"]
+        },
+        "merchantCode": {
+          "type": ["string", "null"]
+        },
+        "state": {
+          "type": ["string", "null"]
+        },
+        "zipCode": {
+          "type": ["string", "null"]
+        },
+        "nameAndLocation": {
+          "type": "string"
+        },
+        "searchOrgMerchants": {
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["nameAndLocation"]
+        },
+        {
+          "required": ["transID"]
+        },
+        {
+          "required": ["merchantCode"]
+        }
+      ]
+    },
+    "PostMerchant": {
+      "type": "object",
+      "properties": {
+        "merchantName": {
+          "type": "string"
+        }
+      },
+      "required": ["merchantName"]
+    },
+    "MCCRecord": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "MCCList": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "$ref": "#/definitions/MCCRecord"
+      }
+    },
+    "MCCGroups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "ID": { "type": "string" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "mccs": { "type": "array", "items": { "$ref": "#/definitions/MCCRecord" } }
+        }
+      }
+    },
+    "Merchant": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "friendlyName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "merchantCategoryCode": {
+          "type": "string"
+        },
+        "merchantCode": {
+          "type": "string"
+        },
+        "transID": {
+          "type": "string"
+        }
+      },
+      "required": ["ID", "merchantCategoryCode", "merchantCode", "friendlyName", "name"]
+    },
+    "MerchantCreateResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "PaginatedMerchantsResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Merchant"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "last": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "next": {
+              "type": ["string", "null"]
+            },
+            "offset": {
+              "type": ["string", "null"]
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": ["string", "null"]
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          },
+          "required": ["first", "limit", "pages", "totalItems"]
+        }
+      },
+      "required": ["items", "pagination"]
+    }
+  }
+}

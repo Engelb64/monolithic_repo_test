@@ -1,0 +1,94 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flexibits Inc./Fantastical for Mac 2.5.9//EN
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:America/Los_Angeles
+BEGIN:DAYLIGHT
+TZNAME:PDT
+RRULE:FREQ=YEARLY;UNTIL=20060402T100000Z;BYDAY=1SU;BYMONTH=4
+DTSTART:20000402T020000
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0700
+END:DAYLIGHT
+BEGIN:DAYLIGHT
+TZNAME:PDT
+RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3
+DTSTART:20070311T020000
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0700
+END:DAYLIGHT
+BEGIN:STANDARD
+TZNAME:PST
+RRULE:FREQ=YEARLY;UNTIL=20061029T090000Z;BYDAY=-1SU;BYMONTH=10
+DTSTART:20001029T020000
+TZOFFSETFROM:-0700
+TZOFFSETTO:-0800
+END:STANDARD
+BEGIN:STANDARD
+TZNAME:PST
+RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11
+DTSTART:20071104T020000
+TZOFFSETFROM:-0700
+TZOFFSETTO:-0800
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+LOCATION:Scrum Room
+SUMMARY:FW: Test Meeting
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN=Mason Jiller;
+ EMAIL=mason.jiller@centertest.domain;CUTYPE=INDIVIDUAL:mailto:
+ mason.jiller@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=The Dude;
+ EMAIL=dude@centertest.domain;CUTYPE=INDIVIDUAL:mailto:
+ dude@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Nik Fury;
+ EMAIL=nik@centertest.domain;CUTYPE=INDIVIDUAL:mailto:nik@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Ilevgenni Kutchcheck;
+ EMAIL=llevgenni@centertest.domain;CUTYPE=INDIVIDUAL:mailto:
+ llevgenni@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Nando Italia;
+ EMAIL=nando@centertest.domain;CUTYPE=INDIVIDUAL:mailto:
+ nando@centertest.domain
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN=Bruce Wayne;EMAIL=bruce@centertest.domain;
+ CUTYPE=INDIVIDUAL:mailto:bruce@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Dennis Di Mennace;
+ EMAIL=dennis@centertest.domain;CUTYPE=INDIVIDUAL:mailto:dennis@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Jag;
+ EMAIL=jag@centertest.domain;CUTYPE=INDIVIDUAL:mailto:
+ jag@centertest.domain
+ATTENDEE;PARTSTAT=ACCEPTED;ROLE=REQ-PARTICIPANT;CN=Tom Thumb;
+ EMAIL=tom@centertest.domain;CUTYPE=INDIVIDUAL:mailto:tom@centertest.domain
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN=Eugene Levy;EMAIL=eugene@centertest.domain;
+ CUTYPE=INDIVIDUAL:mailto:eugene@centertest.domain
+ORGANIZER;CN=Mason Jiller;EMAIL=mason.jiller@centertest.domain:mailto:
+ mason.jiller@centertest.domain
+DTEND;TZID=America/Los_Angeles:20190820T140000
+TRANSP:OPAQUE
+UID:
+ 040000008200E00074C5B7101A82E0080000000010CB5735B704D501000000000000000010
+ 00000017CDF936610C7040935B183B9F0F3CA0
+DTSTART;TZID=America/Los_Angeles:20190820T130000
+DESCRIPTION:---\nFrom: Mason Jiller <mason.jiller@centertest.domain>\nWhen: 
+ August 20\, 2019\, 1:00 PM - 2:00 PM\nSubject: Sprint Planning 
+ 1\n\n\n...................................................................
+ ......................................................................\nJo
+ in Skype Meeting<https:
+ //meet.lync.com/ctrid/mason.jiller/C6YG13R0>\nTrouble Joining? Try Skype
+ Web App<https://meet.lync.com/ctrid/mason.jiller/C6YG13R0?sl=1>\nJoin by
+ phone\n\nToll number:        +1 (555) 555-1212\,\,51749975# (Dial-in
+ Number)                      English (United States)\n\nFind a local 
+ number<https:
+ //dialin.lync.com/71ef399a-f14f-4402-b42d-fbed962fba2d?id=51749975>\n\nCon
+ ference ID: 11111111\nForgot your dial-in PIN?<https:
+ //mysettings.lync.com/pstnconferencing> |Help<http:
+ //go.microsoft.com/fwlink/?LinkId=111111>\n\n[!OC([1033])!]\n.............
+ ..........................................................................
+ ..................................................\n\n\n\n
+DTSTAMP:20190514T224331Z
+SEQUENCE:1
+CREATED:20190820T175137Z
+X-APPLE-TRAVEL-ADVISORY-BEHAVIOR:AUTOMATIC
+RECURRENCE-ID;TZID=America/Los_Angeles:20190820T130000
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,15 @@
+config:
+  aws:region: us-west-2
+  utils:env: prod
+  utils:accountId: 563373298995
+  utils:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  utils:baseDomain: api.centercard.com
+  utils:slotDomain: <<slot>>-prod-api.centercard.com
+  utils:devServiceAccountId: 461017507871
+  utils:serviceName: utils
+  utils:slotsCount: 1
+  utils:globalPolicyRunSQS: tsid-prod-global-policy-run-queue-v3-e427e-8942-4485-b9cd
+  utils:level2SQS: cid-prod-level2-data-processor.fifo
+  utils:tmcTripsSQS: cid-prod-tmc-trips-details-sync-processor
+  utils:travelTasksSQS: cid-prod-travel-tasks
+  utils:cardTransactionDLQ: card-transaction-prod-dlq

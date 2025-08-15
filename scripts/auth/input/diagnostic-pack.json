@@ -1,0 +1,16 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_by",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/byexpense/*", "v3.0/bylogin/*"],
+    "service": "diagnostic-pack"
+  },
+  {
+    "entityType": "role",
+    "name": "AU",
+    "orgID": "SYSTEM",
+    "permissions": ["read_by"]
+  }
+]

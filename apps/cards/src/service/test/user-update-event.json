@@ -1,0 +1,24 @@
+{
+  "timeStamp": "2020-04-08T20:59:04.192Z",
+  "loginID": "drew-credit@centerid.com",
+  "data": {
+    "firstName": "Drew",
+    "emailAddress": "dmforehand@gmail.com",
+    "loginID": "drew-credit@centerid.com",
+    "phone": "6196323943",
+    "changes": ["emailAddress", "firstName", "phone", "billingAddress"],
+    "billingAddress": {
+      "country": "USA",
+      "address": "2557 13th Ave W",
+      "city": "Seattle",
+      "postalCode": "98119",
+      "state": "WA"
+    },
+    "ID": "5e221bc16c6b430f13d735bc",
+    "orgID": "f252fde2-fefd-413f-b12b-952325e55449"
+  },
+  "entityType": "user",
+  "eventType": "update",
+  "key": "f252fde2-fefd-413f-b12b-952325e55449",
+  "orgID": "f252fde2-fefd-413f-b12b-952325e55449"
+}

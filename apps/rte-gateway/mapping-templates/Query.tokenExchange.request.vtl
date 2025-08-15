@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "tmc": $ctx.args.tmc
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "refreshToken": $ctx.args.refreshToken
+      })
+    },
+    "resourcePath": "/${slot}travel/v3.0/tmc/tokenExchange${queryString}"
+}

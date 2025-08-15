@@ -1,0 +1,15 @@
+{
+  "env": "stage",
+  "orgIDs": [],
+  "toggles": [
+    "forms.travel.bookingMatching",
+    "web.ui.travel.TMC",
+    "web.ui.travel.details",
+    "travel.related.transactions",
+    "android.travel.booking",
+    "ios.travel.booking",
+    "ios.forceUpdate",
+    "android.forceUpdate"
+  ],
+  "isEnabled": true
+}

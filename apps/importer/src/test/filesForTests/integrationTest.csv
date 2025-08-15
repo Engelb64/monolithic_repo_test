@@ -1,0 +1,2 @@
+firstName,lastName,emailAddress,employeeID,phone,FM,delegateTo,delegateTo,delegateTo,orderCard,cardLimit,defaultApprover,address1,address2,city,state,zipCode,country,insightsCostCenter,insightsCostCenter,defaultCostCenter,costCenters,costCenters,costCenters,costCenters,costCenters,costCenters,costCenters,costCenters,costCenters,costCenters,welcomeEmail
+Integration,Test,integration-test@getcenter.domain,1,111-22-333-55,yes,serzuhupsa@gufum.com,,,no,,,3217 Abby Park Street,,New York City,UK,41072,US,Strelka root,Strelka root,Strelka root,Strelka root,,,,,,,,,,Yes

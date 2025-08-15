@@ -1,0 +1,463 @@
+[
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "deny_dwolla_delete",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla", "v3.0/*/dwolla/*"],
+    "service": "users"
+  },
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "GET",
+    "name": "deny_dwolla_read",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla", "v3.0/*/dwolla/*"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "users"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/policies", "v3.0/tmc/offices"],
+        "service": "travel"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/roles"],
+        "service": "entitlements"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/roles/search"],
+        "service": "entitlements"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/rules"],
+        "service": "policies"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/users/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "users.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "users"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/policies", "v3.0/tmc/offices"],
+        "service": "travel"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/roles"],
+        "service": "entitlements"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/roles/search"],
+        "service": "entitlements"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/rules"],
+        "service": "policies"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/users/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "users.edit",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "users"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/policies", "v3.0/tmc/offices"],
+        "service": "travel"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/batch", "v3.0/loginids"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/roles/search"],
+        "service": "entitlements"
+      }
+    ],
+    "name": "users.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_dwolla_customer",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_dwolla_funding_sources",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla/funding-sources"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_user",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_all_user_orgs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/orgs"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_dwolla_customer",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_travel_arranger_users",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/travelarrangerusers"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_travelers",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/travelers"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_users",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*", "v3.0/export", "v3.0/me", "v3.0/uploaduri", "v3.0/verifyfile/*"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_users_export",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/export", "v3.0/uploaduri", "v3.0/verifyfile/*"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "user_billingaddress",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/billingaddress"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "patch_user",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/me"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_app_review",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/appreview"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_dwolla_customer",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_users",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "get_users_batch",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/batch"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "send_emails",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/cardreplacement", "v3.0/*/issuevcemail", "v3.0/*/welcomeemail"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "add_device_token",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/devicetoken"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "add_dwolla_funding_source",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/dwolla/*"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "create_users_export",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/import", "v3.0/importdelegates"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_user",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/*/removedevicetoken", "v3.0/fraudalert"],
+    "service": "users"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_user_password",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/password"],
+    "service": "users"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "create_app_review",
+      "get_all_user_orgs",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_export",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "create_app_review",
+      "get_all_user_orgs",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_export",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "create_app_review",
+      "get_all_user_orgs",
+      "get_dwolla_customer",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_export",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "add_dwolla_funding_source",
+      "create_app_review",
+      "create_dwolla_customer",
+      "create_users",
+      "create_users_export",
+      "delete_dwolla_customer",
+      "delete_dwolla_funding_sources",
+      "delete_user",
+      "get_all_user_orgs",
+      "get_dwolla_customer",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_batch",
+      "get_users_export",
+      "patch_user",
+      "send_emails",
+      "update_user",
+      "update_user_password",
+      "users.admin"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "add_dwolla_funding_source",
+      "create_app_review",
+      "create_users",
+      "create_users_export",
+      "delete_dwolla_customer",
+      "delete_dwolla_funding_sources",
+      "delete_user",
+      "get_all_user_orgs",
+      "get_dwolla_customer",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_export",
+      "patch_user",
+      "send_emails",
+      "update_user",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "add_dwolla_funding_source",
+      "create_app_review",
+      "create_dwolla_customer",
+      "delete_dwolla_customer",
+      "delete_dwolla_funding_sources",
+      "get_all_user_orgs",
+      "get_dwolla_customer",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "get_users_export",
+      "patch_user",
+      "update_user",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "create_app_review",
+      "create_users",
+      "delete_user",
+      "deny_dwolla_delete",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "patch_user",
+      "send_emails",
+      "update_user",
+      "update_user_password"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "add_device_token",
+      "create_app_review",
+      "create_users",
+      "delete_user",
+      "deny_dwolla_delete",
+      "deny_dwolla_read",
+      "get_travel_arranger_users",
+      "get_travelers",
+      "get_users",
+      "patch_user",
+      "send_emails",
+      "update_user",
+      "update_user_password"
+    ]
+  }
+]

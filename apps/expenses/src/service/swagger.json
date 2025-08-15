@@ -1,0 +1,5665 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Expenses",
+    "version": "3.0",
+    "description": "The API for the Expenses service.",
+    "contact": {
+      "email": "support@getcenter.com"
+    }
+  },
+  "schemes": ["https"],
+  "host": "dev2-api.centercard.com",
+  "basePath": "/expenses",
+  "tags": [
+    {
+      "name": "admin",
+      "description": "Administrative Functions"
+    },
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "expenses",
+      "description": "Manage Expenses"
+    },
+    {
+      "name": "expense types",
+      "description": "Manage Expense Types"
+    },
+    {
+      "name": "policies",
+      "description": "Manage Expense Policies"
+    },
+    {
+      "name": "workflow",
+      "description": "Expense Workflow"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "identitySource": "method.request.header.Authorization",
+        "type": "request"
+      }
+    }
+  },
+  "parameters": {
+    "approvalstatus": {
+      "name": "approvalstatus",
+      "in": "query",
+      "description": "Filter request response based on status of current user's approval. Applied only if user has EA or FM role.",
+      "required": false,
+      "type": "string"
+    },
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "costcenterid": {
+      "name": "costcenterid",
+      "in": "query",
+      "description": "The ID of the cost center",
+      "required": false,
+      "type": "string"
+    },
+    "delegateOf": {
+      "name": "delegateof",
+      "in": "query",
+      "description": "The ID of the impersonated user",
+      "required": false,
+      "type": "string"
+    },
+    "expenseID": {
+      "name": "expenseID",
+      "in": "path",
+      "description": "ID of the expense",
+      "required": true,
+      "type": "string"
+    },
+    "expenseTypeID": {
+      "name": "expenseTypeID",
+      "in": "path",
+      "description": "ID of the expense type",
+      "required": true,
+      "type": "string"
+    },
+    "filter": {
+      "name": "filter",
+      "in": "query",
+      "description": "See this page for format: https://centerid.atlassian.net/wiki/spaces/tsidcloud/pages/13632811/API+Filter+Sorts. This parameter is higher priority than other filter type query parameters and may conflict with those.",
+      "required": false,
+      "type": "string"
+    },
+    "includepolicyform": {
+      "name": "includepolicyform",
+      "in": "query",
+      "description": "Return policyForm with the expense",
+      "required": false,
+      "type": "boolean"
+    },
+    "limit": {
+      "name": "limit",
+      "in": "query",
+      "description": "Actual results size, excluding aggregations, default is 0",
+      "required": false,
+      "type": "number"
+    },
+    "mcc": {
+      "name": "mcc",
+      "description": "Merchant Category Code",
+      "in": "query",
+      "required": false,
+      "type": "string"
+    },
+    "merchantname": {
+      "name": "merchantname",
+      "description": "Merchant Name",
+      "in": "query",
+      "required": false,
+      "type": "string"
+    },
+    "personal": {
+      "name": "personal",
+      "in": "query",
+      "description": "Include or exclude personal expenses",
+      "required": false,
+      "type": "boolean"
+    },
+    "pivotType": {
+      "name": "pivotType",
+      "in": "path",
+      "description": "Possible top level aggregations, values: expenseType, costCenter, merchant, employee",
+      "required": true,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["expensetype", "costcenter", "merchant", "employee", "customfields"]
+      },
+      "type": "string"
+    },
+    "policyID": {
+      "name": "policyID",
+      "in": "path",
+      "description": "ID of the expense policy",
+      "required": true,
+      "type": "string"
+    },
+    "prioritizerole": {
+      "name": "prioritizerole",
+      "in": "query",
+      "description": "Filter request response for insightsViewer or EA. Not passing this parameter defaults to EA role prioritization.",
+      "required": false,
+      "type": "string"
+    },
+    "viewID": {
+      "name": "viewID",
+      "in": "query",
+      "description": "ID of SpendKPI view",
+      "required": false,
+      "type": "string",
+      "enum": [
+        "unsubmitted-expense",
+        "in-review-expenses",
+        "audit-cleared",
+        "flagged-expenses",
+        "delinquent-expenses",
+        "reviewed-expenses"
+      ]
+    },
+    "requiresattention": {
+      "name": "requiresattention",
+      "in": "query",
+      "description": "Include or exclude expenses that requre attention",
+      "required": false,
+      "type": "boolean"
+    },
+    "showdeleted": {
+      "name": "showdeleted",
+      "in": "query",
+      "description": "Determines should deleted child expense types be included into response",
+      "required": false,
+      "type": "boolean"
+    },
+    "showhidden": {
+      "name": "showhidden",
+      "in": "query",
+      "description": "Determines should hidden expense types (expense types that have visibility rules) be included into response.",
+      "required": false,
+      "type": "boolean"
+    },
+    "ruleids": {
+      "name": "ruleids",
+      "in": "query",
+      "description": "Visibility rule IDs which determine expense types that should be in an response",
+      "required": false,
+      "type": "string"
+    },
+    "splitID": {
+      "name": "splitID",
+      "in": "path",
+      "description": "ID of the split",
+      "required": true,
+      "type": "string"
+    },
+    "status": {
+      "name": "status",
+      "in": "query",
+      "description": "The status of the expenses to return",
+      "required": false,
+      "type": "string"
+    },
+    "expensesFor": {
+      "name": "expensesFor",
+      "in": "query",
+      "description": "The delegate ids which expenses we want to fetch",
+      "required": false,
+      "type": "string"
+    },
+    "statusoop": {
+      "name": "statusoop",
+      "in": "query",
+      "description": "Expense status for OOP. If not provided, unsubmitted, readyToSubmit, rejected and submitted OOP expenses are not returned.",
+      "required": false,
+      "type": "string"
+    },
+    "suppressevents": {
+      "name": "suppressevents",
+      "in": "query",
+      "description": "Don't return events on the expenses.",
+      "required": false,
+      "type": "boolean"
+    },
+    "transactionid": {
+      "name": "transactionid",
+      "in": "query",
+      "description": "The ID of the credit card transaction that the expense was created from",
+      "required": false,
+      "type": "string"
+    },
+    "viewName": {
+      "name": "viewName",
+      "in": "path",
+      "description": "Possible view names",
+      "required": true,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "sp-todo",
+          "sp-done",
+          "ea-todo",
+          "ea-done",
+          "fm-unsubmitted",
+          "fm-inreview",
+          "fm-reviewed",
+          "fm-archived",
+          "fm-all",
+          "insights-all",
+          "insights-unsubmitted",
+          "insights-inreview",
+          "insights-reviewed",
+          "insights-archived"
+        ]
+      },
+      "type": "string"
+    },
+    "userid": {
+      "name": "userid",
+      "in": "query",
+      "description": "The ID of the user whose expenses you want to return",
+      "required": false,
+      "type": "string"
+    },
+    "fieldid": {
+      "name": "fieldid",
+      "in": "query",
+      "description": "The ID of the field",
+      "required": true,
+      "type": "string"
+    },
+    "listItemID": {
+      "name": "listitemid",
+      "in": "query",
+      "description": "The ID of the list item",
+      "required": true,
+      "type": "string"
+    },
+    "flattenFields": {
+      "name": "flattenFields",
+      "in": "query",
+      "description": "Flatten fields object.",
+      "required": false,
+      "type": "boolean"
+    },
+    "sort": {
+      "name": "sort",
+      "in": "query",
+      "description": "The sort options",
+      "required": false,
+      "type": "string"
+    },
+    "bulkActionsInfoID": {
+      "name": "bulkActionsInfoID",
+      "in": "path",
+      "description": "ID of the bulk action info details",
+      "required": true,
+      "type": "string"
+    },
+    "bulkActionsExecutionID": {
+      "name": "bulkActionsExecutionID",
+      "in": "path",
+      "description": "Execution ID of the bulk action execution",
+      "required": true,
+      "type": "string"
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets a list of expenses",
+        "description": "Gets a list of expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/approvalstatus"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/costcenterid"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/personal"
+          },
+          {
+            "$ref": "#/parameters/prioritizerole"
+          },
+          {
+            "$ref": "#/parameters/requiresattention"
+          },
+          {
+            "$ref": "#/parameters/status"
+          },
+          {
+            "$ref": "#/parameters/statusoop"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          },
+          {
+            "$ref": "#/parameters/transactionid"
+          },
+          {
+            "$ref": "#/parameters/userid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Create a new expense",
+        "description": "Creates a new expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the expense",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostExpenseRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PostExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/view/{viewName}": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets a list of expenses by view",
+        "description": "Gets a list of expenses by view",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/viewName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/reimbursement/{orgID}": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets a list of expenses ready to be reimbursed",
+        "description": "Gets a list of expenses ready to be reimbursed",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "mileage",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "in": "query",
+            "description": "userID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "targetdatetime",
+            "in": "query",
+            "description": "mileage",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AnyValue"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/spendby/{pivotType}": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets aggregations of expenses by pivotType",
+        "description": "Gets a list of aggregations of expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/pivotType"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSpendByResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/summaryby/{pivotType}/{itemID}": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets aggregation of expenses for single cost center, expense type, merchant or employee",
+        "description": "Gets an aggregation of expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/pivotType"
+          },
+          {
+            "name": "itemID",
+            "in": "path",
+            "description": "Top item to aggregate on, can be costCenterID, expenseTypeID, userID, merchant(TBD)",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSummaryResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/spendkpi": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets aggregations of expenses by filter",
+        "description": "Gets a list of aggregations of expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/approvalstatus"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/prioritizerole"
+          },
+          {
+            "$ref": "#/parameters/viewID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetSpendKPIResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/search": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Search expenses",
+        "description": "Search all expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Query body. The query must include a bool query",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AnyValue"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AnyValue"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/me": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Get my expenses",
+        "description": "Gets a list of expenses for the calling user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/personal"
+          },
+          {
+            "$ref": "#/parameters/requiresattention"
+          },
+          {
+            "$ref": "#/parameters/status"
+          },
+          {
+            "$ref": "#/parameters/sort"
+          },
+          {
+            "$ref": "#/parameters/filter"
+          },
+          {
+            "$ref": "#/parameters/expensesFor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields": {
+      "delete": {
+        "tags": ["expenses"],
+        "summary": "Removes custom field from expenses by property",
+        "description": "Removes custom field from expenses by property",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Custom field property",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RemoveExpenseCustomFieldRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}": {
+      "delete": {
+        "tags": ["expenses"],
+        "summary": "Delete an expense",
+        "description": "Deletes the specified expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets the specified expense",
+        "description": "Gets an expense by its ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["expenses"],
+        "summary": "Updates an existing expense",
+        "description": "Updates an existing expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/includepolicyform"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the expense",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutExpenseRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/booking": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Create new booking for expense",
+        "description": "Create new booking for expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/expenseID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "patch": {
+        "tags": ["expenses", "bookings"],
+        "summary": "Put booking",
+        "description": "Update booking details and evaluate expense forms.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Booking information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BookingPutRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingPutResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/splits": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Create a new split on expense",
+        "description": "Creates a new split on expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/includepolicyform"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the split",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutSplitRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/splits/{splitID}": {
+      "delete": {
+        "tags": ["expenses"],
+        "summary": "Delete split from an expense",
+        "description": "Deletes the specified split from expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/includepolicyform"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          },
+          {
+            "$ref": "#/parameters/splitID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets the specified split on expense",
+        "description": "Gets a split by its ID and parent expense's ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/splitID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["expenses"],
+        "summary": "Updates an existing split on expense",
+        "description": "Updates an existing split on expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/flattenFields"
+          },
+          {
+            "$ref": "#/parameters/includepolicyform"
+          },
+          {
+            "$ref": "#/parameters/suppressevents"
+          },
+          {
+            "$ref": "#/parameters/splitID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the split",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutSplitRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/approver": {
+      "put": {
+        "tags": ["workflow"],
+        "summary": "Assign approver for expense",
+        "description": "Assign approver for an expense ",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The ID of the user or cost center to assign as the approver",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutApprover"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/comments": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Add comment to expense",
+        "description": "Adds a comment to an expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostComment"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/status": {
+      "put": {
+        "tags": ["workflow"],
+        "summary": "Updates expense status",
+        "description": "Updates the status of an existing expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "$ref": "#/parameters/prioritizerole"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutExpenseStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PutExpenseStatusResponse"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/sendback": {
+      "put": {
+        "tags": ["workflow"],
+        "summary": "Send back expense",
+        "description": "Updates the status of an existing expense as per send back action",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SendBackRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/unarchive": {
+      "put": {
+        "tags": ["workflow"],
+        "summary": "Unarchive expense",
+        "description": "Updates the status of an existing expense as per unarchive action",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/attendees": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Get recently used attendees",
+        "description": "Gets recently used attendees",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetAttendeesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/expensetypes": {
+      "get": {
+        "tags": ["expense types"],
+        "summary": "Get expense types",
+        "description": "Gets a list of expense types",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/mcc"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showhidden"
+          },
+          {
+            "$ref": "#/parameters/ruleids"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseTypesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["expense types"],
+        "summary": "Create new expense type",
+        "description": "Creates a new expense type",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the child expense type",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostExpenseTypeRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/expensetypes/batch/get": {
+      "post": {
+        "tags": ["expense types"],
+        "summary": "Get batch of expense types",
+        "description": "Returns a list of the specified expense types",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/mcc"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showhidden"
+          },
+          {
+            "$ref": "#/parameters/ruleids"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "An array of expense type IDs to return",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseTypesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/expensetypes/recommend": {
+      "get": {
+        "tags": ["expense type recommendations"],
+        "summary": "Get expense type recommendations",
+        "description": "Returns recommended expense types for the specified expense data",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/mcc"
+          },
+          {
+            "$ref": "#/parameters/merchantname"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseTypeRecommendationResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/expensetypes/{expenseTypeID}": {
+      "get": {
+        "tags": ["expense types"],
+        "summary": "Get expense type",
+        "description": "Gets an expense type by its ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseTypeID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseTypeResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["expense types"],
+        "summary": "Changes an expense type info",
+        "description": "Changes an expense type using it's ID. Should work on all singular, parent and child expense types",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseTypeID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "New details of the expense type",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutExpenseTypeRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["expense types"],
+        "summary": "Mark an expense type as deleted",
+        "description": "Mark an expense type as deleted using it's ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/expenseTypeID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense polices",
+        "description": "Gets a list of expense policies",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensePoliciesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["policies"],
+        "summary": "Create a new expense policy",
+        "description": "Creates a new expense policy",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense policy",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostExpensePolicyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PostExpensePolicyResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies/{policyID}": {
+      "delete": {
+        "tags": ["policies"],
+        "summary": "Delete expense policy",
+        "description": "Deletes an inactive expense policy",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/policyID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense policy",
+        "description": "Get the specified expense policy",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/policyID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensePolicyResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["policies"],
+        "summary": "Update existing expense policy",
+        "description": "Updates an existing expense policy",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/policyID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutExpensePolicyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies/forms": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense form",
+        "description": "Gets the form for the policy that matches the submitted criteria",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "description": "Amount of the expense in pennies",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "datetime",
+            "in": "query",
+            "description": "Date and time the expense was incurred",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "expensetypeid",
+            "in": "query",
+            "description": "ID of the expense type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "expenseid",
+            "in": "query",
+            "description": "ID of the expense that needs a form",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "personal",
+            "in": "query",
+            "description": "Personal expense",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "receiptaffidavit",
+            "in": "query",
+            "description": "Receipt affidavit added",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "receiptaffidavitnotes",
+            "in": "query",
+            "description": "Receipt affidavit notes",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "splits",
+            "in": "query",
+            "description": "Has splits or not",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "isasplit",
+            "in": "query",
+            "description": "Is a split or not",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "ismileage",
+            "in": "query",
+            "description": "Is mileage or not",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "customfieldsdistance",
+            "in": "query",
+            "description": "Distance if it's mileage expense",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseFormResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["policies"],
+        "summary": "Get expense form",
+        "description": "Gets the form for the policy that matches the submitted criteria",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GetExpenseFormRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseFormResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies/forms/{formID}": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense form",
+        "description": "Gets the form for the specified expense",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "formID",
+            "in": "path",
+            "description": "ID of the form",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseFormResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies/mappings": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense policy mappings",
+        "description": "Gets all expense policy mappings for the organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensePolicyMappingsResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["policies"],
+        "summary": "Create a new expense policy mapping",
+        "description": "Creates a new expense policy mapping",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense policy",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostExpensePolicyMappingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PostExpensePolicyMappingResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/policies/mappings/{mappingID}": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get expense policy mapping",
+        "description": "Gets the specified expense policy mapping",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "mappingID",
+            "in": "path",
+            "description": "ID of the mapping",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpensePolicyMappingResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["policies"],
+        "summary": "Delete expense policy mapping",
+        "description": "Deletes the specified expense policy mapping",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "mappingID",
+            "in": "path",
+            "description": "ID of the mapping",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{expenseID}/policyrun": {
+      "post": {
+        "tags": ["policies"],
+        "summary": "Execute policy rules.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "description": "Given an expenseID, executes the policy rules for that expense.",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "expenseID",
+            "in": "path",
+            "description": "ID of the expense to execute the policy",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "ruletypes",
+            "in": "query",
+            "description": "Comma-separated list of rule types to execute, available rule types: flags, approval, mapping",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/200"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/snapshots": {
+      "put": {
+        "tags": ["admin"],
+        "summary": "Rebuild expense snapshots",
+        "description": "Rebuilds all expense snapshots",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/statuscodes": {
+      "get": {
+        "tags": ["workflow"],
+        "summary": "Get status codes",
+        "description": "Gets a list of status codes",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetStatusCodesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/statuscodes/me": {
+      "get": {
+        "tags": ["workflow"],
+        "summary": "Get status codes and counts for a spender",
+        "description": "Gets a list of status codes",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetStatusCodesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/purposes": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Get recently used purposes",
+        "description": "Gets recently used purposes",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/delegateOf"
+          },
+          {
+            "$ref": "#/parameters/ruleids"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetPurposesResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["expenses"],
+        "summary": "Remove user purpose",
+        "description": "Remove user purpose",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/userid"
+          },
+          {
+            "$ref": "#/parameters/fieldid"
+          },
+          {
+            "$ref": "#/parameters/listItemID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/nextexpenseids": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Gets a list of next expenses ids",
+        "description": "Gets a list of next expenses ids",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Rules for getting IDs of next expenses",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GetNextExpenseIDsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetNextExpenseIDsResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/bulkactions": {
+      "post": {
+        "tags": ["expenses"],
+        "summary": "Create Bulk Action",
+        "description": "Executes a bulk action on N expenses and locks them for all user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense entities to execute a bulk act upon",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostBulkActionsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExpenseResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/bulkactions/{bulkActionsInfoID}": {
+      "get": {
+        "tags": ["expenses"],
+        "summary": "Gets the bulk action details",
+        "description": "Gets the bulk action details by its ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/bulkActionsInfoID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetBulkActionsInfoResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/bulkactions/{bulkActionsInfoID}/execution/{bulkActionsExecutionID}": {
+      "delete": {
+        "tags": ["expenses"],
+        "summary": "Cancel a bulk action",
+        "description": "Cancels the bulk action by its ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/bulkActionsInfoID"
+          },
+          {
+            "$ref": "#/parameters/bulkActionsExecutionID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "TravelAirfareDetails": {
+      "type": "object",
+      "description": "Airfare data stored either under fields.travel.booking or (deprecated) customFields.level2Data",
+      "properties": {
+        "passengerName": {
+          "type": "string"
+        },
+        "ticketNumber": {
+          "type": "string"
+        },
+        "customerCode": {
+          "type": "string"
+        },
+        "finalDestinationCity": {
+          "type": "string"
+        },
+        "issuingCarrier": {
+          "type": "string"
+        },
+        "issueDate": {
+          "type": "string"
+        },
+        "travelAgencyCode": {
+          "type": "string"
+        },
+        "travelAgencyName": {
+          "type": "string"
+        },
+        "totalFare": {
+          "type": "number"
+        },
+        "totalFees": {
+          "type": "number"
+        },
+        "totalTaxes": {
+          "type": "number"
+        },
+        "flightLegs": {
+          "type": "array",
+          "description": "Amount in billing currency",
+          "items": {
+            "type": "object",
+            "properties": {
+              "carrierCode": {
+                "type": "string"
+              },
+              "serviceClassCode": {
+                "type": "string"
+              },
+              "travelDate": {
+                "type": "string",
+                "description": "Deprecated: use departureDate instead (will be removed in TRAV-984)"
+              },
+              "departureDate": {
+                "type": "string"
+              },
+              "arrivalDate": {
+                "type": "string"
+              },
+              "arrivalTime": {
+                "type": "string"
+              },
+              "departureTime": {
+                "type": "string"
+              },
+              "originAirportCode": {
+                "type": "string"
+              },
+              "destinationAirportCode": {
+                "type": "string"
+              },
+              "flightNumber": {
+                "type": "string"
+              },
+              "fare": {
+                "type": "number"
+              },
+              "fee": {
+                "type": "number"
+              },
+              "fareBasisCode": {
+                "type": "string"
+              },
+              "stopOverCode": {
+                "type": "string"
+              },
+              "destinationAirportName": {
+                "type": "string"
+              },
+              "destinationAirportCountry": {
+                "type": "string"
+              },
+              "originAirportName": {
+                "type": "string"
+              },
+              "originAirportCountry": {
+                "type": "string"
+              },
+              "airlineName": {
+                "type": "string"
+              },
+              "flightDuration": {
+                "type": "string"
+              },
+              "serviceClassName": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TravelHotelDetails": {
+      "type": "object",
+      "description": "Hotel data stored under fields.travel.booking",
+      "properties": {
+        "folioName": {
+          "type": "string"
+        },
+        "arrivalDate": {
+          "type": "string"
+        },
+        "departureDate": {
+          "type": "string"
+        },
+        "customerServiceNumber": {
+          "type": "string"
+        },
+        "propertyPhoneNumber": {
+          "type": "string"
+        },
+        "roomRate": {
+          "type": "number"
+        },
+        "roomTax": {
+          "type": "number"
+        }
+      }
+    },
+    "TravelRailDetails": {
+      "type": "object",
+      "description": "Rail travel data stored under fields.travel.booking",
+      "properties": {
+        "passengerName": {
+          "type": "string"
+        },
+        "ticketNumber": {
+          "type": "string"
+        },
+        "destinationStation": {
+          "type": "string"
+        },
+        "travelAgencyCode": {
+          "type": "string"
+        },
+        "travelAgencyName": {
+          "type": "string"
+        },
+        "departureDate": {
+          "type": "string"
+        },
+        "arrivalDate": {
+          "type": "string"
+        },
+        "originStation": {
+          "type": "string"
+        },
+        "numberOfAdults": {
+          "type": "number"
+        },
+        "numberOfChildren": {
+          "type": "number"
+        },
+        "fare": {
+          "type": "number"
+        },
+        "serviceClass": {
+          "type": "string"
+        },
+        "serviceProvider": {
+          "type": "string"
+        }
+      }
+    },
+    "TravelVehicleDetails": {
+      "type": "object",
+      "description": "Vehicle rental data stored under fields.travel.booking",
+      "properties": {
+        "checkoutDate": {
+          "type": "string"
+        },
+        "rentalAgreementNumber": {
+          "type": "string"
+        },
+        "customerServiceNumber": {
+          "type": "string"
+        },
+        "rentalLocationCity": {
+          "type": "string"
+        },
+        "rentalLocationState": {
+          "type": "string"
+        },
+        "rentalLocationCountry": {
+          "type": "string"
+        },
+        "rentalLocationID": {
+          "type": "string"
+        },
+        "rentalClassID": {
+          "type": "string"
+        },
+        "rentalRateIndicator": {
+          "type": "string"
+        },
+        "rentalRate": {
+          "type": "number"
+        },
+        "renterName": {
+          "type": "string"
+        },
+        "programCode": {
+          "type": "string"
+        },
+        "returnCity": {
+          "type": "string"
+        },
+        "returnState": {
+          "type": "string"
+        },
+        "returnCountry": {
+          "type": "string"
+        },
+        "returnDate": {
+          "type": "string"
+        },
+        "returnLocationID": {
+          "type": "string"
+        },
+        "totalMiles": {
+          "type": "number"
+        }
+      }
+    },
+    "CustomFieldsOnGetByID": {
+      "type": "object",
+      "description": "The purpose of this data structure in an expense object is to hold additional properties and values that may or may not appear in a specific expense, and which follow a more free-form schema",
+      "properties": {
+        "level2Data": {
+          "type": "object",
+          "properties": {
+            "forex": {
+              "type": "object",
+              "description": "",
+              "properties": {
+                "postedAmount": {
+                  "type": "number",
+                  "description": "Amount in billing currency"
+                },
+                "billedAmount": {
+                  "type": "number",
+                  "description": "Amount in billing currency minus cross border fee"
+                },
+                "foreignAmount": {
+                  "type": "number",
+                  "description": "Calculated amount in foreign currency, not including foreignCrossBorderFee"
+                },
+                "foreignTotalAmount": {
+                  "type": "number",
+                  "description": "Calculated total amount in foreign currency, including foreignCrossBorderFee"
+                },
+                "crossBorderFee": {
+                  "type": "number",
+                  "description": "Amount of cross border fee in billing currency"
+                },
+                "foreignCrossBorderFee": {
+                  "type": "number",
+                  "description": "Calculated amount of cross border fee in billing currency"
+                },
+                "foreignCurrencyName": {
+                  "type": "string",
+                  "description": "Foreign currency name long multi word format"
+                },
+                "billingCurrencyName": {
+                  "type": "string",
+                  "description": "Billing currency name long multi word format"
+                },
+                "foreignCurrencyCode": {
+                  "type": "string",
+                  "description": "Foreign currency code"
+                },
+                "billingCurrencyCode": {
+                  "type": "string",
+                  "description": "Billing currency code"
+                },
+                "foreignCurrencySymbol": {
+                  "type": "string",
+                  "description": "Foreign currency symbol"
+                },
+                "billingCurrencySymbol": {
+                  "type": "string",
+                  "description": "Billing currency symbol"
+                },
+                "exchangeRate": {
+                  "type": "number",
+                  "description": "Rate that was applied to calculate this expense amount using foreign currency as base"
+                }
+              }
+            },
+            "airfare": {
+              "type": "array",
+              "description": "Deprecated. Use fields.travel.airfare instead.",
+              "items": {
+                "$ref": "#/definitions/TravelAirfareDetails"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Fields": {
+      "type": "object",
+      "description": "The purpose of this data structure in an expense object is to hold additional properties and values that may or may not appear in a specific expense",
+      "properties": {
+        "forex": {
+          "type": "object",
+          "properties": {
+            "originatingCurrency": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "amountRaw": {
+                  "type": "number"
+                }
+              }
+            },
+            "billingCurrency": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "amountRaw": {
+                  "type": "number"
+                }
+              }
+            },
+            "exchangeRate": {
+              "type": "number"
+            }
+          }
+        },
+        "travel": {
+          "type": "object",
+          "properties": {
+            "isTravelRelated": {
+              "type": "boolean"
+            },
+            "booking": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["airfare", "hotel", "rail", "vehicleBooking"]
+                },
+                "airfare": {
+                  "type": "array",
+                  "description": "",
+                  "items": {
+                    "$ref": "#/definitions/TravelAirfareDetails"
+                  }
+                },
+                "hotel": {
+                  "type": "array",
+                  "description": "",
+                  "items": {
+                    "$ref": "#/definitions/TravelHotelDetails"
+                  }
+                },
+                "rail": {
+                  "type": "array",
+                  "description": "",
+                  "items": {
+                    "$ref": "#/definitions/TravelRailDetails"
+                  }
+                },
+                "vehicleRental": {
+                  "type": "array",
+                  "description": "",
+                  "items": {
+                    "$ref": "#/definitions/TravelVehicleDetails"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "mileage": {
+          "description": "It contains data for mileage details section of an expense",
+          "type": "object",
+          "properties": {
+            "distanceUnits": {
+              "type": "string"
+            },
+            "reimbursementRate": {
+              "type": "number"
+            },
+            "distanceMode": {
+              "type": "string"
+            },
+            "distance": {
+              "type": "number"
+            },
+            "route": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number"
+                      },
+                      "lng": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "isRoundTrip": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "ExportInfo": {
+      "type": "object",
+      "properties": {
+        "dateTime": {
+          "type": "string",
+          "format": "dateTime"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error"]
+        }
+      }
+    },
+    "ExportInfoPut": {
+      "type": "object",
+      "properties": {
+        "dateTime": {
+          "type": "string",
+          "format": "dateTime"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "splitsErrors": {
+          "type": "object"
+        }
+      }
+    },
+    "ActivityItem": {
+      "type": "object",
+      "properties": {
+        "timeStamp": {
+          "type": "string",
+          "format": "dateTime"
+        },
+        "type": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object"
+        }
+      }
+    },
+    "AnyValue": {},
+    "GetAttendeesResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "relationship": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "GetExpenseResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvedDateTime": {
+          "type": "string"
+        },
+        "lockedDateTime": {
+          "type": "string"
+        },
+        "areSplitsInDraft": {
+          "type": "boolean"
+        },
+        "attendees": {
+          "type": "object"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "costCenterName": {
+          "type": "string"
+        },
+        "currentApprover": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "notReadyToSubmitReason": {
+          "type": "string"
+        },
+        "formVersion": {
+          "type": "string"
+        },
+        "fields": {
+          "$ref": "#/definitions/Fields"
+        },
+        "customFields": {
+          "$ref": "#/definitions/CustomFieldsOnGetByID"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ActivityItem"
+          }
+        },
+        "expenseTypeID": {
+          "type": "string"
+        },
+        "expenseTypeName": {
+          "type": "string"
+        },
+        "exportInfo": {
+          "$ref": "#/definitions/ExportInfo"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "isDeleted": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "amountExceedsPolicy",
+                "exceedsAttendeeLimit",
+                "delinquentApproval",
+                "delinquentSubmission"
+              ]
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["policyViolation", "overdue"]
+                }
+              }
+            }
+          }
+        },
+        "bubbles": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "groupType": {
+              "type": "string"
+            },
+            "bgColor": {
+              "type": "string"
+            },
+            "titleColor": {
+              "type": "string"
+            },
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "flagID": {
+                  "type": "string"
+                },
+                "flagType": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "hasReceipts": {
+          "type": "boolean"
+        },
+        "hasSplits": {
+          "type": "boolean"
+        },
+        "hasTravelRelatedMerchant": {
+          "type": "boolean"
+        },
+        "isASplit": {
+          "type": "boolean"
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "isPersonal": {
+          "type": "boolean"
+        },
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "categoryCode": {
+              "type": "string"
+            },
+            "merchantID": {
+              "type": "string"
+            },
+            "merchantFriendlyName": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "transactionData": {
+          "type": "object",
+          "properties": {
+            "cardPresence": {
+              "type": "string"
+            },
+            "entryDescription": {
+              "type": "string"
+            },
+            "deviceType": {
+              "type": "string"
+            },
+            "acquirerID": {
+              "type": "string"
+            }
+          }
+        },
+        "merchantData": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "addressLine1": {
+              "type": "string"
+            },
+            "addressLine2": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "zip": {
+              "type": "string"
+            }
+          }
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "policyForm": {
+          "$ref": "#/definitions/GetExpenseFormResponse"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "rejectedDateTime": {
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "sentBackDateTime": {
+          "type": "string"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+        },
+        "submittedDateTime": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string"
+        },
+        "userFullName": {
+          "type": "string"
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "last4": {
+              "type": "string",
+              "pattern": "^[0-9]{4}"
+            },
+            "cardFormat": {
+              "type": "string",
+              "enum": ["physical", "virtual"]
+            },
+            "fullName": {
+              "type": "string"
+            }
+          },
+          "required": ["last4", "format", "fullName"]
+        }
+      }
+    },
+    "GetExpenseFormRequest": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvedDateTime": {
+          "type": "string"
+        },
+        "lockedDateTime": {
+          "type": "string"
+        },
+        "areSplitsInDraft": {
+          "type": "boolean"
+        },
+        "attendees": {
+          "type": "object"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "costCenterName": {
+          "type": "string"
+        },
+        "currentApprover": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ActivityItem"
+          }
+        },
+        "expenseTypeID": {
+          "type": "string"
+        },
+        "expenseTypeName": {
+          "type": "string"
+        },
+        "exportInfo": {
+          "$ref": "#/definitions/ExportInfo"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "isDeleted": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "amountExceedsPolicy",
+                "exceedsAttendeeLimit",
+                "delinquentApproval",
+                "delinquentSubmission"
+              ]
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["policyViolation", "overdue"]
+                }
+              }
+            }
+          }
+        },
+        "hasReceipts": {
+          "type": "boolean"
+        },
+        "hasSplits": {
+          "type": "boolean"
+        },
+        "isASplit": {
+          "type": "boolean"
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "isPersonal": {
+          "type": "boolean"
+        },
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "categoryCode": {
+              "type": "string"
+            },
+            "merchantID": {
+              "type": "string"
+            },
+            "merchantFriendlyName": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "parentID": {
+          "description": "Should be provided if expense is a split and parent expense has forex data, this will allow to get a correct exchange rate",
+          "type": "string"
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "rejectedDateTime": {
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "sentBackDateTime": {
+          "type": "string"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+        },
+        "submittedDateTime": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string"
+        },
+        "userFullName": {
+          "type": "string"
+        }
+      }
+    },
+    "GetExpensesResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetExpenseResponse"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "last": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "GetExpenseFormResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "notReadyToSubmitReason": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "property": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["boolean", "number", "object", "string"]
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "isFieldValueValid": {
+                "type": "boolean"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "string",
+                "description": "Can be available only on list type fields. Use it to retrieve the next page of values"
+              },
+              "totalValuesSize": {
+                "type": "number",
+                "description": "Can be available only on list type fields. Use it to determine if the next page is available. If this is larger than number of items in values, use offset to get the next page"
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetExpensePolicyResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "effectiveDateTime": {
+          "type": "string"
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "property": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["boolean", "number", "object", "string"]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "if": {
+                "type": "string",
+                "enum": ["all", "any"]
+              },
+              "conditions": {
+                "type": "array",
+                "items": {}
+              },
+              "actions": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetExpensePoliciesResponse": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/GetExpensePolicyResponse"
+      }
+    },
+    "GetExpensePolicyMappingResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "effectiveDateTime": {
+          "type": "string"
+        },
+        "expenseTypeID": {
+          "type": "string"
+        },
+        "groupID": {
+          "type": "string"
+        },
+        "isPersonal": {
+          "type": "boolean",
+          "default": false
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "policyName": {
+          "type": "string"
+        }
+      }
+    },
+    "GetExpensePolicyMappingsResponse": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/GetExpensePolicyMappingResponse"
+      }
+    },
+    "GetExpenseTypeResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "group": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GetExpenseTypeResponse"
+          }
+        },
+        "mccs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "glCodeID": {
+          "type": "string",
+          "description": "(DEPRECATED): choose glCode.ID instead"
+        },
+        "glCode": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "parentID": {
+          "type": "string"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "ruleIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ExpenseTypeRecommendation": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "GetExpenseTypeRecommendationResponse": {
+      "type": "object",
+      "properties": {
+        "expenseTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ExpenseTypeRecommendation"
+          }
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "GetExpenseTypesResponse": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/GetExpenseTypeResponse"
+      }
+    },
+    "GetPurposesResponse": {
+      "type": "object",
+      "properties": {
+        "recent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "GetSpendByResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "GetSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "spend": {
+          "type": "number"
+        },
+        "expenseCount": {
+          "type": "integer"
+        },
+        "average": {
+          "type": "number"
+        },
+        "projected": {
+          "type": "number"
+        }
+      }
+    },
+    "GetSpendKPIResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currencyCode": {
+          "type": "string"
+        },
+        "expenseCount": {
+          "type": "integer"
+        },
+        "transactionCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "GetStatusCodesResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "PutApprover": {
+      "type": "object",
+      "properties": {
+        "costCenterID": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string"
+        }
+      }
+    },
+    "BookingPutRequest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": ["add", "remove"]
+          },
+          "path": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "BookingPutResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "booking": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["airfare", "hotel", "rail", "vehicleBooking"]
+            },
+            "airfare": {
+              "type": "array",
+              "description": "",
+              "items": {
+                "$ref": "#/definitions/TravelAirfareDetails"
+              }
+            },
+            "hotel": {
+              "type": "array",
+              "description": "",
+              "items": {
+                "$ref": "#/definitions/TravelHotelDetails"
+              }
+            },
+            "rail": {
+              "type": "array",
+              "description": "",
+              "items": {
+                "$ref": "#/definitions/TravelRailDetails"
+              }
+            },
+            "vehicleRental": {
+              "type": "array",
+              "description": "",
+              "items": {
+                "$ref": "#/definitions/TravelVehicleDetails"
+              }
+            }
+          }
+        },
+        "form": {
+          "type": "object"
+        }
+      }
+    },
+    "PostComment": {
+      "type": "object",
+      "properties": {
+        "comment": {
+          "type": "string"
+        }
+      },
+      "required": ["comment"]
+    },
+    "RemoveExpenseCustomFieldRequest": {
+      "type": "object",
+      "properties": {
+        "fieldProperty": {
+          "type": "string"
+        }
+      }
+    },
+    "PostExpenseRequest": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "attendees": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "dateTime": {
+          "type": "string"
+        },
+        "expenseTypeID": {
+          "type": ["string", "null"],
+          "description": "The type of expense, from the list of configured expense types. Provide this if you don't know the merchant category code."
+        },
+        "isOOP": {
+          "type": "boolean",
+          "default": false
+        },
+        "isPersonal": {
+          "type": "boolean",
+          "default": false
+        },
+        "merchantCategoryCode": {
+          "type": "string",
+          "description": "The merchant category code from the point-of-sale transaction data. Used to determine the expense type."
+        },
+        "merchantName": {
+          "type": "string"
+        },
+        "merchantRawName": {
+          "type": "string",
+          "description": "The merchant name provided by the issuer processor. Generally includes the merchant name and location."
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "receipt": {
+          "type": "object"
+        },
+        "receiptAffidavit": {
+          "type": "object",
+          "properties": {
+            "receiptAffidavitAvailable": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": ["dateTime", "merchantName"]
+    },
+    "PostExpenseResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "isOOP": {
+          "type": "boolean"
+        },
+        "isMileage": {
+          "type": "boolean"
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+        },
+        "userID": {
+          "type": "string"
+        }
+      }
+    },
+    "PostExpensePolicyRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "effectiveDateTime": {
+          "type": "string"
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "property": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["boolean", "number", "object", "string"]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "if": {
+                "type": "string",
+                "enum": ["all", "any"]
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "property": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": ["string", "number", "boolean", "array", "null"]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "le",
+                        "neq",
+                        "ge",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "of",
+                        "nof",
+                        "length",
+                        "daysAfter",
+                        "daysWithin",
+                        "exists",
+                        "notexists",
+                        "startsWith",
+                        "regex"
+                      ]
+                    }
+                  },
+                  "required": ["property", "operator", "value"]
+                }
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": ["description", "conditions"]
+          }
+        }
+      }
+    },
+    "PostExpensePolicyResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "PostChildExpenseTypeRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "glCodeID": {
+          "type": "string"
+        }
+      }
+    },
+    "PostExpenseTypeRequest": {
+      "type": "object",
+      "properties": {
+        "externalID": {
+          "type": "string"
+        },
+        "glCodeID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "group": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "mccs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PutExpenseTypeRequest": {
+      "type": "object",
+      "properties": {
+        "externalID": {
+          "type": "string"
+        },
+        "glCodeID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "PutExpensePolicyRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "effectiveDateTime": {
+          "type": "string"
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "property": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["boolean", "number", "object", "string"]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "if": {
+                "type": "string",
+                "enum": ["all", "any"]
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "property": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": ["string", "number", "boolean", "array", "null"]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "le",
+                        "neq",
+                        "ge",
+                        "gt",
+                        "gte",
+                        "lt",
+                        "lte",
+                        "of",
+                        "nof",
+                        "length",
+                        "daysAfter",
+                        "daysWithin",
+                        "exists",
+                        "notexists",
+                        "startsWith",
+                        "regex"
+                      ]
+                    }
+                  },
+                  "required": ["property", "operator", "value"]
+                }
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": ["description", "conditions"]
+          }
+        }
+      }
+    },
+    "PostExpensePolicyMappingRequest": {
+      "type": "object",
+      "properties": {
+        "costCenterID": {
+          "type": "string",
+          "description": "Provide a value if you want the policy to be evaluated for users in a cost center. Omit if you want to associate to the organization or user group."
+        },
+        "expenseTypeID": {
+          "type": "string",
+          "description": "Provide a value if you want the policy to be evaluated for the expense type. Omitted if you want to associate to personal expenses or all expense types."
+        },
+        "groupID": {
+          "type": "string",
+          "description": "Provide a value if you want the policy to be evaluated for users in a user group. Omit if you want to associate to the organization or a cost center."
+        },
+        "isPersonal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set to true if the policy should be used for personal expenses. Set to false if you want to associate to one or all expense types."
+        },
+        "policyID": {
+          "type": "string",
+          "description": "The ID of a policy that has already been uploaded to the system."
+        }
+      },
+      "required": ["policyID"]
+    },
+    "PostExpensePolicyMappingResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "ExpenseBookingRequest": {
+      "type": "object",
+      "properties": {
+        "mcc": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "airfare",
+            "hotel",
+            "limo",
+            "misc",
+            "rail",
+            "vehicleRental",
+            "fee",
+            "none",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "PutExpenseRequest": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "attendees": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "dateTime": {
+          "type": "string"
+        },
+        "expenseTypeID": {
+          "type": "string",
+          "description": "The type of expense, from the list of configured expense types. Provide this if you don't know the merchant category code."
+        },
+        "exportInfo": {
+          "type": "object",
+          "properties": {
+            "dateTime": {
+              "type": "string",
+              "format": "dateTime"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "splitsErrors": {
+              "type": "object"
+            }
+          }
+        },
+        "hasReceipts": {
+          "type": "boolean",
+          "default": false
+        },
+        "isPersonal": {
+          "type": "boolean",
+          "default": false
+        },
+        "merchantName": {
+          "type": "string"
+        },
+        "merchantID": {
+          "type": "string"
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "receipt": {
+          "type": "boolean",
+          "default": false
+        },
+        "transactionData": {
+          "type": "object"
+        },
+        "merchantData": {
+          "type": "object"
+        }
+      }
+    },
+    "PutExpenseStatusRequest": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "cleanup",
+            "pendingSettlement",
+            "readyToPost",
+            "readyToSubmit",
+            "rejected",
+            "submitted",
+            "unsubmitted"
+          ]
+        }
+      },
+      "required": ["status"]
+    },
+    "SendBackRequest": {
+      "type": "object",
+      "properties": {
+        "comment": {
+          "type": "string"
+        }
+      },
+      "required": ["comment"]
+    },
+    "PutExpenseStatusResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "userID": {
+                "type": "string"
+              },
+              "userFullName": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "dateTime": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "PutSplitRequest": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "attendees": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "mileage": {
+              "type": "object",
+              "properties": {
+                "distance": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "expenseTypeID": {
+          "type": "string",
+          "description": "The type of expense, from the list of configured expense types. Provide this if you don't know the merchant category code."
+        },
+        "exportInfo": {
+          "type": "object",
+          "properties": {
+            "dateTime": {
+              "type": "string",
+              "format": "dateTime"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "splitsErrors": {
+              "type": "object"
+            }
+          }
+        },
+        "isPersonal": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "GetNextExpenseIDsRequest": {
+      "type": "object",
+      "properties": {
+        "expenseID": {
+          "description": "ID of an expense after which next expenses should be obtained",
+          "type": "string"
+        },
+        "pageName": {
+          "description": "Specifies what exactly page this request come from",
+          "type": "string",
+          "enum": ["expensehub", "myapprovals", "myexpenses"]
+        },
+        "limit": {
+          "description": "Amount of next expenses that will be loaded after specified one.",
+          "type": "number"
+        },
+        "searchParams": {
+          "type": "object",
+          "properties": {
+            "viewName": {
+              "description": "View name from Expense Hub page",
+              "type": "string",
+              "enum": [
+                "sp-todo",
+                "sp-done",
+                "ea-todo",
+                "ea-done",
+                "fm-unsubmitted",
+                "fm-inreview",
+                "fm-reviewed",
+                "fm-archived",
+                "fm-all",
+                "insights-all",
+                "insights-unsubmitted",
+                "insights-inreview",
+                "insights-reviewed",
+                "insights-archived"
+              ]
+            },
+            "filter": {
+              "description": "See this page for format: https://centerid.atlassian.net/wiki/spaces/tsidcloud/pages/13632811/API+Filter+Sorts. This parameter is higher priority than other filter type query parameters and may conflict with those.",
+              "type": "string"
+            },
+            "prioritizeRole": {
+              "description": "Filter request response for insightsViewer or EA. Not passing this parameter defaults to EA role prioritization.",
+              "type": "string"
+            },
+            "approvalStatus": {
+              "type": "string"
+            },
+            "userID": {
+              "type": "string"
+            },
+            "costCenterID": {
+              "type": "string"
+            },
+            "personal": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "string"
+            },
+            "statusOOP": {
+              "type": "string"
+            },
+            "transactionID": {
+              "type": "string"
+            },
+            "suppressEvents": {
+              "type": "string"
+            },
+            "sort": {
+              "type": "string"
+            },
+            "delegateOf": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": ["expenseID", "pageName", "limit"]
+    },
+    "GetNextExpenseIDsResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "postedDateTime": {
+            "type": "string"
+          },
+          "dateTime": {
+            "type": "string"
+          }
+        },
+        "required": ["ID"]
+      }
+    },
+    "PostBulkActionsRequest": {
+      "type": "object",
+      "properties": {
+        "bulkAction": {
+          "type": "string",
+          "enum": ["APPROVE", "MARK_AS_PERSONAL", "UNMARK_AS_PERSONAL", "ARCHIVE", "UNARCHIVE"],
+          "description": "Type of bulk action to execute"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of entities to be bulk act upon"
+        }
+      }
+    },
+    "PostBulkActionsResponse": {
+      "type": "object",
+      "properties": {
+        "bulkActionsID": {
+          "type": "string",
+          "description": "ID of the bulk action to cancel"
+        }
+      }
+    },
+    "GetBulkActionsInfoResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "ID of the bulk action object"
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Entity Type of the bulk action"
+        },
+        "startedAtUnix": {
+          "type": "integer",
+          "description": "Timestamp when the action was started"
+        },
+        "completedAtUnix": {
+          "type": "integer",
+          "description": "Timestamp when the action was completed"
+        },
+        "executionID": {
+          "type": "string",
+          "description": "ID of the execution of the step function"
+        },
+        "bulkEntityType": {
+          "type": "string",
+          "description": "Entity Type of the items to be processed in the action"
+        },
+        "entities": {
+          "type": "object",
+          "description": "Map of the IDs of the items to be processed and their processing state",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["STARTED", "COMPLETED", "CANCELLED"],
+          "description": "The status of the bulk action operation"
+        },
+        "userID": {
+          "type": "string",
+          "description": "User who triggered the bulk action"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "OK."
+    },
+    "204": {
+      "description": "No content."
+    },
+    "400": {
+      "description": "Invalid request.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "404": {
+      "description": "Not found.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    }
+  }
+}

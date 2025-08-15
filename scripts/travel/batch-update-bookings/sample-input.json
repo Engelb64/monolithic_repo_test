@@ -1,0 +1,13 @@
+[
+  {
+    "orgID": "9136c7f0-180f-46ea-9047-d239ae953de6",
+    "bookingID": "6477af1c-bfa9-4f1d-96c4-5afbb43e4591",
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/type",
+        "value": "airfare"
+      }
+    ]
+  }
+]

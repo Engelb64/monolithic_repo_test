@@ -1,0 +1,3 @@
+name: entitlements
+runtime: nodejs
+description: Pulumi stacks for entitlements (Roles & Permisssions)

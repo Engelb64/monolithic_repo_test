@@ -1,0 +1,6 @@
+
+> @core/pulumi-spender-agent@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/spender-agent
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

@@ -1,0 +1,4 @@
+
+> @core/pulumi-event-scheduler@ lint /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/event-scheduler
+> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
+

@@ -1,0 +1,62 @@
+{
+  "name": "@core/auth",
+  "version": "0.0.0",
+  "description": "Auth lambdas",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "build": "node ./build.mjs",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/pretokengeneration/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amplitude/ua-parser-js": "^0.7.0",
+    "@core/auth-provider": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/feature-flags": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/service": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "jsonwebtoken": "^9.0.2",
+    "jwk-to-pem": "^2.0.7",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/jwk-to-pem": "^2.0.1",
+    "@types/node": "^20.17.47",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "axios": "^1.9.0",
+    "dd-trace": "^5.24.0",
+    "esbuild": "^0.19.9",
+    "node-cmd": "3.0.0",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

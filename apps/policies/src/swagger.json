@@ -1,0 +1,2225 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Policies",
+    "version": "3.0",
+    "description": "This API enables control and viewing of various rules that can be set up in each org"
+  },
+  "host": "dev-api.centercard.com",
+  "basePath": "/policies",
+  "schemes": ["https"],
+  "externalDocs": {
+    "url": "https://centerid.atlassian.net/wiki/spaces/TO/pages/13238361/Approval+Routing"
+  },
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "rules", "description": "APIs to create/update/remove rules for each org" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/bulk": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Create multiple rules",
+        "description": "Create multiple rules.",
+        "operationId": "createRulesBulk",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Create rules body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateRulesBulk"
+            }
+          },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Get list of rules in one org",
+        "description": "Make this request to get list of all rules in one org.",
+        "operationId": "getListOfRules",
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/type" },
+          { "$ref": "#/parameters/injectusers" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListOfRules"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Create a new rule",
+        "description": "Creates a new rule.",
+        "operationId": "createRule",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The rule body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateNewRule"
+            }
+          },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RuleInfo"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Update multiple rules",
+        "description": "Updates multiple rules.",
+        "operationId": "updateRules",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Update rules body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDefaultApproverRules"
+            }
+          },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": { "description": "OK" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}": {
+      "get": {
+        "tags": ["rules"],
+        "summary": "Get a rule by ID",
+        "description": "Get a rule by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/injectusers" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RuleInfo"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Edit rule",
+        "description": "Edits the rule body",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated rule body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateRule"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Remove rule",
+        "description": "Removes rule",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/hardDelete" }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Get rule items",
+        "description": "Get rule items by rule ID",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/limit" },
+          {
+            "$ref": "#/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/RuleItemsGetResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Create rule item",
+        "description": "Creates the rule item",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Rule item body to create",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateRuleItemBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Remove rule item",
+        "description": "Removes rule item",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/itemID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "item IDs for deleting",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DeleteMappingRuleItems"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items/bulksetvalue": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["set mapping rule items"],
+        "summary": "Update set mapping rule item",
+        "description": "Updates the set mapping rule item",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Set mapping rule items to update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateSetMappingRuleItems"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items/{itemID}": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Get rule item by ID",
+        "description": "Get rule item by ID",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/itemID" },
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/RuleItem"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Edit rule item",
+        "description": "Edits the rule item",
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/ruleID" },
+          { "$ref": "#/parameters/itemID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated rule item body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateRuleItemBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/export": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Export all mapping rules",
+        "description": "Download CSV with mapping rules",
+        "consumes": ["application/json"],
+        "produces": ["text/csv"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "$ref": "#/parameters/ruleID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "downloadURI": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/import/defaultapprover/{filename}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Add default approver rules for users",
+        "description": "Add default approver rules for users",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "filename",
+            "in": "path",
+            "description": "The file name for s3",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ImportUsersDAResponse"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/status": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Remove rule",
+        "description": "Removes rule",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items/validate": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Rule items validation",
+        "description": "Validates rows of mapping rule",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result of rule items validation",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/RuleItemsValidationResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/items/uploaduri": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Get upload rule item file URI",
+        "description": "Gets a URI to upload a mapping rule item csv file",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "contenttype",
+            "in": "query",
+            "description": "The MIME type of upload file",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UploadURIResponse"
+            }
+          },
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items/verifyfile": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Check rule item file for errors",
+        "description": "Gets a status after checking rule item file for errors",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "description": "The file name for s3",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/rules/{ruleID}/items/import": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rule items"],
+        "summary": "Import mapping rule items from file",
+        "description": "The file from S3 with mapping rule items will be imported into the field",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/ruleID" },
+          {
+            "name": "Import list items from file",
+            "in": "body",
+            "description": "IDs of list items from which the rule should be removed",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportRuleItems"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RuleItemsCount"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/order/rules/{type}": {
+      "get": {
+        "tags": ["rules"],
+        "summary": "Get order of rules within type",
+        "description": "Get order of rules",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "type",
+            "in": "path",
+            "description": "Possible rule types",
+            "required": true,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "expenses.approval.setApprover.default",
+                "expenses.approval.setApprover.custom",
+                "expenses.mapping.mappingConfiguration",
+                "expenses.reimbursement.direct"
+              ]
+            },
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ruleIDs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["rules"],
+        "summary": "Change rules type order in UI and for evaluation",
+        "description": "Updates the order of evaluation of the type",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "type",
+            "in": "path",
+            "description": "Possible rule types",
+            "required": true,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "expenses.approval.setApprover.default",
+                "expenses.approval.setApprover.custom",
+                "expenses.mapping.mappingConfiguration",
+                "expenses.reimbursement.direct"
+              ]
+            },
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Order of rules in array",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutRulesOrderRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expense/workflow/execution": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Evaluate provided expense and update it if needed",
+        "description": "Evaluate provided expense against existing rules in the org and update it if needed",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Expense",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Expense"
+            }
+          },
+          {
+            "name": "ruletypes",
+            "in": "query",
+            "description": "Comma-separated list of rule types to execute, available rule types: flags, approval, mapping",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["rules"],
+        "summary": "Evaluate provided expense and return any changes",
+        "description": "Evaluate provided expense against existing rules in the org and return any changes",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Expense",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Expense"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ExpenseChanges"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/travelpolicygroups": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["travel policies"],
+        "summary": "Get the travel policies",
+        "description": "Get the org list of policy groups.",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TravelPolicy"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/travelpolicyrulegroup/{policyID}": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["travel policies"],
+        "summary": "Get the travel policy groups",
+        "description": "Get the travel policy groups",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "policyID",
+            "in": "path",
+            "description": "ID of the policy",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TravelPolicyRuleGroup"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "hardDelete": {
+      "name": "hardDelete",
+      "in": "query",
+      "description": "The optional parameter hard delete",
+      "required": false,
+      "type": "boolean"
+    },
+    "orgID": {
+      "name": "orgID",
+      "in": "query",
+      "description": "The ID of the organization",
+      "required": false,
+      "type": "string"
+    },
+    "ruleID": {
+      "name": "ruleID",
+      "in": "path",
+      "description": "ID of the rule",
+      "required": true,
+      "type": "string"
+    },
+    "itemID": {
+      "name": "itemID",
+      "in": "path",
+      "description": "ID of the rule item",
+      "required": true,
+      "type": "string"
+    },
+    "showdeleted": {
+      "name": "showdeleted",
+      "in": "query",
+      "description": "Determines should deleted fields be included into response",
+      "required": false,
+      "type": "boolean"
+    },
+    "sort": {
+      "name": "sort",
+      "in": "query",
+      "description": "Sort by item property, example: `description[asc]`",
+      "required": false,
+      "type": "string"
+    },
+    "type": {
+      "name": "type",
+      "in": "query",
+      "description": "Possible rule types, values: defaultApprovals, customApprovals",
+      "required": true,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "expenses.approval.setApprover.default",
+          "expenses.approval.setApprover.custom",
+          "expenses.mapping.mappingConfiguration",
+          "expenses.reimbursement.direct"
+        ]
+      },
+      "type": "string"
+    },
+    "limit": {
+      "name": "limit",
+      "in": "query",
+      "description": "Actual results size",
+      "required": false,
+      "type": "number"
+    },
+    "offset": {
+      "name": "offset",
+      "in": "query",
+      "description": "Current page offset, used to get a next page",
+      "required": false,
+      "type": "string"
+    },
+    "injectusers": {
+      "name": "injectusers",
+      "in": "query",
+      "description": "Return users data as an object with ID and name",
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "definitions": {
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "addNote",
+                  "approve",
+                  "autoApprove",
+                  "reject",
+                  "setField",
+                  "notify",
+                  "sendBack",
+                  "setApprover",
+                  "setApproverToSpecificUser",
+                  "setApproverToUserInCostCenter",
+                  "flagExpense",
+                  "unFlagExpense",
+                  "reimburseExpense"
+                ]
+              }
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "of",
+                  "nof",
+                  "length",
+                  "daysAfter",
+                  "daysWithin"
+                ]
+              },
+              "property": {
+                "type": "string",
+                "description": "Any property or a custom field on expense object "
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        }
+      }
+    },
+    "effectiveDateTime": {
+      "type": "string",
+      "format": "dateTime",
+      "description": "date when the rule will become active"
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "ValidationFileError": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "downloadURI": {
+          "type": "string"
+        }
+      }
+    },
+    "Expense": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvedDateTime": {
+          "type": "string"
+        },
+        "lockedDateTime": {
+          "type": "string"
+        },
+        "areSplitsInDraft": {
+          "type": "boolean"
+        },
+        "attendees": {
+          "type": "object"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "costCenterName": {
+          "type": "string"
+        },
+        "currentApprover": {
+          "type": "object"
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expenseTypeID": {
+          "type": "string"
+        },
+        "expenseTypeName": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "isDeleted": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "amountExceedsPolicy",
+                "exceedsAttendeeLimit",
+                "delinquentApproval",
+                "delinquentSubmission"
+              ]
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["policyViolation", "overdue"]
+                }
+              }
+            }
+          }
+        },
+        "hasReceipts": {
+          "type": "boolean"
+        },
+        "hasSplits": {
+          "type": "boolean"
+        },
+        "isASplit": {
+          "type": "boolean"
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "isPersonal": {
+          "type": "boolean"
+        },
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "categoryCode": {
+              "type": "string"
+            },
+            "merchantID": {
+              "type": "string"
+            },
+            "merchantFriendlyName": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "rejectedDateTime": {
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "sentBackDateTime": {
+          "type": "string"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+        },
+        "submittedDateTime": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string"
+        },
+        "userFullName": {
+          "type": "string"
+        }
+      }
+    },
+    "ExpenseChanges": {
+      "type": "object",
+      "properties": {
+        "update": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "approvals": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "attendees": {
+              "type": "object"
+            },
+            "costCenterID": {
+              "type": "string"
+            },
+            "currentApprover": {
+              "type": "object"
+            },
+            "customFields": {
+              "type": "object"
+            },
+            "dateTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expenseTypeID": {
+              "type": "string"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "properties": {
+                "ID": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "isDeleted": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "amountExceedsPolicy",
+                    "exceedsAttendeeLimit",
+                    "delinquentApproval",
+                    "delinquentSubmission"
+                  ]
+                },
+                "group": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["policyViolation", "overdue"]
+                    }
+                  }
+                }
+              }
+            },
+            "isDraft": {
+              "type": "boolean"
+            },
+            "isPersonal": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "ocrData": {
+              "type": "object"
+            },
+            "purpose": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+            }
+          }
+        }
+      }
+    },
+    "TravelPolicy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Policy ID"
+          },
+          "orgID": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["DEFAULT", "GROUP", "INTERNAL"],
+            "description": "Policy type"
+          },
+          "tmcType": {
+            "type": "string",
+            "enum": ["center", "spotnana"],
+            "description": "Each policy has external(center) and Spotnana policy"
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "optional description"
+          }
+        },
+        "required": ["evaluation"]
+      }
+    },
+    "TravelPolicyRuleGroup": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Policy ID"
+          },
+          "orgID": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "Group type"
+          },
+          "tmcType": {
+            "type": "string",
+            "enum": ["center", "spotnana"],
+            "description": "Each policy has external(center) and Spotnana policy"
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "optional description"
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "optional name"
+          },
+          "rules": {
+            "type": "array",
+            "description": "Group rules"
+          }
+        }
+      }
+    },
+    "MerchantData": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "mcc": {
+          "type": "string"
+        },
+        "facilitatorName": {
+          "type": "string"
+        },
+        "submerchantName": {
+          "type": "string"
+        }
+      },
+      "required": ["name"]
+    },
+    "RuleInfo": {
+      "type": "object",
+      "properties": {
+        "creator": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the rule was created"
+        },
+        "description": {
+          "type": ["string", "null"],
+          "description": "A string value that can defined by the user and later this can show up in the UI"
+        },
+        "effectiveDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the rule will become active"
+        },
+        "evaluation": {
+          "type": "object",
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "property": {
+                    "type": "string",
+                    "description": "Any property or a custom field on expense object "
+                  },
+                  "value": {
+                    "type": ["string", "null"]
+                  }
+                }
+              }
+            },
+            "if": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": ["any", "all"]
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "userID": {
+                "type": "string"
+              },
+              "timeStamp": {
+                "type": "string",
+                "format": "dateTime"
+              },
+              "values": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "ID": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "uiRepresentation": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "UpdateDefaultApproverRules": {
+      "type": "object",
+      "properties": {
+        "ruleIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approverID": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "RuleID": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "ListOfRules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RuleInfo"
+      }
+    },
+    "CreateNewRule": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": ["string", "null"]
+        },
+        "effectiveDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "date when the rule will become active"
+        },
+        "evaluation": {
+          "type": "object",
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "property": {
+                    "type": "string",
+                    "description": "Any property or a custom field on expense object "
+                  },
+                  "value": {
+                    "type": ["string", "number", "boolean", "null", "array"]
+                  }
+                }
+              }
+            },
+            "if": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": ["any", "all"]
+              }
+            }
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "expenses.approval.setApprover.default",
+            "expenses.approval.setApprover.custom",
+            "expenses.approval.autoApprove",
+            "expenses.mapping.mappingConfiguration",
+            "expenses.reimbursement.direct"
+          ]
+        }
+      },
+      "required": ["evaluation", "type"]
+    },
+    "CreateRulesBulk": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CreateNewRule"
+      }
+    },
+    "RuleItemsGetResponse": {
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RuleItems"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "previousOffset": {
+              "type": "string"
+            },
+            "last": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "RuleItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "set": {
+            "type": "object"
+          }
+        },
+        "required": ["ID", "conditions", "set"]
+      }
+    },
+    "RuleItem": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "object"
+        },
+        "set": {
+          "type": "object"
+        }
+      },
+      "required": ["ID", "conditions", "set"]
+    },
+    "CreateRuleItemBody": {
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "object"
+        },
+        "set": {
+          "type": "object"
+        }
+      },
+      "required": ["conditions", "set"]
+    },
+    "RuleItemsValidationResponse": {
+      "type": "object",
+      "properties": {
+        "hasInvalidRuleItems": {
+          "type": "boolean"
+        }
+      }
+    },
+    "UpdateRuleItemBody": {
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "object"
+        },
+        "set": {
+          "type": "object"
+        }
+      },
+      "required": ["conditions", "set"]
+    },
+    "UpdateRule": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": ["string", "null"]
+        },
+        "effectiveDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "date when the rule will become active"
+        },
+        "evaluation": {
+          "type": "object",
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "property": {
+                    "type": "string",
+                    "description": "Any property or a custom field on expense object "
+                  },
+                  "value": {
+                    "type": ["string", "number", "boolean", "null"]
+                  }
+                }
+              }
+            },
+            "if": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": ["any", "all"]
+              }
+            }
+          }
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "PutRulesOrderRequest": {
+      "type": "object",
+      "properties": {
+        "ruleIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["ruleIDs"]
+    },
+    "DeleteMappingRuleItems": {
+      "type": "object",
+      "properties": {
+        "itemIDs": {
+          "description": "Array of list items IDs that will be deactivated.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UpdateSetMappingRuleItems": {
+      "type": "object",
+      "properties": {
+        "itemIDs": {
+          "description": "Array of list items IDs that will be update.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "set": {
+          "type": "object"
+        }
+      },
+      "required": ["itemIDs", "set"]
+    },
+    "SaveMappingRule": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": ["string", "null"]
+        },
+        "evaluation": {
+          "type": "object",
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "andSetValuesFrom": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "setValueToField": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string"
+                  },
+                  "property": {
+                    "type": "string",
+                    "description": "Any property or a custom field on expense object "
+                  },
+                  "value": {
+                    "type": ["string", "number", "boolean", "null"]
+                  }
+                }
+              }
+            },
+            "if": {
+              "type": "string",
+              "items": {
+                "type": "string",
+                "enum": ["any", "all"]
+              }
+            }
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expenses.mapping.mappingConfiguration"]
+        },
+        "ruleItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "conditions": {
+                "type": "object"
+              },
+              "set": {
+                "type": "object"
+              }
+            },
+            "required": ["conditions", "set"]
+          }
+        }
+      },
+      "required": ["evaluation", "type", "ruleItems"]
+    },
+    "UploadURIResponse": {
+      "type": "object",
+      "properties": {
+        "URI": {
+          "type": "string"
+        },
+        "fileID": {
+          "type": "string"
+        }
+      }
+    },
+    "ImportRuleItems": {
+      "type": "object",
+      "properties": {
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing list items"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        }
+      },
+      "required": ["fileName"]
+    },
+    "RuleItemsCount": {
+      "type": "object",
+      "properties": {
+        "totalCount": {
+          "type": "string"
+        },
+        "deactivateItemsCount": {
+          "type": "string"
+        }
+      }
+    },
+    "ImportUsersDAResponse": {
+      "type": "object",
+      "properties": {
+        "usersCount": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "responses": {
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Event Bus",
+    "version": "2.0",
+    "description": "The API for the event bus service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/eventbus",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "event bus", "description": "APIs to query the event bus" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/topics": {
+      "get": {
+        "tags": ["event bus"],
+        "summary": "Gets the list of available topics for the event bus.",
+        "description": "Gets the list of available topics for the event bus.",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/Topics" },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": { "$ref": "#/definitions/Error" }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": { "$ref": "#/definitions/Error" }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": { "$ref": "#/definitions/Error" }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": { "$ref": "#/definitions/Error" }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": { "$ref": "#/definitions/Error" }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": { "$ref": "#/definitions/Error" }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "Topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityType": { "type": "string" },
+          "eventType": { "type": "string" },
+          "topicARN": { "type": "string" }
+        }
+      }
+    }
+  }
+}

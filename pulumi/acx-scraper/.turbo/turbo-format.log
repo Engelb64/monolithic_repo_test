@@ -1,0 +1,6 @@
+
+> @core/pulumi-acx-scraper@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/acx-scraper
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

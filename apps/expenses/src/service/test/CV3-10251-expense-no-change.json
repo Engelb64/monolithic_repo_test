@@ -1,0 +1,190 @@
+{
+  "amount": 107,
+  "approvals": [],
+  "approvedDateTime": "2021-06-02T15:33:09.028Z",
+  "approvers": [
+    {
+      "dateTime": "2021-06-01T17:10:01.734Z",
+      "status": "skipped",
+      "userFullName": "Bob Parr",
+      "userID": "5f2a108ae202700038c2b061"
+    }
+  ],
+  "attendees": null,
+  "card": {
+    "last4": "9261",
+    "referenceID": "326V77N7L6",
+    "type": "credit"
+  },
+  "costCenterID": "01280f14-ef42-4fa2-bd0e-1cc495b6290e",
+  "costCenterName": "Credit One",
+  "currencyCode": "USD",
+  "currentApprover": null,
+  "customFields": {
+    "fancyToggle": "USA1",
+    "locations": "USA1",
+    "projects": "USA1"
+  },
+  "dateTime": "2021-06-01T17:09:06.000Z",
+  "events": [
+    {
+      "timeStamp": "2021-06-01T17:09:52.701Z",
+      "type": "create",
+      "values": {
+        "amount": 107,
+        "costCenterID": "01280f14-ef42-4fa2-bd0e-1cc495b6290e",
+        "expenseTypeID": "b10a4780-b890-456a-bf92-d39d23aaabe5",
+        "merchant": {
+          "categoryCode": "5734",
+          "ID": "42c18b31-71cb-49bb-87e3-3df887010b07",
+          "name": "TAXJAR.COM",
+          "rawName": "CENTER ID              +14254548520  WA"
+        },
+        "transactionID": "04C8B1LZZP",
+        "user": {
+          "fullName": "Mephi Stopheles",
+          "ID": "5f1f35bf7105f9003d983232"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-01T17:10:01.744Z",
+      "type": "update",
+      "values": {
+        "approvers": [
+          {
+            "dateTime": "2021-06-01T17:10:01.734Z",
+            "status": "conditional",
+            "userFullName": "undefined undefined",
+            "userID": "5f2a108ae202700038c2b061"
+          }
+        ],
+        "currentApprover": null,
+        "user": {
+          "fullName": "synthesized user",
+          "ID": "synthetic-user-id"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T07:55:22.324Z",
+      "type": "settle",
+      "values": {
+        "ID": "cbc9a0e5-ba0e-4e65-bfdf-e4812b6f81a2",
+        "merchant": null,
+        "merchantRawName": "CENTER ID",
+        "postedDateTime": "2021-06-02T07:54:50.000Z",
+        "transactionInfo": {
+          "amount": 107,
+          "id": "326V77N7L6|04C8B1LZZP|425721|Posted|N|2021-06-02|02:54:50|107",
+          "responseCode": "00",
+          "type": 3
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T15:32:36.138Z",
+      "type": "update",
+      "values": {
+        "requiresAttention": false,
+        "status": "readyToSubmit",
+        "user": {
+          "fullName": "Finance Manager",
+          "ID": "5dfa94d6c15cf00efd06a02d"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T15:32:45.784Z",
+      "type": "update",
+      "values": {
+        "purpose": "i just changed ET",
+        "requiresAttention": false,
+        "status": "readyToSubmit",
+        "user": {
+          "fullName": "Finance Manager",
+          "ID": "5dfa94d6c15cf00efd06a02d"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T15:33:05.567Z",
+      "type": "update",
+      "values": {
+        "hasReceipts": true,
+        "requiresAttention": false,
+        "status": "readyToSubmit",
+        "user": {
+          "fullName": "Finance Manager",
+          "ID": "5dfa94d6c15cf00efd06a02d"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T15:33:09.028Z",
+      "type": "approve",
+      "values": {
+        "user": {
+          "fullName": "Finance Manager",
+          "ID": "5dfa94d6c15cf00efd06a02d"
+        }
+      }
+    },
+    {
+      "timeStamp": "2021-06-02T15:33:25.306Z",
+      "type": "lock",
+      "values": {
+        "user": {
+          "fullName": "Finance Manager",
+          "ID": "5dfa94d6c15cf00efd06a02d"
+        }
+      }
+    }
+  ],
+  "expenseTypeID": "c14ee321-d2df-4482-87c3-656102598e59",
+  "expenseTypeName": "Car Rental",
+  "flags": null,
+  "hasReceipts": true,
+  "hasSplits": false,
+  "ID": "cbc9a0e5-ba0e-4e65-bfdf-e4812b6f81a2",
+  "isApproved": false,
+  "isASplit": false,
+  "isMileage": false,
+  "isOOP": false,
+  "isPersonal": false,
+  "isTransactionSettled": true,
+  "lastEventTimeStamp": "2021-06-02T15:33:25.306Z",
+  "merchant": {
+    "categoryCode": "5734",
+    "ID": "42c18b31-71cb-49bb-87e3-3df887010b07",
+    "name": "TAXJAR.COM",
+    "rawName": "CENTER ID"
+  },
+  "orgID": "b791a208-9a7a-4b00-8143-7cdc073b78f0",
+  "policyID": "cbabba4e-4246-4421-a108-42f57a032ce8",
+  "postedDateTime": "2021-06-02T07:54:50.000Z",
+  "purpose": "i just changed ET",
+  "receiptAffidavit": {
+    "receiptAffidavitAvailable": false
+  },
+  "relatedTransactions": [
+    {
+      "amount": 107,
+      "id": "326V77N7L6|04C8B1LZZP|425721|Authorized|N|2021-06-01|12:09:06|107",
+      "responseCode": "00",
+      "type": 0
+    },
+    {
+      "amount": 107,
+      "id": "326V77N7L6|04C8B1LZZP|425721|Posted|N|2021-06-02|02:54:50|107",
+      "responseCode": "00",
+      "type": 3
+    }
+  ],
+  "requiresAttention": false,
+  "splits": [],
+  "status": "readyToPost",
+  "transactionID": "04C8B1LZZP",
+  "userFullName": "Mephi Stopheles",
+  "userID": "5f1f35bf7105f9003d983232"
+}

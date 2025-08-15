@@ -1,0 +1,12 @@
+config:
+  aws:region: us-west-2
+  receipts:accountId: 563373298995
+  receipts:baseDomain: stage2-api.centercard.com
+  receipts:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  receipts:devServiceAccountId: 461017507871
+  receipts:env: stage
+  receipts:mapScreenshotsBucketName: cid-stage-map-screenshots-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e
+  receipts:receiptsBucketName: cid-stage-receipts-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e
+  receipts:serviceName: receipts
+  receipts:slotDomain: <<slot>>-stage-api.centercard.com
+  receipts:slotsCount: 24

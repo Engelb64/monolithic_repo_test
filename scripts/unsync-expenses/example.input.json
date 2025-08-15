@@ -1,0 +1,7 @@
+{
+  "env": "stage",
+  "expenseIDs": ["18739e53-9a38-4e51-af96-1f69bbb3bdbd", "c764e873-ba2e-40f5-b008-84ebcfd3d720"],
+  "login": "stage-cr@centerid.com",
+  "password": "xxxx",
+  "orgID": "0000"
+}

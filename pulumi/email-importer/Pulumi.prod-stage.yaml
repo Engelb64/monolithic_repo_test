@@ -1,0 +1,15 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  email-importer:accountId: "563373298995"
+  email-importer:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  email-importer:baseDomain: "stage2-api.centercard.com"
+  email-importer:configBucket: "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  email-importer:env: "stage"
+  email-importer:expenseEmailsBucket: "cid-all-expense-emails-0c889f38-b921-4641-b5c6-1c1c83cbc228"
+  email-importer:puppeteerBucket: "cid-puppeteer-binary"
+  email-importer:receiptsBucket: "cid-stage-receipts-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e"
+  email-importer:serviceName: "email-importer"
+  email-importer:slotDomain: "<<slot>>-stage-api.centercard.com"
+  email-importer:slotsCount: 24

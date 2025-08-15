@@ -1,0 +1,57 @@
+{
+  "accessTokenURI": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+  "advancedSettings": {
+    "exportUnsubmitted": false,
+    "exportSubmitted": false,
+    "exportReviewed": true,
+    "exportReadyToPost": false
+  },
+  "apiBaseURI": "https://sandbox-quickbooks.api.intuit.com/v3/company/",
+  "authorizationURI": "https://appcenter.intuit.com/connect/oauth2",
+  "class": "ERP",
+  "clientID": "dYV4O93Huz163q2b6w51uX8DkImD",
+  "clientSecret": "4tndnXoiQgZu5n9aUD8yFQk2fApJW",
+  "config": {},
+  "connected": false,
+  "exportSettings": {
+    "archiveExpenses": true
+  },
+  "ID": "efa2ed92-181a-43d1-af2b-f30414cf5529",
+  "imageURI": "http://localhost",
+  "importSettings": {},
+  "name": "Mock QuickBooks Online",
+  "redirectURI": "https://dev2-api.centercard.com/erpconnectors/v3.0/oauth2/callback",
+  "scopes": {
+    "connect_handler": [
+      "com.intuit.quickbooks.accounting",
+      "com.intuit.quickbooks.payment",
+      "openid",
+      "profile",
+      "email",
+      "phone",
+      "address"
+    ],
+    "connect_to_quickbooks": ["com.intuit.quickbooks.accounting", "com.intuit.quickbooks.payment"],
+    "sign_in_with_intuit": ["openid", "profile", "email", "phone", "address"]
+  },
+  "setupWizardURI": "http://localhost",
+  "status": "active",
+  "sourceTypes": [
+    {
+      "dateTime": "2020-05-12T22:09:37.000Z",
+      "description": "Import expense accounts from {0}.",
+      "label": "Expense Types",
+      "sourceType": "expensetypes",
+      "synced": true
+    },
+    {
+      "dateTime": "2020-05-12T22:09:38.000Z",
+      "description": "Import departments from {0}.",
+      "label": "Cost Centers",
+      "sourceType": "costcenters",
+      "synced": true
+    }
+  ],
+  "type": "quickbooks",
+  "workflowID": 0
+}

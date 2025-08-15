@@ -1,0 +1,72 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_email_uri",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/customersupport/uploaduri"],
+    "service": "emails"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "dispatch_reminders_email",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/dispatch", "v3.0/reminders/*"],
+    "service": "emails"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "send_card_not_received_email",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/customersupport/cardnotreceived"],
+    "service": "emails"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "send_customer_support_email",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/customersupport/sendmail"],
+    "service": "emails"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "send_email",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/sendmail"],
+    "service": "emails"
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": ["send_email"]
+  },
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": ["dispatch_reminders_email"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["dispatch_reminders_email", "send_card_not_received_email"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["dispatch_reminders_email"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["read_email_uri", "send_card_not_received_email", "send_customer_support_email"]
+  }
+]

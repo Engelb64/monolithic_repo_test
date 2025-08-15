@@ -1,0 +1,6 @@
+
+> @scripts/update-user-emails@1.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/scripts/update-user-emails
+> prettier --check "**/*.ts" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

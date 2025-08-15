@@ -1,0 +1,4806 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "travel",
+    "version": "3.0",
+    "description": "The API for the Travel Data service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/travel",
+  "tags": [
+    { "name": "admin", "description": "Administrative Functions" },
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "travel", "description": "Manage Travel data" },
+    { "name": "trips", "description": "Manage Trip data" },
+    { "name": "groupEvents", "description": "Manage Group Event data" },
+    { "name": "level2", "description": "basic data from partners" },
+    { "name": "level3", "description": "enriched data from level 2 data sources" },
+    { "name": "airports", "description": "Manage Airports data" },
+    { "name": "carclasses", "description": "Manage car classes data" },
+    { "name": "airlines", "description": "Manage airlines data" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "identitySource": "method.request.header.Authorization",
+        "type": "request"
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "tmc": {
+      "name": "tmc",
+      "description": "TMC name",
+      "in": "query",
+      "type": "string",
+      "enum": ["spotnana"],
+      "required": true
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/ping": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "Get signs of life",
+        "description": "Should respond with pong",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Ping"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bookings/{bookingID}": {
+      "get": {
+        "tags": ["travel", "bookings"],
+        "summary": "Search for booking by ID",
+        "description": "Search for booking matching the given ID",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "bookingID",
+            "in": "path",
+            "description": "The ID of the booking",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "patch": {
+        "tags": ["travel", "bookings"],
+        "summary": "Patch booking",
+        "description": "Update booking details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Booking information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BookingPatchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bookings/{bookingID}/matches": {
+      "get": {
+        "tags": ["travel", "bookings"],
+        "summary": "Search for similar bookings by ID",
+        "description": "Search for booking matching the given ID",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "bookingID",
+            "in": "path",
+            "description": "The ID of the booking",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "tmc",
+            "in": "query",
+            "description": "TMC name for filter",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingMatchResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bookings/{bookingID}/sourceIDs/{sourceName}": {
+      "delete": {
+        "tags": ["travel", "bookings"],
+        "summary": "Delete booking source",
+        "description": "Delete a booking source off of booking by sourceName.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "bookingID",
+            "in": "path",
+            "description": "The ID of the booking",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "sourceName",
+            "in": "path",
+            "description": "Name/origin of source, should match a BookingDataSource",
+            "required": true,
+            "type": "string",
+            "enum": ["amadeus", "center", "gant", "level2", "merchant", "spotnana", "user"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bookings": {
+      "get": {
+        "tags": ["travel", "bookings"],
+        "summary": "Search for bookings",
+        "description": "Search for bookings matching the given criteria",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "type",
+            "description": "Booking type to filter on.",
+            "in": "query",
+            "type": "string",
+            "enum": ["airfare", "rail", "hotel", "vehicleRental"],
+            "required": false
+          },
+          {
+            "name": "expenseid",
+            "description": "Filter by expenseID. Use 'any' or 'none' for to filter by any or no expenseID.",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "startdate",
+            "description": "Filter by bookings that start or end after this date",
+            "in": "query",
+            "type": "string",
+            "format": "date",
+            "required": false
+          },
+          {
+            "name": "enddate",
+            "description": "Filter by bookings that start or end before this date",
+            "in": "query",
+            "type": "string",
+            "format": "date",
+            "required": false
+          },
+          {
+            "name": "spenderid",
+            "description": "Filter by spender's userID (defaults to current user)",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "travelerid",
+            "description": "Filter by traveler's userID",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "tmc",
+            "description": "Filter by a specific TMC",
+            "in": "query",
+            "type": "string",
+            "enum": ["spotnana"],
+            "required": false
+          },
+          {
+            "name": "airline",
+            "description": "For airfare bookings, filter by specific airline name",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "isoop",
+            "description": "Filter by OOP or not-OOP bookings",
+            "in": "query",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "managedonly",
+            "description": "Filter out unmanaged bookings",
+            "in": "query",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "tmctripid",
+            "description": "For TMC bookings, filter by specific the TMC trip ID",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "tmcbookingid",
+            "description": "For TMC bookings, filter by specific the TMC booking (PNR) ID",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of items to return from this call.",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "offset",
+            "description": "Current page offset, used to get a next page",
+            "in": "query",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "description": "List of bookings matching the search criteria",
+              "items": {
+                "$ref": "#/definitions/BookingResponse"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["travel", "bookings"],
+        "summary": "Post booking",
+        "description": "Create new booking.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "isauto",
+            "description": "Flag for bookings that are created automatically when updating expense",
+            "in": "query",
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Booking information to create and expense ID to attach.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BookingPostRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BookingResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/trips": {
+      "get": {
+        "tags": ["travel", "trips"],
+        "summary": "Search for trips",
+        "description": "Search for trips matching the given criteria",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "userid",
+            "description": "ID of the User, if you have permission to view trips other than your own",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "startdate",
+            "description": "Start of the datetime range to search",
+            "in": "query",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "enddate",
+            "description": "End of the datetime range to search",
+            "in": "query",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "groupeventid",
+            "description": "ID of the group event to search",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "search",
+            "description": "Pass true if want to search on Trips. Only name and userid are supported if true",
+            "in": "query",
+            "type": "boolean"
+          },
+          {
+            "name": "name",
+            "description": "Name of the Trip.",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "withExpenses",
+            "description": "Pass true if want to get trips related expenses",
+            "in": "query",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "description": "List of trips matching the search criteria",
+              "items": {
+                "$ref": "#/definitions/TripResponse"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["travel", "trips"],
+        "summary": "Create a trip",
+        "description": "Create a new trip",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Level2 data to augment an expense.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateTripRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TripResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/trips/{tripID}": {
+      "get": {
+        "tags": ["travel", "trips"],
+        "summary": "Get a trip",
+        "description": "Gets details about a specific trip you have permission to view",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "withExpenses",
+            "description": "Pass true if want to get trip related expenses",
+            "in": "query",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TripResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "patch": {
+        "tags": ["travel", "trips"],
+        "summary": "Patch trip",
+        "description": "Update trip details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Trip information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TripResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/groupEvents": {
+      "get": {
+        "tags": ["travel", "groupEvents"],
+        "summary": "Search for groupEvents",
+        "description": "Search for groupEvents matching the given criteria",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "creatoruserid",
+            "description": "ID of the User, who created the groupEvent or has access to view other events",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "startdate",
+            "description": "Start of the datetime range to search",
+            "in": "query",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "enddate",
+            "description": "End of the datetime range to search",
+            "in": "query",
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "public",
+            "description": "Pass false if want to get only created and shared events. By default it will be set to true.",
+            "in": "query",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "description": "List of groupEvents matching the search criteria",
+              "items": {
+                "$ref": "#/definitions/GroupEventResponse"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["travel", "groupEvents"],
+        "summary": "Create a groupEvent",
+        "description": "Create a new groupEvent",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The groupEvent properties.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateGroupEventRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GroupEventResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler": {
+      "get": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Get traveler info",
+        "description": "Get traveler info",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Put traveler info",
+        "description": "Update traveler details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TmcTravelerRequest"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/me": {
+      "get": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Get traveler info",
+        "description": "Get traveler info",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Put traveler info",
+        "description": "Update traveler details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TmcTravelerRequest"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/{userID}": {
+      "get": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Get traveler info",
+        "description": "Get traveler info",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userid",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Put traveler info",
+        "description": "Update traveler details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TmcTravelerRequest"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userid",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TmcTraveler"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/travelPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "travelPreferences"],
+        "summary": "Get travel preferences",
+        "description": "Get travel preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelPreferences"],
+        "summary": "Put travel preferences",
+        "description": "Update travel preferences.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Travel preferences to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/me/travelPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "travelPreferences"],
+        "summary": "Get travel preferences",
+        "description": "Get travel preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelPreferences"],
+        "summary": "Put travel preferences",
+        "description": "Update travel preferences.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Travel preferences to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/{userID}/travelPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "travelPreferences"],
+        "summary": "Get travel preferences",
+        "description": "Get travel preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userid",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelPreferences"],
+        "summary": "Put travel preferences",
+        "description": "Update travel preferences.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Travel preferences to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TravelPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/emailPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Get email preferences",
+        "description": "Get email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Update email preferences",
+        "description": "Update email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/me/emailPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Get email preferences",
+        "description": "Get email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Update email preferences",
+        "description": "Update email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/{userID}/emailPreferences": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Get email preferences",
+        "description": "Get email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "emailPreferences"],
+        "summary": "Update email preferences",
+        "description": "Update email preferences",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Traveler information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/EmailPreferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/loyaltyPrograms": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Get user loyalty programs",
+        "description": "Get user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Update loyalty programs",
+        "description": "Update user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data for loyalty programs update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/me/loyaltyPrograms": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Get user loyalty programs",
+        "description": "Get user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Update loyalty programs",
+        "description": "Update user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data for loyalty programs update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/traveler/{userID}/loyaltyPrograms": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Get user loyalty programs",
+        "description": "Get user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["travel", "travelerInfo", "loyaltyPrograms"],
+        "summary": "Update loyalty programs",
+        "description": "Update user loyalty programs",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "required": true,
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data for loyalty programs update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyPrograms"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/airLoyaltyProgramsList": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "air", "LoyaltyPrograms"],
+        "summary": "Get air loyalty programs list for org",
+        "description": "Get air loyalty programs list for org",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/tmc" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyProgramsOptions"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/hotelLoyaltyProgramsList": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "hotel", "LoyaltyPrograms"],
+        "summary": "Get hotel loyalty programs list for org",
+        "description": "Get hotel loyalty programs list for org",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/tmc" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyProgramsOptions"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/carLoyaltyProgramsList": {
+      "get": {
+        "tags": ["travel", "travelerInfo", "car", "LoyaltyPrograms"],
+        "summary": "Get car loyalty programs list for org",
+        "description": "Get car loyalty programs list for org",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/tmc" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/LoyaltyProgramsOptions"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/groupEvents/{eventID}": {
+      "get": {
+        "tags": ["travel", "groupEvents"],
+        "summary": "Get a groupEvent",
+        "description": "Gets details about a specific groupEvent if you have permission to view",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GroupEventResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "patch": {
+        "tags": ["travel", "groupEvents"],
+        "summary": "Patch groupEvent",
+        "description": "Update groupEvent details.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "GroupEvent information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GroupEventResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/organization/{orgID}": {
+      "get": {
+        "tags": ["travel", "tmc"],
+        "summary": "Get TMC org",
+        "description": "Get TMC organization by orgID",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/users": {
+      "post": {
+        "tags": ["travel", "tmc"],
+        "summary": "Bulk Sync users with TMC",
+        "description": "Sync all active users in Org with connected TMC",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "shouldtrymatchingusers",
+            "description": "Enables another mode of this endpoint, in which it doesn't try creating users on TMC side, but tries to pull existing ones from TMC and match to users on our side",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "onlyuserswithoutintegrationinfo",
+            "description": "Only sync users without integrationInfo property",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Level2 data to augment an expense.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncTMCUsersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SyncTMCUsersResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/users/{userID}": {
+      "get": {
+        "tags": ["travel", "travelerInfo"],
+        "summary": "Get tmc business info",
+        "description": "Get tmc business info",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "userID",
+            "description": "The ID of the user whose travel info you want to return",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/BusinessInfo"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/travel-policies/{tmcName}": {
+      "patch": {
+        "tags": ["travel", "tmc", "organization"],
+        "summary": "Triggers patch for travel policies",
+        "description": "Patch travel policies for an organization with connected TMC",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmcName",
+            "description": "Name of a TMC partner that Center partners with",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data to start sync.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchTMCOrgTravelPoliciesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/400" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sync/travel-policies/{tmcName}": {
+      "post": {
+        "tags": ["travel", "tmc", "organization"],
+        "summary": "Triggers Org Travel Policies Sync with TMC",
+        "description": "Sync travel policies for an organization with connected TMC",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmcName",
+            "description": "Name of a TMC partner that Center partners with",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data to start sync.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncTMCOrgTravelPoliciesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/400" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/tokenExchange": {
+      "post": {
+        "tags": ["travel", "tmc", "tokenExchange"],
+        "summary": "Get TMC tokenExchange",
+        "description": "Get TMC tokenExchange",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "refreshToken data",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TokenExchangeRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TokenExchangeResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/costcenters/sync": {
+      "post": {
+        "tags": ["travel", "tmc"],
+        "summary": "Bulk Sync Cost Centers with TMC",
+        "description": "Sync all active Cost Centers in Org with connected TMC",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SyncTMCCostCentersResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sync/org-trips/{tmcName}": {
+      "post": {
+        "tags": ["travel", "tmc", "organization"],
+        "summary": "Triggers Org Trip Sync with TMC",
+        "description": "Sync trips for an organization with connected TMC",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmcName",
+            "description": "Name of a TMC partner that Center partners with",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Data to start sync.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncTMCOrgTripsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/400" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sync/trips/{tmcName}": {
+      "post": {
+        "tags": ["travel", "tmc"],
+        "summary": "Triggers specific trips sync with TMC",
+        "description": "Sync trip by IDs. This endpoint doesn't queue trips, large number of tripIDs might not be processed",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "tmcName",
+            "description": "Name of a TMC partner that Center partners with",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Specify tripIDs to sync.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncTMCTripsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SyncTMCTripsResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/airports/search": {
+      "post": {
+        "tags": ["airports"],
+        "summary": "Search airports",
+        "description": "Search airports",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Booking information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AirportSearchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Airports"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/airports": {
+      "get": {
+        "tags": ["airports"],
+        "summary": "Get Airports",
+        "description": "Get airports list with codes and country names",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Airports"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/carclasses": {
+      "get": {
+        "tags": ["carclasses"],
+        "summary": "Get car classes",
+        "description": "Get car classes list with codes and names",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CarClasses"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/airlines": {
+      "get": {
+        "tags": ["airlines"],
+        "summary": "Get airlines",
+        "description": "Get airlines list",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Airlines"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/policies": {
+      "get": {
+        "tags": ["policies"],
+        "summary": "Get organization policies",
+        "description": "Get policy list with IDs and names",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "orgid",
+            "description": "Organization ID",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Policies"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/spotnanaTravelPreferencesTypes": {
+      "get": {
+        "tags": ["spotnanaTravelPreferencesTypes"],
+        "summary": "Get travel preferences types for Spotnana",
+        "description": "Get Spotnana travel preferences types",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TravelPreferencesTypes"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/travelPreferencesTypes": {
+      "get": {
+        "tags": ["travelPreferencesTypes"],
+        "summary": "Get travel preferences types for TMC",
+        "description": "Get TMC travel preferences types",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "tmc",
+            "description": "TMC name",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TravelPreferencesTypes"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/travelarranger/sync": {
+      "post": {
+        "tags": ["travel arranger"],
+        "summary": "Synchronize travel arranger data",
+        "description": "Synchronize travel arranger data",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "description": "Organization ID",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "travelArrangerData",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "ID": {
+                      "type": "string"
+                    },
+                    "travelArrangerOf": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ID": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastName": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "SP",
+                          "traveler",
+                          "expenseDelegate",
+                          "travelArranger",
+                          "EA",
+                          "insightsViewer"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "spotnanaUserID": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/tmc/offices": {
+      "get": {
+        "tags": ["travel", "tmc", "offices"],
+        "summary": "Get legal entity offices",
+        "description": "Get TMC offices by orgID",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/tmc" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ArrayReferences"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "AnyValue": {},
+    "Ping": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "PatchRequest": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Patch" }
+    },
+    "Patch": {
+      "type": "object",
+      "properties": {
+        "op": { "type": "string", "enum": ["add", "replace", "remove", "move", "copy", "test"] },
+        "path": { "type": "string" },
+        "value": { "type": "object" }
+      },
+      "required": ["op", "path"]
+    },
+    "FieldValue": {
+      "type": "object",
+      "properties": {
+        "fieldID": { "type": "string" },
+        "value": {
+          "type": "string",
+          "description": "String representation of this value until we upgrade to OpenApi 3, then it will become string|number|boolean"
+        },
+        "listItemID": {
+          "type": "string",
+          "description": "If fieldID is a list of items, the id the list item."
+        }
+      }
+    },
+    "Airports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "iso_country": {
+            "type": "string"
+          },
+          "countryName": {
+            "type": "string"
+          },
+          "municipality": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CarClasses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "LoyaltyProgramsOptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Airlines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "airlineName": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "carrierCode": {
+            "type": "string"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "carrierPrefix": {
+            "type": "string"
+          },
+          "dba": {
+            "type": "string"
+          },
+          "mcc": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CreateTripRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "purpose": { "type": "string" },
+        "userID": {
+          "type": "string",
+          "description": "userID of the person who is traveling on this trip"
+        },
+        "startDateTime": {
+          "type": "string",
+          "description": "trip start date/time",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "type": "string",
+          "description": "trip end date/time",
+          "format": "date-time"
+        },
+        "groupEventID": {
+          "type": "string",
+          "description": "ID of event when several people traveling together"
+        },
+        "expenseFields": {
+          "type": "array",
+          "description": "List of fields/values to auto-populate into expenses related to this trip",
+          "items": { "$ref": "#/definitions/FieldValue" }
+        }
+      }
+    },
+    "BookingSourceID": {
+      "type": "object",
+      "properties": {
+        "sourceName": {
+          "type": "string",
+          "description": "one of BookingDataSource"
+        },
+        "sourceID": {
+          "type": "object",
+          "properties": {
+            "ID": { "type": "string" },
+            "orgID": { "type": "string" }
+          }
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "True if this sourceID is locked to the booking and cannot be detached"
+        }
+      }
+    },
+    "AirportSearchRequest": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" }
+      }
+    },
+    "BookingPatchRequest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": ["add", "remove", "replace"]
+          },
+          "path": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "BookingPostRequest": {
+      "type": "object",
+      "properties": {
+        "expenseID": {
+          "type": "string"
+        },
+        "spenderUserID": {
+          "type": "string"
+        },
+        "mcc": {
+          "type": ["string", "null"]
+        },
+        "amount": {
+          "type": "string"
+        },
+        "transactionDateTime": {
+          "type": "string"
+        }
+      },
+      "required": ["expenseID"]
+    },
+    "BookingPutRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "mcc": {
+          "type": "string"
+        },
+        "sourceID": {
+          "type": "string"
+        }
+      }
+    },
+    "BookingMatchResponse": {
+      "type": "object",
+      "properties": {
+        "matchType": {
+          "type": "string",
+          "enum": ["perfect", "good", "none"]
+        },
+        "matches": { "$ref": "#/definitions/BookingResponse" }
+      }
+    },
+    "BookingResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "orgID": { "type": "string" },
+        "sourceIDs": { "type": "array", "items": { "$ref": "#/definitions/BookingSourceID" } },
+        "type": {
+          "type": "string",
+          "enum": [
+            "airfare",
+            "hotel",
+            "limo",
+            "misc",
+            "rail",
+            "vehicleRental",
+            "fee",
+            "unknown",
+            "none"
+          ]
+        },
+        "allowedTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "airfare",
+              "hotel",
+              "limo",
+              "misc",
+              "rail",
+              "vehicleRental",
+              "fee",
+              "unknown",
+              "none"
+            ]
+          }
+        },
+        "airfare": {
+          "type": "object",
+          "properties": {
+            "passengerName": { "type": "string" },
+            "ticketNumber": { "type": "string" },
+            "customerCode": { "type": "string" },
+            "finalDestinationCity": { "type": "string" },
+            "flightLegs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "carrierCode": { "type": "string" },
+                  "serviceClassCode": { "type": "string" },
+                  "arrivalTime": { "type": "string", "format": "time" },
+                  "departureTime": { "type": "string", "format": "time" },
+                  "originAirportCode": { "type": "string" },
+                  "destinationAirportCode": { "type": "string" },
+                  "flightNumber": { "type": "string" },
+                  "fare": { "type": "number" },
+                  "fee": { "type": "number" },
+                  "fareBasisCode": { "type": "string" },
+                  "stopOverCode": { "type": "string" },
+                  "destinationAirportName": { "type": "string" },
+                  "destinationAirportCountry": { "type": "string" },
+                  "originAirportName": { "type": "string" },
+                  "originAirportCountry": { "type": "string" },
+                  "airlineName": { "type": "string" },
+                  "flightDuration": { "type": "string", "description": "ISO 8601 e.g. PT2H5M" },
+                  "serviceClassName": { "type": "string" },
+                  "cabinClassLevel": { "type": "number" },
+                  "isOvernight": { "type": "boolean" },
+                  "bookingWindow": { "type": "number" },
+                  "flightType": { "type": "string" },
+                  "departureDate": { "type": "string", "format": "date-time" },
+                  "arrivalDate": { "type": "string", "format": "date-time" }
+                }
+              }
+            },
+            "issuingCarrier": { "type": "string" },
+            "issueDate": { "type": "string", "format": "date" },
+            "travelAgencyCode": { "type": "string" },
+            "travelAgencyName": { "type": "string" },
+            "totalFare": { "type": "number" },
+            "totalFees": { "type": "number" },
+            "totalTaxes": { "type": "number" },
+            "issuingCarrierName": { "type": "string" }
+          }
+        },
+        "hotel": {
+          "type": "object",
+          "properties": {
+            "folioName": { "type": "string" },
+            "arrivalDate": { "type": "string", "format": "date" },
+            "departureDate": { "type": "string", "format": "date" },
+            "customerServiceNumber": { "type": "string" },
+            "propertyPhoneNumber": { "type": "string" },
+            "roomRate": { "type": "number" },
+            "roomTax": { "type": "number" }
+          }
+        },
+        "vehicleRental": {
+          "type": "object",
+          "properties": {
+            "checkoutDate": { "type": "string", "format": "date" },
+            "rentalAgreementNumber": { "type": "string" },
+            "customerServiceNumber": { "type": "string" },
+            "rentalLocationCity": { "type": "string", "description": "Where auto was rented" },
+            "rentalLocationState": {
+              "type": "string",
+              "description": "State or Province where auto was rented"
+            },
+            "rentalLocationCountry": {
+              "type": "string",
+              "description": "Country where the vehicle was rented"
+            },
+            "rentalLocationID": {
+              "type": "string",
+              "description": "Agency code, phone #, or address abbreviation used to identify the auto rental"
+            },
+            "rentalClassID": { "type": "string" },
+            "rentalRateIndicator": {
+              "type": "string",
+              "enum": ["D", "W", "M", "U", ""],
+              "description": "Daily, Weekly, Monthly, Unknown, None"
+            },
+            "rentalRate": { "type": "number" },
+            "renterName": { "type": "string" },
+            "programCode": { "type": "string" },
+            "returnCity": { "type": "string" },
+            "returnState": { "type": "string" },
+            "returnCountry": { "type": "string" },
+            "returnDate": { "type": "string", "format": "date" },
+            "returnLocationID": { "type": "string" },
+            "totalMiles": { "type": "number" },
+            "rentalClassName": { "type": "string" },
+            "rentalClassType": { "type": "string" }
+          }
+        },
+        "rail": {
+          "type": "object",
+          "properties": {
+            "passengerName": { "type": "string" },
+            "ticketNumber": { "type": "string" },
+            "destinationStation": { "type": "string" },
+            "travelAgencyCode": { "type": "string" },
+            "travelAgencyName": { "type": "string" },
+            "originStation": { "type": "string" },
+            "numberOfAdults": { "type": "number" },
+            "numberOfChildren": { "type": "number" },
+            "fare": { "type": "number" },
+            "serviceClass": { "type": "string" },
+            "serviceProvider": { "type": "string" },
+            "departureDate": { "type": "string", "format": "date" },
+            "arrivalDate": { "type": "string", "format": "date" }
+          }
+        },
+        "spenderUserID": {
+          "type": "string",
+          "description": "The spender/expense userID (if available)"
+        },
+        "userID": {
+          "type": "string",
+          "description": "The traveler's userID (if available), who may be different from the spender."
+        },
+        "expenseID": {
+          "type": "string",
+          "description": "ID of the expense this booking is associated with"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Date/time of the first event in this booking (e.g. airfare departure date)",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Date/time of the last event in this booking (e.g. rental car return date)",
+          "format": "date-time"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "description": "date/time when this record was created",
+          "format": "date-time"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "description": "date/time when this record was last updated",
+          "format": "date-time"
+        }
+      }
+    },
+    "TripResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "purpose": { "type": "string" },
+        "isAutoCreated": { "type": "boolean" },
+        "startDateTime": {
+          "type": "string",
+          "description": "trip start date/time",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "type": "string",
+          "description": "trip end date/time",
+          "format": "date-time"
+        },
+        "userID": {
+          "type": "string",
+          "description": "userID of the person who is traveling on this trip"
+        },
+        "groupEventID": {
+          "type": "string",
+          "description": "ID of the event when multiple people traveling to the same site"
+        },
+        "expenseFields": {
+          "type": "array",
+          "description": "List of fields/values to auto-populate into expenses related to this trip",
+          "items": { "$ref": "#/definitions/FieldValue" }
+        },
+        "createdDateTime": {
+          "type": "string",
+          "description": "date/time when this record was created",
+          "format": "date-time"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "description": "date/time when this record was last updated",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the trip related to start and end dates"
+        },
+        "expenses": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "statuses": {
+              "type": "array",
+              "description": "Statuses of connected expenses",
+              "items": { "type": "string" }
+            },
+            "expenseCount": {
+              "type": "number",
+              "description": "Count of connected expenses"
+            },
+            "spent": {
+              "type": "number",
+              "description": "Total spent"
+            },
+            "bookingTypes": {
+              "type": "array",
+              "description": "Booking types",
+              "items": {
+                "type": "string",
+                "enum": ["airfare", "hotel", "vehicleRental"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "UserInfo": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "department": { "type": "string" },
+        "DOB": { "type": "string" },
+        "emailAddress": { "type": "string" },
+        "employeeID": { "type": "string" },
+        "firstName": { "type": "string" },
+        "fraudEnrolled": { "type": "boolean" },
+        "lastName": { "type": "string" },
+        "loginID": { "type": "string" },
+        "phone": { "type": "string" },
+        "pushNotificationARN": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "title": { "type": "string" },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "integrationInfo": {
+          "type": "object",
+          "properties": {
+            "spotnana": {
+              "type": "object",
+              "properties": {
+                "externalID": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SyncTMCUsersRequest": {
+      "type": "object",
+      "properties": {
+        "orgID": { "type": "string" },
+        "tmcName": { "type": "string" },
+        "entityType": { "type": "string" }
+      },
+      "required": ["orgID"]
+    },
+    "SyncTMCUsersResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "array",
+          "description": "List of users that were successfully created in TMC",
+          "items": { "type": "string" }
+        },
+        "fail": {
+          "type": "array",
+          "description": "List of users that were failed to be created in TMC",
+          "items": { "type": "string" }
+        },
+        "failWithQueued": {
+          "type": "array",
+          "description": "List of users that were failed to be created in TMC but have been queued",
+          "items": { "type": "string" }
+        },
+        "skip": {
+          "type": "array",
+          "description": "List of users that were skipped because they already have link to TMC",
+          "items": { "type": "string" }
+        },
+        "next": { "type": "string", "description": "next offset to use for next sync" }
+      }
+    },
+    "SyncTMCCostCentersResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "array",
+          "description": "List of Cost Centers that were successfully created in TMC",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" },
+              "name": { "type": "string" }
+            },
+            "required": ["ID"]
+          }
+        },
+        "fail": {
+          "type": "array",
+          "description": "List of Cost Centers that were failed to be created in TMC",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" }
+            },
+            "required": ["ID"]
+          }
+        },
+        "skip": {
+          "type": "array",
+          "description": "List of Cost Centers that were skipped because they already have link to TMC",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" },
+              "name": { "type": "string" }
+            },
+            "required": ["ID"]
+          }
+        }
+      }
+    },
+    "CreateTMCCostCenterRequest": {
+      "type": "object",
+      "properties": {
+        "costCenter": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "externalID": { "type": ["string", "null"] },
+            "parentID": { "type": ["string", "null"] }
+          },
+          "required": ["name"]
+        },
+        "organization": {
+          "$ref": "#/definitions/Organization"
+        }
+      },
+      "required": ["costCenter"]
+    },
+    "CreateTMCCostCenterResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "SyncTMCTripsResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "array",
+          "description": "List of tripIDs that were successfully processed",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fail": {
+          "type": "array",
+          "description": "List of tripIDs that failed to process",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "SyncTMCOrgTripsResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "array",
+          "description": "List of users that were successfully created in TMC",
+          "items": { "type": "string" }
+        },
+        "fail": {
+          "type": "array",
+          "description": "List of users that were failed to be created in TMC",
+          "items": { "type": "string" }
+        },
+        "failWithQueued": {
+          "type": "array",
+          "description": "List of users that were failed to be created in TMC but have been queued",
+          "items": { "type": "string" }
+        },
+        "skip": {
+          "type": "array",
+          "description": "List of users that were skipped because they already have link to TMC",
+          "items": { "type": "string" }
+        },
+        "next": { "type": "string", "description": "next offset to use for next sync" }
+      }
+    },
+    "SyncTMCOrgTravelPoliciesRequest": {
+      "type": "object",
+      "properties": {
+        "orgID": { "type": "string" },
+        "offset": { "type": "string" }
+      },
+      "required": ["orgID"]
+    },
+    "PatchTMCOrgTravelPoliciesRequest": {
+      "type": "object",
+      "properties": {
+        "policyID": { "type": "string" },
+        "operation": { "type": "string" }
+      },
+      "required": ["policyID", "operation"]
+    },
+    "TokenExchangeRequest": {
+      "type": "object",
+      "properties": {
+        "refreshToken": { "type": "string" }
+      }
+    },
+    "TokenExchangeResponse": {
+      "type": "object",
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "number"
+        },
+        "token_type": {
+          "type": "string"
+        },
+        "refresh_token": {
+          "type": "string"
+        }
+      }
+    },
+    "SyncTMCOrgTripsRequest": {
+      "type": "object",
+      "properties": {
+        "orgID": { "type": "string" },
+        "offset": { "type": "string" }
+      },
+      "required": ["orgID"]
+    },
+    "SyncTMCTripsRequest": {
+      "type": "object",
+      "properties": {
+        "tripIDs": {
+          "description": "Array of tripIDs",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["orgID"]
+    },
+    "CreateGroupEventRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "startDateTime": {
+          "type": "string",
+          "description": "groupEvent start date/time",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "type": "string",
+          "description": "groupEvent end date/time",
+          "format": "date-time"
+        },
+        "public": {
+          "type": "boolean",
+          "description": "reflects whether all users have access to the event"
+        },
+        "sharedWithUsers": {
+          "type": "array",
+          "description": "List of userIDs who have access to the groupEvent",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "GroupEventResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "startDateTime": {
+          "type": "string",
+          "description": "groupEvent start date/time",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "type": "string",
+          "description": "groupEvent end date/time",
+          "format": "date-time"
+        },
+        "creatorUserID": {
+          "type": "string",
+          "description": "userID of the person who created this groupEvent"
+        },
+        "public": {
+          "type": "boolean",
+          "description": "reflects whether all users have access to the event"
+        },
+
+        "sharedWithUsers": {
+          "type": "array",
+          "description": "List of userIDs who have access to the groupEvent",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdDateTime": {
+          "type": "string",
+          "description": "date/time when this record was created",
+          "format": "date-time"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "description": "date/time when this record was last updated",
+          "format": "date-time"
+        }
+      }
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "currencyCode": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "createdOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "partnerFields": {
+          "type": "object",
+          "properties": {
+            "spotnana": {
+              "$ref": "#/definitions/SpotnanaPartnerFields"
+            },
+            "gant": {
+              "$ref": "#/definitions/PartnerFields"
+            }
+          }
+        }
+      }
+    },
+    "SpotnanaPartnerFields": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": ["spotnana"]
+        },
+        "label": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "legalEntityID": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "ssoLink": {
+          "type": "string"
+        },
+        "spotnanaData": {
+          "$ref": "#/definitions/SpotnanaOrganization"
+        }
+      }
+    },
+    "PartnerFields": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": ["spotnana", "gant", "test"]
+        },
+        "label": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "legalEntityID": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "ssoLink": {
+          "type": "string"
+        }
+      }
+    },
+    "SpotnanaOrganization": {
+      "type": "object",
+      "properties": {
+        "organizationNode": {
+          "type": "object",
+          "properties": {
+            "organizationNode": {
+              "type": "object",
+              "properties": {
+                "organization": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "emailDomains": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "billingCurrency": {
+                      "type": "string"
+                    },
+                    "employeeCount": {
+                      "type": "string"
+                    },
+                    "emergencyContactInfo": {
+                      "$ref": "#/definitions/EmergencyContactInfo"
+                    }
+                  }
+                },
+                "legalEntityNodes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/LegalEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "EmergencyContactInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "object",
+          "properties": {
+            "given": {
+              "type": "string"
+            },
+            "middle": {
+              "type": "string"
+            },
+            "family1": {
+              "type": "string"
+            },
+            "family2": {
+              "type": "string"
+            }
+          }
+        },
+        "email": {
+          "type": "string"
+        },
+        "designation": {
+          "type": "string"
+        },
+        "phoneNumber": {
+          "$ref": "#/definitions/TmcPhoneNumber"
+        },
+        "address": {
+          "$ref": "#/definitions/TmcAddress"
+        }
+      },
+      "required": ["email"]
+    },
+    "LegalEntity": {
+      "type": "object",
+      "properties": {
+        "legalEntity": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "dba": {
+              "type": "string"
+            },
+            "ein": {
+              "type": "string"
+            },
+            "address": {
+              "$ref": "#/definitions/TmcAddress"
+            },
+            "phoneNumbers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TmcPhoneNumber"
+              }
+            }
+          }
+        },
+        "offices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TmcOffice"
+          }
+        }
+      }
+    },
+    "TmcAddress": {
+      "type": "object",
+      "properties": {
+        "regionCode": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "administrativeArea": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "regionName": {
+          "type": "string"
+        },
+        "addressLines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["addressLines", "regionCode"]
+    },
+    "TmcIdentityDocs": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "type": "object",
+          "properties": {
+            "docId": {
+              "type": "string"
+            },
+            "expiryDate": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "issueCountry": {
+              "type": "string"
+            },
+            "issuedDate": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "nationalityCountry": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": ["docId", "expiryDate", "issueCountry", "issuedDate", "nationalityCountry"]
+        },
+        "immigrationDoc": {
+          "type": "object",
+          "properties": {
+            "authorizedStayDuration": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "docId": {
+              "type": "string"
+            },
+            "expiryDate": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "issueCountry": {
+              "type": "string"
+            },
+            "issuedDate": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "nationalityCountry": {
+              "type": "string"
+            },
+            "reentryRequirementDuration": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": ["docId", "expiryDate", "issueCountry"]
+        },
+        "redress": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string"
+            },
+            "issueCountry": {
+              "type": "string"
+            }
+          },
+          "required": ["number", "issueCountry"]
+        },
+        "ktn": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string"
+            },
+            "issueCountry": {
+              "type": "string"
+            }
+          },
+          "required": ["number", "issueCountry"]
+        }
+      }
+    },
+    "TmcPaymentInfos": {
+      "type": "object",
+      "properties": {
+        "applicableTo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "card": {
+          "$ref": "#/definitions/TmcCard"
+        },
+        "accessType": {
+          "type": "string"
+        },
+        "access": {
+          "type": "object",
+          "properties": {
+            "accessType": {
+              "type": "string"
+            },
+            "entityIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "entities": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TmcEntities"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TmcEntities": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "centralCardAccessLevel": {
+          "type": "string"
+        }
+      }
+    },
+    "TmcCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "$ref": "#/definitions/TmcAddress"
+        },
+        "number": {
+          "type": "string"
+        },
+        "expiryMonth": {
+          "type": "string"
+        },
+        "expiryYear": {
+          "type": "string"
+        },
+        "cvv": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "TmcName": {
+      "type": "object",
+      "properties": {
+        "family1": {
+          "type": "string"
+        },
+        "family2": {
+          "type": "string"
+        },
+        "given": {
+          "type": "string"
+        },
+        "middle": {
+          "type": "string"
+        }
+      },
+      "required": ["family1", "given"]
+    },
+    "TmcDate": {
+      "type": "object",
+      "properties": {
+        "iso8601": {
+          "type": "string"
+        }
+      }
+    },
+    "TmcPhoneNumber": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "countryCode": {
+          "type": ["number", "string"]
+        },
+        "rawInput": {
+          "type": "string"
+        },
+        "isoCountryCode": {
+          "type": "string"
+        }
+      }
+    },
+    "TmcOffice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "$ref": "#/definitions/TmcAddress"
+        },
+        "employeeCount": {
+          "type": "string"
+        }
+      }
+    },
+    "TmcTravelerRequest": {
+      "type": "object",
+      "properties": {
+        "spotnana": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "object",
+              "properties": {
+                "regionCode": {
+                  "type": "string"
+                },
+                "postalCode": {
+                  "type": "string"
+                },
+                "administrativeArea": {
+                  "type": "string"
+                },
+                "timezone": {
+                  "type": "string"
+                },
+                "regionName": {
+                  "type": "string"
+                },
+                "addressLines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["addressLines", "regionCode"]
+            },
+            "dob": {
+              "type": "object",
+              "properties": {
+                "iso8601": {
+                  "type": "string"
+                }
+              }
+            },
+            "email": {
+              "type": "string"
+            },
+            "emergencyContactInfo": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "object",
+                  "properties": {
+                    "family1": {
+                      "type": "string"
+                    },
+                    "family2": {
+                      "type": "string"
+                    },
+                    "given": {
+                      "type": "string"
+                    },
+                    "middle": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["family1", "given"]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "designation": {
+                  "type": "string"
+                },
+                "phoneNumber": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "countryCode": {
+                      "type": ["number", "string"]
+                    },
+                    "rawInput": {
+                      "type": "string"
+                    },
+                    "isoCountryCode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "address": {
+                  "type": "object",
+                  "properties": {
+                    "regionCode": {
+                      "type": "string"
+                    },
+                    "postalCode": {
+                      "type": "string"
+                    },
+                    "administrativeArea": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "regionName": {
+                      "type": "string"
+                    },
+                    "addressLines": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["addressLines", "regionCode"]
+                }
+              },
+              "required": ["email"]
+            },
+            "gender": {
+              "type": "string",
+              "enum": ["MALE", "FEMALE"]
+            },
+            "name": {
+              "type": "object",
+              "properties": {
+                "family1": {
+                  "type": "string"
+                },
+                "family2": {
+                  "type": "string"
+                },
+                "given": {
+                  "type": "string"
+                },
+                "middle": {
+                  "type": "string"
+                }
+              },
+              "required": ["family1", "given"]
+            },
+            "phoneNumbers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": ["number", "string"]
+                  },
+                  "rawInput": {
+                    "type": "string"
+                  },
+                  "isoCountryCode": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "identityDocs": {
+              "type": ["object", "null"],
+              "properties": {
+                "passport": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "docId": {
+                      "type": "string"
+                    },
+                    "expiryDate": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "issueCountry": {
+                      "type": "string"
+                    },
+                    "issuedDate": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "nationalityCountry": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "docId",
+                    "expiryDate",
+                    "issueCountry",
+                    "issuedDate",
+                    "nationalityCountry"
+                  ]
+                },
+                "immigrationDoc": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "authorizedStayDuration": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "docId": {
+                      "type": "string"
+                    },
+                    "expiryDate": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "issueCountry": {
+                      "type": "string"
+                    },
+                    "issuedDate": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "nationalityCountry": {
+                      "type": "string"
+                    },
+                    "reentryRequirementDuration": {
+                      "type": "object",
+                      "properties": {
+                        "iso8601": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["docId", "expiryDate", "issueCountry"]
+                },
+                "redress": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "number": {
+                      "type": "string"
+                    },
+                    "issueCountry": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["number", "issueCountry"]
+                },
+                "ktn": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "number": {
+                      "type": "string"
+                    },
+                    "issueCountry": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["number", "issueCountry"]
+                }
+              }
+            },
+            "paymentInfos": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "applicableTo": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "company": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "regionCode": {
+                            "type": "string"
+                          },
+                          "postalCode": {
+                            "type": "string"
+                          },
+                          "administrativeArea": {
+                            "type": "string"
+                          },
+                          "timezone": {
+                            "type": "string"
+                          },
+                          "regionName": {
+                            "type": "string"
+                          },
+                          "addressLines": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": ["addressLines", "regionCode"]
+                      },
+                      "number": {
+                        "type": "string"
+                      },
+                      "expiryMonth": {
+                        "type": "string"
+                      },
+                      "expiryYear": {
+                        "type": "string"
+                      },
+                      "cvv": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "accessType": {
+                    "type": "string"
+                  },
+                  "access": {
+                    "type": "object",
+                    "properties": {
+                      "accessType": {
+                        "type": "string"
+                      },
+                      "entityIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "entities": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "entityId": {
+                              "type": "string"
+                            },
+                            "centralCardAccessLevel": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "status": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string",
+              "enum": ["MR", "MS", "MRS"]
+            }
+          }
+        }
+      }
+    },
+    "TmcTraveler": {
+      "type": "object",
+      "properties": {
+        "spotnana": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "$ref": "#/definitions/TmcAddress"
+            },
+            "dob": {
+              "$ref": "#/definitions/TmcDate"
+            },
+            "email": {
+              "type": "string"
+            },
+            "emergencyContactInfo": {
+              "$ref": "#/definitions/EmergencyContactInfo"
+            },
+            "gender": {
+              "type": "string",
+              "enum": ["MALE", "FEMALE"]
+            },
+            "name": {
+              "$ref": "#/definitions/TmcName"
+            },
+            "phoneNumbers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TmcPhoneNumber"
+              }
+            },
+            "identityDocs": {
+              "$ref": "#/definitions/TmcIdentityDocs"
+            },
+            "paymentInfos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TmcPaymentInfos"
+              }
+            },
+            "status": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string",
+              "enum": ["MR", "MS", "MRS"]
+            }
+          }
+        }
+      }
+    },
+    "EmailPreferences": {
+      "type": "object",
+      "properties": {
+        "spotnana": {
+          "type": "object",
+          "properties": {
+            "confirmationEmailsPreference": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "ccEmails": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "notificationEmailsPreference": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "ccEmails": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "LoyaltyPrograms": {
+      "type": "object",
+      "properties": {
+        "spotnana": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "appliedTo": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "issuedBy": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TravelPreferences": {
+      "type": "object",
+      "properties": {
+        "spotnana": {
+          "type": "object",
+          "properties": {
+            "preferences": {
+              "type": "object",
+              "properties": {
+                "airPref": {
+                  "type": "object",
+                  "properties": {
+                    "airlinePrefs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "airlines": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "flightType": {
+                            "type": "string",
+                            "enum": ["UNKNOWN_FLIGHT_TYPE", "DOMESTIC", "INTERNATIONAL", "ALL"]
+                          }
+                        }
+                      }
+                    },
+                    "alliancePref": {
+                      "type": "object",
+                      "properties": {
+                        "alliances": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": ["UNKNOWN_ALLIANCE", "STAR_ALLIANCE", "ONEWORLD", "SKYTEAM"]
+                          }
+                        }
+                      }
+                    },
+                    "farePref": {
+                      "type": "object",
+                      "properties": {
+                        "fareTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "mealPref": {
+                      "type": "object",
+                      "properties": {
+                        "inclMealPrefs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "numStopPref": {
+                      "type": "object",
+                      "properties": {
+                        "numOfStops": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "seatAmenityPref": {
+                      "type": "object",
+                      "properties": {
+                        "seatAmenityTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "seatLocationPrefs": {
+                      "type": "object",
+                      "properties": {
+                        "cabins": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "isBulkHeadPref": {
+                          "type": "boolean"
+                        },
+                        "maxFlightDurationInHours": {
+                          "type": "number"
+                        },
+                        "position": {
+                          "type": "string",
+                          "enum": ["UNKNOWN_POSITION", "AISLE", "WINDOW", "AISLE_OR_WINDOW"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "TravelPreferencesTypes": {
+      "type": "object",
+      "properties": {
+        "numOfStops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "alliances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seatLocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inclMealPrefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Policies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/PolicyOverview"
+      }
+    },
+    "PolicyOverview": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id"]
+    },
+    "ArrayReferences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Reference"
+      }
+    },
+    "BusinessInfo": {
+      "type": "object",
+      "properties": {
+        "departmentRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "designation": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "employeeId": {
+          "type": "string"
+        },
+        "gradeRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "legalEntityRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "managerRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "officeRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "organizationRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "costCenterRef": {
+          "$ref": "#/definitions/Reference"
+        },
+        "countryCode": {
+          "type": "string"
+        },
+        "accountingCode": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": { "description": "OK." },
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

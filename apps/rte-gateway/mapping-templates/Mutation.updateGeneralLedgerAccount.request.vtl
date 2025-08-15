@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "name": $utils.toJson($ctx.args.input.name),
+        "code": $utils.toJson($ctx.args.input.code),
+        "externalID": $utils.toJson($ctx.args.input.externalID),
+        "connectorID": $utils.toJson($ctx.args.input.connectorID),
+        "connectorTypeCode": $utils.toJson($ctx.args.input.connectorTypeCode)
+      }
+    },
+    "resourcePath": "/${slot}generalledger/v3.0/${ctx.args.id}"
+}

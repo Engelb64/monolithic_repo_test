@@ -1,0 +1,15 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "spent_by_platform_endpoint_read_2434" READ
+
+NODE spent_by_platform_0
+SQL >
+
+    SELECT 
+    sum(amount) as value,
+    CASE WHEN bookingPlatform = 'Spotnana' THEN 'On Platform' ELSE 'Off Platform' END AS label,
+    CASE WHEN bookingPlatform = 'Spotnana' THEN 'On Platform' ELSE 'Off Platform' END AS id
+    FROM apply_param_filters
+    GROUP BY id
+
+

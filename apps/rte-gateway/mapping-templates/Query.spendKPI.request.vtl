@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "prioritizerole": $ctx.args.prioritizeRole,
+  "approvalstatus": $ctx.args.approvalStatus,
+  "filter": $ctx.args.filter,
+  "viewID": $ctx.args.id
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/spendkpi${queryString}"
+}

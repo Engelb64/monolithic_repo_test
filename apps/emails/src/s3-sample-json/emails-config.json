@@ -1,0 +1,12 @@
+{
+  "baseURL": "https://dev.app-center.com",
+  "centerAdminEmail": "support@app.getcenter.com",
+  "reminderLinkPaths": {
+    "delinquent": "/mycard/expenses",
+    "delinquent_spend": "/spend/expenses",
+    "pendingapproval": "/expensehub",
+    "pendingapproval_spend": "/expensehub",
+    "unsubmitted": "/mycard/expenses",
+    "unsubmitted_spend": "/spend/expenses"
+  }
+}

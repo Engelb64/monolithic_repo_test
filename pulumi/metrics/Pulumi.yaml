@@ -1,0 +1,3 @@
+name: metrics
+runtime: nodejs
+description: Pulumi stack for Metrics service

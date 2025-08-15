@@ -1,0 +1,21 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+          "limit": $ctx.args.limit,
+          "offset": $ctx.args.offset,
+          "contains": $ctx.args.contains,
+          "showdeleted": $ctx.args.showDeleted,
+          "ruleids": $ctx.args.ruleIDs,
+          "showhidden": $ctx.args.showHidden,
+          "includevisibilityrules": $ctx.args.includeVisibilityRules
+        })
+    },
+    "resourcePath": "/${slot}forms/v3.0/fields/${ctx.args.fieldID}/values/list"
+}

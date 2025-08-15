@@ -1,0 +1,17 @@
+<svg width="60" height="49" viewBox="0 0 60 49" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="25" y="1" width="18" height="22" fill="#F0F0F0"/>
+<rect x="43" y="40" width="10" height="8" fill="#F0F0F0"/>
+<rect x="6" width="10" height="6" fill="#F0F0F0"/>
+<rect x="6" y="24" width="10" height="24" fill="#F0F0F0"/>
+<rect x="5.5" y="0.5" width="47.8142" height="47.8142" rx="1.5" stroke="#849099"/>
+<path d="M24.5586 0.142768V24.6926" stroke="#849099"/>
+<path d="M5.46338 24.3357H43.0796V38.702H53.2896" stroke="#849099" stroke-width="3"/>
+<path d="M6.13525 24.3357H43.0797V38.702H53.2897" stroke="white"/>
+<path d="M15.9829 0V6.10177H24.5254V0V0" stroke="#849099"/>
+<path d="M15.9829 26.0719L15.9829 48.1005" stroke="#849099" stroke-linecap="square"/>
+<path d="M15.9833 6.10179L6.13525 6.10179" stroke="#849099" stroke-linecap="square"/>
+<path d="M43.0242 23.6199V2.22609e-05" stroke="#849099"/>
+<path d="M43.0241 40.3001V47.9578" stroke="#849099" stroke-linecap="square"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M53.5082 40.6179C55.1932 40.6179 56.5591 39.252 56.5591 37.567C56.5591 35.8821 55.1932 34.5161 53.5082 34.5161C51.8233 34.5161 50.4573 35.8821 50.4573 37.567C50.4573 39.252 51.8233 40.6179 53.5082 40.6179Z" fill="#849099"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M53.5083 37.567C53.5083 37.567 58.9998 28.4755 58.9998 25.4579C58.9998 22.4402 56.5412 19.9939 53.5083 19.9939C50.4753 19.9939 48.0167 22.4402 48.0167 25.4579C48.0167 28.4755 53.5083 37.567 53.5083 37.567Z" fill="white" stroke="#849099"/>
+</svg>

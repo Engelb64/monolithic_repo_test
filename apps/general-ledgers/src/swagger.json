@@ -1,0 +1,943 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "General Ledger",
+    "version": "3.0",
+    "description": "The API for the general ledger service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/generalledger",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "general ledger", "description": "APIs to query the general ledger" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["general ledger"],
+        "summary": "Get the General Ledger",
+        "description": "Get the General Ledger",
+        "operationId": "getGeneralLedger",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Use a code query as alternate method to lookup single glAccount. Unlike lookup by ID, this method returns an array (of one) if found.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page in response. The default is 25. -1 disables pagination.",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Return only count",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GeneralLedger"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.querystring.code": "method.request.querystring.code",
+            "integration.request.querystring.orgid": "method.request.querystring.orgid"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["general ledger"],
+        "summary": "Add account to General Ledger",
+        "description": "Add account to General Ledger",
+        "operationId": "postGlAccount",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The glAccount body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpsertGlAccount"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CreatedGlAccount"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/{glAccountID}": {
+      "get": {
+        "tags": ["general ledger"],
+        "summary": "Get account from General Ledger",
+        "description": "Get account from General Ledger",
+        "operationId": "getGlAccount",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "glAccountID",
+            "in": "path",
+            "description": "The ID of the glAccount",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GlAccount"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.glAccountID": "method.request.path.glAccountID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["general ledger"],
+        "summary": "Update account in General Ledger",
+        "description": "Update account in General Ledger",
+        "operationId": "putGlAccount",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "glAccountID",
+            "in": "path",
+            "description": "The ID of the glAccount",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The glAccount body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpsertGlAccount"
+            }
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.glAccountID": "method.request.path.glAccountID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["general ledger"],
+        "summary": "Delete account in General Ledger",
+        "description": "Delete account in General Ledger",
+        "operationId": "deleteGlAccount",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "glAccountID",
+            "in": "path",
+            "description": "The ID of the glAccount",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.glAccountID": "method.request.path.glAccountID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/bulkcreate": {
+      "post": {
+        "tags": ["general ledger"],
+        "summary": "Add accounts to General Ledger",
+        "description": "Add accounts to General Ledger",
+        "operationId": "bulkCreateGlAccounts",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (defaults to caller's org if not provided)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The glAccounts body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkCreateGLAccounts"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BulkCreateGLAccountsResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "GlAccount": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "connectorID": {
+          "type": "string"
+        },
+        "connectorTypeCode": {
+          "type": "string"
+        }
+      }
+    },
+    "GeneralLedger": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/GlAccount" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "number" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination"]
+    },
+    "UpsertGlAccount": {
+      "type": "object",
+      "properties": {
+        "externalID": {
+          "type": ["string", "null"]
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "connectorID": {
+          "type": ["string", "null"],
+          "description": "ID of the ERP connector instance from which GL is imported."
+        },
+        "connectorTypeCode": {
+          "type": ["string", "null"],
+          "description": "Type of the ERP connector from which GL is imported."
+        }
+      }
+    },
+    "CreatedGlAccount": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      }
+    },
+    "BulkCreateGLAccounts": {
+      "type": "object",
+      "properties": {
+        "glAccounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "externalID": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "isDeleted": {
+                "type": "boolean"
+              },
+              "connectorID": {
+                "type": "string"
+              },
+              "connectorTypeCode": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": ["glAccounts"]
+    },
+    "BulkCreateGLAccountsResponse": {
+      "type": "object",
+      "properties": {
+        "appliedChanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notAppliedChanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "externalID": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "Topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

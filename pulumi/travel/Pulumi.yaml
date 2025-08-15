@@ -1,0 +1,3 @@
+name: travel
+runtime: nodejs
+description: Pulumi stacks for travel

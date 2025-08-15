@@ -1,0 +1,66 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0": {
+      "get": {
+        "operationId": "TemplatesController_getCardTemplatesList",
+        "summary": "Gets an organization's card templates list",
+        "description": "Gets an organization's card templates list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["Card Templates API"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Card Templates API",
+    "description": "An API for handling card templates.",
+    "version": "3.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "card",
+      "description": "templates"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

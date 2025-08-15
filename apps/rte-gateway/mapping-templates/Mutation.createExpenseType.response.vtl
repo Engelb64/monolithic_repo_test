@@ -1,0 +1,19 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+      #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "ID": $body.ID, 
+        "externalID": $ctx.args.input.externalID,
+        "name": $ctx.args.input.name,
+        "isDeleted": false
+    } )
+
+    #if( !$util.isNull($ctx.args.input.glCodeID ) )
+       #set( $result.glCode = { "ID": $ctx.args.input.glCodeID } )
+    #end
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

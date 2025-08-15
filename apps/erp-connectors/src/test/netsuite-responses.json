@@ -1,0 +1,468 @@
+{
+  "locations": {
+    "page_index": "1",
+    "total_pages": "1",
+    "search_id": "WEBSERVICES_1169357_SB1_09222021254643129717776612_88e75c4f1",
+    "data": [
+      {
+        "internal_id": "1",
+        "attributes": {
+          "name": "Cryopreservation Laboratory",
+          "company_name": null,
+          "is_inactive": false
+        }
+      },
+      {
+        "internal_id": "2",
+        "attributes": {
+          "name": "United States",
+          "company_name": null,
+          "is_inactive": false
+        }
+      },
+      {
+        "internal_id": "3",
+        "attributes": {
+          "name": "Old Thaws",
+          "company_name": null,
+          "is_inactive": false
+        }
+      }
+    ]
+  },
+  "dimensionsByType": [
+    {
+      "internal_id": "1",
+      "external_id": null,
+      "attributes": {
+        "label": "Grant",
+        "script_id": "cseg_npo_grant_segm",
+        "record_script_id": "customrecord_cseg_npo_grant_segm",
+        "record_type": {
+          "name": "Grant",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "2"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "2",
+      "external_id": null,
+      "attributes": {
+        "label": "Revenue Type (NOT USING)",
+        "script_id": "cseg_npo_rev_type",
+        "record_script_id": "customrecord_cseg_npo_rev_type",
+        "record_type": {
+          "name": "Revenue Type (NOT USING)",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "3"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "3",
+      "external_id": null,
+      "attributes": {
+        "label": "Functional Expense",
+        "script_id": "cseg_npo_exp_type",
+        "record_script_id": "customrecord_cseg_npo_exp_type",
+        "record_type": {
+          "name": "Functional Expense",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "4"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "4",
+      "external_id": null,
+      "attributes": {
+        "label": "Region (NOT USING)",
+        "script_id": "cseg_npo_region",
+        "record_script_id": "customrecord_cseg_npo_region",
+        "record_type": {
+          "name": "Region (NOT USING)",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "5"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "5",
+      "external_id": null,
+      "attributes": {
+        "label": "Restriction",
+        "script_id": "cseg_npo_restrictn",
+        "record_script_id": "customrecord_cseg_npo_restrictn",
+        "record_type": {
+          "name": "Restriction",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "6"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "8",
+      "external_id": null,
+      "attributes": {
+        "label": "Program",
+        "script_id": "cseg_npo_fund_p",
+        "record_script_id": "customrecord_cseg_npo_fund_p",
+        "record_type": {
+          "name": "Program",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "9"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "9",
+      "external_id": null,
+      "attributes": {
+        "label": "Household (NOT USING)",
+        "script_id": "cseg_dm_household",
+        "record_script_id": "customrecord_cseg_dm_household",
+        "record_type": {
+          "name": "Household (NOT USING)",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "40"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    },
+    {
+      "internal_id": "10",
+      "external_id": null,
+      "attributes": {
+        "label": "Nik Test Segment",
+        "script_id": "cseg1",
+        "record_script_id": "customrecord_cseg1",
+        "record_type": {
+          "name": "Nik Test Segment",
+          "@xmlns:platform_core": "urn:core_2019_1.platform.webservices.netsuite.com",
+          "@internal_id": "743"
+        },
+        "field_type": "_listRecord",
+        "is_inactive": false,
+        "show_in_list": false,
+        "is_mandatory": false
+      }
+    }
+  ],
+  "customFormsByType": {
+    "attributes": { "total_records": "6", "total_pages": "1" },
+    "list": [
+      {
+        "internal_id": "147",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "BLOS - Historical Journal Entry"
+        }
+      },
+      {
+        "internal_id": "132",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "BLOS - Journal Entry"
+        }
+      },
+      {
+        "internal_id": "162",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "Custom Journal Entry"
+        }
+      },
+      {
+        "internal_id": "163",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "Dennis Journal Entry"
+        }
+      },
+      {
+        "internal_id": "114",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "NFP - Journal Entry"
+        }
+      },
+      {
+        "internal_id": "30",
+        "external_id": null,
+        "type": "platformCore:RecordRef",
+        "attributes": {
+          "name": "Standard Journal Entry"
+        }
+      }
+    ]
+  },
+  "authValues": [
+    {
+      "id": "17936",
+      "type": "auth_value",
+      "attributes": {
+        "label": "API Version",
+        "key": "apiversion",
+        "optional": true,
+        "field_type": "text",
+        "value": null
+      }
+    },
+    {
+      "id": "17935",
+      "type": "auth_value",
+      "attributes": {
+        "label": "Account",
+        "key": "account",
+        "optional": false,
+        "field_type": "text",
+        "value": null
+      }
+    },
+    {
+      "id": "17934",
+      "type": "auth_value",
+      "attributes": {
+        "label": "Consumer Key",
+        "key": "consumerkey",
+        "optional": false,
+        "field_type": "text",
+        "value": null
+      }
+    },
+    {
+      "id": "17932",
+      "type": "auth_value",
+      "attributes": {
+        "label": "Token Secret",
+        "key": "tokensecret",
+        "optional": false,
+        "field_type": "password",
+        "value": null
+      }
+    },
+    {
+      "id": "17930",
+      "type": "auth_value",
+      "attributes": {
+        "label": "Consumer Secret",
+        "key": "consumersecret",
+        "optional": false,
+        "field_type": "password",
+        "value": null
+      }
+    },
+    {
+      "id": "17928",
+      "type": "auth_value",
+      "attributes": {
+        "label": "Token ID",
+        "key": "tokenid",
+        "optional": false,
+        "field_type": "text",
+        "value": null
+      }
+    }
+  ],
+  "customSegments": [
+    {
+      "internal_id": "1",
+      "external_id": null,
+      "attributes": {
+        "is_inactive": false,
+        "name": "A",
+        "owner": {
+          "internal_id": "-4",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "-System-"
+          }
+        },
+        "rec_type": {
+          "internal_id": "743",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "Nik Test Segment"
+          }
+        }
+      }
+    },
+    {
+      "internal_id": "2",
+      "external_id": null,
+      "attributes": {
+        "is_inactive": false,
+        "name": "B",
+        "owner": {
+          "internal_id": "-4",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "-System-"
+          }
+        },
+        "rec_type": {
+          "internal_id": "743",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "Nik Test Segment"
+          }
+        }
+      }
+    },
+    {
+      "internal_id": "3",
+      "external_id": null,
+      "attributes": {
+        "is_inactive": false,
+        "name": "C",
+        "owner": {
+          "internal_id": "-4",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "-System-"
+          }
+        },
+        "rec_type": {
+          "internal_id": "743",
+          "external_id": null,
+          "type": null,
+          "attributes": {
+            "name": "Nik Test Segment"
+          }
+        }
+      }
+    }
+  ],
+  "transactionLineColumns": {
+    "internal_id": "265",
+    "external_id": null,
+    "attributes": {
+      "name": "Entry Types",
+      "is_ordered": false,
+      "script_id": "customlist_blos_entry_types",
+      "is_inactive": false,
+      "custom_value_list": {
+        "list": [
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Accounts Payable",
+              "abbreviation": "A",
+              "is_inactive": false,
+              "value_id": "2"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Accounts Receivable",
+              "abbreviation": "A",
+              "is_inactive": false,
+              "value_id": "3"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Allocation Management",
+              "abbreviation": "A",
+              "is_inactive": false,
+              "value_id": "4"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Balancing Entry",
+              "abbreviation": "B",
+              "is_inactive": false,
+              "value_id": "5"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Cash Management",
+              "abbreviation": "C",
+              "is_inactive": false,
+              "value_id": "6"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Cash to Accrual",
+              "abbreviation": "C",
+              "is_inactive": false,
+              "value_id": "7"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Journal Entry",
+              "abbreviation": "J",
+              "is_inactive": false,
+              "value_id": "1"
+            }
+          },
+          {
+            "internal_id": null,
+            "external_id": null,
+            "attributes": {
+              "value": "Payroll Entry",
+              "abbreviation": "P",
+              "is_inactive": false,
+              "value_id": "8"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

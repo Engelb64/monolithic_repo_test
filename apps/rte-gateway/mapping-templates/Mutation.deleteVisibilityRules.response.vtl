@@ -1,0 +1,9 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+    #set( $result = $ctx.arguments.listItemIDs )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

@@ -1,0 +1,1146 @@
+{
+  "basicTripInfo": {
+    "tripId": "8233432873",
+    "tripName": "Vistara Mar 2022",
+    "tripDescription": ""
+  },
+  "pnrs": [
+    {
+      "pnrId": "7589235739",
+      "pnrDetails": {
+        "airPnr": {
+          "itineraryInfo": {
+            "legs": [
+              {
+                "legId": "0",
+                "flights": [
+                  {
+                    "flightId": "0",
+                    "flightInfo": {
+                      "departureDateTime": {
+                        "iso8601": "2022-07-10T13:30:00"
+                      },
+                      "arrivalDateTime": {
+                        "iso8601": "2022-07-10T19:10:00"
+                      },
+                      "origin": "SAN",
+                      "destination": "MSP",
+                      "marketing": {
+                        "num": "1465",
+                        "airlineCode": "DL"
+                      },
+                      "operating": {
+                        "num": "1465",
+                        "airlineCode": "DL"
+                      },
+                      "hiddenStops": [],
+                      "vendorConfirmationNumber": "JMVA3H",
+                      "flightCabin": "ECONOMY",
+                      "bookingCode": "U",
+                      "flightStatus": "CONFIRMED",
+                      "meals": ["FOOD_FOR_PURCHASE"],
+                      "amenities": [
+                        {
+                          "seatAmenity": {
+                            "displayText": "79 cm seat pitch",
+                            "seatType": "standard legroom",
+                            "width": "wider",
+                            "legroom": "standard",
+                            "pitch": 31.0
+                          }
+                        },
+                        {
+                          "wifiAmenity": {
+                            "displayText": "Netflix streaming capable (fee)",
+                            "cost": "paid"
+                          }
+                        },
+                        {
+                          "powerAmenity": {
+                            "displayText": "Power & USB outlets",
+                            "powerType": "power/usb",
+                            "cost": "free",
+                            "usbPort": "yes",
+                            "powerOutlet": "yes"
+                          }
+                        },
+                        {
+                          "entertainmentAmenity": {
+                            "displayText": "Seatback on-demand & live TV",
+                            "entertainmentType": "on-demand",
+                            "cost": "free"
+                          }
+                        },
+                        {
+                          "beverageAmenity": {
+                            "displayText": "Alcohol (fee) & beverages provided",
+                            "beverageType": "alcoholic and nonalcoholic",
+                            "alcoholCost": "paid"
+                          }
+                        },
+                        {
+                          "aircraftAmenity": {
+                            "displayText": "321 (narrowbody)",
+                            "aircraftType": "narrowbody",
+                            "aircraftModel": "A321"
+                          }
+                        },
+                        {
+                          "layoutAmenity": {
+                            "displayText": "3-3 seat layout",
+                            "directAisleAccess": "no"
+                          }
+                        },
+                        {
+                          "maskAmenity": {
+                            "displayText": "Face covering not required",
+                            "maskDescription": "Passengers are not required to wear a face covering throughout their journey",
+                            "maskAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "blockedAdjacentSeatsAmenity": {
+                            "displayText": "No blocked adjacent seats",
+                            "blockedAdjacentSeatsDescription": "Adjacent seats are not blocked on this flight",
+                            "blockedAdjacentSeatsAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "passengerCapacityAmenity": {
+                            "displayText": "Standard passenger capacity",
+                            "passengerCapacityDescription": "Ticket sales are not limited for this flight",
+                            "passengerCapacityAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "cleaningAmenity": {
+                            "displayText": "Enhanced aircraft cleaning nightly",
+                            "cleaningDescription": "This flight features an aircraft that will be thoroughly cleaned using disinfectants on a nightly basis",
+                            "cleaningAttrDescription": "enhanced nightly"
+                          }
+                        },
+                        {
+                          "temperatureAmenity": {
+                            "displayText": "No pre-flight temperature check",
+                            "temperatureDescription": "A temperature check is not required before boarding",
+                            "temperatureAttrDescription": "no"
+                          }
+                        }
+                      ],
+                      "upas": [
+                        {
+                          "headline": "Delta Care Standard(SM)",
+                          "upaDescription": "Masks are optional unless required by the laws of the flight origin and/or destination, while HEPA filters provide clean air onboard.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/small/masks.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/large/masks.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-update-center/ways-we-are-keeping-you-safe/onboard-services/#facemask",
+                          "categories": ["PROMOTION"],
+                          "photo": [
+                            {
+                              "caption": "Masks are optional unless required by the laws of the flight origin and/or destination, while HEPA filters provide clean air onboard.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/large_square_thumb/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/square_thumb/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/large/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "Fly Delta App",
+                          "upaDescription": "Download the app to be notified of flight updates and access your mobile boarding pass to limit the use of touch-screen kiosks.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/small/masks.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/large/masks.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-planning-center/know-before-you-go/preparing-for-your-trip",
+                          "categories": ["PROMOTION"],
+                          "photo": [
+                            {
+                              "caption": "Download the app to be notified of flight updates and access your mobile boarding pass to limit the use of touch-screen kiosks.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/large_square_thumb/Carestandard2.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/square_thumb/Carestandard2.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/large/Carestandard2.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "Delta Studio®",
+                          "upaDescription": "Enjoy 1,000+ hours of free entertainment. From the latest Hollywood films, to your favorite TV series, playlists and podcasts.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/small/Power_4x.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/large/Power_4x.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "",
+                          "categories": ["UNKNOWN", "BRAND"],
+                          "photo": [
+                            {
+                              "caption": "Enjoy 1,000+ hours of free entertainment. From the latest Hollywood films, to your favorite TV series, playlists and podcasts.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/large_square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/large/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "It's simple: no change fees",
+                          "upaDescription": "Enjoy more peace of mind with no change fees when you purchase a Main Cabin, Delta Comfort+ or premium cabin tickets. Terms apply.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a02a5a91-0fb7-44d4-95d0-b31bff78f2f6/small/Check_in_fee___4x.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a02a5a91-0fb7-44d4-95d0-b31bff78f2f6/large/Check_in_fee___4x.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-planning-center/change-or-cancel-your-trip/cancel-change-requirements",
+                          "categories": ["BRAND"],
+                          "photo": [
+                            {
+                              "caption": "Enjoy more peace of mind with no change fees when you purchase a Main Cabin, Delta Comfort+ or premium cabin tickets. Terms apply.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/large_square_thumb/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/square_thumb/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/large/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        }
+                      ]
+                    },
+                    "seats": [
+                      {
+                        "travelerId": "0",
+                        "ancillaryId": "0#0",
+                        "seatInfo": {
+                          "amount": {
+                            "amount": 0.0,
+                            "convertedAmount": 0.0,
+                            "convertedCurrency": "",
+                            "currencyCode": ""
+                          },
+                          "number": "28B",
+                          "flightSeatStatus": "CONFIRMED"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "brandName": "Main Cabin",
+                "utas": [
+                  {
+                    "seatSelectionPolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Select seat anytime"
+                      },
+                      "assessmentType": "UNKNOWN_TYPE",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "baggage": {
+                      "personalItems": []
+                    }
+                  },
+                  {
+                    "cancellationPolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Non-refundable"
+                      },
+                      "assessmentType": "RESTRICTION",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "advanceChangePolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Change allowed for free"
+                      },
+                      "assessmentType": "BENEFIT",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "USD",
+                        "currencyCode": "USD"
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "seatTypePolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Standard seat"
+                      },
+                      "assessmentType": "NEUTRAL",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "STANDARD"
+                      }
+                    }
+                  }
+                ],
+                "validatingAirline": "DL"
+              },
+              {
+                "legId": "1",
+                "flights": [
+                  {
+                    "flightId": "0",
+                    "flightInfo": {
+                      "departureDateTime": {
+                        "iso8601": "2022-07-15T18:20:00"
+                      },
+                      "arrivalDateTime": {
+                        "iso8601": "2022-07-15T20:05:00"
+                      },
+                      "origin": "MSP",
+                      "destination": "SAN",
+                      "marketing": {
+                        "num": "1115",
+                        "airlineCode": "DL"
+                      },
+                      "operating": {
+                        "num": "1115",
+                        "airlineCode": "DL"
+                      },
+                      "hiddenStops": [],
+                      "vendorConfirmationNumber": "JMVA3H",
+                      "flightCabin": "ECONOMY",
+                      "bookingCode": "X",
+                      "flightStatus": "CONFIRMED",
+                      "meals": ["FOOD_FOR_PURCHASE"],
+                      "amenities": [
+                        {
+                          "seatAmenity": {
+                            "displayText": "79 cm seat pitch",
+                            "seatType": "standard legroom",
+                            "width": "wider",
+                            "legroom": "standard",
+                            "pitch": 31.0
+                          }
+                        },
+                        {
+                          "wifiAmenity": {
+                            "displayText": "Netflix streaming capable (fee)",
+                            "cost": "paid"
+                          }
+                        },
+                        {
+                          "powerAmenity": {
+                            "displayText": "Power & USB outlets",
+                            "powerType": "power/usb",
+                            "cost": "free",
+                            "usbPort": "yes",
+                            "powerOutlet": "yes"
+                          }
+                        },
+                        {
+                          "entertainmentAmenity": {
+                            "displayText": "Seatback on-demand & live TV",
+                            "entertainmentType": "on-demand",
+                            "cost": "free"
+                          }
+                        },
+                        {
+                          "beverageAmenity": {
+                            "displayText": "Alcohol (fee) & beverages provided",
+                            "beverageType": "alcoholic and nonalcoholic",
+                            "alcoholCost": "paid"
+                          }
+                        },
+                        {
+                          "aircraftAmenity": {
+                            "displayText": "321 (narrowbody)",
+                            "aircraftType": "narrowbody",
+                            "aircraftModel": "A321"
+                          }
+                        },
+                        {
+                          "layoutAmenity": {
+                            "displayText": "3-3 seat layout",
+                            "directAisleAccess": "no"
+                          }
+                        },
+                        {
+                          "maskAmenity": {
+                            "displayText": "Face covering not required",
+                            "maskDescription": "Passengers are not required to wear a face covering throughout their journey",
+                            "maskAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "blockedAdjacentSeatsAmenity": {
+                            "displayText": "No blocked adjacent seats",
+                            "blockedAdjacentSeatsDescription": "Adjacent seats are not blocked on this flight",
+                            "blockedAdjacentSeatsAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "passengerCapacityAmenity": {
+                            "displayText": "Standard passenger capacity",
+                            "passengerCapacityDescription": "Ticket sales are not limited for this flight",
+                            "passengerCapacityAttrDescription": "no"
+                          }
+                        },
+                        {
+                          "cleaningAmenity": {
+                            "displayText": "Enhanced aircraft cleaning nightly",
+                            "cleaningDescription": "This flight features an aircraft that will be thoroughly cleaned using disinfectants on a nightly basis",
+                            "cleaningAttrDescription": "enhanced nightly"
+                          }
+                        },
+                        {
+                          "temperatureAmenity": {
+                            "displayText": "No pre-flight temperature check",
+                            "temperatureDescription": "A temperature check is not required before boarding",
+                            "temperatureAttrDescription": "no"
+                          }
+                        }
+                      ],
+                      "upas": [
+                        {
+                          "headline": "Delta Care Standard(SM)",
+                          "upaDescription": "Masks are optional unless required by the laws of the flight origin and/or destination, while HEPA filters provide clean air onboard.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/small/masks.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/large/masks.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-update-center/ways-we-are-keeping-you-safe/onboard-services/#facemask",
+                          "categories": ["PROMOTION"],
+                          "photo": [
+                            {
+                              "caption": "Masks are optional unless required by the laws of the flight origin and/or destination, while HEPA filters provide clean air onboard.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/large_square_thumb/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/square_thumb/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/27f69bbe-f81c-4338-98c8-8faed66fb975/large/Delta_Care_Standard_FEB22.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "Fly Delta App",
+                          "upaDescription": "Download the app to be notified of flight updates and access your mobile boarding pass to limit the use of touch-screen kiosks.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/small/masks.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/751159b3-5225-4872-a111-af035f68595d/large/masks.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-planning-center/know-before-you-go/preparing-for-your-trip",
+                          "categories": ["PROMOTION"],
+                          "photo": [
+                            {
+                              "caption": "Download the app to be notified of flight updates and access your mobile boarding pass to limit the use of touch-screen kiosks.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/large_square_thumb/Carestandard2.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/square_thumb/Carestandard2.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/20c3a917-5847-414b-af21-5498fa0597c1/large/Carestandard2.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "Delta Studio®",
+                          "upaDescription": "Enjoy 1,000+ hours of free entertainment. From the latest Hollywood films, to your favorite TV series, playlists and podcasts.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/small/Power_4x.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/large/Power_4x.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "",
+                          "categories": ["UNKNOWN", "BRAND"],
+                          "photo": [
+                            {
+                              "caption": "Enjoy 1,000+ hours of free entertainment. From the latest Hollywood films, to your favorite TV series, playlists and podcasts.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/large_square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/8f94c3b7-c6dd-4b16-ae61-b1ded10f06d9/large/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_047_VS_R3a.jpg?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        },
+                        {
+                          "headline": "It's simple: no change fees",
+                          "upaDescription": "Enjoy more peace of mind with no change fees when you purchase a Main Cabin, Delta Comfort+ or premium cabin tickets. Terms apply.",
+                          "smallIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a02a5a91-0fb7-44d4-95d0-b31bff78f2f6/small/Check_in_fee___4x.png?channel_id=ys18ftmp",
+                          "largeIconUrl": "https://d13cihc9138cdj.cloudfront.net/icons/a02a5a91-0fb7-44d4-95d0-b31bff78f2f6/large/Check_in_fee___4x.png?channel_id=ys18ftmp",
+                          "externalDetailsUrl": "https://www.delta.com/us/en/travel-planning-center/change-or-cancel-your-trip/cancel-change-requirements",
+                          "categories": ["BRAND"],
+                          "photo": [
+                            {
+                              "caption": "Enjoy more peace of mind with no change fees when you purchase a Main Cabin, Delta Comfort+ or premium cabin tickets. Terms apply.",
+                              "images": [
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 350,
+                                    "width": 350
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/large_square_thumb/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 150,
+                                    "width": 150
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/square_thumb/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                },
+                                {
+                                  "data": "",
+                                  "dimensions": {
+                                    "height": 400,
+                                    "width": 400
+                                  },
+                                  "url": "https://d13cihc9138cdj.cloudfront.net/photos/124f4d30-aeb3-4839-be06-144e4adc184b/large/MicrosoftTeams-image__5_.png?channel_id=ys18ftmp"
+                                }
+                              ]
+                            }
+                          ],
+                          "video": [],
+                          "tour": []
+                        }
+                      ]
+                    },
+                    "seats": [
+                      {
+                        "travelerId": "0",
+                        "ancillaryId": "0#1",
+                        "seatInfo": {
+                          "amount": {
+                            "amount": 0.0,
+                            "convertedAmount": 0.0,
+                            "convertedCurrency": "",
+                            "currencyCode": ""
+                          },
+                          "number": "25F",
+                          "flightSeatStatus": "CONFIRMED"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "brandName": "Main Cabin",
+                "utas": [
+                  {
+                    "seatSelectionPolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Select seat anytime"
+                      },
+                      "assessmentType": "UNKNOWN_TYPE",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "baggage": {
+                      "personalItems": []
+                    }
+                  },
+                  {
+                    "cancellationPolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Non-refundable"
+                      },
+                      "assessmentType": "RESTRICTION",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "advanceChangePolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Change allowed for free"
+                      },
+                      "assessmentType": "BENEFIT",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "USD",
+                        "currencyCode": "USD"
+                      },
+                      "value": {
+                        "seat": "UNKNOWN"
+                      }
+                    }
+                  },
+                  {
+                    "seatTypePolicy": {
+                      "summary": {
+                        "headline": "",
+                        "summaryDescription": "Standard seat"
+                      },
+                      "assessmentType": "NEUTRAL",
+                      "fee": {
+                        "amount": 0.0,
+                        "convertedAmount": 0.0,
+                        "convertedCurrency": "",
+                        "currencyCode": ""
+                      },
+                      "value": {
+                        "seat": "STANDARD"
+                      }
+                    }
+                  }
+                ],
+                "validatingAirline": "DL"
+              }
+            ]
+          },
+          "ticketInfos": [
+            {
+              "travelerId": "0",
+              "ticketNumber": "0067773730346",
+              "issuedDateTime": {
+                "iso8601": "2022-06-27"
+              },
+              "status": "ISSUED",
+              "amount": {
+                "base": {
+                  "amount": 435.35,
+                  "convertedAmount": 435.35,
+                  "convertedCurrency": "USD",
+                  "currencyCode": "USD"
+                },
+                "tax": {
+                  "amount": 61.85,
+                  "convertedAmount": 61.85,
+                  "convertedCurrency": "USD",
+                  "currencyCode": "USD"
+                }
+              },
+              "flightCoupons": [
+                {
+                  "flightId": "0",
+                  "legId": "0",
+                  "status": "NOT_FLOWN"
+                },
+                {
+                  "flightId": "1",
+                  "legId": "1",
+                  "status": "NOT_FLOWN"
+                }
+              ],
+              "ancillaries": [],
+              "validatingAirlineCode": "DL",
+              "ticketExchangeInfo": {
+                "originalTicketNumber": "",
+                "addCollect": {
+                  "base": {
+                    "amount": 0.0,
+                    "convertedAmount": 0.0,
+                    "convertedCurrency": "",
+                    "currencyCode": ""
+                  },
+                  "tax": {
+                    "amount": 0.0,
+                    "convertedAmount": 0.0,
+                    "convertedCurrency": "",
+                    "currencyCode": ""
+                  }
+                },
+                "penalty": {
+                  "amount": 0.0,
+                  "convertedAmount": 0.0,
+                  "convertedCurrency": "USD",
+                  "currencyCode": "USD"
+                },
+                "isExchangeable": true
+              },
+              "airTicketRefundInfo": {
+                "refundAmount": {
+                  "base": {
+                    "amount": 0.0,
+                    "convertedAmount": 0.0,
+                    "convertedCurrency": "",
+                    "currencyCode": ""
+                  },
+                  "tax": {
+                    "amount": 0.0,
+                    "convertedAmount": 0.0,
+                    "convertedCurrency": "",
+                    "currencyCode": ""
+                  }
+                },
+                "penalty": {
+                  "amount": 0.0,
+                  "convertedAmount": 0.0,
+                  "convertedCurrency": "",
+                  "currencyCode": ""
+                },
+                "isRefundable": false
+              }
+            }
+          ],
+          "paxInfos": [
+            {
+              "travelerType": "ADULT",
+              "numPax": 1,
+              "farePerPax": {
+                "base": {
+                  "amount": 435.35,
+                  "convertedAmount": 435.35,
+                  "convertedCurrency": "USD",
+                  "currencyCode": "USD"
+                },
+                "tax": {
+                  "amount": 61.85,
+                  "convertedAmount": 61.85,
+                  "convertedCurrency": "USD",
+                  "currencyCode": "USD"
+                }
+              }
+            }
+          ],
+          "totalFareInfo": {
+            "base": {
+              "amount": 435.35,
+              "convertedAmount": 435.35,
+              "convertedCurrency": "USD",
+              "currencyCode": "USD"
+            },
+            "tax": {
+              "amount": 61.85,
+              "convertedAmount": 61.85,
+              "convertedCurrency": "USD",
+              "currencyCode": "USD"
+            }
+          }
+        }
+      },
+      "pnrVersion": 14,
+      "owningPcc": "LA5K",
+      "createdAt": {
+        "iso8601": "2022-06-28T02:53:46.029648Z"
+      },
+      "updatedAt": {
+        "iso8601": "2022-06-28T19:11:28.391789Z"
+      },
+      "bookingStatus": "CONFIRMED",
+      "basicTripInfo": {
+        "tripId": "",
+        "tripName": "",
+        "tripDescription": ""
+      },
+      "cost": {
+        "payments": []
+      },
+      "iataNumber": "",
+      "serviceFee": {
+        "fare": {
+          "base": {
+            "amount": 15.0,
+            "convertedAmount": 15.0,
+            "convertedCurrency": "USD",
+            "currencyCode": "USD"
+          },
+          "tax": {
+            "amount": 3.0,
+            "convertedAmount": 3.0,
+            "convertedCurrency": "USD",
+            "currencyCode": "USD"
+          }
+        },
+        "ticketNumber": "",
+        "status": "UNKNOWN"
+      },
+      "travelerDetails": [
+        {
+          "travelerId": "0",
+          "travelerInfo": {
+            "user": {
+              "dob": {
+                "iso8601": "1996-10-11"
+              },
+              "email": "debby.muher@getcenter.com",
+              "gender": "FEMALE",
+              "identityDocs": [
+                {
+                  "ktn": {
+                    "number": "468906",
+                    "issueCountry": "US"
+                  }
+                },
+                {
+                  "knownTravelerNumber": "468906"
+                }
+              ],
+              "name": {
+                "family1": "Muher",
+                "family2": "",
+                "given": "Debby",
+                "middle": ""
+              },
+              "paymentInfos": [
+                {
+                  "applicableTo": ["AIR", "HOTEL", "CAR", "RAIL"],
+                  "card": {
+                    "id": "539ce70c-54f3-4d65-9194-c4b932b3611d",
+                    "type": "UNKNOWN",
+                    "company": "MASTERCARD",
+                    "name": "Debby Muher",
+                    "address": {
+                      "addressLines": [],
+                      "regionCode": ""
+                    },
+                    "number": "5XXXXXXXXXXX6671",
+                    "expiryMonth": 12,
+                    "expiryYear": 2023,
+                    "cvv": "",
+                    "label": "CenterCard"
+                  },
+                  "accessType": "PERSONAL",
+                  "access": {
+                    "accessType": "PERSONAL",
+                    "entityIds": ["f978440b-6787-4609-a268-1c9e4bcb217e"],
+                    "entities": [
+                      {
+                        "entityId": "f978440b-6787-4609-a268-1c9e4bcb217e"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "phoneNumbers": [
+                {
+                  "countryCode": 0,
+                  "countryCodeSource": "UNSPECIFIED",
+                  "extension": "",
+                  "isoCountryCode": "",
+                  "italianLeadingZero": false,
+                  "nationalNumber": 0,
+                  "numberOfLeadingZeros": 0,
+                  "preferredDomesticCarrierCode": "",
+                  "rawInput": "51651561",
+                  "type": "MOBILE"
+                },
+                {
+                  "countryCode": 0,
+                  "countryCodeSource": "UNSPECIFIED",
+                  "extension": "",
+                  "isoCountryCode": "",
+                  "italianLeadingZero": false,
+                  "nationalNumber": 0,
+                  "numberOfLeadingZeros": 0,
+                  "preferredDomesticCarrierCode": "",
+                  "rawInput": "151515151",
+                  "type": "MOBILE"
+                }
+              ],
+              "status": "NON_VERIFIED",
+              "title": "TITLE_UNKNOWN"
+            },
+            "userBusinessInfo": {
+              "designation": "",
+              "email": "debby.muher@getcenter.com",
+              "employeeId": "debby.muher@getcenter.com",
+              "legalEntityId": {
+                "id": "c42b09a5-81c9-49b2-938c-490b0554d646"
+              },
+              "managerBasicInfo": {
+                "userOrgId": {
+                  "organizationAgencyId": {
+                    "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                  },
+                  "organizationId": {
+                    "id": "f5afc8fa-cf1c-4b62-b363-c9f063412247"
+                  },
+                  "userId": {
+                    "id": "43bdeee9-46c1-4a2f-884e-2fa10ac18d84"
+                  }
+                },
+                "persona": "EMPLOYEE",
+                "email": "mark@getcenter.com",
+                "name": {
+                  "family1": "Shredder",
+                  "family2": "",
+                  "given": "Mark",
+                  "middle": ""
+                },
+                "profilePicture": {
+                  "data": "",
+                  "dimensions": {
+                    "height": 0,
+                    "width": 0
+                  },
+                  "url": ""
+                },
+                "tier": "BASIC"
+              },
+              "office": {
+                "address": {
+                  "addressLines": [
+                    "500 108th Avenue NE",
+                    "Suite 2150",
+                    "500 108th Avenue NE",
+                    "Suite 2150"
+                  ],
+                  "administrativeArea": "WA",
+                  "locality": "Bellevue",
+                  "postalCode": "98004",
+                  "regionCode": "US"
+                },
+                "id": {
+                  "id": "f38f0e41-bdc2-49ac-bf2a-618ba5f7cf7a"
+                },
+                "name": "Bellevue Office"
+              },
+              "organizationId": {
+                "id": "f5afc8fa-cf1c-4b62-b363-c9f063412247"
+              }
+            },
+            "userOrgId": {
+              "organizationAgencyId": {
+                "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+              },
+              "organizationId": {
+                "id": "f5afc8fa-cf1c-4b62-b363-c9f063412247"
+              },
+              "userId": {
+                "id": "70fac0d1-d12b-4c7c-9e19-536f294065b3"
+              },
+              "tmcInfo": {
+                "id": {
+                  "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                },
+                "primaryServiceProviderTmc": {
+                  "tmcId": {
+                    "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                  }
+                },
+                "secondaryServiceProviderTmcs": [],
+                "partnerTmcId": {
+                  "id": "f5afc8fa-cf1c-4b62-b363-c9f063412247"
+                }
+              },
+              "tmcBasicInfo": {
+                "contractingTmc": {
+                  "id": {
+                    "id": "f5afc8fa-cf1c-4b62-b363-c9f063412247"
+                  }
+                },
+                "bookingTmc": {
+                  "id": {
+                    "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                  }
+                }
+              }
+            },
+            "persona": "EMPLOYEE",
+            "isActive": false,
+            "tier": "BASIC"
+          }
+        }
+      ],
+      "bookingHistory": [
+        {
+          "bookerInfo": {
+            "name": "Debby Muher",
+            "email": "debby.muher@getcenter.com",
+            "role": "TRAVELER",
+            "tmcName": "Center"
+          },
+          "bookingInfo": {
+            "updatedDateTime": {
+              "iso8601": "2022-06-28T02:53:46.029487Z"
+            },
+            "status": "BOOKED"
+          }
+        }
+      ]
+    }
+  ],
+  "tripStatus": "COMPLETED"
+}

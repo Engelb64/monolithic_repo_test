@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  transactions:accountId: 563373298995
+  transactions:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  transactions:baseDomain: api.centercard.com
+  transactions:slotDomain: <<slot>>-prod-api.centercard.com
+  transactions:env: prod
+  transactions:devServiceAccountId: "066666635659"
+  transactions:serviceName: transactions
+  transactions:slotsCount: 1

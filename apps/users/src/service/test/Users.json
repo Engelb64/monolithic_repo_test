@@ -1,0 +1,432 @@
+[
+  {
+    "emailAddress": "user-0-SP.email@UNITTESTORG.com",
+    "firstName": "user-0-SP",
+    "lastName": "user-0-SP-last",
+    "loginID": "user-0-SP.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP"],
+    "ID": "ID-user-0-SP.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "user-1-SP.email@UNITTESTORG.com",
+    "firstName": "User-1-SP",
+    "lastName": "User-1-SP-last",
+    "loginID": "user-1-SP.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "EA"],
+    "ID": "ID-user-1-SP.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "user-2-BV.email@UNITTESTORG.com",
+    "firstName": "user-2-BV",
+    "lastName": "user-2-BV-last",
+    "loginID": "user-2-BV.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "FM"],
+    "ID": "ID-user-2-BV.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "user-3-SP.email@UNITTESTORG.com",
+    "firstName": "User-3-SP",
+    "lastName": "User-3-SP-last",
+    "loginID": "user-3-SP.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP"],
+    "ID": "ID-user-3-SP.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "orgAdmin.email@UNITTESTORG.com",
+    "firstName": "orgAdmin",
+    "lastName": "orgAdmin-last",
+    "loginID": "orgAdmin.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["FM"],
+    "ID": "ID-orgAdmin.email@UNITTESTORG.com",
+    "toggles": ["multiEntity"]
+  },
+  {
+    "emailAddress": "financeManager.email@UNITTESTORG.com",
+    "firstName": "financeManager",
+    "lastName": "financeManager-last",
+    "loginID": "financeManager.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["FM"],
+    "ID": "ID-financeManager.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "oa@aircanada.ca",
+    "firstName": "org",
+    "lastName": "admin",
+    "loginID": "oa@aircanada.ca",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84b",
+    "roles": ["FM"],
+    "ID": "ID-user-0-SP.email@aircanada.domain"
+  },
+  {
+    "emailAddress": "fm@aircanada.ca",
+    "firstName": "finance",
+    "lastName": "manager",
+    "loginID": "fm@aircanada.ca",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84b",
+    "roles": ["FM"],
+    "ID": "ID-OA.email@aircanada.domain"
+  },
+  {
+    "emailAddress": "cr@aircanada.ca",
+    "firstName": "center",
+    "lastName": "root",
+    "loginID": "cr@aircanada.ca",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84b",
+    "roles": ["CR"],
+    "ID": "ID-CR.email@aircanada.domain"
+  },
+  {
+    "emailAddress": "deactivatedUser@aircanada.ca",
+    "firstName": "deactivated",
+    "lastName": "user",
+    "loginID": "deactivatedUser@aircanada.ca",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84b",
+    "roles": ["FM"],
+    "ID": "deactivatedUser@aircanada.domain",
+    "archived": true
+  },
+  {
+    "emailAddress": "user-10-TA.email@UNITTESTORG.com",
+    "firstName": "User-10-TA",
+    "lastName": "User-10-TA-last",
+    "loginID": "user-10-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-10-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "userType": "selectedUsers",
+      "users": [
+        {
+          "ID": "ID-user-26-Guest.email@UNITTESTORG.com"
+        }
+      ]
+    }
+  },
+  {
+    "emailAddress": "user-11-TA.email@UNITTESTORG.com",
+    "firstName": "User-11-TA",
+    "lastName": "User-11-TA-last",
+    "loginID": "user-11-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-11-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "scope": "company",
+      "userType": "employees"
+    }
+  },
+  {
+    "emailAddress": "user-12-TA.email@UNITTESTORG.com",
+    "firstName": "User-12-TA",
+    "lastName": "User-12-TA-last",
+    "loginID": "user-12-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-12-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "costCenters": [
+        {
+          "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+          "name": "Sepulkariy"
+        }
+      ],
+      "scope": "costCenters",
+      "userType": "employees"
+    }
+  },
+  {
+    "emailAddress": "user-13-TA.email@UNITTESTORG.com",
+    "firstName": "User-13-TA",
+    "lastName": "User-13-TA-last",
+    "loginID": "user-13-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-13-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "scope": "company",
+      "userType": "guestTravelers"
+    }
+  },
+  {
+    "emailAddress": "user-14-TA.email@UNITTESTORG.com",
+    "firstName": "User-14-TA",
+    "lastName": "User-14-TA-last",
+    "loginID": "user-14-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-14-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "costCenters": [
+        {
+          "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+          "name": "Engineering 2"
+        }
+      ],
+      "scope": "costCenters",
+      "userType": "guestTravelers"
+    }
+  },
+  {
+    "emailAddress": "user-15-TA.email@UNITTESTORG.com",
+    "firstName": "User-15-TA",
+    "lastName": "User-15-TA-last",
+    "loginID": "user-15-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-15-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "users": [
+        {
+          "ID": "ID-user-19-T.email@UNITTESTORG.com"
+        },
+        {
+          "ID": "ID-user-25-E.email@UNITTESTORG.com"
+        }
+      ],
+      "userType": "selectedUsers"
+    }
+  },
+  {
+    "emailAddress": "user-16-TA.email@UNITTESTORG.com",
+    "firstName": "User-16-TA",
+    "lastName": "User-16-TA-last",
+    "loginID": "user-16-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-16-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "scope": "company",
+      "userType": "allUsers"
+    }
+  },
+  {
+    "emailAddress": "user-17-TA.email@UNITTESTORG.com",
+    "firstName": "User-17-TA",
+    "lastName": "User-17-TA-last",
+    "loginID": "user-17-TA.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelArranger"],
+    "ID": "ID-user-17-TA.email@UNITTESTORG.com",
+    "delegateOf": [],
+    "travelArrangerOfInfo": {
+      "costCenters": [
+        {
+          "ID": "6d165aa5-5b75-4480-ad82-ab21acf4c135",
+          "name": "Sepulkariy 2"
+        },
+        {
+          "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+          "name": "Engineering 2"
+        },
+        {
+          "ID": "b49a2058-4aca-4011-9f74-994194931623",
+          "name": "Engineering"
+        },
+        {
+          "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+          "name": "Sepulkariy"
+        }
+      ],
+      "scope": "costCenters",
+      "userType": "allUsers"
+    }
+  },
+  {
+    "emailAddress": "user-18-TM.email@UNITTESTORG.com",
+    "firstName": "User-18-TM",
+    "lastName": "User-18-TM-last",
+    "loginID": "user-18-TM.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP", "travelManager"],
+    "ID": "ID-user-18-TM.email@UNITTESTORG.com",
+    "delegateOf": []
+  },
+  {
+    "emailAddress": "user-19-T.email@UNITTESTORG.com",
+    "firstName": "User-19-T",
+    "lastName": "User-19-T-last",
+    "loginID": "user-19-T.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["guestTraveler"],
+    "ID": "ID-user-19-T.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "2f75b266-0ae4-4293-b237-eac519a045a6",
+        "name": "123 SvetaTest 3"
+      },
+      {
+        "ID": "43aea953-7391-4a6d-a2f2-d46ecb315d25",
+        "name": "CV3-18623 2"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "2f75b266-0ae4-4293-b237-eac519a045a6",
+      "name": "123 SvetaTest 3"
+    }
+  },
+  {
+    "emailAddress": "user-20-T.email@UNITTESTORG.com",
+    "firstName": "User-20-T",
+    "lastName": "User-20-T-last",
+    "loginID": "user-20-T.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["guestTraveler"],
+    "ID": "ID-user-20-T.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+        "name": "Engineering 2"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+      "name": "Engineering 2"
+    }
+  },
+  {
+    "emailAddress": "user-21-T.email@UNITTESTORG.com",
+    "firstName": "User-21-T",
+    "lastName": "User-21-T-last",
+    "loginID": "user-21-T.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["guestTraveler"],
+    "ID": "ID-user-21-T.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+        "name": "Sepulkariy"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+      "name": "Sepulkariy"
+    }
+  },
+  {
+    "emailAddress": "user-22-T.email@UNITTESTORG.com",
+    "firstName": "User-22-T",
+    "lastName": "User-22-T-last",
+    "loginID": "user-22-T.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["guestTraveler"],
+    "ID": "ID-user-22-T.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "b49a2058-4aca-4011-9f74-994194931623",
+        "name": "Engineering"
+      },
+      {
+        "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+        "name": "Engineering 2"
+      },
+      {
+        "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+        "name": "Sepulkariy"
+      },
+      {
+        "ID": "6d165aa5-5b75-4480-ad82-ab21acf4c135",
+        "name": "Sepulkariy 2"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+      "name": "Sepulkariy"
+    }
+  },
+  {
+    "emailAddress": "user-23-E.email@UNITTESTORG.com",
+    "firstName": "User-23-E",
+    "lastName": "User-23-E-last",
+    "loginID": "user-23-E.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP"],
+    "ID": "ID-user-23-E.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "62eb6a4a-966a-4d6b-8a1a-671c6999b148",
+        "name": "Tusken Raiders 2"
+      },
+      {
+        "ID": "082f0cd9-0779-41ae-921b-702eb41268d7",
+        "name": "Tusken Raiders 4 2"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "62eb6a4a-966a-4d6b-8a1a-671c6999b148",
+      "name": "Tusken Raiders 2"
+    }
+  },
+  {
+    "emailAddress": "user-24-E.email@UNITTESTORG.com",
+    "firstName": "User-24-E",
+    "lastName": "User-24-E-last",
+    "loginID": "user-24-E.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP"],
+    "ID": "ID-user-24-E.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+        "name": "Sepulkariy"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+      "name": "Sepulkariy"
+    }
+  },
+  {
+    "emailAddress": "user-25-E.email@UNITTESTORG.com",
+    "firstName": "User-25-E",
+    "lastName": "User-25-E-last",
+    "loginID": "user-25-E.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["SP"],
+    "ID": "ID-user-25-E.email@UNITTESTORG.com",
+    "costCenters": [
+      {
+        "ID": "b49a2058-4aca-4011-9f74-994194931623",
+        "name": "Engineering"
+      },
+      {
+        "ID": "6b1e2e11-fd06-4ff0-9013-c5153ff71982",
+        "name": "Engineering 2"
+      },
+      {
+        "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+        "name": "Sepulkariy"
+      },
+      {
+        "ID": "6d165aa5-5b75-4480-ad82-ab21acf4c135",
+        "name": "Sepulkariy 2"
+      }
+    ],
+    "defaultCostCenter": {
+      "ID": "9a2b0e17-a0bf-4511-9da2-0117d00d6ca6",
+      "name": "Sepulkariy"
+    }
+  },
+  {
+    "emailAddress": "user-26-Guest.email@UNITTESTORG.com",
+    "firstName": "User-26-Guest",
+    "lastName": "User-26-Guest-last",
+    "loginID": "user-26-Guest.email@UNITTESTORG.com",
+    "orgID": "959cda07-d971-4bbe-818a-916e6112c84c",
+    "roles": ["guestTraveler", "SP"],
+    "ID": "ID-user-26-Guest.email@UNITTESTORG.com",
+    "delegateOf": []
+  }
+]

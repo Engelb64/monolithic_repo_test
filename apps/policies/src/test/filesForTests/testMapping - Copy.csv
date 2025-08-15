@@ -1,0 +1,7 @@
+Cost Center	Expense Type	Set: Fantastic Four	Set: Sports	Set: test import CSV	Set: Subacct
+Company	19 ET	Dr. Doom	5815	test1	20-00-00
+Cost Center 1	19 ET	Dr. Doom	5815	 test1	20-00-00
+Cost Center 2	19 ET	Dr. Doom	5815	 test2	20-00-00
+Cost Center 3	19 ET	Dr. Doom	5815	test1	20-00-00
+Cost Center 4	19 ET	Mr. Fantastic	new	test2	new
+Cost Center 1	20 ET	Mr. Fantastic	5815	test1	20-00-00

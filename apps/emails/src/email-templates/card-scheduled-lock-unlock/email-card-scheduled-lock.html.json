@@ -1,0 +1,5 @@
+{
+  "subject": "Your CenterCard is scheduled to lock on {{lockDate}}",
+  "sendCopy": false,
+  "notifySupport": false
+}

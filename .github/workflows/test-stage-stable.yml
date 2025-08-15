@@ -1,0 +1,226 @@
+#
+# This file serves both to test changes to the production deploy workflow,
+# and as a manual deploy trigger when we need to bypass the automated flow.
+#
+# The only significant differences you should expect to see compared to the
+# auto-triggered version will be which services are filtered out so they
+# don't get deployed.
+#
+name: "Test/Manual Deploy: Stage Stable"
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: stable
+  cancel-in-progress: false
+
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+
+jobs:
+  install:
+    name: Install Dependencies
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        id: git-checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: set-cache-paths
+        run: |
+          # Prepare an output variable with the paths we want to include in the cache.
+          # This allows us to keep everything consistent and avoid typos breaking the build.
+
+          # Yes, this mess is the proper way to get a multi-line output variable
+          cat <<SCRIPT_EOF >>$GITHUB_OUTPUT
+          module_cache_paths<<EOF
+
+          node_modules
+          stacks/node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          pulumi/*/node_modules
+          scripts/*/node_modules
+
+          EOF
+          SCRIPT_EOF
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+          key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: pnpm install
+      - name: Save modules cache
+        id: cache-modules-save
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+          key: ${{ steps.cache-modules-restore.outputs.cache-primary-key }}
+    outputs:
+      commit_ref: ${{ steps.git-checkout.outputs.commit }}
+      cache_key: ${{ steps.cache-modules-restore.outputs.cache-primary-key }}
+      cache_paths: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+  test:
+    needs: [install]
+    name: Run Tests
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Start MongoDB
+        uses: supercharge/mongodb-github-action@1.10.0
+        with:
+          mongodb-version: 6.0.16
+          mongodb-port: 27017
+      - name: Configure sysctl limits for elastic search
+        run: |
+          sudo swapoff -a
+          sudo sysctl -w vm.swappiness=1
+          sudo sysctl -w fs.file-max=262144
+          sudo sysctl -w vm.max_map_count=262144
+      - name: Start Elasticsearch
+        uses: elastic/elastic-github-actions/elasticsearch@master
+        with:
+          stack-version: 7.9.0
+      - name: Setup DynamoDB Local
+        uses: rrainn/dynamodb-action@v4.0.0
+        with:
+          port: 8000
+      - name: Run tests
+        run: pnpm run test:ci
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v3
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+  deploy-pulumi:
+    needs: [install, test]
+    name: Deploy pulumi
+    environment:
+      name: stable
+    runs-on:
+      group: core-lg
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - uses: dopplerhq/secrets-fetch-action@v1.1.2
+        id: doppler
+        with:
+          doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+          inject-env-vars: true
+      - id: build-docker
+        name: Check for Docker changes
+        run: |
+          # find iterates through the directories looking for Dockerfiles in /apps, it will output the file the file names and split by '/' and grab the 3rd item, it will then take the array of names and xargs will execute on each name represented as {} for the var
+          # breaking down the sub commands, sed (stream editor) deletes the first 4 lines of cli output (1,4d), jq parses the json object and iterates through the tasks looking for "MISS",
+          # then grep checks if the miss is "true" and if so outputs the string e.g.: "--filter=!tools" to skip building and deploying docker, when passed to xargs echo at the end it takes the multiline output and creates a single line string of filter args
+          # and outputs it into the environment variable, DOCKER.
+          DOCKER=$(find ./apps -name "Dockerfile" -type f | awk -F'/' '{print $3}' | xargs -I {} bash -c "pnpm build --filter={} --dry=json | sed 1,4d | jq 'any(.tasks[].cache.status; . == \"MISS\")' | grep -q false && echo --filter=\!{}" | xargs echo)
+          echo BUILDDOCKER=$DOCKER >> $GITHUB_OUTPUT
+          echo $BUILDDOCKER
+      - name: Run builds
+        run: pnpm build
+      - name: Build Docker
+        run: pnpm build:docker ${{ steps.build-docker.outputs.BUILDDOCKER }}
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4 # More information on this action can be found below in the 'AWS Credentials' section
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+      - id: push-docker
+        name: Push Docker Images to ECR
+        run: pnpm push:docker ${{ steps.build-docker.outputs.BUILDDOCKER }}
+      - name: Update kube config
+        run: aws eks update-kubeconfig --name core-k8s-stage --region ${{ vars.AWS_REGION }}
+      - name: Deploy pulumi shared
+        # Always deploy the "shared" stack first, by itself
+        run: pnpm deploy:pulumi --filter=pulumi-shared
+        env:
+          PULUMI_K8S_ENABLE_PATCH_FORCE: "true"
+          KUBECONFIG: /home/runner/.kube/config
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          PULUMI_STAGE: stable
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      - name: Deploy pulumi eks-cluster
+        # The EKS cluster should be deployed next, also by itself
+        run: pnpm deploy:pulumi --filter=pulumi-eks-cluster
+        env:
+          PULUMI_K8S_ENABLE_PATCH_FORCE: "true"
+          KUBECONFIG: /home/runner/.kube/config
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          PULUMI_STAGE: stable
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      - name: Deploy pulumi infrastructure
+        run: pnpm deploy:pulumi --filter=!pulumi-shared --filter=!pulumi-eks-cluster
+        env:
+          PULUMI_K8S_ENABLE_PATCH_FORCE: "true"
+          KUBECONFIG: /home/runner/.kube/config
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          PULUMI_STAGE: stable
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}

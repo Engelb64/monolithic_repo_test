@@ -1,0 +1,79 @@
+[
+  {
+    "name": "toggle-a",
+    "enabled": false
+  },
+  {
+    "name": "toggle-b",
+    "orgs": [
+      {
+        "ID": "org-a",
+        "name": "MosaicDev",
+        "enabled": true
+      }
+    ],
+    "users": [
+      {
+        "ID": "user-a",
+        "loginID": "user-a@mock.xyz",
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "name": "toggle-c",
+    "enabled": true,
+    "orgs": [
+      {
+        "ID": "org-b",
+        "enabled": false
+      }
+    ],
+    "users": [
+      {
+        "ID": "user-b",
+        "loginID": "user-b@mock.xyz",
+        "enabled": false
+      },
+      {
+        "ID": "user-a",
+        "loginID": "user-a@mock.xyz",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "name": "toggle-d",
+    "enabled": true,
+    "orgs": [
+      {
+        "ID": "org-c",
+        "name": "MosaicDev",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "name": "toggle-e",
+    "enabled": false,
+    "orgs": [
+      {
+        "ID": "org-a",
+        "name": "org-a",
+        "enabled": true
+      }
+    ],
+    "users": [
+      {
+        "ID": "user-b",
+        "loginID": "user-b@mock.xyz",
+        "enabled": false
+      },
+      {
+        "ID": "user-a",
+        "loginID": "user-a@mock.xyz",
+        "enabled": true
+      }
+    ]
+  }
+]

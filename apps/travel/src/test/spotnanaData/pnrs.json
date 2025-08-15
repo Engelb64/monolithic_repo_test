@@ -1,0 +1,1327 @@
+{
+  "orgID": "4cb9c1dc-2697-4897-af70-b4a47728094a",
+  "pnrInfo": {
+    "pnrId": "3536926656",
+    "pnrDetails": {
+      "airPnr": {
+        "itineraryInfo": {
+          "legs": [
+            {
+              "legId": "0",
+              "flights": [
+                {
+                  "flightId": "0",
+                  "flightInfo": {
+                    "departureDateTime": {
+                      "iso8601": "2023-07-15T11:45:00.000",
+                      "zoneId": "Europe/Berlin"
+                    },
+                    "arrivalDateTime": {
+                      "iso8601": "2023-07-15T12:55:00.000",
+                      "zoneId": "Europe/Berlin"
+                    },
+                    "origin": "BER",
+                    "destination": "FRA",
+                    "marketing": {
+                      "num": "185",
+                      "airlineCode": "LH"
+                    },
+                    "operating": {
+                      "num": "185",
+                      "airlineCode": "LH"
+                    },
+                    "hiddenStops": [],
+                    "vendorConfirmationNumber": "3SH4DV",
+                    "flightCabin": "ECONOMY",
+                    "bookingCode": "L",
+                    "flightStatus": "CONFIRMED",
+                    "meals": ["REFRESHMENT"],
+                    "amenities": [
+                      {
+                        "seatAmenity": {
+                          "displayText": "74 cm seat pitch",
+                          "seatType": "below average legroom",
+                          "width": "standard",
+                          "legroom": "less",
+                          "pitch": 29
+                        }
+                      },
+                      {
+                        "wifiAmenity": {
+                          "displayText": "No Wi-Fi",
+                          "cost": "n/a"
+                        }
+                      },
+                      {
+                        "powerAmenity": {
+                          "displayText": "Chance of USB outlet",
+                          "powerType": "usb",
+                          "cost": "free",
+                          "usbPort": "yes",
+                          "powerOutlet": "no"
+                        }
+                      },
+                      {
+                        "entertainmentAmenity": {
+                          "displayText": "No entertainment",
+                          "entertainmentType": "none",
+                          "cost": "n/a"
+                        }
+                      },
+                      {},
+                      {
+                        "aircraftAmenity": {
+                          "displayText": "Airbus A321neo",
+                          "aircraftType": "narrowbody",
+                          "aircraftModel": "32Q"
+                        }
+                      },
+                      {
+                        "layoutAmenity": {
+                          "displayText": "3-3 seat layout",
+                          "directAisleAccess": "no"
+                        }
+                      }
+                    ],
+                    "upas": [
+                      {
+                        "headline": "Quality on every route",
+                        "upaDescription": "Thanks to the slim construction of the backrests, our seating provides more legroom so that you can stretch your legs out comfortably.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/c581c264-8a30-4b6a-8d05-1e236cc95c8a/small/Seat.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/c581c264-8a30-4b6a-8d05-1e236cc95c8a/large/Seat.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "http://www.lufthansa.com/us/en/Seat-maps-short-and-medium-haul",
+                        "categories": ["SEAT"],
+                        "photo": [
+                          {
+                            "caption": "Thanks to the slim construction of the backrests, our seating provides more legroom so that you can stretch your legs out comfortably.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/large_square_thumb/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/square_thumb/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/large/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Charge on the go",
+                        "upaDescription": "Keep your personal devices powered up with at-seat USB outlets.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/c5985dbc-ad36-46d7-950d-f4e7b9223080/small/power.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/c5985dbc-ad36-46d7-950d-f4e7b9223080/large/power.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "",
+                        "categories": ["POWER"],
+                        "photo": [
+                          {
+                            "caption": "Keep your personal devices powered up with at-seat USB outlets.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/ab8ef6a5-e180-4143-8897-99f08a01ee52/large_square_thumb/Tablet_.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 10,
+                                  "width": 10
+                                },
+                                "url": "https://upamedia.atpco.net/photos/ab8ef6a5-e180-4143-8897-99f08a01ee52/square_thumb/Tablet_.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 10,
+                                  "width": 10
+                                },
+                                "url": "https://upamedia.atpco.net/photos/ab8ef6a5-e180-4143-8897-99f08a01ee52/large/Tablet_.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Improved experience with Airspace cabin",
+                        "upaDescription": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/886469ba-4330-4535-aa73-a82f1fb0723b/small/aircraft.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/886469ba-4330-4535-aa73-a82f1fb0723b/large/aircraft.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://www.lufthansagroup.com/en/newsroom/releases/lufthansa-improves-travel-experience-with-innovative-cabin.html",
+                        "categories": ["AIRCRAFT"],
+                        "photo": [
+                          {
+                            "caption": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/large_square_thumb/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 10,
+                                  "width": 10
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/square_thumb/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/large/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          },
+                          {
+                            "caption": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/large_square_thumb/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/square_thumb/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/large/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Getting back to normal",
+                        "upaDescription": "From 1 June 2022, the regular fare conditions will apply again at Lufthansa; previous goodwill arrangements during Corona will expire.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/d2407569-98de-4d7e-9c40-f8f82a6fb427/small/Flexible_84x84.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/d2407569-98de-4d7e-9c40-f8f82a6fb427/large/Flexible_84x84.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://www.lufthansa.com/be/en/flexible-booking",
+                        "categories": ["BRAND"],
+                        "photo": [
+                          {
+                            "caption": "From 1 June 2022, the regular fare conditions will apply again at Lufthansa; previous goodwill arrangements during Corona will expire.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/large_square_thumb/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/square_thumb/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/large/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Take action with Compensaid",
+                        "upaDescription": "Compensaid enables you to keep an eye on your travel activities and to offset your carbon emissions. Just visit www.compensaid.com",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/ca81a52a-0e1f-4d69-983d-0b587c1b3c89/small/Leaf.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/ca81a52a-0e1f-4d69-983d-0b587c1b3c89/large/Leaf.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://compensaid.com/",
+                        "categories": ["SCHEDULE_ROUTE"],
+                        "photo": [
+                          {
+                            "caption": "Compensaid enables you to keep an eye on your travel activities and to offset your carbon emissions. Just visit www.compensaid.com",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/large_square_thumb/Compensaid.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/square_thumb/Compensaid.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/large/Compensaid.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      }
+                    ],
+                    "duration": {
+                      "iso8601": "PT1H10M"
+                    }
+                  },
+                  "seats": []
+                },
+                {
+                  "flightId": "1",
+                  "flightInfo": {
+                    "departureDateTime": {
+                      "iso8601": "2023-07-15T14:00:00.000",
+                      "zoneId": "Europe/Berlin"
+                    },
+                    "arrivalDateTime": {
+                      "iso8601": "2023-07-15T14:40:00.000",
+                      "zoneId": "Europe/London"
+                    },
+                    "origin": "FRA",
+                    "destination": "LHR",
+                    "marketing": {
+                      "num": "908",
+                      "airlineCode": "LH"
+                    },
+                    "operating": {
+                      "num": "908",
+                      "airlineCode": "LH"
+                    },
+                    "hiddenStops": [],
+                    "vendorConfirmationNumber": "3SH4DV",
+                    "flightCabin": "ECONOMY",
+                    "bookingCode": "L",
+                    "flightStatus": "CONFIRMED",
+                    "meals": ["REFRESHMENT", "FOOD_AND_BEVERAGE_FOR_PURCHASE"],
+                    "amenities": [
+                      {
+                        "seatAmenity": {
+                          "displayText": "74 cm seat pitch",
+                          "seatType": "below average legroom",
+                          "width": "standard",
+                          "legroom": "less",
+                          "pitch": 29
+                        }
+                      },
+                      {
+                        "wifiAmenity": {
+                          "displayText": "No Wi-Fi",
+                          "cost": "n/a"
+                        }
+                      },
+                      {
+                        "powerAmenity": {
+                          "displayText": "Chance of USB outlet",
+                          "powerType": "usb",
+                          "cost": "free",
+                          "usbPort": "yes",
+                          "powerOutlet": "no"
+                        }
+                      },
+                      {
+                        "entertainmentAmenity": {
+                          "displayText": "No entertainment",
+                          "entertainmentType": "none",
+                          "cost": "n/a"
+                        }
+                      },
+                      {
+                        "beverageAmenity": {
+                          "displayText": "Alcohol & beverages (fee)",
+                          "beverageType": "alcoholic and nonalcoholic",
+                          "alcoholCost": "paid"
+                        }
+                      },
+                      {
+                        "aircraftAmenity": {
+                          "displayText": "Airbus A320neo",
+                          "aircraftType": "narrowbody",
+                          "aircraftModel": "32N"
+                        }
+                      },
+                      {
+                        "layoutAmenity": {
+                          "displayText": "3-3 seat layout",
+                          "directAisleAccess": "no"
+                        }
+                      }
+                    ],
+                    "upas": [
+                      {
+                        "headline": "Quality on every route",
+                        "upaDescription": "Thanks to the slim construction of the backrests, our seating provides more legroom so that you can stretch your legs out comfortably.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/c581c264-8a30-4b6a-8d05-1e236cc95c8a/small/Seat.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/c581c264-8a30-4b6a-8d05-1e236cc95c8a/large/Seat.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "http://www.lufthansa.com/us/en/Seat-maps-short-and-medium-haul",
+                        "categories": ["SEAT"],
+                        "photo": [
+                          {
+                            "caption": "Thanks to the slim construction of the backrests, our seating provides more legroom so that you can stretch your legs out comfortably.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/large_square_thumb/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/square_thumb/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/be02c81b-64b6-4288-9497-1b8e2b5434eb/large/1075_02_0444.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Improved experience with Airspace cabin",
+                        "upaDescription": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/886469ba-4330-4535-aa73-a82f1fb0723b/small/aircraft.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/886469ba-4330-4535-aa73-a82f1fb0723b/large/aircraft.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://www.lufthansagroup.com/en/newsroom/releases/lufthansa-improves-travel-experience-with-innovative-cabin.html",
+                        "categories": ["AIRCRAFT"],
+                        "photo": [
+                          {
+                            "caption": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/large_square_thumb/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/square_thumb/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/a05ef5f6-9fa0-435f-b146-3b31f0cbf3ea/large/LH_airspace_cabin_2.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          },
+                          {
+                            "caption": "Newly designed cabin with huge overhead bins, Human Centric Lighting and more space in shoulder area for noticeably improved travel comfort.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/large_square_thumb/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/square_thumb/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/714073ed-fc43-4da5-91aa-8fffe020b4d2/large/LH_airspace_cabin_1.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "More choice with Onboard Delights",
+                        "upaDescription": "With Onboard Delights you can discover an exciting range of fresh snacks and drinks for purchase on board.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/c61f1629-f363-4d7a-b55f-d6af7b4adaee/small/meals.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/c61f1629-f363-4d7a-b55f-d6af7b4adaee/large/meals.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://www.lufthansa.com/ch/en/onboard-delights",
+                        "categories": ["MEALS"],
+                        "photo": [
+                          {
+                            "caption": "With Onboard Delights you can discover an exciting range of fresh snacks and drinks for purchase on board.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/bbc5d9c5-7284-4e64-afa8-f67f485e3ddf/large_square_thumb/menu-3.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/bbc5d9c5-7284-4e64-afa8-f67f485e3ddf/square_thumb/menu-3.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/bbc5d9c5-7284-4e64-afa8-f67f485e3ddf/large/menu-3.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          },
+                          {
+                            "caption": "Pre-order high-quality, fresh food from our Onboard Delights. Simply select on Lufthansa's website up to 36 hours before departure.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/fc587ad0-b9cc-4cc8-8f2b-d695dd707525/large_square_thumb/obd-pre-purchase-image.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/fc587ad0-b9cc-4cc8-8f2b-d695dd707525/square_thumb/obd-pre-purchase-image.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/fc587ad0-b9cc-4cc8-8f2b-d695dd707525/large/obd-pre-purchase-image.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Getting back to normal",
+                        "upaDescription": "From 1 June 2022, the regular fare conditions will apply again at Lufthansa; previous goodwill arrangements during Corona will expire.",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/d2407569-98de-4d7e-9c40-f8f82a6fb427/small/Flexible_84x84.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/d2407569-98de-4d7e-9c40-f8f82a6fb427/large/Flexible_84x84.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://www.lufthansa.com/be/en/flexible-booking",
+                        "categories": ["BRAND"],
+                        "photo": [
+                          {
+                            "caption": "From 1 June 2022, the regular fare conditions will apply again at Lufthansa; previous goodwill arrangements during Corona will expire.",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/large_square_thumb/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/square_thumb/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/143e5359-0e58-4da5-8b38-56c5bdf1c2b1/large/LH_R-UPA_Flex_a.png?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      },
+                      {
+                        "headline": "Take action with Compensaid",
+                        "upaDescription": "Compensaid enables you to keep an eye on your travel activities and to offset your carbon emissions. Just visit www.compensaid.com",
+                        "smallIconUrl": "https://upamedia.atpco.net/icons/ca81a52a-0e1f-4d69-983d-0b587c1b3c89/small/Leaf.png?channel_id=ys18ftmp",
+                        "largeIconUrl": "https://upamedia.atpco.net/icons/ca81a52a-0e1f-4d69-983d-0b587c1b3c89/large/Leaf.png?channel_id=ys18ftmp",
+                        "externalDetailsUrl": "https://compensaid.com/",
+                        "categories": ["SCHEDULE_ROUTE"],
+                        "photo": [
+                          {
+                            "caption": "Compensaid enables you to keep an eye on your travel activities and to offset your carbon emissions. Just visit www.compensaid.com",
+                            "images": [
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 350,
+                                  "width": 350
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/large_square_thumb/Compensaid.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 150,
+                                  "width": 150
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/square_thumb/Compensaid.jpg?channel_id=ys18ftmp"
+                              },
+                              {
+                                "data": "",
+                                "dimensions": {
+                                  "height": 400,
+                                  "width": 400
+                                },
+                                "url": "https://upamedia.atpco.net/photos/d545c773-20f3-417c-806a-932067e0aa7a/large/Compensaid.jpg?channel_id=ys18ftmp"
+                              }
+                            ]
+                          }
+                        ],
+                        "video": [],
+                        "tour": []
+                      }
+                    ],
+                    "duration": {
+                      "iso8601": "PT1H40M"
+                    }
+                  },
+                  "seats": []
+                }
+              ],
+              "brandName": "Classic",
+              "utas": [
+                {
+                  "seatSelectionPolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Seat assigned or select anytime for a fee"
+                    },
+                    "assessmentType": "FEE",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "boardingPriorityPolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Standard boarding"
+                    },
+                    "assessmentType": "RESTRICTION",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "checkInPriorityPolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Standard check-in priority"
+                    },
+                    "assessmentType": "RESTRICTION",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "loungeAccessPolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Lounge access not available"
+                    },
+                    "assessmentType": "RESTRICTION",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "baggage": {
+                    "personalItems": []
+                  }
+                },
+                {
+                  "cancellationPolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Non-refundable"
+                    },
+                    "assessmentType": "RESTRICTION",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "advanceChangePolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Change allowed for 66 USD"
+                    },
+                    "assessmentType": "FEE",
+                    "fee": {
+                      "amount": 66,
+                      "currencyCode": "USD",
+                      "convertedAmount": 66,
+                      "convertedCurrency": "USD"
+                    },
+                    "value": {
+                      "seat": "UNKNOWN"
+                    }
+                  }
+                },
+                {
+                  "seatTypePolicy": {
+                    "summary": {
+                      "headline": "",
+                      "summaryDescription": "Standard seat"
+                    },
+                    "assessmentType": "NEUTRAL",
+                    "fee": {
+                      "amount": 0,
+                      "currencyCode": "",
+                      "convertedAmount": 0,
+                      "convertedCurrency": ""
+                    },
+                    "value": {
+                      "seat": "STANDARD"
+                    }
+                  }
+                }
+              ],
+              "validatingAirline": "LH"
+            }
+          ]
+        },
+        "ticketInfos": [
+          {
+            "travelerId": "0",
+            "ticketNumber": "2207958983602",
+            "issuedDateTime": {
+              "iso8601": "2023-05-07"
+            },
+            "status": "ISSUED",
+            "amount": {
+              "base": {
+                "amount": 76,
+                "currencyCode": "USD",
+                "convertedAmount": 76,
+                "convertedCurrency": "USD"
+              },
+              "tax": {
+                "amount": 100.9,
+                "currencyCode": "USD",
+                "convertedAmount": 100.9,
+                "convertedCurrency": "USD"
+              }
+            },
+            "flightCoupons": [
+              {
+                "flightId": "0",
+                "legId": "0",
+                "status": "NOT_FLOWN"
+              },
+              {
+                "flightId": "1",
+                "legId": "0",
+                "status": "NOT_FLOWN"
+              }
+            ],
+            "ancillaries": [],
+            "validatingAirlineCode": "LH",
+            "ticketExchangeInfo": {
+              "originalTicketNumber": "",
+              "addCollect": {
+                "base": {
+                  "amount": 0,
+                  "currencyCode": "",
+                  "convertedAmount": 0,
+                  "convertedCurrency": ""
+                },
+                "tax": {
+                  "amount": 0,
+                  "currencyCode": "",
+                  "convertedAmount": 0,
+                  "convertedCurrency": ""
+                }
+              },
+              "penalty": {
+                "amount": 66,
+                "currencyCode": "USD",
+                "convertedAmount": 66,
+                "convertedCurrency": "USD"
+              },
+              "isExchangeable": true
+            },
+            "airTicketRefundInfo": {
+              "refundAmount": {
+                "base": {
+                  "amount": 0,
+                  "currencyCode": "",
+                  "convertedAmount": 0,
+                  "convertedCurrency": ""
+                },
+                "tax": {
+                  "amount": 0,
+                  "currencyCode": "",
+                  "convertedAmount": 0,
+                  "convertedCurrency": ""
+                }
+              },
+              "penalty": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              },
+              "isRefundable": false
+            }
+          }
+        ],
+        "paxInfos": [
+          {
+            "travelerType": "ADULT",
+            "numPax": 1,
+            "farePerPax": {
+              "base": {
+                "amount": 76,
+                "currencyCode": "USD",
+                "convertedAmount": 76,
+                "convertedCurrency": "USD"
+              },
+              "tax": {
+                "amount": 100.9,
+                "currencyCode": "USD",
+                "convertedAmount": 100.9,
+                "convertedCurrency": "USD"
+              }
+            }
+          }
+        ],
+        "totalFareInfo": {
+          "base": {
+            "amount": 76,
+            "currencyCode": "USD",
+            "convertedAmount": 76,
+            "convertedCurrency": "USD"
+          },
+          "tax": {
+            "amount": 100.9,
+            "currencyCode": "USD",
+            "convertedAmount": 100.9,
+            "convertedCurrency": "USD"
+          }
+        },
+        "fareStatistics": {
+          "statisticsItems": [
+            {
+              "statisticType": "MINIMUM",
+              "totalFare": {
+                "base": {
+                  "amount": 40,
+                  "currencyCode": "USD",
+                  "convertedAmount": 40,
+                  "convertedCurrency": "USD"
+                },
+                "tax": {
+                  "amount": 70.2,
+                  "currencyCode": "USD",
+                  "convertedAmount": 70.2,
+                  "convertedCurrency": "USD"
+                }
+              }
+            },
+            {
+              "statisticType": "MEDIAN",
+              "totalFare": {
+                "base": {
+                  "amount": 134,
+                  "currencyCode": "USD",
+                  "convertedAmount": 134,
+                  "convertedCurrency": "USD"
+                },
+                "tax": {
+                  "amount": 111.8,
+                  "currencyCode": "USD",
+                  "convertedAmount": 111.8,
+                  "convertedCurrency": "USD"
+                }
+              }
+            },
+            {
+              "statisticType": "MAXIMUM",
+              "totalFare": {
+                "base": {
+                  "amount": 3889,
+                  "currencyCode": "USD",
+                  "convertedAmount": 3889,
+                  "convertedCurrency": "USD"
+                },
+                "tax": {
+                  "amount": 140.6,
+                  "currencyCode": "USD",
+                  "convertedAmount": 140.6,
+                  "convertedCurrency": "USD"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "pnrVersion": 5,
+    "owningPcc": "LA5K",
+    "createdAt": {
+      "iso8601": "2023-05-07T18:43:51.728"
+    },
+    "updatedAt": {
+      "iso8601": "2023-05-07T18:46:24.689"
+    },
+    "bookingStatus": "CONFIRMED",
+    "basicTripInfo": {
+      "tripId": "",
+      "tripName": "",
+      "tripDescription": ""
+    },
+    "cost": {
+      "payments": []
+    },
+    "iataNumber": "",
+    "serviceFee": {
+      "fare": {
+        "base": {
+          "amount": 0,
+          "currencyCode": "",
+          "convertedAmount": 0,
+          "convertedCurrency": ""
+        },
+        "tax": {
+          "amount": 0,
+          "currencyCode": "",
+          "convertedAmount": 0,
+          "convertedCurrency": ""
+        }
+      },
+      "ticketNumber": "",
+      "status": "UNKNOWN"
+    },
+    "travelerDetails": [
+      {
+        "travelerId": "0",
+        "travelerInfo": {
+          "user": {
+            "dob": {
+              "iso8601": "1993-02-25"
+            },
+            "email": "devqadevdima@gmail.com",
+            "gender": "MALE",
+            "identityDocs": [
+              {
+                "redress": {
+                  "number": "12345",
+                  "issueCountry": "UA"
+                }
+              },
+              {
+                "ktn": {
+                  "number": "12345",
+                  "issueCountry": "UA"
+                }
+              }
+            ],
+            "name": {
+              "family1": "kyselov",
+              "family2": "",
+              "given": "dmytro",
+              "middle": "Test",
+              "suffix": "NAME_SUFFIX_UNKNOWN"
+            },
+            "paymentInfos": [
+              {
+                "applicableTo": [],
+                "card": {
+                  "id": "46314fea-ee76-466e-8e68-d2a7ca2391a0",
+                  "type": "UNKNOWN",
+                  "company": "VISA",
+                  "name": "Kyselov Dmytro",
+                  "address": {
+                    "addressLines": [
+                      "SPOTNANA TECHNOLOGY INC\n524 BROADWAY\nNEW YORK, NY US\n10012"
+                    ],
+                    "postalCode": "53213",
+                    "regionCode": "UA"
+                  },
+                  "number": "4XXXXXXXXXXX1111",
+                  "expiryMonth": 0,
+                  "expiryYear": 0,
+                  "cvv": "",
+                  "label": "Test"
+                },
+                "accessType": "PERSONAL",
+                "access": {
+                  "accessType": "PERSONAL",
+                  "entityIds": ["3843271f-4e2f-40ce-9cae-9fbfcb5bf4e8"],
+                  "entities": [
+                    {
+                      "entityId": "3843271f-4e2f-40ce-9cae-9fbfcb5bf4e8",
+                      "centralCardAccessLevel": "UNKNOWN"
+                    }
+                  ]
+                }
+              }
+            ],
+            "phoneNumbers": [
+              {
+                "countryCode": 380,
+                "countryCodeSource": "UNSPECIFIED",
+                "extension": "",
+                "isoCountryCode": "UA",
+                "italianLeadingZero": false,
+                "nationalNumber": 0,
+                "numberOfLeadingZeros": 0,
+                "preferredDomesticCarrierCode": "",
+                "rawInput": "939132721",
+                "type": "MOBILE"
+              },
+              {
+                "countryCode": 0,
+                "countryCodeSource": "UNSPECIFIED",
+                "extension": "",
+                "isoCountryCode": "",
+                "italianLeadingZero": false,
+                "nationalNumber": 0,
+                "numberOfLeadingZeros": 0,
+                "preferredDomesticCarrierCode": "",
+                "rawInput": "3333333333",
+                "type": "MOBILE"
+              }
+            ],
+            "status": "NON_VERIFIED",
+            "title": "TITLE_UNKNOWN"
+          },
+          "userBusinessInfo": {
+            "designation": "",
+            "email": "devqadevdima@gmail.com",
+            "employeeId": "devqadevdima@gmail.com",
+            "legalEntityId": {
+              "id": "60db398e-c475-47b4-987c-48830f9d1af5"
+            },
+            "organizationId": {
+              "id": "3b18125c-7de8-4a9e-9031-0b6a62a59cb1"
+            }
+          },
+          "userOrgId": {
+            "organizationAgencyId": {
+              "id": "ce951449-45b9-4d9a-b1ce-a69868df3a0e"
+            },
+            "organizationId": {
+              "id": "3b18125c-7de8-4a9e-9031-0b6a62a59cb1"
+            },
+            "userId": {
+              "id": "209691d4-bec3-491e-86a2-a04ba8cab946"
+            },
+            "tmcInfo": {
+              "id": {
+                "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+              },
+              "primaryServiceProviderTmc": {
+                "tmcId": {
+                  "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                }
+              },
+              "secondaryServiceProviderTmcs": [],
+              "partnerTmcId": {
+                "id": "ce951449-45b9-4d9a-b1ce-a69868df3a0e"
+              }
+            },
+            "tmcBasicInfo": {
+              "contractingTmc": {
+                "id": {
+                  "id": "ce951449-45b9-4d9a-b1ce-a69868df3a0e"
+                }
+              },
+              "bookingTmc": {
+                "id": {
+                  "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf"
+                }
+              }
+            }
+          },
+          "persona": "EMPLOYEE",
+          "isActive": false,
+          "tier": "BASIC"
+        },
+        "dob": {
+          "iso8601": "1993-02-25"
+        },
+        "email": "devqadevdima@gmail.com",
+        "gender": "MALE",
+        "identityDocs": [
+          {
+            "redress": {
+              "number": "12345",
+              "issueCountry": "UA"
+            }
+          },
+          {
+            "ktn": {
+              "number": "12345",
+              "issueCountry": "UA"
+            }
+          }
+        ],
+        "name": {
+          "family1": "kyselov",
+          "family2": "",
+          "given": "dmytro",
+          "middle": "Test",
+          "suffix": "NAME_SUFFIX_UNKNOWN"
+        },
+        "phoneNumbers": [
+          {
+            "countryCode": 380,
+            "countryCodeSource": "UNSPECIFIED",
+            "extension": "",
+            "isoCountryCode": "UA",
+            "italianLeadingZero": false,
+            "nationalNumber": 0,
+            "numberOfLeadingZeros": 0,
+            "preferredDomesticCarrierCode": "",
+            "rawInput": "939132721",
+            "type": "MOBILE"
+          },
+          {
+            "countryCode": 0,
+            "countryCodeSource": "UNSPECIFIED",
+            "extension": "",
+            "isoCountryCode": "",
+            "italianLeadingZero": false,
+            "nationalNumber": 0,
+            "numberOfLeadingZeros": 0,
+            "preferredDomesticCarrierCode": "",
+            "rawInput": "3333333333",
+            "type": "MOBILE"
+          }
+        ],
+        "loyaltyInfos": [],
+        "persona": "EMPLOYEE",
+        "tier": "BASIC"
+      }
+    ],
+    "bookingHistory": [
+      {
+        "bookerInfo": {
+          "name": "dmytro kyselov",
+          "email": "devqadevdima@gmail.com",
+          "role": "TRAVELER",
+          "tmcName": "Center Card"
+        },
+        "bookingInfo": {
+          "updatedDateTime": {
+            "iso8601": "2023-05-07T18:43:51.000"
+          },
+          "status": "BOOKED"
+        }
+      }
+    ],
+    "customFields": [],
+    "paymentInfos": [
+      {
+        "applicableTo": [],
+        "card": {
+          "id": "46314fea-ee76-466e-8e68-d2a7ca2391a0",
+          "type": "UNKNOWN",
+          "company": "VISA",
+          "name": "Kyselov Dmytro",
+          "address": {
+            "addressLines": ["SPOTNANA TECHNOLOGY INC\n524 BROADWAY\nNEW YORK, NY US\n10012"],
+            "postalCode": "53213",
+            "regionCode": "UA"
+          },
+          "number": "4XXXXXXXXXXX1111",
+          "expiryMonth": 0,
+          "expiryYear": 0,
+          "cvv": "",
+          "label": "Test"
+        },
+        "accessType": "PERSONAL",
+        "access": {
+          "accessType": "PERSONAL",
+          "entityIds": ["3843271f-4e2f-40ce-9cae-9fbfcb5bf4e8"],
+          "entities": [
+            {
+              "entityId": "3843271f-4e2f-40ce-9cae-9fbfcb5bf4e8",
+              "centralCardAccessLevel": "UNKNOWN"
+            }
+          ]
+        }
+      }
+    ],
+    "policyInfo": {
+      "policies": [
+        {
+          "id": "eff08007-f4c1-4dd8-8c79-5b3cd90afc2b",
+          "version": "6"
+        }
+      ],
+      "ruleResultInfos": [
+        {
+          "violationInfos": [
+            {
+              "predicateString": "Max price per booking under 16 hours ( Incl. tax & fees )",
+              "predicate": "UNKNOWN_PREDICATE_STRING",
+              "expectedValue": {
+                "money": {
+                  "amount": 0,
+                  "currencyCode": "USD",
+                  "convertedAmount": 0,
+                  "convertedCurrency": "USD"
+                }
+              },
+              "actualValue": {
+                "money": {
+                  "amount": 176.9,
+                  "currencyCode": "USD",
+                  "convertedAmount": 176.9,
+                  "convertedCurrency": "USD"
+                }
+              }
+            }
+          ],
+          "subViolationInfos": [],
+          "actions": []
+        }
+      ]
+    }
+  },
+  "lastSyncDateTime": "2023-04-28T23:58:40Z",
+  "tmcName": "spotnana",
+  "entityType": "trips",
+  "externalOrgID": "3b18125c-7de8-4a9e-9031-0b6a62a59cb1",
+  "actualTotalAmount": 17690,
+  "tripID": "1543777122",
+  "amount": 17690,
+  "cardID": null
+}

@@ -1,0 +1,3 @@
+name: costcenters
+runtime: nodejs
+description: Pulumi stacks for costcenters service

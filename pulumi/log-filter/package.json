@@ -1,0 +1,34 @@
+{
+  "name": "@core/pulumi-log-filter",
+  "main": "src/index.ts",
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "lint:all": "eslint .",
+    "pulumi:deploy": "pulumi stack select -s prod-stage -c && pulumi up -s prod-stage -y",
+    "pulumi:ci": "pulumi stack select -s $PULUMI_STACK -c && pulumi up -s $PULUMI_STACK -y",
+    "pulumi": "pulumi",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@types/node": "^20.17.47",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "@core/pulumi": "workspace:*",
+    "@pulumi/aws": "^6.81.0",
+    "@pulumi/awsx": "^2.21.1",
+    "@pulumi/pulumi": "~3.112.0"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": true
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

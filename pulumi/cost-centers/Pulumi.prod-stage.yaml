@@ -1,0 +1,13 @@
+config:
+  aws:region: us-west-2
+  costcenters:accountId: 563373298995
+  costcenters:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  costcenters:importBucket: cid-stage-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f
+  costcenters:baseDomain: stage2-api.centercard.com
+  costcenters:slotDomain: <<slot>>-stage-api.centercard.com
+  costcenters:env: stage
+  costcenters:devServiceAccountId: 461017507871
+  costcenters:serviceName: costcenters
+  costcenters:slotsCount: 24
+  costcenters:sftpRole: STAGE-SFTP-Role
+  costcenters:sftpServerUrl: stage-sftp.app-center.com

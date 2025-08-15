@@ -1,0 +1,41 @@
+[
+  {
+    "ID": "adfs",
+    "name": "Active Directory Federation Services (ADFS)"
+  },
+  {
+    "ID": "azuread",
+    "name": "Azure AD",
+    "issuerLabel": "Azure AD Identifier",
+    "identityProviderSSOUrlLabel": "Login URL"
+  },
+  {
+    "ID": "cyberark",
+    "name": "CyberArk"
+  },
+  {
+    "ID": "googlesso",
+    "name": "Google SSO"
+  },
+  {
+    "ID": "jumpcloud",
+    "name": "JumpCloud",
+    "issuerLabel": "IdP Entity ID"
+  },
+  {
+    "ID": "okta",
+    "name": "Okta"
+  },
+  {
+    "ID": "onelogin",
+    "name": "OneLogin"
+  },
+  {
+    "ID": "ping",
+    "name": "Ping"
+  },
+  {
+    "ID": "other",
+    "name": "Other"
+  }
+]

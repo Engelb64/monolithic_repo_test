@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+       "body": {
+        "limit": $utils.toJson($ctx.arguments.limit)
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/${ctx.arguments.id}/limit"
+}

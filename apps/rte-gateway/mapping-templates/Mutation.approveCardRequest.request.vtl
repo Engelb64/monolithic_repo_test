@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "limit": $utils.toJson($ctx.args.limit),
+        "cardFormat": $utils.toJson($ctx.args.cardFormat),
+        "cardBehavior": $utils.toJson($ctx.args.cardBehavior),
+        "shippingMethod": $utils.toJson($ctx.args.shippingMethod),
+        "firstName": $utils.toJson($ctx.args.firstName),
+        "lastName": $utils.toJson($ctx.args.lastName)
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/requests/${ctx.args.cardRequestID}/approve"
+}

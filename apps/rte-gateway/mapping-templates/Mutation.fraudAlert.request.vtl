@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "enable": $ctx.args.enable
+      })
+    },
+    "resourcePath": "/${slot}users/v3.0/fraudalert"
+}

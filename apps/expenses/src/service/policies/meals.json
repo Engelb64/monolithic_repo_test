@@ -1,0 +1,80 @@
+{
+  "ID": "",
+  "name": "Default Meals Policy",
+  "effectiveDateTime": "2018-01-01T00:00:00",
+  "form": {
+    "fields": [
+      {
+        "property": "expenseTypeID",
+        "description": "Expense Type",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "costCenterID",
+        "description": "Cost Center",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "purpose",
+        "description": "Business Purpose",
+        "type": "string",
+        "required": true
+      },
+      {
+        "property": "attendees",
+        "description": "Attendees",
+        "type": "array",
+        "required": {
+          "if": "any",
+          "conditions": [
+            { "property": "isASplit", "operator": "eq", "value": true },
+            { "property": "hasSplits", "operator": "eq", "value": false }
+          ]
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "fullName": { "type": "string", "description": "Name", "required": true },
+            "relationship": {
+              "type": "string",
+              "description": "Business Relationship",
+              "required": true
+            }
+          }
+        }
+      },
+      {
+        "property": "receipt",
+        "description": "Receipt",
+        "type": "object",
+        "required": {
+          "if": "all",
+          "conditions": [{ "property": "amount", "operator": "gt", "value": 1000 }]
+        }
+      },
+      {
+        "property": "notes",
+        "description": "Additional Notes",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "rules": [
+    {
+      "description": "Auto Approve",
+      "if": "all",
+      "conditions": [
+        { "operator": "eq", "property": "status", "value": "submitted" },
+        { "operator": "lte", "property": "amount", "value": 1000 }
+      ],
+      "actions": [{ "operator": "autoApprove" }]
+    }
+  ]
+}

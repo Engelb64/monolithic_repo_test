@@ -1,0 +1,18 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "ID": $body.ID, 
+        "description": $ctx.args.input.description,
+        "effectiveDateTime": $ctx.args.input.effectiveDateTime,
+        "endDateTime": $ctx.args.input.endDateTime,
+        "evaluation": $ctx.args.input.evaluation,
+        "status": $ctx.args.input.status,
+        "type": $ctx.args.input.type
+     } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

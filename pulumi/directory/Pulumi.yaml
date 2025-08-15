@@ -1,0 +1,3 @@
+name: directory
+runtime: nodejs
+description: Pulumi stack for Dsers service

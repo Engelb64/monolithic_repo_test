@@ -1,0 +1,1373 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "OAuth",
+    "version": "3.0",
+    "description": "The API for the OAuth service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/oauth",
+  "tags": [
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "oauth",
+      "description": "OAuth token issuance"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/oauth2/userinfo": {
+      "get": {
+        "tags": ["oauth2"],
+        "summary": "Get user info using token",
+        "description": "Exchanges access token for the user info.",
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Oauth2UserInfo"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{email}/lockout-status": {
+      "get": {
+        "tags": ["lockout-status"],
+        "summary": "Get lockout status for a user",
+        "description": "Get lockout status for a user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "email",
+            "in": "path",
+            "description": "User email",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetLockoutStatus"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/reset-attempts": {
+      "post": {
+        "tags": ["reset-attempts"],
+        "summary": "reset-attempts",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "User emails list",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ResetAttemptsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/magic-link-login": {
+      "post": {
+        "tags": ["magic-link"],
+        "summary": "magic-link-login",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Requested email",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MagicLinkRequest"
+            }
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Used only to redirect the user to the appropriate organization via a link from the email.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MagicLinkResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/magic-link-verify": {
+      "post": {
+        "tags": ["magic-link-verify"],
+        "summary": "magic-link-verify",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "User data to verify the code",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MagicLinkVerifyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AccessToken"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/token": {
+      "post": {
+        "tags": ["oauth"],
+        "summary": "Get access token",
+        "description": "Exchanges login credentials or refresh token for ID or access token.",
+        "operationId": "postOauthToken",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Basic {base64-encoded credentials}, not needed if providing refresh token",
+            "in": "header",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Exchange a refresh token for an auth token.",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/RequestWithRefreshToken"
+            }
+          },
+          {
+            "name": "tokenType",
+            "in": "query",
+            "description": "Only used when refresh token is provided. Controls type of token in the response",
+            "required": false,
+            "type": "string",
+            "enum": ["id", "access"]
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Used only to redirect the user to the appropriate organization via a link from the email.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AccessToken"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "451": {
+            "description": "Unavailable for Legal Reasons.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML assertion",
+        "description": "Exchanges Center token for a signed SAML assertion.",
+        "produces": ["text/html"],
+        "parameters": [
+          {
+            "name": "SAMLRequest",
+            "in": "query",
+            "description": "base64 encoded SAMLRequest",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "RelayState",
+            "in": "query",
+            "description": "RelayState string, presumably prevents replay attacks",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "examples": {
+              "text/html": "<html><body>HTML text</body></html>"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_BINARY",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/saml/sso/metadata/{entityid}": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML metadata",
+        "description": "Gets SAML metadata.",
+        "produces": ["text/xml"],
+        "parameters": [
+          {
+            "name": "entityid",
+            "in": "path",
+            "description": "Get TMC specific SAML metadata",
+            "required": true,
+            "type": "string",
+            "enum": ["spotnana", "gant"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/spmetadata/{orgid}": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML metadata",
+        "description": "Gets SAML metadata.",
+        "produces": ["text/xml"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "path",
+            "description": "Get SAML metadata",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/spmetadata/{orgid}/cert": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML metadata cert",
+        "description": "Gets SAML metadata SP cert.",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "path",
+            "description": "Gets SAML metadata SP cert.",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/login/{orgid}": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML login",
+        "description": "Gets SAML login.",
+        "produces": ["text/xml"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "path",
+            "description": "Get SAML login",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/assert/{orgid}": {
+      "post": {
+        "tags": ["sso"],
+        "summary": "Get SAML assert",
+        "description": "Gets SAML assert.",
+        "consumes": ["application/x-www-form-urlencoded"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "path",
+            "description": "Get SAML assert",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "formData",
+            "description": "SAML assertion",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/authchallenge": {
+      "post": {
+        "tags": ["sso"],
+        "summary": "Save cognito challenge answer for later use",
+        "description": "Save cognito challenge answer for later use.",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Cognito challenge answer and user email",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CognitoChallengeAnswer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/settings": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get SAML settings",
+        "description": "Gets SAML settings.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["sso"],
+        "summary": "Update sso settings",
+        "description": "Update sso settings.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Update sso settings",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SsoSettingsUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/saml/sso/userinfo/{email}": {
+      "get": {
+        "tags": ["sso"],
+        "summary": "Get user sso info",
+        "description": "Gets user sso info.",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "description": "User email",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/switch-org": {
+      "post": {
+        "tags": ["multi-entity"],
+        "summary": "Switch org",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Requested orgID and userID",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SwitchOrgParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AccessToken"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/feature-flags/{loginid}": {
+      "get": {
+        "tags": ["feature-flags"],
+        "summary": "Get user feature flags",
+        "description": "Get user feature flags by loginID.",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "loginid",
+            "in": "path",
+            "description": "User loginid (email)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Only used to get feature flags from the organization to which the user will be redirected via a link from the email.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetFeatureFlagsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/auth-provider/metadata-overrides": {
+      "get": {
+        "tags": ["auth-provider"],
+        "summary": "Get metadata overrides for auth provider",
+        "description": "Get metadata overrides for auth provider",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "MagicLinkVerifyRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "User email"
+        },
+        "session": {
+          "type": "string",
+          "description": "Session ID that was used to send the code"
+        },
+        "code": {
+          "type": "string",
+          "description": "Code from email"
+        }
+      }
+    },
+    "ResetAttemptsRequest": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "MagicLinkRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "User email that will be used to send a code"
+        }
+      }
+    },
+    "MagicLinkResponse": {
+      "type": "object",
+      "properties": {
+        "ChallengeName": {
+          "type": "string",
+          "description": "Challenge name"
+        },
+        "Session": {
+          "type": "string",
+          "description": "Session ID that will be used to verify the code"
+        },
+        "ChallengeParameters": {
+          "type": "object",
+          "description": "Challenge parameters"
+        }
+      }
+    },
+    "RequestWithRefreshToken": {
+      "type": "object",
+      "properties": {
+        "grant_type": {
+          "type": "string",
+          "description": "Right now only `refresh_token` value is accepted"
+        },
+        "refresh_token": {
+          "type": "string",
+          "description": "CenterID issued refresh token"
+        },
+        "refresh_token_user_id": {
+          "type": "string",
+          "description": "userID for token refresh for parallel sessions"
+        }
+      }
+    },
+    "Oauth2UserInfo": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "given_name": {
+          "type": "string"
+        },
+        "family_name": {
+          "type": "string"
+        }
+      }
+    },
+    "CognitoChallengeAnswer": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "secretLoginCode": {
+          "type": "string"
+        }
+      }
+    },
+    "SsoSettingsUpdate": {
+      "type": "object",
+      "properties": {
+        "loginOption": {
+          "type": "string"
+        },
+        "identityProvider": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "identityProviderSSOUrl": {
+          "type": "string"
+        },
+        "allowedDomains": {
+          "type": "string"
+        },
+        "publicCertificate": {
+          "type": "string"
+        }
+      }
+    },
+    "AccessToken": {
+      "type": "object",
+      "properties": {
+        "access_token": {
+          "description": "By default this will be an ID type of token",
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "string"
+        },
+        "refresh_token": {
+          "type": "string"
+        },
+        "token_type": {
+          "type": "string"
+        }
+      }
+    },
+    "GetAuthTokenRequest": {
+      "type": "object",
+      "properties": {}
+    },
+    "SwitchOrgParams": {
+      "type": "object",
+      "properties": {
+        "orgID": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "GetLockoutStatus": {
+      "type": "object",
+      "properties": {
+        "locked": {
+          "type": "boolean",
+          "required": true
+        }
+      }
+    },
+    "GetFeatureFlagsResponse": {
+      "type": "array",
+      "items": {}
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": {
+    "204": {
+      "description": "No content."
+    },
+    "400": {
+      "description": "Invalid request.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "404": {
+      "description": "Not found.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "451": {
+      "description": "Unavailable for Legal Reasons.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    }
+  }
+}

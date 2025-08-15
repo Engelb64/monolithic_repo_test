@@ -1,0 +1,3 @@
+name: acxscraper
+runtime: nodejs
+description: Pulumi stacks for acxscraper service

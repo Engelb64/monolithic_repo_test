@@ -1,0 +1,130 @@
+{
+  "attachments": [],
+  "headers": {},
+  "headerLines": [
+    {
+      "key": "return-path",
+      "line": "Return-Path: <decaf.cow@gmail.com>"
+    },
+    {
+      "key": "received",
+      "line": "Received: from mail-pl1-f176.google.com (mail-pl1-f176.google.com [209.85.214.176])\r\n by inbound-smtp.us-west-2.amazonaws.com with SMTP id 85531j9sgaep0ahn3esuosedv8dlj0piv4ird201\r\n for support@app.getcenter.com;\r\n Thu, 13 Jan 2022 22:07:02 +0000 (UTC)"
+    },
+    {
+      "key": "x-ses-spam-verdict",
+      "line": "X-SES-Spam-Verdict: PASS"
+    },
+    {
+      "key": "x-ses-virus-verdict",
+      "line": "X-SES-Virus-Verdict: PASS"
+    },
+    {
+      "key": "received-spf",
+      "line": "Received-SPF: pass (spfCheck: domain of _spf.google.com designates 209.85.214.176 as permitted sender) client-ip=209.85.214.176; envelope-from=decaf.cow@gmail.com; helo=mail-pl1-f176.google.com;"
+    },
+    {
+      "key": "authentication-results",
+      "line": "Authentication-Results: amazonses.com;\r\n spf=pass (spfCheck: domain of _spf.google.com designates 209.85.214.176 as permitted sender) client-ip=209.85.214.176; envelope-from=decaf.cow@gmail.com; helo=mail-pl1-f176.google.com;\r\n dkim=pass header.i=@gmail.com;\r\n dmarc=pass header.from=gmail.com;"
+    },
+    {
+      "key": "x-ses-receipt",
+      "line": "X-SES-RECEIPT: AEFBQUFBQUFBQUFHTlMzTVB4S3Njdjc2M1RGQVgvZkhFNmJOS3Nwb1RtRnpaVGJkMHArK1VRUDc4a3UxSXVrbFdTQXdHMGlFOTJWME5ZSEpRQ3doOVlSWThOQkdIR21zRy83L1BDbFhFbGhwQXJVdElQQysvUXpCUkw1VWdmSnRVUHg2WE9BS3N2b2ZOTHJxaVpuaVJ2bUZLNmpZL0hlVlRTTjJzR1oxY1psajRLMkswOFd0TGh5dHpweWlzdEhWb3I5RFROUEl2Q0hBR0g5bUc4T3V4bXkyS3Vtc0pxTFdQbEovUUQ5UWZ1Y29abFZWUVZRZktEVUdNOVg3VmdWNnJEeUN0VHQrR0laSGxVZldwcDhnckk4L21vTmkybnN0ck5NZDM4VGNiMDU1Wk1zWHBIaTdhaGc9PQ=="
+    },
+    {
+      "key": "x-ses-dkim-signature",
+      "line": "X-SES-DKIM-SIGNATURE: a=rsa-sha256; q=dns/txt; b=PrFgV5aMmCPP2Y4adTKmO/Mcz68nrBoY4rg+iRRGD2DgLMXE11iBDdsinjdQJKhBW9Fe4T+Ar9mU5zCKZAbpkqIJN9s5Jq42nWVPEVbUoaA/9NyllBTQBekjG+WfOJhuM1+j3RcRjt2FsmdezNQ9q7yQ/3kCURrCY723o+FkjTQ=; c=relaxed/simple; s=7v7vs6w47njt4pimodk5mmttbegzsi6n; d=amazonses.com; t=1642111622; v=1; bh=a7UmwXgy9F+E9jwLtVW+b+0CT4Xq48svvMbLj+cN4f8=; h=From:To:Cc:Bcc:Subject:Date:Message-ID:MIME-Version:Content-Type:X-SES-RECEIPT;"
+    },
+    {
+      "key": "received",
+      "line": "Received: by mail-pl1-f176.google.com with SMTP id f13so1313347plg.0\r\n        for <support@app.getcenter.com>; Thu, 13 Jan 2022 14:07:01 -0800 (PST)"
+    },
+    {
+      "key": "dkim-signature",
+      "line": "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=gmail.com; s=20210112;\r\n        h=date:subject:message-id:from:to:in-reply-to:mime-version\r\n         :content-transfer-encoding;\r\n        bh=a7UmwXgy9F+E9jwLtVW+b+0CT4Xq48svvMbLj+cN4f8=;\r\n        b=fL/7B6wEjjiT2lJyT/mdJcWeBG8q/IvwLYE18E6vIpj697rZ6C/1V9x4V1CYsgQxh0\r\n         vtDwQ36WmpGDTnv8QuK8MtFpTJROVtaFRdvN4Pt2veuMtzDhivgVSl0z0LYeJ15rmHBN\r\n         HErWBucsvlyhFiGhnd2ZcaAyukAC+CcjZnd00szqvEnzhwMwCxpm3DHrRboOqm5AjanP\r\n         owPO4adOtAVYBjTP0CwhdaFXXrRtxkOVFR1sxfobKkg4ku8Q6sdYvLyeYi9pgO4cUOvS\r\n         +KfyCYTHbai2GNZvN6wuXDiNapNLjfv8p2TTf8IY01SyUXs5BPeht1wV3YZjb3ZrbG5q\r\n         rnIQ=="
+    },
+    {
+      "key": "x-google-dkim-signature",
+      "line": "X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\r\n        d=1e100.net; s=20210112;\r\n        h=x-gm-message-state:date:subject:message-id:from:to:in-reply-to\r\n         :mime-version:content-transfer-encoding;\r\n        bh=a7UmwXgy9F+E9jwLtVW+b+0CT4Xq48svvMbLj+cN4f8=;\r\n        b=fYRmGRg+3dlSWjzJMmgvpA/a8oX3KKG/wxXEQx4x7XsSzhp9Yy1hLCxFbXeqKrBZb1\r\n         H+6wxNXVsi7yCWbXgsUyuH3QEuJXgQR89XXnt2CkXndw+XEZFnHsXwq9xcsNXnDEczqd\r\n         QTxZRJCFi+TzeKzE5VhJqYmfQtRI53IvC8JYacwBDLVvpwNJV2sdi2FjDh8rqr4nJcxw\r\n         JOzEL7rtWAAyMs/+Ka7N1zNmvJ63l1K0RcHm9MWUt8o+d0s8J//kxzEtZ7Id2w8H2TpC\r\n         lZ8suzHhvYjJW3JsanUX0l12SBOZUQXy2IZ7pbHqhJOR0uPueSBYAIlqgzdZYGNydyJ2\r\n         HVfQ=="
+    },
+    {
+      "key": "x-gm-message-state",
+      "line": "X-Gm-Message-State: AOAM5302QSjxg5Rb+TvQuMuCf8L+Ge4vqDzE4SrWbNZ7nr47KEeHnxuR\r\n\tdQKB6BJq5ZJ592LR0dkVsINNQEzq5aQ="
+    },
+    {
+      "key": "x-google-smtp-source",
+      "line": "X-Google-Smtp-Source: ABdhPJz4olueA3346lp0DtKiqreEP/N5KQ+vhtU6CVro7kWrLeU3ziKUIcuwyDd3rj2rupOctZ94gQ=="
+    },
+    {
+      "key": "x-received",
+      "line": "X-Received: by 2002:a17:90b:4d11:: with SMTP id mw17mr173132pjb.32.1642111621353;\r\n        Thu, 13 Jan 2022 14:07:01 -0800 (PST)"
+    },
+    {
+      "key": "return-path",
+      "line": "Return-Path: <decaf.cow@gmail.com>"
+    },
+    {
+      "key": "received",
+      "line": "Received: from [192.168.1.189] ([50.125.178.73])\r\n        by smtp.gmail.com with ESMTPSA id h7sm3701813pfk.173.2022.01.13.14.07.00\r\n        for <support@app.getcenter.com>\r\n        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);\r\n        Thu, 13 Jan 2022 14:07:01 -0800 (PST)"
+    },
+    {
+      "key": "date",
+      "line": "Date: Thu, 13 Jan 2022 14:07:01 -0800"
+    },
+    {
+      "key": "subject",
+      "line": "Subject: Re: Confirm your CenterCard Account"
+    },
+    {
+      "key": "message-id",
+      "line": "Message-ID: <kav5labvs7rmnlpmthukclp3.1642111621841@gmail.com>"
+    },
+    {
+      "key": "from",
+      "line": "From: Freddie Bartholomew <decaf.cow@gmail.com>"
+    },
+    {
+      "key": "to",
+      "line": "To: CenterCard Support <support@app.getcenter.com>"
+    },
+    {
+      "key": "in-reply-to",
+      "line": "In-Reply-To: <0101017e5571c0e9-233f68f2-e191-44b7-ad2e-4ea03404679c-000000@us-west-2.amazonses.com>"
+    },
+    {
+      "key": "mime-version",
+      "line": "MIME-Version: 1.0"
+    },
+    {
+      "key": "content-type",
+      "line": "Content-Type: text/html; charset=utf-8"
+    },
+    {
+      "key": "content-transfer-encoding",
+      "line": "Content-Transfer-Encoding: base64"
+    }
+  ],
+  "subject": "Re: Confirm your CenterCard Account",
+  "date": "2022-01-13T22:07:01.000Z",
+  "to": {
+    "value": [
+      {
+        "address": "support@app.getcenter.com",
+        "name": "CenterCard Support"
+      }
+    ],
+    "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">CenterCard Support</span> &lt;<a href=\"mailto:support@app.getcenter.com\" class=\"mp_address_email\">support@app.getcenter.com</a>&gt;</span>",
+    "text": "CenterCard Support <support@app.getcenter.com>"
+  },
+  "from": {
+    "value": [
+      {
+        "address": "decaf.cow@gmail.com",
+        "name": "Freddie Bartholomew"
+      }
+    ],
+    "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Freddie Bartholomew</span> &lt;<a href=\"mailto:decaf.cow@gmail.com\" class=\"mp_address_email\">decaf.cow@gmail.com</a>&gt;</span>",
+    "text": "Freddie Bartholomew <decaf.cow@gmail.com>"
+  },
+  "messageId": "<kav5labvs7rmnlpmthukclp3.1642111621841@gmail.com>",
+  "inReplyTo": "<0101017e5571c0e9-233f68f2-e191-44b7-ad2e-4ea03404679c-000000@us-west-2.amazonses.com>"
+}

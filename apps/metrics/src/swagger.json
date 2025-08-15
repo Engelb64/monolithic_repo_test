@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0/events": {
+      "post": {
+        "operationId": "AmplitudeController_sendEvents",
+        "summary": "Sends an array of events to amplitude",
+        "description": "Sends an array of events to amplitude",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "array of metric events",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "returns 200"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["metrics", "sqs"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "sqs"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Metrics API",
+    "description": "An API for tracking events.",
+    "version": "3.0",
+    "contact": {
+      "name": "Center Inc.",
+      "url": "https://getcenter.com",
+      "email": "support@getcenter.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "Metrics",
+      "description": "Manage Events"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "Event": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}

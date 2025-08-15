@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+   "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "action":$ctx.args.action,
+        "_links":$ctx.args.links
+      })
+    },
+    "resourcePath": "/${slot}dwolla/v3.0/client-token"
+}

@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "itemIDs": $ctx.args.itemIDs,
+        "set": $ctx.args.set
+      })
+    },
+    "resourcePath": "/${slot}policies/v3.0/rules/${ctx.args.ruleID}/items/bulksetvalue"
+}

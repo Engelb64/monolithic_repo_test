@@ -1,0 +1,312 @@
+{
+  "fm": {
+    "AccountCreated": {
+      "subject": "Reimbursements Account Created",
+      "content": [
+        "<b>Congrats!</b> Your Center Reimbursements account was successfully created.\n\n",
+        "By creating a Center Reimbursements account you have also agreed to the Center Terms of Use, Privacy Policy, Dwolla Terms of Service, and Privacy Policy.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "links": {
+        "Terms of Use": "https://getcenter.com/legal",
+        "Privacy Policy": "https://getcenter.com/legal",
+        "Dwolla Terms of Service": "https://www.dwolla.com/legal/tos/",
+        "and Privacy Policy": "https://www.dwolla.com/legal/privacy"
+      }
+    },
+    "AccountVerified": {
+      "subject": "Reimbursements Account Verified",
+      "content": [
+        "Your Center Reimbursements account has been successfully verified!\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "AccountSuspended": {
+      "subject": "Reimbursements Account Suspended",
+      "content": [
+        "Your Center Reimbursements account has been temporarily suspended. Please reach out to Center Support at {{supportEmail}} or {{supportPhone}} for more information.\n\n",
+        "Support is also accessible through the CenterCard app or by visiting getcenter.com/support.\n"
+      ],
+      "notifySupport": true
+    },
+    "VerificationDocRequired": {
+      "subject": "Reimbursements Verification Document Required",
+      "content": [
+        "Additional documentation is required to verify your account. Please login to Center to upload a document.",
+        {
+          "style": "disc",
+          "lists": [
+            {
+              "text": "US persons: A color scanned photo of the Controller's identifying document",
+              "style": "circle",
+              "lists": [
+                {
+                  "text": "Supported Document Examples:",
+                  "style": "square",
+                  "lists": [
+                    {
+                      "text": "Non-expired State Issued Driver’s License/Identification Card"
+                    },
+                    {
+                      "text": "Non-expired US Passport"
+                    },
+                    {
+                      "text": "Federal Employment Authorization Card"
+                    },
+                    {
+                      "text": "US Visa"
+                    }
+                  ]
+                },
+                {
+                  "text": "Unsupported Document Examples:",
+                  "style": "square",
+                  "lists": [
+                    {
+                      "text": "Military IDs"
+                    },
+                    {
+                      "text": "Expired government-issued IDs"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Non-US persons: A color scanned photo of the Controller's passport",
+              "style": "circle"
+            },
+            {
+              "text": "Business documents:",
+              "style": "circle",
+              "lists": [
+                {
+                  "text": "LLC, Corporation, Partnership, or General Partnership: EIN Letter (IRS-issued SS4 confirmation letter)"
+                },
+                {
+                  "text": "Sole Proprietorships can be verified by uploading Business documents as well as Personal IDs"
+                }
+              ]
+            }
+          ]
+        },
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}."
+      ]
+    },
+    "VerificationDocUploaded": {
+      "subject": "Reimbursements Verification Document Uploaded",
+      "content": [
+        "Your document was successfully uploaded, thank you! You will receive another email when the document has been reviewed and approved. The review process may take up to 3 business days.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "VerificationDocApproved": {
+      "subject": "Reimbursements Verification Document Approved",
+      "content": [
+        "Good news. The document you uploaded for account verification was approved.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "VerificationDocFailed": {
+      "subject": "Reimbursements Verification Document Failed",
+      "content": [
+        "A document you uploaded for account verification was not approved. Please login to Center to upload another document.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "notifySupport": true
+    },
+    "FundingSourceAdded": {
+      "subject": "Reimbursements Funding Source Added",
+      "content": [
+        "This email confirms that \"{{bankAccountNickName}}\" was added to your Center Reimbursements account. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "Future payments initiated through Center Reimbursements will be processed by the Dwolla payment system using the bank account identified above. If at anytime you would like to modify your funding source, please login to Center or contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "FundingSourceVerified": {
+      "subject": "Reimbursements Funding Source Verified",
+      "content": [
+        "Good news. \"{{bankAccountNickName}}\" was verified on {{timestamp}} and has been successfully added to your Center Reimbursements account.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "FundingSourceRemoved": {
+      "subject": "Reimbursements Funding Source Removed",
+      "content": [
+        "\"{{bankAccountNickName}}\" was removed from your Center Reimbursements account on {{timestamp}}.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsInitiated": {
+      "subject": "Reimbursements Micro-deposits Initiated",
+      "content": [
+        "You chose the micro-deposit method of bank verification and two micro-deposits were initiated to your bank account. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsCompleted": {
+      "subject": "Reimbursements Micro-deposits Completed",
+      "content": [
+        "Two micro-deposits were successfully processed using the bank details below. To complete the bank verification process, please login to Center to verify the deposits.\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsFailed": {
+      "subject": "Reimbursements Micro-deposits Failed",
+      "content": [
+        "We were unable to process the two micro-deposits using the bank details below. Please login to Center to update your information.\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "notifySupport": true
+    },
+    "PaymentInitiated": {
+      "subject": "Reimbursements Payment Initiated",
+      "content": [
+        "Below is a summary of payments initiated from {{bankAccountNickName}}. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nAmount: {{totalBatchedTransferAmount}}\nDate Initiated: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "PaymentUnsuccessful": {
+      "subject": "Reimbursements Payment Unsuccessful",
+      "content": [
+        "Below is a summary of payments we were unable to process initiated from {{bankAccountNickName}}. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nAmount: {{totalBatchedTransferAmount}}\nDate Initiated: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "notifySupport": true
+    },
+    "PaymentCancelled": {
+      "subject": "Reimbursements Payment Cancelled",
+      "content": [
+        "Below is a summary of payments that were cancelled from {{bankAccountNickName}}. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nAmount: {{totalBatchedTransferAmount}}\nDate Initiated: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "PaymentSuccessful": {
+      "subject": "Reimbursements Payment Successful",
+      "content": [
+        "Below is a summary of completed payments from {{bankAccountNickName}}. Here are the details:\n\n",
+        "Bank Name: {{financialInstitutionName}}\nAccount: {{bankAccountNickName}}\nAmount: {{totalBatchedTransferAmount}}\nDate Initiated: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    }
+  },
+
+  "sp": {
+    "AccountCreated": {
+      "subject": "Reimbursements Account Created",
+      "content": [
+        "<b>Congrats!</b> Your Center Reimbursements account was successfully created.\n\n",
+        "By creating a Center Reimbursements account you have also agreed to the Center Terms of Use, Privacy Policy, Dwolla Terms of Service, and Privacy Policy.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "links": {
+        "Terms of Use": "https://getcenter.com/legal",
+        "Privacy Policy": "https://getcenter.com/legal",
+        "Dwolla Terms of Service": "https://www.dwolla.com/legal/tos/",
+        "and Privacy Policy": "https://www.dwolla.com/legal/privacy"
+      }
+    },
+    "AccountVerified": {
+      "subject": "Reimbursements Account Verified",
+      "content": ["Your Center Reimbursements account has been successfully verified!\n"]
+    },
+    "AccountSuspended": {
+      "subject": "Reimbursements Account Suspended",
+      "content": [
+        "Your Center Reimbursements account has been temporarily suspended. Please reach out to Center Support at {{supportEmail}} or {{supportPhone}} for more information.\n\n",
+        "Support is also accessible through the CenterCard app or by visiting getcenter.com/support.\n"
+      ],
+      "notifySupport": true
+    },
+    "FundingSourceAdded": {
+      "subject": "Reimbursements Funding Source Added",
+      "content": [
+        "This email confirms that \"{{spenderBankAccountNickName}}\" was added to your Center Reimbursements account. Here are the details:\n\n",
+        "Bank Name: {{spenderFinancialInstitutionName}}\nAccount: {{spenderBankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "Future payments initiated through Center Reimbursements will be processed by the Dwolla payment system using the bank account identified above. If at anytime you would like to modify your funding source, please login to Center or contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "FundingSourceVerified": {
+      "subject": "Reimbursements Funding Source Verified",
+      "content": [
+        "Good news. \"{{spenderBankAccountNickName}}\" was verified on {{timestamp}} and has been successfully added to your Center Reimbursements account.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "FundingSourceRemoved": {
+      "subject": "Reimbursements Funding Source Removed",
+      "content": [
+        "\"{{spenderBankAccountNickName}}\" was removed from your Center Reimbursements account on {{timestamp}}.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsInitiated": {
+      "subject": "Reimbursements Micro-deposits Initiated",
+      "content": [
+        "You chose the micro-deposit method of bank verification and two micro-deposits were initiated to your bank account. Here are the details:\n\n",
+        "Bank Name: {{spenderFinancialInstitutionName}}\nAccount: {{spenderBankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsCompleted": {
+      "subject": "Reimbursements Micro-deposits Completed",
+      "content": [
+        "Two micro-deposits were successfully processed using the bank details below. To complete the bank verification process, please login to Center to verify the deposits.\n\n",
+        "Bank Name: {{spenderFinancialInstitutionName}}\nAccount: {{spenderBankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "MicroDepositsFailed": {
+      "subject": "Reimbursements Micro-deposits Failed",
+      "content": [
+        "We were unable to process the two micro-deposits using the bank details below. Please login to Center to update your information.\n\n",
+        "Bank Name: {{spenderFinancialInstitutionName}}\nAccount: {{spenderBankAccountNickName}}\nDate: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "notifySupport": true
+    },
+    "PaymentInitiated": {
+      "subject": "Reimbursements Payment Initiated",
+      "content": [
+        "A payment was initiated to your account. Here are the details of this payment:\n\n",
+        "Source: {{organizationName}}\nRecipient: {{spenderCustomerName}}\nAmount: {{spenderBatchedTransferAmount}}\nDate Initiated: {{timestamp}}\n\n",
+        "<b>PLEASE NOTE: ONCE INITIATED, PAYMENTS CAN TAKE UP TO 5 BUSINESS DAYS TO APPEAR IN YOUR BANK ACCOUNT.</b>\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "PaymentUnsuccessful": {
+      "subject": "Reimbursements Payment Unsuccessful",
+      "content": [
+        "We were unable to process your payment from {{organizationName}}. Here are the details of the attempted payment:\n\n",
+        "Source: {{organizationName}}\nRecipient: {{spenderCustomerName}}\nAmount: {{spenderBatchedTransferAmount}}\nDate Failed: {{timestamp}}\n\n",
+        "Please login to Center to update payment information. You may also reach out to your manager for additional details or contact Center support.\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ],
+      "notifySupport": true
+    },
+    "PaymentCancelled": {
+      "subject": "Reimbursements Payment Cancelled",
+      "content": [
+        "Your payment from {{organizationName}} was cancelled. Here are the details of this payment:\n\n",
+        "Source: {{organizationName}}\nRecipient: {{spenderCustomerName}}\nAmount: {{spenderBatchedTransferAmount}}\nDate Cancelled: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    },
+    "PaymentSuccessful": {
+      "subject": "Reimbursements Payment Successful",
+      "content": [
+        "This email confirms that a payment from {{organizationName}} has been successfully processed. Here are the details of this payment:\n\n",
+        "Source: {{organizationName}}\nRecipient: {{spenderCustomerName}}\nAmount: {{spenderBatchedTransferAmount}}\nDate Completed: {{timestamp}}\n\n",
+        "If you did not make this request or have questions about this notice, please contact support at {{supportEmail}} or {{supportPhone}}.\n"
+      ]
+    }
+  },
+  "intro": "Hello, {{name}},",
+  "textSignature": "--\nSincerely,\nThe Center Team\n"
+}

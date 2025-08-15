@@ -1,0 +1,5 @@
+{
+  "subject": "Reminder: Your CenterCard limit change has reversed back to ${{oldBalance}}",
+  "sendCopy": false,
+  "notifySupport": false
+}

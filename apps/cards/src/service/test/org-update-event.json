@@ -1,0 +1,42 @@
+{
+  "timeStamp": "2020-04-07T20:45:58.844Z",
+  "data": {
+    "cardPrograms": [
+      {
+        "masterFundingAccountReferenceID": "316000146381",
+        "name": "EMV Debit",
+        "bankSetup": {
+          "pennyTransfersVerified": false,
+          "name": null,
+          "error": null,
+          "infoEntered": false
+        },
+        "active": true,
+        "ID": "460ebb97-f878-4e47-a9ce-b687916c5425",
+        "programID": "EMV Debit Card",
+        "issueCards": true
+      }
+    ],
+    "name": "PlanMember",
+    "shippingAddress": {
+      "country": "USA",
+      "city": "Carpinteria",
+      "address2": " ",
+      "address1": "6187 Carpinteria Ave",
+      "postalCode": "93013",
+      "state": "CA"
+    },
+    "kycAMLComplete": true,
+    "timeZone": "America/Los_Angeles",
+    "ID": "c772d6cb-2655-47b7-bce3-e3befed06e60",
+    "createdOn": "2020-01-30T22:17:18.367Z",
+    "currencyCode": "USD",
+    "programID": null,
+    "stakeholderID": "planMember"
+  },
+  "entityIDTimeStamp": "2020-04-07T20:45:58.844Z",
+  "entityType": "organization",
+  "changes": ["shippingAddress"],
+  "eventType": "upsert",
+  "key": "c772d6cb-2655-47b7-bce3-e3befed06e60"
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "@core/tsconfig/base.json",
+  "include": ["."],
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node"
+  },
+  "typeRoots": ["./node_modules/@types", "./types"]
+}

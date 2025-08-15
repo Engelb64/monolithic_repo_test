@@ -1,0 +1,42 @@
+{
+  "Header": {
+    "Id": "CenterID",
+    "UserId": "CenterID",
+    "Password": "#I2CpU$hN0t1fy#",
+    "MessageCreationDateTime": "2018-05-03 15:28:39"
+  },
+  "Transaction": {
+    "NotificationEventId": "193274",
+    "TransactionId": "205425",
+    "MessageType": "0200",
+    "Date": "2018-05-03",
+    "Time": "15:27:55",
+    "CardAcceptor": {
+      "MCC": "0",
+      "DeviceType": "C",
+      "LocalDateTime": "2018-05-03 15:27:55.0"
+    },
+    "TransactionType": "C1",
+    "Service": "Close Account",
+    "RequestedAmount": 0,
+    "RequestedAmountCurrency": "USD",
+    "TransactionAmount": 0,
+    "TransactionCurrency": "USD",
+    "TransactionResponseCode": "00",
+    "NetworkId": "I2C",
+    "BankAccountNumber": "0",
+    "TransactionDescription": "Request to Change Card Status from 'A' to 'F'"
+  },
+  "Card": {
+    "CardProgramID": "CenterCard",
+    "CardReferenceID": "316000050999",
+    "PrimaryCardReferenceID": "316000050999",
+    "CustomerId": "316000000000000509",
+    "MemberId": "5a5657bb5af108281e0690c6",
+    "AvailableBalance": 0,
+    "LedgerBalance": 0,
+    "CardStatus": "F",
+    "CountryCode": "USA",
+    "Email": "letstestcid+01@gmail.com"
+  }
+}

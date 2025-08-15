@@ -1,0 +1,6 @@
+
+> @core/pulumi-general-ledgers@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/general-ledgers
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

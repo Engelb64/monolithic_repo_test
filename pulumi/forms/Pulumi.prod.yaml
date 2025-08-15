@@ -1,0 +1,13 @@
+config:
+  aws:region: us-west-2
+  forms:accountId: 563373298995
+  forms:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  forms:importBucket: cid-prod-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f
+  forms:baseDomain: api.centercard.com
+  forms:slotDomain: <<slot>>-prod-api.centercard.com
+  forms:env: prod
+  forms:devServiceAccountId: "066666635659"
+  forms:serviceName: forms
+  forms:slotsCount: 1
+  forms:sftpRole: STAGE-SFTP-Role
+  forms:sftpServerUrl: sftp.app-center.com

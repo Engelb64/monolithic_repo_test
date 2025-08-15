@@ -1,0 +1,40 @@
+{
+  "name": "@scripts/prune-lambda-versions",
+  "version": "1.0.0",
+  "description": "Prunes older versions of AWS Lambda functions",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "prune": "AWS_SDK_LOAD_CONFIG=1 node --loader ts-node/esm src/index.ts"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "fs-extra": "^11.3.0",
+    "minimist": "~1.2.5"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/minimist": "^1.2.5",
+    "@types/node": "^20.17.47",
+    "esbuild": "^0.19.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

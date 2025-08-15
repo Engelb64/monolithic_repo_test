@@ -1,0 +1,131 @@
+[
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "POST",
+    "name": "deny_reset_attempts",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/reset-attempts"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0/saml/sso/*"],
+        "service": "oauth"
+      }
+    ],
+    "name": "sso.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "*",
+    "name": "oauth.admin",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/", "v3.0/*"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_lockout_status",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/lockout-status"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_sso_setting",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/saml/sso/settings"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_user_info",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/oauth2/userinfo"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "switch_org",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/switch-org"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_sso_setting",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/saml/sso/settings"],
+    "service": "oauth"
+  },
+  {
+    "entityType": "role",
+    "name": "AU",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": ["deny_reset_attempts"]
+  },
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_sso_setting",
+      "oauth.admin",
+      "sso.admin",
+      "switch_org",
+      "update_sso_setting"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_user_info", "switch_org"]
+  },
+  {
+    "entityType": "role",
+    "name": "insightsViewer",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "traveler",
+    "orgID": "SYSTEM",
+    "permissions": ["get_user_info"]
+  }
+]

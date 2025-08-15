@@ -1,0 +1,77 @@
+{
+  "id": "4af01427-9102-4019-bf0f-b67ce4facf5f",
+  "version": "2.0",
+  "name": "Center ERP Connectors",
+  "url": "https://stage.app-center.com",
+  "tests": [{
+    "id": "a76a130f-73e3-4db0-ae8d-f2a9fbee2e05",
+    "name": "Log in to Center",
+    "commands": [{
+      "id": "12da865e-a469-4af1-a4f2-1dca730dea6c",
+      "comment": "",
+      "command": "open",
+      "target": "/login",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "47652802-e79b-431b-88ea-bf9786db6e24",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "1501x980",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "967f8078-0a3c-4e22-8146-f30b45d49705",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/div[2]/div/span/span/span/input", "xpath:idRelative"],
+        ["xpath=//span/span/span/input", "xpath:position"]
+      ],
+      "value": "${centerPassword}"
+    }, {
+      "id": "de50b371-91e6-434d-93c3-038f779ac55e",
+      "comment": "",
+      "command": "type",
+      "target": "id=username",
+      "targets": [
+        ["id=username", "id"],
+        ["name=username", "name"],
+        ["css=#username", "css:finder"],
+        ["xpath=//input[@id='username']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/div[2]/div/span/span/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "${centerLoginID}"
+    }, {
+      "id": "af6608b1-034d-4dc9-af35-5d2ca264a7d5",
+      "comment": "",
+      "command": "click",
+      "target": "id=login-btn",
+      "targets": [
+        ["id=login-btn", "id"],
+        ["css=#login-btn", "css:finder"],
+        ["xpath=//button[@id='login-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Log in')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }]
+  }],
+  "suites": [{
+    "id": "d25a45a7-b22a-429b-a747-ac0e85056dfe",
+    "name": "Default Suite",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": ["a76a130f-73e3-4db0-ae8d-f2a9fbee2e05"]
+  }],
+  "urls": ["https://stage.app-center.com/"],
+  "plugins": []
+}

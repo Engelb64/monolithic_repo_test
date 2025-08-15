@@ -1,0 +1,57 @@
+[
+  {
+    "emailAddress": "user-0-SP.email@UNITTESTORG.com",
+    "firstName": "user-0-SP",
+    "lastName": "user-0-SP-last",
+    "loginID": "user-0-SP.email@UNITTESTORG.com",
+    "orgID": "UNITTESTORG",
+    "roles": ["SP"],
+    "ID": "ID-user-0-SP.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "user-1-SP.email@UNITTESTORG.com",
+    "firstName": "User-1-SP",
+    "lastName": "User-1-SP-last",
+    "loginID": "user-1-SP.email@UNITTESTORG.com",
+    "orgID": "UNITTESTORG",
+    "roles": ["SP", "EA"],
+    "ID": "ID-user-1-SP.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "financeManager.email@UNITTESTORG.com",
+    "firstName": "financeManager",
+    "lastName": "financeManager-last",
+    "loginID": "financeManager.email@UNITTESTORG.com",
+    "orgID": "UNITTESTORG",
+    "roles": ["FM"],
+    "ID": "ID-financeManager.email@UNITTESTORG.com"
+  },
+  {
+    "emailAddress": "fm@aircanada.ca",
+    "firstName": "finance",
+    "lastName": "manager",
+    "loginID": "fm@aircanada.ca",
+    "orgID": "AirCanada",
+    "roles": ["FM"],
+    "ID": "ID-OA.email@aircanada.domain"
+  },
+  {
+    "emailAddress": "cr@aircanada.ca",
+    "firstName": "center",
+    "lastName": "root",
+    "loginID": "cr@aircanada.ca",
+    "orgID": "AirCanada",
+    "roles": ["CR"],
+    "ID": "ID-CR.email@aircanada.domain"
+  },
+  {
+    "emailAddress": "deactivatedUser@aircanada.ca",
+    "firstName": "deactivated",
+    "lastName": "user",
+    "loginID": "deactivatedUser@aircanada.ca",
+    "orgID": "AirCanada",
+    "roles": ["FM"],
+    "ID": "deactivatedUser@aircanada.domain",
+    "archived": true
+  }
+]

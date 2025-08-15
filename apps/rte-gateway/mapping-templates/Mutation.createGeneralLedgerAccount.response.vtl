@@ -1,0 +1,19 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+      #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "ID": $body.ID, 
+        "externalID": $ctx.args.input.externalID,
+        "code": $ctx.args.input.code,
+        "name": $ctx.args.input.name,
+        "connectorID": $ctx.args.input.connectorID,
+        "connectorTypeCode": $ctx.args.input.connectorTypeCode,
+        "isDeleted": false
+    } )
+
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

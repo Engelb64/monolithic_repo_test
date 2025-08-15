@@ -1,0 +1,118 @@
+{
+  "advancedSettings": {
+    "exportUnsubmitted": false,
+    "exportSubmitted": false,
+    "exportReviewed": true,
+    "exportReadyToPost": false
+  },
+  "apiBaseURI": "http://localhost",
+  "class": "ERP",
+  "clientID": "dYV4O93Huz163q2b6w51uX8DkImD",
+  "clientSecret": "3910C7D7-0273-4703-A62B-9828853EA639",
+  "config": {},
+  "connected": false,
+  "exportSettings": {
+    "archiveExpenses": true,
+    "businessExpenses": {
+      "accountTypeFilter": ["_bank", "_creditCard", "_otherCurrentAsset"],
+      "possibleExportTypes": ["journalEntry"]
+    },
+    "personalExpenses": {
+      "accountTypeFilter": ["_otherCurrentAsset", "_accountsReceivable"],
+      "possibleExportTypes": ["journalEntry"]
+    },
+    "reimbursableExpenses": {
+      "possibleExportTypes": ["journalEntry", "vendorBill"]
+    }
+  },
+  "ID": "3da15959-6586-4cc1-a08c-bf86870a27dd",
+  "imageURI": "http://localhost",
+  "importSettings": {
+    "dimensions": [
+      {
+        "name": "Location",
+        "type": "locations",
+        "parameter": "location"
+      },
+      {
+        "name": "Project",
+        "type": "projects",
+        "parameter": "job"
+      },
+      {
+        "name": "Customer",
+        "type": "customers",
+        "parameter": "customer"
+      },
+      {
+        "name": "Vendor",
+        "type": "vendors",
+        "parameter": "vendor"
+      },
+      {
+        "name": "Class",
+        "type": "classes",
+        "parameter": "classification"
+      }
+    ],
+    "dimensionTypes": [
+      {
+        "name": "Custom Segments",
+        "parameter": "customSegment",
+        "type": "customSegment"
+      },
+      {
+        "name": "Custom Lists",
+        "parameter": "customSegment",
+        "type": "customSegment"
+      },
+      {
+        "name": "Standard Lists",
+        "parameter": "transactionColumnCustomField",
+        "type": "transactionColumnCustomField"
+      }
+    ]
+  },
+  "authDefaults": [
+    {
+      "key": "apiversion",
+      "value": "2019_1",
+      "hideFromUser": true
+    }
+  ],
+  "authForm": [
+    {
+      "label": "Company ID",
+      "propertyName": "companyID",
+      "required": true,
+      "type": "textbox"
+    },
+    {
+      "label": "User ID",
+      "propertyName": "userID",
+      "required": true,
+      "type": "textbox"
+    },
+    {
+      "label": "Password",
+      "propertyName": "password",
+      "required": true,
+      "type": "password"
+    },
+    {
+      "label": "Location ID",
+      "propertyName": "locationID",
+      "required": false,
+      "type": "textbox"
+    }
+  ],
+  "name": "Oracle NetSuite",
+  "scopes": {},
+  "status": "active",
+  "sourceTypes": [],
+  "type": "netsuite",
+  "dimensionWorkflowTemplateIDs": [],
+  "exportWorkflowTemplateID": 40,
+  "centerAppTemplateID": 455,
+  "ERPAppTemplateID": 461
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_reports",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/statements/*", "v3.0/statements/*/*/signeduri"],
+    "service": "reports"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_reports"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["get_reports"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_reports"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["get_reports"]
+  }
+]

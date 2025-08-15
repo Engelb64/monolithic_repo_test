@@ -1,0 +1,14 @@
+{
+  "dryRun": true,
+  "listValuesIndex": "field-list-values-alias",
+  "mappingRulesIndex": "",
+  "env": "stage",
+  "orgid": "",
+  "fieldID": "",
+  "ruleID": "",
+  "elastic": {
+    "url": "",
+    "user": "",
+    "pass": ""
+  }
+}

@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "listItemIDs": $ctx.arguments.listItemIDs,
+        "isDeleted": true
+      })
+    },
+    "resourcePath": "/${slot}forms/v3.0/fields/${ctx.arguments.fieldID}/values/status"
+}

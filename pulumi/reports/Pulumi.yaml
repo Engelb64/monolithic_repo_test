@@ -1,0 +1,3 @@
+name: reports
+runtime: nodejs
+description: Pulumi stacks for reports service

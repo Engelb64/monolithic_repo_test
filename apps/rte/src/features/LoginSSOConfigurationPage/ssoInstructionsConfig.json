@@ -1,0 +1,197 @@
+{
+  "default": [
+    {
+      "label": "1. Create a new SAML 2.0 app integration in your SSO tool."
+    },
+    {
+      "label": "2. Add the following to your SSO tool:",
+      "children": [
+        {
+          "label": "SSO URL, assertion URL or callback URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Audience URL or SP entity id",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    },
+    {
+      "label": "3. Add the SP Certificate to your SSO tool:",
+      "children": [
+        {
+          "label": "Service Provider Certificate",
+          "type": "RenderSSOTool"
+        }
+      ]
+    },
+    {
+      "label": "4. Create an attribute NameID which will contain the users email address."
+    },
+    {
+      "label": "5. Assign users or groups to the application."
+    },
+    {
+      "label": "6. Enter and save the Issuer, Identity Provider SSO URL and Identity Provider Public Certificate on this page."
+    }
+  ],
+  "okta": [
+    {
+      "label": "1. Find Center application in Okta directory."
+    },
+    {
+      "children": [
+        {
+          "label": "Single sign on URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Audience URI (SP Entity ID)",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    },
+    {},
+    {
+      "label": "4. Update the Name ID Format to EmailAddress."
+    }
+  ],
+  "azuread": [
+    {},
+    {
+      "children": [
+        {
+          "label": "Identifier (Entity ID)",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        },
+        {
+          "label": "Reply URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        }
+      ]
+    }
+  ],
+  "adfs": [
+    {},
+    {
+      "children": [
+        {
+          "label": "SSO service URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Identifier (Entity ID)",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    }
+  ],
+  "googlesso": [
+    {},
+    {
+      "children": [
+        {
+          "label": "Recepient URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Metadata URL",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    }
+  ],
+  "jumpcloud": [
+    {},
+    {
+      "children": [
+        {
+          "label": "SP Entity ID",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        },
+        {
+          "label": "ACS URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        }
+      ]
+    },
+    {
+      "children": [
+        {
+          "label": "Service Provider Certificate",
+          "type": "RenderSSOTool"
+        }
+      ]
+    },
+    {
+      "label": "4. Map the SAML Subject NameID to email."
+    },
+    {},
+    {
+      "label": "6. Enter and save the IdP Entity ID, Identity Provider SSO URL and Identity Provider Public Certificate on this page."
+    }
+  ],
+  "cyberark": [
+    {},
+    {
+      "children": [
+        {
+          "label": "Assertion Consuming URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Audience URI (SP Entity ID)",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    }
+  ],
+  "onelogin": [
+    {},
+    {
+      "children": [
+        {
+          "label": "SAML Consumer URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "SAML Audience",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    }
+  ],
+  "ping": [
+    {},
+    {
+      "children": [
+        {
+          "label": "Assertion Consumer Service URL",
+          "type": "RenderUrl",
+          "pathInsert": "/sso/signin/"
+        },
+        {
+          "label": "Audience URI (SP Entity ID)",
+          "type": "RenderId",
+          "pathInsert": "/sso/metadata/"
+        }
+      ]
+    }
+  ]
+}

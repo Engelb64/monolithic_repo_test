@@ -1,0 +1,6 @@
+
+> @core/stacks@ format /Users/fernandodesantiago/dev/fork-fernando/core/stacks
+> prettier --check "**/*.{js,cjs,mjs,jsx,ts,tsx,md,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

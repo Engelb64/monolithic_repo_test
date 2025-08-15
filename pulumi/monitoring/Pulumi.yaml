@@ -1,0 +1,3 @@
+name: monitoring
+runtime: nodejs
+description: Pulumi stacks for shared Datadog resources

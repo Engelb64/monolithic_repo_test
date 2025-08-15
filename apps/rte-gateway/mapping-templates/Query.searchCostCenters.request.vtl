@@ -1,0 +1,23 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "archived": $ctx.args.archived,
+  "includeSpenders": $ctx.info.selectionSetList.contains("spenders"),
+  "searchString": $ctx.args.searchString,
+  "pagination": $ctx.args.pagination,
+  "offset": $ctx.args.offset,
+  "limit": $ctx.args.limit,
+  "applyconstraints": $ctx.args.applyConstraints
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}costcenters/v3.0${queryString}"
+}

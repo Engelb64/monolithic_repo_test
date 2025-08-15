@@ -1,0 +1,394 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "travel"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/sections", "v3.0/sections/*"],
+        "service": "forms"
+      }
+    ],
+    "name": "travel.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "travel"
+      }
+    ],
+    "name": "travel.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_bookings",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/bookings/*/sourceIDs/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_airlines",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/airlines"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_airports",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/airports"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_bookings",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/bookings",
+      "v3.0/bookings/*",
+      "v3.0/bookings/*/matches",
+      "v3.0/bookings/*/receipt/private"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_carclasses",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/carclasses"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_group_events",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/groupEvents", "v3.0/groupEvents/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_loyalty_programs",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/airLoyaltyProgramsList",
+      "v3.0/carLoyaltyProgramsList",
+      "v3.0/hotelLoyaltyProgramsList"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_offices",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/tmc/offices"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_org_policies",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/policies"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_tmc_org",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/tmc/organization/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_travel_preferences_types",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/spotnanaTravelPreferencesTypes", "v3.0/travelPreferencesTypes"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_traveler",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/emailPreferences",
+      "v3.0/loyaltyPrograms",
+      "v3.0/spotnanaTravelPreferencesTypes",
+      "v3.0/travelPreferences",
+      "v3.0/traveler",
+      "v3.0/traveler/*",
+      "v3.0/traveler/*/emailPreferences",
+      "v3.0/traveler/*/loyaltyPrograms",
+      "v3.0/traveler/*/travelPreferences"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_traveler_me",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/traveler/me",
+      "v3.0/traveler/me/emailPreferences",
+      "v3.0/traveler/me/loyaltyPrograms",
+      "v3.0/traveler/me/travelPreferences"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_trips",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/trips", "v3.0/trips/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_bookings",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/bookings/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_group_events",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/groupEvents/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_travel_policies",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/travel-policies/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_trips",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/trips/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_bookings",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/bookings"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_group_event",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/groupEvents"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_trips",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/trips"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "search_airports",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/airports/search"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "sync_to_tmc",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/tmc/users"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "sync_travel_policies",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/sync/travel-policies/*"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "tmc_token_exchange",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/tmc/tokenExchange"],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_traveler",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/traveler",
+      "v3.0/traveler/*",
+      "v3.0/traveler/*/emailPreferences",
+      "v3.0/traveler/*/loyaltyPrograms",
+      "v3.0/traveler/*/travelPreferences",
+      "v3.0/traveler/emailPreferences",
+      "v3.0/traveler/loyaltyPrograms",
+      "v3.0/traveler/travelPreferences"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_traveler_me",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/traveler/me",
+      "v3.0/traveler/me/emailPreferences",
+      "v3.0/traveler/me/loyaltyPrograms",
+      "v3.0/traveler/me/travelPreferences"
+    ],
+    "service": "travel"
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_bookings",
+      "get_group_events",
+      "get_loyalty_programs",
+      "get_travel_preferences_types",
+      "get_traveler_me",
+      "get_trips",
+      "update_traveler_me"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bookings",
+      "create_group_event",
+      "create_trips",
+      "delete_bookings",
+      "get_airlines",
+      "get_airports",
+      "get_bookings",
+      "get_carclasses",
+      "get_group_events",
+      "get_offices",
+      "get_org_policies",
+      "get_trips",
+      "search_airports",
+      "sync_to_tmc",
+      "tmc_token_exchange",
+      "travel.admin",
+      "update_bookings",
+      "update_group_events",
+      "update_trips"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": []
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bookings",
+      "create_group_event",
+      "create_trips",
+      "delete_bookings",
+      "get_airlines",
+      "get_bookings",
+      "get_carclasses",
+      "get_group_events",
+      "get_trips",
+      "search_airports",
+      "update_bookings",
+      "update_group_events",
+      "update_trips"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_loyalty_programs",
+      "get_offices",
+      "get_org_policies",
+      "get_travel_preferences_types",
+      "get_traveler_me",
+      "tmc_token_exchange",
+      "update_traveler_me"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_loyalty_programs",
+      "get_offices",
+      "get_org_policies",
+      "get_travel_preferences_types",
+      "get_traveler",
+      "get_traveler_me",
+      "sync_travel_policies",
+      "tmc_token_exchange",
+      "update_travel_policies",
+      "update_traveler",
+      "update_traveler_me"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "traveler",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_loyalty_programs",
+      "get_travel_preferences_types",
+      "get_traveler_me",
+      "update_traveler_me"
+    ]
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "blobStorage": {
+    "provider": "fs"
+  },
+  "store": {
+    "provider": "fs"
+  },
+  "reportTimeout": 600000,
+  "allowLocalFilesAccess": true,
+  "certificate": {
+    "key": "certificates/jsreport.net.key",
+    "cert": "certificates/jsreport.net.cert"
+  },
+  "httpPort": null,
+  "httpsPort": null,
+  "templatingEngines": {
+    "strategy": "http-server",
+    "allowedModules": "*"
+  },
+  "logger": {
+    "console": {
+      "transport": "console",
+      "level": "debug"
+    },
+    "file": {
+      "transport": "file",
+      "level": "info",
+      "filename": "logs/reporter.log"
+    },
+    "error": {
+      "transport": "file",
+      "level": "error",
+      "filename": "logs/error.log"
+    }
+  },
+  "extensions": {
+    "authentication": {
+      "cookieSession": {
+        "secret": "<your strong secret>"
+      },
+      "admin": {
+        "username": "admin",
+        "password": "password"
+      },
+      "enabled": false
+    },
+    "fs-store": {
+      "dataDirectory": "data",
+      "enabled": true,
+      "persistence": {
+        "provider": "fs"
+      }
+    },
+    "templates": {
+      "studio-link-button-visibility": true,
+      "enabled": true
+    },
+    "phantom-pdf": {
+      "strategy": "phantom-server",
+      "numberOfWorkers": 1,
+      "allowLocalFilesAccess": true
+    },
+    "express": {
+      "inputRequestLimit": "50mb",
+      "renderTimeout": 300000
+    },
+    "scripts": {
+      "strategy": "http-server",
+      "allowedModules": "*"
+    },
+    "data": {
+      "enabled": true
+    }
+  }
+}

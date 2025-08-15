@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "description": "The limit for <expense type> is $50 per expense",
+      "ID": "unit-test-flag-id-1",
+      "title": "Amount exceeds policy",
+      "type": "amountExceedsPolicy",
+      "group": {
+        "name": "Policy Violation",
+        "type": "policyViolation"
+      }
+    },
+    {
+      "description": "The limit for <thing> is $50 per person",
+      "ID": "unit-test-flag-id-2",
+      "title": "Exceeds attendee limit",
+      "type": "exceedsAttendeeLimit",
+      "group": {
+        "name": "Policy Violation",
+        "type": "policyViolation"
+      }
+    },
+    {
+      "description": "Expense must be reviewed <time> after submission",
+      "ID": "unit-test-flag-id-3",
+      "title": "Delinquent approval",
+      "type": "delinquentApproval",
+      "group": {
+        "name": "Overdue",
+        "type": "overdue"
+      }
+    },
+    {
+      "description": "Expense must be submitted within <time> of settlement",
+      "ID": "unit-test-flag-id-4",
+      "title": "Delinquent submission",
+      "type": "delinquentSubmission",
+      "group": {
+        "name": "Overdue",
+        "type": "overdue"
+      }
+    }
+  ],
+  "pagination": {
+    "first": "https://dev2-api.centercard.com/flags/v3.0",
+    "next": null,
+    "offset": null,
+    "pages": 1,
+    "previous": "https://dev2-api.centercard.com/flags/v3.0",
+    "previousOffset": null,
+    "last": "https://dev2-api.centercard.com/flags/v3.0?limit=100&offset=17fffc9d-1f16-4a0c-bfe1-4329385a1290",
+    "limit": 100,
+    "totalItems": 4
+  }
+}

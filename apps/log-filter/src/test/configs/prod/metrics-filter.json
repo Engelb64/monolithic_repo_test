@@ -1,0 +1,21 @@
+{
+  "metrics": [
+    {
+      "name": "Expense",
+      "bucket": "metrics-analytics-bucket",
+      "condition": "or",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "EXPENSE_RECOMMENDER_REPORT",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "RECEIPT_MATCHING_REPORT",
+          "operator": "like"
+        }
+      ]
+    }
+  ]
+}

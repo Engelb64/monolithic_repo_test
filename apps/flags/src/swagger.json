@@ -1,0 +1,755 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Flags",
+    "version": "3.0",
+    "description": "The API for the flags service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/flags",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "flags", "description": "APIs to query the flags" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["flags"],
+        "summary": "Get the Flags",
+        "description": "Get the Flags",
+        "operationId": "getFlags",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "flagID",
+            "in": "query",
+            "description": "Use a id query as alternate method to lookup single flag. Unlike lookup by ID, this method returns an array (of one) if found.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "showDeleted",
+            "in": "query",
+            "description": "Pass true if want to get all the flags including deleted ones. By default it will be false and will not return deleted flags.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (if CR is calling the end point)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Flags"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.querystring.flagID": "method.request.querystring.flagID",
+            "integration.request.querystring.orgid": "method.request.querystring.orgid"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["flags"],
+        "summary": "Add a new flag",
+        "description": "Add a new flag",
+        "operationId": "postFlag",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (if CR is calling the end point)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The flag body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpsertFlag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CreatedFlag"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/{flagID}": {
+      "get": {
+        "tags": ["flags"],
+        "summary": "Get flag by ID",
+        "description": "Get flag by ID",
+        "operationId": "getFlag",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "flagID",
+            "in": "path",
+            "description": "The ID of the flag",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (if CR is calling the end point)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Flag"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.flagID": "method.request.path.flagID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["flags"],
+        "summary": "Update a flag",
+        "description": "Update a flag",
+        "operationId": "patchFlag",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "flagID",
+            "in": "path",
+            "description": "The ID of the flag",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The glAccount body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpsertFlag"
+            }
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (if CR is calling the end point)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.flagID": "method.request.path.flagID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["flags"],
+        "summary": "Delete a flag",
+        "description": "Delete a flag",
+        "operationId": "deleteFlag",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "flagID",
+            "in": "path",
+            "description": "The ID of the flag",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "Organization ID (if CR is calling the end point)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.flagID": "method.request.path.flagID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Flag": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "amountExceedsPolicy",
+            "exceedsAttendeeLimit",
+            "delinquentApproval",
+            "delinquentSubmission"
+          ]
+        },
+        "group": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["policyViolation", "overdue"]
+            }
+          }
+        }
+      }
+    },
+    "Flags": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Flag" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "number" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination"]
+    },
+    "UpsertFlag": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "amountExceedsPolicy",
+            "exceedsAttendeeLimit",
+            "delinquentApproval",
+            "delinquentSubmission"
+          ]
+        },
+        "groupName": {
+          "type": "string"
+        },
+        "groupType": {
+          "type": "string",
+          "enum": ["policyViolation", "overdue"]
+        }
+      }
+    },
+    "CreatedFlag": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

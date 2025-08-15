@@ -1,0 +1,21 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+        "headers": {
+            #parse("standardHeaders.vtl")
+        },
+        "body": {
+            "fileName": $utils.toJson($ctx.args.fileName),
+            "type": "import",
+            "fieldID": $utils.toJson($ctx.args.fieldID),
+            "deactivateExistingItems": $ctx.args.deactivateExistingItems,
+            "deactivateVisibilityRules": $ctx.args.deactivateVisibilityRules,
+            "expenseTypesImport": $ctx.args.expenseTypesImport,
+            "importListItemsWithVisibilityRules": $ctx.args.importListItemsWithVisibilityRules
+      }
+    },
+    "resourcePath": "/${slot}jobs/v3.0/forms/values/import"
+}

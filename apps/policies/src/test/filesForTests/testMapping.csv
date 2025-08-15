@@ -1,0 +1,22 @@
+﻿Cost Center,Expense Type,Location,Set: Fantastic Four,Set: Sports,Set: Task,Set: Subacct
+Sales,Advertising,Seattle,Dr. Doom,5815, 99-9901,20-00-00
+Engineering,Airfare,Seattle,Dr. Doom,5815, 99-9901,20-00-00
+Product,Auto Expenses,Seattle,Dr. Doom,5815, 99-9901,20-00-00
+Paulina,Car Rental,Seattle,Dr. Doom,5815,new,20-00-00
+Sales,Company car fuel,London,Mr. Fantastic,new, 99-9901,new
+Engineering,Dues & Subscriptions,London,Mr. Fantastic,5815, 99-9901,20-00-00
+Product,HardwareSoftware Maintenance,London,Mr. Fantastic,5815, 99-9901,20-00-00
+Paulina,Hotel,London,Mr. Fantastic,5815, 99-9901,20-00-00
+Sales,Meals,Dallas,CLIN,5815, 99-9901,20-00-00
+Engineering,Mileage,Dallas,CLIN,5815, 99-9901,20-00-00
+Product,Miscellaneous Expenses (Must explain),Dallas,new,5815, 99-9901,20-00-00
+Paulina,Office Equipment,Dallas,CLIN,5815, 99-9901,20-00-00
+Ancora Heart-GDS,Advertising,Dallas,CLIN,5815, 99-9901,20-00-00
+Sales,Airfare,New York,CLIN,5815, 99-9901,20-00-00
+Engineering,Phones,New York,CLIN,5815, 99-9901,20-00-00
+Product,Shipping & Courier,New York,CLIN,5815, 99-9901,20-00-00
+Paulina,Taxi & Train Transportation,New York,,5815, 99-9901,20-00-00
+Sales,Tolls,San Francisco,CLIN,5815, 99-9901,20-00-00
+Engineering,Tolls,San Francisco,CLIN,5815, 99-9901,20-00-00
+Product,Training,San Francisco,CLIN,5815, 99-9901,20-00-00
+Paulina,Web Hosting/Updates or Domain Renewals,San Francisco,CLIN,5815, 99-9901,20-00-00

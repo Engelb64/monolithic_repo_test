@@ -1,0 +1,3 @@
+name: policies
+runtime: nodejs
+description: Pulumi stacks for Policies service

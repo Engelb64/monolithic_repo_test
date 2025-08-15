@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+          "expenses": $ctx.args.expenses
+        })
+    },
+    "resourcePath": "/${slot}receipts/v3.0/thumbnails"
+}

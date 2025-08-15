@@ -1,0 +1,5 @@
+#set($hSlot = $ctx.request.headers.get("x-center-cloud-slot"))
+#set($slot = "")
+#if( $util.matches("^f[1-9]?$|^f[1][0-9]?$|^f[2][0-4]?$", $hSlot) )
+    #set($slot = "${hSlot}-")
+#end

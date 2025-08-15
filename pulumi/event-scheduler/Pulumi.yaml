@@ -1,0 +1,3 @@
+name: event-scheduler
+runtime: nodejs
+description: Pulumi stacks for event-scheduler

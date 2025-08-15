@@ -1,0 +1,13 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  erpconnectors:accountId: "563373298995"
+  erpconnectors:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  erpconnectors:baseDomain: "api.centercard.com"
+  erpconnectors:changeListBucket: "arn:aws:s3:::cid-prod-changelist-cache-6bbfe516-e5fb-4882-8b73-94fe29687235"
+  erpconnectors:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  erpconnectors:env: "prod"
+  erpconnectors:serviceName: "erpconnectors"
+  erpconnectors:slotDomain: "<<slot>>-prod-api.centercard.com"
+  erpconnectors:slotsCount: 1

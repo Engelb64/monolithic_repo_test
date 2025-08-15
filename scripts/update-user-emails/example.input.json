@@ -1,0 +1,9 @@
+{
+  "slot": "stable",
+  "users": [
+    {
+      "currentEmail": "test@getcenter.com",
+      "newEmail": "test2@getcenter.com"
+    }
+  ]
+}

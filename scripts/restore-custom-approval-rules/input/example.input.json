@@ -1,0 +1,7 @@
+{
+  "dryRun": true,
+  "logFile": false,
+  "env": "stage",
+  "ruleIDs": ["e11f9c3b-78fb-4674-99fc-55f6a8f6e17a"],
+  "orgID": "f88977cc-c1fe-44e9-bc22-9fb6fa60d860"
+}

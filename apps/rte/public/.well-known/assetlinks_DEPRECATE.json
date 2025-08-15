@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.centerid.sma",
+      "sha256_cert_fingerprints": [
+        "C6:BF:03:27:78:BC:78:DC:E2:30:05:CC:4E:90:EF:54:FA:67:EE:5E:A9:FC:CF:FB:A3:9E:D5:DC:51:7E:9D:31",
+        "73:21:A1:16:C9:BF:52:5C:F8:35:DC:5C:43:A9:C7:4A:1D:FB:C8:E1:E8:10:63:02:E3:75:57:25:00:8E:E4:48"
+      ]
+    }
+  }
+]

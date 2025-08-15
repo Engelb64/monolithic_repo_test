@@ -1,0 +1,349 @@
+{
+  "mappings": ["../../../../deploy/cloud-formation-templates/cf-mappings.json"],
+  "includes": [
+    "../../../../deploy/cloud-formation-templates/${Env}/cf-api-authorizer-lambda-logs-eks.json"
+  ],
+  "template": {
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Parameters": {
+      "APIDescription": { "Type": "String" },
+      "APIName": { "Type": "String" },
+      "APIRoleName": { "Type": "String" },
+      "Env": { "Type": "String" },
+      "DBEnv": { "Type": "String" },
+      "LambdaAlias": { "Type": "String" },
+      "LambdaDescription": { "Type": "String" },
+      "LambdaName": { "Type": "String" },
+      "LambdaRoleName": { "Type": "String" },
+      "MajorVersion": { "Type": "Number" },
+      "MinorVersion": { "Type": "Number" },
+      "PatchNumber": { "Type": "Number" },
+      "ResourceName": { "Type": "String" },
+      "Runtime": { "Type": "String" },
+      "ServiceName": { "Type": "String" },
+      "ServiceNameMappingKey": { "Type": "String" },
+      "ServiceDescription": { "Type": "String" },
+      "ZipFileName": { "Type": "String" },
+      "Architecture": { "Type": "String" }
+    },
+    "Conditions": {
+      "DoCreateS3Buckets": { "Fn::Equals": [{ "Ref": "Env" }, { "Ref": "DBEnv" }] },
+      "DoCreateEvents": { "Fn::Equals": [{ "Ref": "Env" }, { "Ref": "DBEnv" }] }
+    },
+    "Resources": {
+      "Lambda": {
+        "Properties": {
+          "Timeout": 900,
+          "Architectures": [{ "Ref": "Architecture" }]
+        }
+      },
+      "API": {
+        "Type": "AWS::ApiGateway::RestApi",
+        "DependsOn": "APIRole",
+        "Properties": {
+          "Name": { "Ref": "APIName" },
+          "Description": { "Ref": "APIDescription" },
+          "MinimumCompressionSize": 500,
+          "Body": null
+        }
+      },
+      "ConnectorsTable": {
+        "Type": "AWS::DynamoDB::Table",
+        "Properties": {
+          "TableName": { "Fn::Sub": "Connectors_${Env}" },
+          "AttributeDefinitions": [
+            { "AttributeName": "ID", "AttributeType": "S" },
+            { "AttributeName": "type", "AttributeType": "S" }
+          ],
+          "KeySchema": [{ "AttributeName": "ID", "KeyType": "HASH" }],
+          "ProvisionedThroughput": {
+            "ReadCapacityUnits": 5,
+            "WriteCapacityUnits": 1
+          },
+          "StreamSpecification": {
+            "StreamViewType": "NEW_IMAGE"
+          },
+          "GlobalSecondaryIndexes": [
+            {
+              "IndexName": "type-index",
+              "KeySchema": [{ "AttributeName": "type", "KeyType": "HASH" }],
+              "Projection": {
+                "ProjectionType": "ALL"
+              },
+              "ProvisionedThroughput": {
+                "ReadCapacityUnits": 5,
+                "WriteCapacityUnits": 5
+              }
+            }
+          ]
+        }
+      },
+      "ConnectorInstancesTable": {
+        "Type": "AWS::DynamoDB::Table",
+        "Properties": {
+          "TableName": { "Fn::Sub": "ConnectorInstances_${Env}" },
+          "AttributeDefinitions": [
+            { "AttributeName": "ID", "AttributeType": "S" },
+            { "AttributeName": "orgID", "AttributeType": "S" },
+            { "AttributeName": "type", "AttributeType": "S" }
+          ],
+          "KeySchema": [{ "AttributeName": "ID", "KeyType": "HASH" }],
+          "ProvisionedThroughput": {
+            "ReadCapacityUnits": 5,
+            "WriteCapacityUnits": 5
+          },
+          "StreamSpecification": {
+            "StreamViewType": "NEW_IMAGE"
+          },
+          "GlobalSecondaryIndexes": [
+            {
+              "IndexName": "orgID-index",
+              "KeySchema": [{ "AttributeName": "orgID", "KeyType": "HASH" }],
+              "Projection": {
+                "ProjectionType": "ALL"
+              },
+              "ProvisionedThroughput": {
+                "ReadCapacityUnits": 5,
+                "WriteCapacityUnits": 1
+              }
+            },
+            {
+              "IndexName": "type-index",
+              "KeySchema": [{ "AttributeName": "type", "KeyType": "HASH" }],
+              "Projection": {
+                "ProjectionType": "ALL"
+              },
+              "ProvisionedThroughput": {
+                "ReadCapacityUnits": 5,
+                "WriteCapacityUnits": 1
+              }
+            }
+          ]
+        }
+      },
+      "DynamoTablesPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["ConnectorsTable"],
+        "Properties": {
+          "PolicyName": "AccessConnectorTables",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Connectors_${Env}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Connectors_${Env}/index/*"
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/ConnectorInstances_${Env}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/ConnectorInstances_${Env}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "LambdaGetConfigFilePolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "GetConfigFile",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["s3:GetObject"],
+                "Resource": [
+                  {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:aws:s3:::",
+                        { "Fn::FindInMap": ["Config", { "Ref": "Env" }, "configurationBucket"] },
+                        "/template-config.json"
+                      ]
+                    ]
+                  }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "ReadCacheBucketPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "CacheBucket",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["s3:GetObject"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:s3:::cid-${Env}-changelist-cache-6bbfe516-e5fb-4882-8b73-94fe29687235"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:s3:::cid-${Env}-changelist-cache-6bbfe516-e5fb-4882-8b73-94fe29687235/*"
+                  }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "InvokeOtherLambdasPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeOtherLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:costcenters-v3-0-${Env}*"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:expenses-v3-0-${Env}*"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:generalledger-v3-0-${Env}*"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:organizations-v3-0-${Env}*"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:forms-v3-0-${Env}*"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:cards-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "ConnectorCredentialsPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "ReadWriteCredentials",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["secretsmanager:*"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:connector.${Env}.*"
+                  }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "UsersMappingTableForAuthorizer": {
+        "Type": "AWS::IAM::Policy",
+        "Properties": {
+          "PolicyName": "AccessUsersMappingTable",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/UsersMapping_${DBEnv}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/UsersMapping_${DBEnv}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "FeatureTogglesTableForAuthorizer": {
+        "Type": "AWS::IAM::Policy",
+        "Properties": {
+          "PolicyName": "AccessFeatureTogglesTable",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/FeatureToggles_${DBEnv}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/FeatureToggles_${DBEnv}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

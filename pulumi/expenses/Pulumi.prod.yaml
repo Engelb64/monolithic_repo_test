@@ -1,0 +1,11 @@
+config:
+  aws-native:region: us-west-2
+  aws:region: us-west-2
+  expenses:accountId: 563373298995
+  expenses:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  expenses:baseDomain: api.centercard.com
+  expenses:slotDomain: <<slot>>-prod-api.centercard.com
+  expenses:env: prod
+  expenses:devServiceAccountId: "066666635659"
+  expenses:serviceName: expenses
+  expenses:slotsCount: 1

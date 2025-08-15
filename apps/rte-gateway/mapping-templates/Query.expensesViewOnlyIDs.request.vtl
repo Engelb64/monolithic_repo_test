@@ -1,0 +1,22 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "delegateOf": $ctx.args.delegateOf,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "filter": $ctx.args.filter,
+  "sort": $ctx.args.sort,
+  "returnonlyids": $ctx.args.returnOnlyIDs
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/view/${ctx.args.viewName}${queryString}"
+}

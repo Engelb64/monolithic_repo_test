@@ -1,0 +1,11 @@
+firstName,lastName,emailAddress,employeeID,phone,FM,delegateTo,orderCard,cardLimit,defaultApprover,address1,address2,city,state,zipCode,Country,insightsCostCenter,defaultCostCenter,costCenters,welcomeEmail
+missed,address,addresstest1@email.domain,,,no,,no,,,,address2,city,WA,41072,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+ok,address,addresstest2@email.domain,,,no,,no,,,address1,,city,WA,41072,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+Too long,address,addresstest3@email.domain,,,no,,no,,,"Lorem ipsum dolor sit amet, consectetur adipisicing elit.","Lorem ipsum dolor sit amet, consectetur adipisicing elit.",city,WA,41072,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+missed,country,addresstest4@email.domain,,,no,,no,,,address1,address2,city,WA,41072,,Extra Child 18,Extra Child 10,Extra Child 10,no
+missed,city,addresstest5@email.domain,,,no,,no,,,address1,address2,,WA,41072,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+wrong,state,addresstest6@email.domain,,,no,,no,,,address1,address2,city,WAP,41072,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+wrong,zip,addresstest7@email.domain,,,no,,no,,,address1,address2,city,WA,410472,US,Extra Child 18,Extra Child 10,Extra Child 10,no
+wrong,country,addresstest8@email.domain,,,no,,no,,,address1,address2,city,WA,41072,China,Extra Child 18,Extra Child 10,Extra Child 10,no
+combo,address,addresstest9@email.domain,,,no,,no,,,"Lorem ipsum dolor sit amet, consectetur adipisicing elit.",address2,city,WAR,141072,UK,Extra Child 18,Extra Child 10,Extra Child 10,no
+missed,all,addresstest10@email.domain,,,yes,,no,100,,,,,,,,Extra Child 18,Extra Child 10,Extra Child 10,no

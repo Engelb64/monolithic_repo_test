@@ -1,0 +1,12 @@
+## return the body
+#if($ctx.result.statusCode >= 200 && $ctx.result.statusCode < 300)
+    ##if response is successful
+ #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "customerID": $body
+        })
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

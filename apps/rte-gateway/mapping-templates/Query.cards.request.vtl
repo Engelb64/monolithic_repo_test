@@ -1,0 +1,29 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "orgid": $ctx.args.orgID,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "behavior": $ctx.args.behavior,
+  "ispendingclose": $ctx.args.ispendingclose,
+  "search": $ctx.args.search,
+  "format": $ctx.args.format,
+  "status": $ctx.args.status,
+  "includeguestcards": $ctx.args.includeguestcards,
+  "sort": $ctx.args.sort,
+  "userids": $ctx.args.userids,
+  "templateids": $ctx.args.templateids
+} )
+
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/${queryString}"
+}

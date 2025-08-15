@@ -1,0 +1,1005 @@
+.dwolla-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  width: 120px;
+  margin-top: 10px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background-color: #001c3d;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.1),
+    inset 0px 1px 0px 1px rgba(255, 255, 255, 0.06);
+}
+
+.dwolla-vcr-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  width: 470px;
+  margin-top: 20px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background-color: #001c3d;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.1),
+    inset 0px 1px 0px 1px rgba(255, 255, 255, 0.06);
+}
+
+@media only screen and (max-width: 470px) {
+  .dwolla-vcr-submit input[type='submit'] {
+    width: 100%;
+  }
+
+  .dwolla-customer-state {
+    padding: 10px 0px 10px 15px;
+    width: 100%;
+  }
+
+  .dwolla-width-1 {
+    width: 100%;
+  }
+
+  .dwolla-width-1 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 95%;
+  }
+
+  .dwolla-width-2 {
+    width: 100%;
+  }
+
+  .dwolla-width-2 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 95%;
+  }
+
+  .dwolla-width-3 {
+    width: 100%;
+  }
+
+  .dwolla-width-3 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 95%;
+  }
+
+  .margin-bump {
+    margin-right: 0px !important;
+  }
+
+  .dwolla-document-submit input[type='submit'] {
+    width: 95%;
+  }
+
+  .dwolla-file-name {
+    margin-top: 10px;
+    margin-bottom: 0px;
+    height: 40px;
+    width: 95%;
+  }
+
+  .dwolla-document-label {
+    text-align: left;
+    display: inline-block;
+    width: 95%;
+  }
+
+  .dwolla-document-type {
+    width: 100%;
+  }
+
+  .dwolla-document-type select {
+    width: 100%;
+  }
+
+  .dwolla-document-name-display {
+    width: calc(95% - 140px);
+  }
+
+  .dwolla-half-button input[type='submit'] {
+    width: 170px;
+  }
+
+  .dwolla-half-button-secondary input[type='submit'] {
+    width: 170px;
+  }
+
+  .tooltip-shift {
+    margin-top: -2px !important;
+    margin-left: 265px !important;
+  }
+}
+
+@media only screen and (max-width: 320px) {
+  .dwolla-document-name-display {
+    width: calc(95% - 150px);
+  }
+
+  .dwolla-half-button input[type='submit'] {
+    width: 145px;
+  }
+
+  .dwolla-half-button-secondary input[type='submit'] {
+    width: 145px;
+  }
+
+  .tooltip-shift {
+    margin-top: -2px !important;
+    margin-left: 265px !important;
+  }
+}
+
+@media only screen and (min-width: 470px) {
+  .dwolla-vcr-submit input[type='submit'] {
+    width: 470px;
+  }
+
+  .dwolla-customer-state {
+    padding: 10px 0px 0px 10px;
+    width: 147px;
+  }
+
+  .dwolla-width-1 {
+    width: 470px;
+  }
+
+  .dwolla-width-1 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 455px;
+  }
+
+  .dwolla-width-2 {
+    width: 228px;
+  }
+
+  .dwolla-width-2 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 213px;
+  }
+
+  .dwolla-width-3 {
+    width: 147px;
+  }
+
+  .dwolla-width-3 input[type='text'] {
+    padding: 10px 0px 10px 15px;
+    width: 133px;
+  }
+
+  .margin-bump {
+    margin-right: 10px !important;
+  }
+
+  .dwolla-document-submit input[type='submit'] {
+    width: 470px;
+  }
+
+  .dwolla-file-name {
+    margin-top: 10px;
+    margin-bottom: 0px;
+    height: 40px;
+    width: 470px;
+  }
+
+  .dwolla-document-label {
+    text-align: left;
+    display: inline-block;
+    width: 470px;
+  }
+
+  .dwolla-document-type select {
+    width: 470px;
+  }
+
+  .dwolla-document-name-display {
+    width: 312px;
+  }
+
+  .dwolla-half-button input[type='submit'] {
+    width: 228px;
+  }
+
+  .dwolla-half-button-secondary input[type='submit'] {
+    width: 228px;
+  }
+
+  .tooltip-shift {
+    margin-top: -2px !important;
+    margin-left: 365px !important;
+  }
+}
+
+.dwolla-half-button input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 25px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background-color: #001c3d;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.1),
+    inset 0px 1px 0px 1px rgba(255, 255, 255, 0.06);
+}
+
+.dwolla-half-button input[type='submit']:disabled {
+  background: #eceff4;
+  cursor: default;
+  color: #b2b3b7;
+}
+
+.dwolla-half-button-secondary input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 25px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+  color: #001c3d;
+  background: #e6e6e6 !important;
+  border: 1px solid #c9d3e0;
+}
+
+.dwolla-vcr-submit input[type='submit']:disabled {
+  background: #eceff4;
+  cursor: default;
+  color: #b2b3b7;
+}
+
+.dwolla-customer-input {
+  border: 1px solid #c9d3e0;
+  cursor: pointer;
+  display: inline-block;
+  transition: box-shadow 0.5s, background-color 0.5s, border 0.5s;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  background-color: #fff;
+  color: #001c3d;
+  cursor: text;
+}
+
+.shift-right {
+  float: right;
+}
+
+.shift-left {
+  float: left;
+}
+
+::placeholder {
+  color: #52627b;
+  opacity: 1;
+}
+
+:-ms-input-placeholder {
+  color: #52627b;
+}
+
+::-ms-input-placeholder {
+  color: #52627b;
+}
+
+.dwolla-customer-input[type='text']:disabled {
+  background: #eceff4;
+  cursor: default;
+}
+
+.dwolla-text-container {
+  margin-top: 10px;
+  padding: 0px 0px;
+  background: rgba(201, 211, 224, 0.6) !important;
+  border: 1px solid #c9d3e0;
+}
+
+#dwolla-success {
+  background-color: #ddf0e0;
+  color: #354153;
+  text-align: center;
+  padding: 10px;
+  border-radius: 3px;
+  border-color: #58b467;
+  border-style: solid;
+  border-width: 1px;
+}
+
+#dwolla-info {
+  background: rgba(54, 136, 207, 0.15);
+  color: #354153;
+  text-align: center;
+  padding: 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(54, 136, 207, 0.5);
+}
+
+#dwolla-error {
+  background-color: #f7ebee;
+  color: #354153;
+  text-align: center;
+  padding: 10px;
+  border-radius: 3px;
+  border-color: #cf5473;
+  border-style: solid;
+  border-width: 1px;
+}
+
+.dwolla-link {
+  color: #1d6cd1;
+}
+
+.dwolla-customer-tos {
+  width: 100%;
+  height: 80px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+  margin-top: 20px;
+}
+
+.dwolla-customer-checkbox {
+  width: 5%;
+  height: 80px;
+  display: inline;
+  float: left;
+}
+
+.dwolla-customer-text {
+  width: 91%;
+  height: 80px;
+  display: inline;
+  float: left;
+  margin-left: 10px;
+  text-align: left;
+}
+
+.dwolla-company-controller {
+  width: 100%;
+  height: 40px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 20px;
+  margin-top: 20px;
+}
+
+.dwolla-company-checkbox {
+  width: 24%;
+  height: 40px;
+  display: inline;
+  float: left;
+  text-align: right;
+  font-size: 18px;
+}
+
+.dwolla-company-text {
+  width: 60%;
+  height: 40px;
+  display: inline;
+  float: left;
+  margin-left: 16px;
+  text-align: left;
+  font-size: 16px;
+}
+
+.dwolla-input-container {
+  display: inline-block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 10px;
+  padding: 0px 0px;
+}
+
+.dwolla-input-container label {
+  text-align: left;
+  display: block;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.dwolla-loading {
+  background-color: #001c3d;
+  position: relative;
+  animation-name: loading;
+  animation-duration: 3s;
+  animation-iteration-count: infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-color: #001c3d;
+  }
+  50% {
+    background-color: #8393aa;
+  }
+  100% {
+    background-color: #001c3d;
+  }
+}
+
+.dwolla-document-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 45px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  transition: box-shadow 0.5s, background-color 0.5s, border 0.5s;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background-color: #001c3d;
+}
+
+.dwolla-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  transition: box-shadow 0.5s, background-color 0.5s, border 0.5s;
+  border-radius: 5px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background-color: #001c3d;
+}
+
+.dwolla-document-choose input[type='file'] {
+  display: none;
+}
+
+.dwolla-document-type {
+  border: 0;
+  float: left;
+  margin-top: 5px;
+  margin-bottom: 0px;
+  padding: 10px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.dwolla-document-type select {
+  border: 0;
+  cursor: pointer;
+  float: left;
+  margin-top: 5px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  transition: box-shadow 0.5s, background-color 0.5s, border 0.5s;
+  border-radius: 5px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  color: #001c3d;
+  background-color: #fff;
+  box-shadow: 0 2px 4px 0 rgba(53, 65, 83, 0.12),
+    0 0 2px 0 rgba(53, 65, 83, 0.12);
+}
+
+.dwolla-document-type label {
+  border: 0;
+  cursor: pointer;
+  float: left;
+  margin-top: 5px;
+  margin-bottom: 0px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #001c3d;
+}
+
+.dwolla-document-name-display {
+  text-align: center;
+  padding: 5px;
+  border: 1px solid #c9d3e0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 25px;
+  margin-bottom: 0px;
+  margin-right: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+#dwolla-initia-info {
+  height: 100% !important;
+  overflow: visible;
+}
+
+#dwolla-business-info {
+  height: 100% !important;
+  overflow: auto;
+}
+
+#dwolla-customer-info {
+  height: 100% !important;
+  overflow: auto;
+}
+
+.hide-class {
+  display: none;
+}
+
+.dwolla-span-container {
+  display: inline-block;
+  width: 320px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 10px;
+  padding: 0px 0px;
+}
+
+.dwolla-span-container label {
+  text-align: center;
+  display: block;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 10px;
+}
+
+.dwolla-document-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 20px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  background: #001c3d;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.1),
+    inset 0px 1px 0px 1px rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+}
+
+.dwolla-submit input[type='submit'] {
+  border: 0;
+  cursor: pointer;
+  display: inline-block;
+  width: 470px;
+  margin-top: 20px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  background: #001c3d;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.1),
+    inset 0px 1px 0px 1px rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+}
+
+.dwolla-document-choose input[type='file'] {
+  display: none;
+}
+
+.dwolla-file-name {
+  margin-top: 10px;
+  margin-bottom: 0px;
+  height: 40px;
+  width: 470px;
+}
+
+.dwolla-document-label {
+  text-align: left;
+  display: inline-block;
+  width: 470px;
+}
+
+.dwolla-document-chooser {
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 0px;
+  margin-left: -5px;
+  padding: 10px 20px;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+  color: #354153;
+  background: rgba(201, 211, 224, 0.6);
+  border: 1px solid #c9d3e0;
+}
+
+.dwolla-document-type {
+  border: 0;
+  float: left;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  padding: 10px 0px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+}
+
+.dwolla-document-type select {
+  border: 1px solid #c9d3e0;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 5px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-document-type option {
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-weight: 400;
+}
+
+.margin-bump {
+  margin-right: 10px !important;
+}
+
+.margin-bump-select {
+  margin-right: 8px !important;
+}
+
+.margin-drop {
+  padding-top: 11px !important;
+  padding-bottom: 9px !important;
+}
+
+.dwolla-customer-state {
+  display: inline-block;
+  border: 1px solid #c9d3e0;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 0px 0px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  border-radius: 3px;
+}
+
+.dwolla-customer-state select {
+  border: 1px solid #c9d3e0;
+  width: 470px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-customer-state option {
+  font-family: sans-serif;
+  font-weight: 400;
+}
+
+.dwolla-customer-country {
+  display: inline-block;
+  border: 1px solid #c9d3e0;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 0px 0px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  border-radius: 3px;
+}
+
+.dwolla-customer-country select {
+  border: 1px solid #c9d3e0;
+  width: 470px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-customer-country option {
+  font-family: sans-serif;
+  font-weight: 400;
+}
+
+.dwolla-customer-businessType {
+  display: inline-block;
+  border: 1px solid #c9d3e0;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 0px 0px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  border-radius: 3px;
+}
+
+.dwolla-customer-businessType select {
+  border: 1px solid #c9d3e0;
+  width: 470px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-customer-businessType option {
+  font-family: sans-serif;
+  font-weight: 400;
+}
+
+.dwolla-customer-businessClassification {
+  display: inline-block;
+  border: 1px solid #c9d3e0;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 0px 0px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  border-radius: 3px;
+}
+
+.dwolla-customer-businessClassification select {
+  border: 1px solid #c9d3e0;
+  width: 470px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Roboto';
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-customer-businessClassification option {
+  font-family: sans-serif;
+  font-weight: 400;
+}
+
+.dwolla-customer-businessIndustry {
+  display: inline-block;
+  border: 1px solid #c9d3e0;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 0px 0px 10px;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  border-radius: 3px;
+}
+
+.dwolla-customer-businessIndustry select {
+  border: 1px solid #c9d3e0;
+  width: 470px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  font-family: 'Roboto';
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: left;
+  color: #354153;
+  background-color: #fff;
+  box-shadow: 0px 1px 0px rgba(22, 29, 37, 0.05);
+}
+
+.dwolla-customer-businessIndustry option {
+  font-family: sans-serif;
+  font-weight: 400;
+}
+
+.dwolla-document-description {
+  color: #52627b;
+  text-align: left;
+  padding: 5px 0px;
+}
+
+.dwolla-customer-email {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+label[for="emailInput"] {
+  display: none;
+}
+
+.line {
+  margin-top: 12px;
+  width: 100%;
+  background-color: #c9d3e0;
+  height: 1px;
+}
+
+.tooltip {
+  display: none;
+  font-size: 18px;
+  color: #52627b;
+  position: absolute;
+  margin-top: -32px;
+  margin-left: 200px;
+  border-radius: 15px;
+  border-color: #52627b;
+  border-style: solid;
+  width: 20px;
+  height: 20px;
+  border-width: 1px;
+  cursor: pointer;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  min-width: 240px;
+  width: 100%;
+  background-color: #001c3d;
+  color: #fff;
+  text-align: center;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 5px 0;
+  border-radius: 6px;
+  margin-top: -28px;
+
+  position: absolute;
+  z-index: 1;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
+label[for='controllerInfo'],
+label[for='businessInfo'] {
+  color: #849099 !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+  font-weight: 600;
+}
+
+::placeholder {
+  color: #b9c4d3;
+  opacity: 1;
+}

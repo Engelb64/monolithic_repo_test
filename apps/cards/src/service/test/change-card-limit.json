@@ -1,0 +1,58 @@
+{
+  "env": "stage",
+  "userID": "5ee2acddbf3d9d0019ec0ded",
+  "cardToken": "110511853817",
+  "Card": {},
+  "Transaction": {
+    "TransactionType": "card-status-events"
+  },
+  "contentType": "card-status-events",
+  "content": {
+    "token": "110511853817",
+    "cardLastFour": "1234",
+    "status": "PERMANENT BLOCK",
+    "cardBlockReasonCode": "0",
+    "expirationDate": "2404",
+    "employeeId": "110511853817",
+    "cardHolderFirstName": "CenterID",
+    "cardHolderLastName": "CenterID",
+    "creationDate": "2020-06-18",
+    "misc1": "STAGE:5EE2ACDDB",
+    "misc2": "F3D9D0019EC0DED",
+    "cardLimits": {
+      "dailyAmountLimit": 60,
+      "dailyAmountLimitUsed": 0,
+      "dailyAmountLimitHold": 1.23,
+      "dailyAmountLimitAvailable": 58.77,
+      "dailyTransactionLimit": 99,
+      "dailyTransactionLimitUsed": 0,
+      "dailyTransactionLimitHold": 1,
+      "dailyTransactionLimitAvailable": 98,
+      "cycleAmountLimit": 60,
+      "cycleAmountLimitUsed": 2.45,
+      "cycleAmountLimitHold": 1.23,
+      "cycleAmountLimitAvailable": 56.32,
+      "cycleTransactionLimit": 999,
+      "cycleTransactionLimitUsed": 2,
+      "cycleTransactionLimitHold": 1,
+      "cycleTransactionLimitAvailable": 996
+    },
+    "cardContact": {
+      "addressLine1": "",
+      "addressLine2": " ",
+      "city": "KIRKLAND",
+      "state": "WA",
+      "zip": "98034",
+      "company": "CENTER",
+      "attention": "CenterID CenterID"
+    },
+    "modificationTime": "2021-04-05 18:06:33.479360",
+    "bin": "556305"
+  },
+  "customer": {
+    "id": "CH6TP",
+    "name": "CENTER",
+    "accountNumber": "CenterID",
+    "accountName": "CENTER ID CORP"
+  }
+}

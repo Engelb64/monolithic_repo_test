@@ -1,0 +1,32 @@
+#if($ctx.result.statusCode >= 200 && $ctx.result.statusCode < 300)
+ #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "status": $ctx.result.statusCode,
+        "code": "OK",
+        "description": "Micro-deposits successfully verified."
+        })
+    $utils.toJson($result)
+
+
+#elseif($ctx.result.statusCode >= 400 && $ctx.result.statusCode < 500)
+ #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "status": $ctx.result.statusCode,
+        "code": $body.code,
+        "description": $body.message
+        })
+    $utils.toJson($result)
+
+#elseif($ctx.result.statusCode == 500)
+ #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "status": $ctx.result.statusCode,
+        "code": "Unknown",
+        "description": "Verify micro-deposits returned an unknown error."
+        })
+    $utils.toJson($result)
+
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

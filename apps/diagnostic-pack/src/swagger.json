@@ -1,0 +1,541 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Diagnostic Pack",
+    "version": "3.0",
+    "description": "The API for diagnostic pack (internal) service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/diagnostic-pack",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "diagnostic-pack", "description": "APIs to get diagnostic data" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/duck-bot": {
+      "post": {
+        "tags": ["diagnostic-pack"],
+        "summary": "Slackbot slash command entry point",
+        "description": "Slackbot slash command entry point",
+        "operationId": "slackBot",
+        "consumes": ["application/x-www-form-urlencoded"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "formData",
+            "description": "Slack slash command body string",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SlackResponseData"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bylogin/{loginID}": {
+      "get": {
+        "tags": ["diagnostic-pack"],
+        "summary": "Gather information by user`s loginID",
+        "description": "Gather information by user`s loginID",
+        "operationId": "getDataByLogin",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "loginID",
+            "in": "path",
+            "description": "User`s loginID (email)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "logs",
+            "in": "query",
+            "description": "If flagged, the response will include logs of most recent errors for the user",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Start time of logs time-frame, timestamp in milliseconds",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "description": "End time of logs time-frame, timestamp in milliseconds",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "description": "Timeframe, last Xm/h/d (minutes, hours, days), overrides start and end (&timeframe=2h)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "services",
+            "in": "query",
+            "description": "Comma separated list of services to search logs (&services=users,cards)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "API response status code to filter logs with '>=' operator. 500 by default. (&status=200 - to see all recent API calls)",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "description": "Comma separated list of entities to get. Allowed values: 'user', 'org', 'cards', 'events', 'policy', 'expenses', 'rules', 'fields', 'forms' (&expand=org,expenses,fields)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ResponseData"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.service": "method.request.path.loginID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/status": {
+      "get": {
+        "tags": ["diagnostic-pack"],
+        "summary": "Gather services status",
+        "description": "Gather services status",
+        "operationId": "getStatus",
+        "consumes": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ResponseData"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/byexpense/{expenseID}": {
+      "get": {
+        "tags": ["diagnostic-pack"],
+        "summary": "Gather information by expenseID",
+        "description": "Gather information by expenseID",
+        "operationId": "getDataByExpense",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "expenseID",
+            "in": "path",
+            "description": "Expense ID",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "logs",
+            "in": "query",
+            "description": "If flagged, the response will include logs of most recent errors for the user",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Start time of logs time-frame, timestamp in milliseconds",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "description": "End time of logs time-frame, timestamp in milliseconds",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "description": "Timeframe, last Xm/h/d (minutes, hours, days), overrides start and end (&timeframe=2h)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "services",
+            "in": "query",
+            "description": "Comma separated list of services to search logs (&services=users,cards)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "API response status code to filter logs with '>=' operator. 500 by default. (&status=200 - to see all recent API calls)",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "policies",
+            "in": "query",
+            "description": "Comma separated list of policies to get. Allowed values: 'rules', 'forms', 'fields' (&policies=rules,fields)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ResponseData"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "requestParameters": {
+            "integration.request.path.service": "method.request.path.expenseID"
+          },
+          "requestTemplates": {
+            "application/json": "{\n}"
+          },
+          "passthroughBehavior": "WHEN_NO_MATCH",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "200"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "SlackResponseData": {
+      "type": "object",
+      "properties": {}
+    },
+    "ResponseData": {
+      "type": "object",
+      "properties": {
+        "response_type": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

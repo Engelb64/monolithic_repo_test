@@ -1,0 +1,761 @@
+{
+  "hooks": [
+    {
+      "name": "TMC User create/update error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "TMC User create/update error",
+          "operator": "like"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "name": "TMC User create/update enqueue failed",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "TMC User create/update enqueue failed",
+          "operator": "like"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "name": "Organizations sync failed",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "or",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "Error in getting org data",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Can't trigger org sync",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Spotnana partner org enqueue failed",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Error getting spotnana partner orgs",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "Trips sync failed",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "or",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "Spotnana API error",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Error enqueuing the trip",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "Expense Consistency Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "Expense Consistency Checker:",
+          "operator": "like"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "name": "{{service}} - non-API Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "service",
+          "value": [
+            "Cards",
+            "Emails",
+            "email-importer",
+            "credit-proxy",
+            "Reports",
+            "ComdataAssetFetcher"
+          ],
+          "operator": "in"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        },
+        {
+          "key": "userid",
+          "value": "@getcenter.com",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.statusCode",
+          "value": [400, 404, 409, "400", "404", "409"],
+          "operator": "!in"
+        },
+        {
+          "key": "meta.message",
+          "value": "SYSTEM INQUIRY IN PROCESS",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.message",
+          "value": "01215,CARD HAS AN OUTSTANDING AUTH CANNOT STOP PAY",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.message",
+          "value": "01215,CARD HAS AN OUTSTANDING AUTH CANNOT STOP PAY",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.message",
+          "value": "Card Identifier value exceeds maximum length allowed for the Card Identifier Type",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.message",
+          "value": "Unable to change status of Stolen/Suspected Fraud card",
+          "operator": "!like"
+        }
+      ]
+    },
+    {
+      "name": "{{service}} - non-API Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "service",
+          "value": [
+            "Cards",
+            "Emails",
+            "email-importer",
+            "credit-proxy",
+            "Reports",
+            "ComdataAssetFetcher"
+          ],
+          "operator": "in"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        },
+        {
+          "key": "userid",
+          "value": [
+            "spender-agent@centerid.com",
+            "email-importer@centerid.com",
+            "diag-tool@getcenter.com"
+          ],
+          "operator": "in"
+        }
+      ]
+    },
+    {
+      "name": "{{service}} - non-API Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "service",
+          "value": [
+            "Cards",
+            "Emails",
+            "email-importer",
+            "credit-proxy",
+            "Reports",
+            "ComdataAssetFetcher"
+          ],
+          "operator": "in"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        },
+        {
+          "key": "userid",
+          "value": "service@getcenter.com",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Unexpected error invoking Lambda directory",
+          "operator": "!like"
+        }
+      ]
+    },
+    {
+      "name": "Credit Statements not found",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logLevel",
+          "value": "WARN",
+          "operator": "="
+        },
+        {
+          "key": "service",
+          "value": "Organizations",
+          "operator": "="
+        },
+        {
+          "key": "logBody",
+          "value": "Credit Statement not found.",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "AC29 Credit Statements issue",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logLevel",
+          "value": "WARN",
+          "operator": "="
+        },
+        {
+          "key": "service",
+          "value": "Organizations",
+          "operator": "="
+        },
+        {
+          "key": "logBody",
+          "value": "Last AC29 credit statement arrived more than a day ago",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "AC30 Credit Statements issue",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logLevel",
+          "value": "WARN",
+          "operator": "="
+        },
+        {
+          "key": "service",
+          "value": "Organizations",
+          "operator": "="
+        },
+        {
+          "key": "logBody",
+          "value": "Last AC30 credit statement arrived more than a month ago",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "PDF Credit Statements issue",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logLevel",
+          "value": "WARN",
+          "operator": "="
+        },
+        {
+          "key": "service",
+          "value": "Organizations",
+          "operator": "="
+        },
+        {
+          "key": "logBody",
+          "value": "Last PDF credit statement arrived more than a month ago",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "Uncategorized Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "or",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "loginid process exited",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Error: Cannot find module",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "execution timed out",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "System Malfunction",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "Missing required parameter 'orgid'",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "orgid parameter is required for CR",
+          "operator": "like"
+        },
+        {
+          "key": "meta.name",
+          "value": "TooManyRequestsException",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "name": "Lambda Invocation Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "logsQueryParams": {
+        "fields": ["@timestamp", "coalesce(logBody, @message) as message"],
+        "filter": "@message like 'Invoke Error' or logLevel = 'ERROR'",
+        "timeOffsetStart": 15,
+        "timeOffsetEnd": 5,
+        "limit": 99
+      },
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "Invoke Error",
+          "operator": "like"
+        },
+        {
+          "key": "logGroup",
+          "value": "diagnostic-pack",
+          "operator": "!like"
+        }
+      ]
+    },
+    {
+      "name": "Uncategorized Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": ["failed to query elastic", "React error", "Exhausted number of retries"],
+          "operator": "in"
+        },
+        {
+          "key": "userid",
+          "value": "!like",
+          "operator": "@getcenter.com"
+        }
+      ]
+    },
+    {
+      "name": "Uncategorized Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": ["failed to query elastic", "React error", "Exhausted number of retries"],
+          "operator": "in"
+        },
+        {
+          "key": "userid",
+          "value": "service@centerid.com",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "Uncategorized Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": ["failed to query elastic", "React error", "Exhausted number of retries"],
+          "operator": "in"
+        },
+        {
+          "key": "userid",
+          "value": [
+            "spender-agent@centerid.com",
+            "email-importer@centerid.com",
+            "diag-tool@getcenter.com"
+          ],
+          "operator": "in"
+        }
+      ]
+    },
+    {
+      "name": "GraphQL Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "GraphQL error",
+          "operator": "like"
+        },
+        {
+          "key": "userid",
+          "value": "!like",
+          "operator": "@getcenter.com"
+        }
+      ]
+    },
+    {
+      "name": "PROD - Uncategorized Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": ["failed to query elastic", "React error", "Exhausted number of retries"],
+          "operator": "in"
+        },
+        {
+          "key": "userid",
+          "value": "@getcenter.com",
+          "operator": "like"
+        },
+        {
+          "key": "userid",
+          "value": "service@getcenter.com",
+          "operator": "!like"
+        },
+        {
+          "key": "userid",
+          "value": [
+            "spender-agent@centerid.com",
+            "email-importer@centerid.com",
+            "diag-tool@getcenter.com"
+          ],
+          "operator": "!in"
+        }
+      ]
+    },
+    {
+      "name": "PROD - RECEIPT_MATCH_FAIL",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "RECEIPT_MATCH_FAIL",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "PROD - {{service}} - {{status}} Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "status": 500
+    },
+    {
+      "name": "PROD - {{service}} - non-API Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "service",
+          "value": [
+            "Cards",
+            "Emails",
+            "email-importer",
+            "credit-proxy",
+            "Reports",
+            "ComdataAssetFetcher"
+          ],
+          "operator": "in"
+        },
+        {
+          "key": "logLevel",
+          "value": "ERROR",
+          "operator": "="
+        },
+        {
+          "key": "userid",
+          "value": "@getcenter.com",
+          "operator": "like"
+        },
+        {
+          "key": "userid",
+          "value": "service@getcenter.com",
+          "operator": "!like"
+        },
+        {
+          "key": "logBody",
+          "value": "Unexpected error invoking Lambda directory",
+          "operator": "!like"
+        },
+        {
+          "key": "userid",
+          "value": [
+            "spender-agent@centerid.com",
+            "email-importer@centerid.com",
+            "diag-tool@getcenter.com"
+          ],
+          "operator": "!in"
+        }
+      ]
+    },
+    {
+      "name": "PROD - GraphQL Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "GraphQL error",
+          "operator": "like"
+        },
+        {
+          "key": "userid",
+          "value": "@getcenter.com",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "Expense validation error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "logLevel",
+          "value": ["ERROR", "WARN"],
+          "operator": "in"
+        },
+        {
+          "key": "service",
+          "value": "expense-verifier",
+          "operator": "="
+        },
+        {
+          "key": "logBody",
+          "value": "org spend count mismatch for org",
+          "operator": "!like"
+        },
+        {
+          "key": "logBody",
+          "value": "12bd1b78-c3fc-4b9c-a416-b1547f7a2cd4",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.orgID",
+          "value": "12bd1b78-c3fc-4b9c-a416-b1547f7a2cd4",
+          "operator": "!="
+        }
+      ]
+    },
+    {
+      "name": "Credit Transaction Poller Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "log_processed.service",
+          "value": "credit-proxy",
+          "operator": "="
+        },
+        {
+          "key": "log_processed.logBody",
+          "value": "exception caught in credit poller",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "name": "ERP Connectors Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "or",
+      "filters": [
+        {
+          "key": "logBody",
+          "operator": "like",
+          "value": "Invalid connector type"
+        },
+        {
+          "key": "logBody",
+          "operator": "like",
+          "value": "Failed to create or connection with"
+        }
+      ]
+    },
+    {
+      "name": "Toggles Error",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "filters": [
+        {
+          "key": "meta.message",
+          "operator": "=",
+          "value": "this.toggles.includes is not a function"
+        }
+      ]
+    },
+    {
+      "name": "ElasticSearch errors",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "or",
+      "autoCreateJira": true,
+      "filters": [
+        {
+          "key": "logBody",
+          "operator": "like",
+          "value": "Error on deleteting expense from elastic"
+        },
+        {
+          "key": "logBody",
+          "operator": "like",
+          "value": "Error on querying elastic for formatted expenses"
+        }
+      ]
+    },
+    {
+      "name": "ElasticSearch indexing errors",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "autoCreateJira": true,
+      "filters": [
+        {
+          "key": "logBody",
+          "value": "Failed to index expense",
+          "operator": "like"
+        },
+        {
+          "key": "logBody",
+          "value": "version_conflict_engine_exception",
+          "operator": "!like"
+        },
+        {
+          "key": "meta.message",
+          "value": "version_conflict_engine_exception",
+          "operator": "!="
+        },
+        {
+          "key": "meta.message",
+          "value": "document_missing_exception",
+          "operator": "!="
+        }
+      ]
+    },
+    {
+      "name": "The provided key element does not match the schema",
+      "linkTemplate": "https://{{region}}.console.aws.amazon.com/cloudwatch/home?region={{region}}#logsV2:logs-insights$3FqueryDetail$3D$257E$2528end$257E$2527{{end}}$257Estart$257E$2527{{start}}$257EtimeType$257E$2527ABSOLUTE$257Etz$257E$2527UTC$257EeditorString$257E$2527fields*20*40timestamp*2c*20*40message*0a*7c*20filter*20*40message*20like*20*27{{requestId}}*27*0a*7c*20sort*20*40timestamp*20desc*0a*7c*20limit*2030$257EisLiveTail$257Efalse$257Esource$257E$2528$257E$2527{{logGroup}}$2529$2529",
+      "hook": "https://hooks.slack.com/services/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",
+      "color": "#87000a",
+      "condition": "and",
+      "autoCreateJira": false,
+      "filters": [
+        {
+          "key": "meta.message",
+          "value": "The provided key element does not match the schema",
+          "operator": "="
+        }
+      ]
+    }
+  ]
+}

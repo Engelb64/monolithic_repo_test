@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "status":$ctx.arguments.transferStatus
+      })
+    },
+    "resourcePath": "/${slot}dwolla/v3.0/transfer/${ctx.arguments.transferID}"
+}

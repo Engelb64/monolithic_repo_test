@@ -1,0 +1,272 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0/insights/{viewName}": {
+      "post": {
+        "operationId": "InsightsController_getInsights",
+        "summary": "Gets a list of aggregations of expense",
+        "description": "Gets aggregations of expenses by filter",
+        "parameters": [
+          {
+            "name": "viewName",
+            "required": true,
+            "in": "path",
+            "description": "Possible view names",
+            "schema": {
+              "enum": ["travel-all", "travel-airfare", "travel-hotel", "travel-car"],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Filters to get aggregations of expenses",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetInsightsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aggregations of expenses by filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelInsightsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["analytics"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Analytics API",
+    "description": "An API for managing analytics.",
+    "version": "3.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "analytics",
+      "description": "Manage Analytics"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "InsightsFilterDto": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["property", "values"]
+      },
+      "GetInsightsRequestDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "filterParameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightsFilterDto"
+            }
+          }
+        },
+        "required": ["startDate", "endDate"]
+      },
+      "PeriodDataSegmentDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "onPlatform": {
+            "type": "number"
+          },
+          "offPlatform": {
+            "type": "number"
+          },
+          "bgColor": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "bookingType": {
+            "type": "string",
+            "enum": [
+              "airfare",
+              "hotel",
+              "limo",
+              "misc",
+              "rail",
+              "vehicleRental",
+              "fee",
+              "none",
+              "unknown"
+            ]
+          }
+        },
+        "required": ["total"]
+      },
+      "TotalSpentDto": {
+        "type": "object",
+        "properties": {
+          "currentPeriod": {
+            "$ref": "#/components/schemas/PeriodDataSegmentDto"
+          },
+          "previousPeriod": {
+            "$ref": "#/components/schemas/PeriodDataSegmentDto"
+          },
+          "percentChange": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["currentPeriod", "previousPeriod", "percentChange"]
+      },
+      "PieChartDataSegmentDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": ["value", "label", "total"]
+      },
+      "SpentByMonthSegmentDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": ["date", "total"]
+      },
+      "TravelInsightsDto": {
+        "type": "object",
+        "properties": {
+          "totalSpent": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "airfareSpent": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "carSpent": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "hotelSpent": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "totalTravelers": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "spentByPlatform": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PieChartDataSegmentDto"
+            }
+          },
+          "spentByVendor": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PeriodDataSegmentDto"
+            }
+          },
+          "spentByTraveler": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PeriodDataSegmentDto"
+            }
+          },
+          "spentByMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpentByMonthSegmentDto"
+            }
+          },
+          "policyCompliance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PieChartDataSegmentDto"
+            }
+          },
+          "co2Emissions": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "averageCost": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "numberOfBookings": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "rentals": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          },
+          "rideShare": {
+            "$ref": "#/components/schemas/TotalSpentDto"
+          }
+        }
+      }
+    }
+  }
+}

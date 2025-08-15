@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "sort": $ctx.args.sort,
+  "filter": $ctx.args.filter,
+  "showdeleted": $ctx.args.showDeleted,
+  "showcentermanagedfields": $ctx.args.showCenterManagedFields
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}forms/v3.0/fields${queryString}"
+}

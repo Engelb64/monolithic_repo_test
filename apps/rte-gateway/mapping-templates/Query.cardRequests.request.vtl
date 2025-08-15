@@ -1,0 +1,26 @@
+#parse("getSlotFromHeaders.vtl")
+
+
+#set ( $csvStatuses = "" )
+#foreach( $status in $ctx.args.statuses )
+  #set ( $csvStatuses = "${csvStatuses},${status}" )
+#end
+#set ( $csvStatuses = $csvStatuses.substring(1) )
+
+#set( $params = {
+  "statuses": $csvStatuses
+} )
+
+#parse("buildQueryStringFromParams.vtl")
+
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/requests${queryString}"
+}

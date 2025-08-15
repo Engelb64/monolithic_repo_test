@@ -1,0 +1,6 @@
+listitem,conditionrule,cost center,COST center:operator,third field,third field:operator
+item1,any,company,is not,third field item 1,is
+item1,any,company,is not,third field item 2,is
+item2,all,engineering,is,third field item 1,is not
+item2,all,engineering,is,third field item 2,is not
+item2,all,engineering,is,third field item 3,is not

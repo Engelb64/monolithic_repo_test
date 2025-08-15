@@ -1,0 +1,13 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $result = { 
+        "ID": $ctx.args.itemID, 
+        "conditions": $ctx.args.input.conditions,
+        "set": $ctx.args.input.set
+     } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

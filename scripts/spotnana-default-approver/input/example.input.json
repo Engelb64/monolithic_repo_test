@@ -1,0 +1,14 @@
+{
+  "orgIds": [],
+  "skipOrgIds": [
+    "e6eee50f-be32-4571-a1e9-d0a17c3a4207",
+    "706dc83e-d219-4289-9b28-8f26dc66e227",
+    "534949e4-2ec4-4f96-b886-056fc0b4d9e9",
+    "8b4c1b37-3cff-4173-b4cc-b8b96c3f0ab2",
+    "c5aef873-1c06-4138-a4cd-c55091b98558",
+    "6e3099a7-6064-4c7a-a6a8-24b493577626"
+  ],
+  "env": "stage",
+  "migrateApprovers": false,
+  "fetchSpotnanaOrgs": false
+}

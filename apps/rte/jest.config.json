@@ -1,0 +1,10 @@
+{
+  "setupFilesAfterEnv": ["./setupTests.ts"],
+  "testPathIgnorePatterns": ["mocks.js"],
+  "testEnvironment": "jsdom",
+  "testTimeout": 30000,
+  "moduleNameMapper": {
+    "\\.svg\\?react$": "<rootDir>/src/utils/fileMock.ts",
+    "\\.(jpg|ico|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga|css|less)$": "<rootDir>/src/utils/fileMock.ts"
+  }
+}

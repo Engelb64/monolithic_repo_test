@@ -1,0 +1,11 @@
+listItem,conditionRule,Cost Center,Cost Center:operator,amount,amount:operator,receipt,receipt:operator,receipt attached,receipt attached:operator,receipt affidavit attached,receipt affidavit attached:operator
+item1,all,item1,,1,,,,,,,
+item2,,Company,equals,1,,,,,,,
+item3,none,Company,,$1,,,,,,,
+item4,,Company,,str,,,,,,,
+item5,,Company,,$1,aea,,,,,,
+item6,,,is,$1,,,,,,,
+item7,,Company,is,,,,,,,,
+item8,,,,,,,,,,,
+item9,,,,,,true,is,,,,
+item10,,,,,,true,is,FALSE,is,,

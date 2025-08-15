@@ -1,0 +1,32 @@
+[
+  {
+    "name": "expense.outOfPocket",
+    "orgs": [
+      {
+        "ID": "414fe9e1-eda7-444d-9bc0-12df3cba6c49",
+        "enabled": true
+      },
+      {
+        "ID": "450ff2a2-c89e-4418-ba97-744f54cb649a",
+        "name": "MosaicDev",
+        "enabled": true
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "name": "expense.mileage",
+    "orgs": [
+      {
+        "ID": "450ff2a2-c89e-4418-ba97-744f54cb649a",
+        "name": "MosaicDev",
+        "enabled": true
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "name": "expense.types.useRecommendationService",
+    "enabled": true
+  }
+]

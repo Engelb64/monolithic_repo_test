@@ -1,0 +1,44 @@
+{
+  "name": "@scripts/organization-update-precanned-roles",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.ts",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "exec": "node --trace-warnings ./dist/index",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "keywords": [],
+  "author": "vithor.varela@getcenter.com",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.812.0",
+    "@aws-sdk/lib-dynamodb": "^3.812.0",
+    "@core/common": "workspace:^",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "aws-sdk": "2.1502.0",
+    "esbuild": "^0.19.9",
+    "lodash": "^4.17.21",
+    "node": "link:@core/eslint-config/node",
+    "typescript": "^5.2.2",
+    "zod": "~3.24.4"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

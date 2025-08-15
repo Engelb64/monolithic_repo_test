@@ -1,0 +1,6 @@
+
+> @scripts/restore-custom-approval-rules@1.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/scripts/restore-custom-approval-rules
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

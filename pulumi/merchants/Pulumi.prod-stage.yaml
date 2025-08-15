@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  merchants:accountId: 563373298995
+  merchants:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  merchants:baseDomain: stage2-api.centercard.com
+  merchants:slotDomain: <<slot>>-stage-api.centercard.com
+  merchants:env: stage
+  merchants:devServiceAccountId: 461017507871
+  merchants:serviceName: merchants
+  merchants:slotsCount: 24
+  merchants:merchantLogosBucketName: cid-stage-merchants

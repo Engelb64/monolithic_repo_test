@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  communicationpreferences:accountId: 563373298995
+  communicationpreferences:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  communicationpreferences:baseDomain: api.centercard.com
+  communicationpreferences:slotDomain: <<slot>>-prod-api.centercard.com
+  communicationpreferences:env: prod
+  communicationpreferences:devServiceAccountId: "066666635659"
+  communicationpreferences:serviceName: communicationpreferences
+  communicationpreferences:slotsCount: 1

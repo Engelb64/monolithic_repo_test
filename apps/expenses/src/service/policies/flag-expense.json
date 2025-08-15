@@ -1,0 +1,79 @@
+{
+  "ID": "",
+  "name": "Amount Exceeds Policy",
+  "form": { "fields": [] },
+  "rules": [
+    {
+      "description": "Flag Expense",
+      "if": "all",
+      "conditions": [
+        { "property": "hasSplits", "operator": "neq", "value": true },
+        { "operator": "gt", "property": "amount", "value": 100 }
+      ],
+      "actions": [
+        {
+          "operator": "flagExpense",
+          "flag": {
+            "ID": "unit-test-flag-id-1",
+            "title": "Amount exceeds policy",
+            "description": "The limit for Dining & Meals is $1 per expense",
+            "type": "amountExceedsPolicy",
+            "group": { "name": "Policy Violation", "type": "policyViolation" }
+          },
+          "text": "Flag expense"
+        }
+      ]
+    },
+    {
+      "description": "Unflag Expense",
+      "if": "any",
+      "conditions": [
+        { "property": "hasSplits", "operator": "eq", "value": true },
+        { "operator": "lte", "property": "amount", "value": 100 }
+      ],
+      "actions": [
+        {
+          "operator": "unFlagExpense",
+          "flag": { "ID": "unit-test-flag-id-1" },
+          "text": "Unflag expense"
+        }
+      ]
+    },
+    {
+      "description": "Flag Approval Overdue",
+      "if": "all",
+      "conditions": [
+        { "property": "hasSplits", "operator": "neq", "value": true },
+        { "operator": "eq", "property": "amount", "value": 50 }
+      ],
+      "actions": [
+        {
+          "operator": "flagExpense",
+          "flag": {
+            "ID": "unit-test-flag-id-2",
+            "title": "Delinquent approval",
+            "description": "Expense must be reviewed 7 days after submission",
+            "type": "delinquentApproval",
+            "group": { "name": "Overdue", "type": "overdue" }
+          },
+          "text": "Flag expense"
+        }
+      ]
+    },
+    {
+      "description": "Unflag Approval Overdue",
+      "if": "any",
+      "conditions": [
+        { "property": "hasSplits", "operator": "eq", "value": true },
+        { "operator": "neq", "property": "amount", "value": 50 }
+      ],
+      "actions": [
+        {
+          "operator": "unFlagExpense",
+          "flag": { "ID": "unit-test-flag-id-2" },
+          "text": "Flag expense"
+        }
+      ]
+    }
+  ]
+}

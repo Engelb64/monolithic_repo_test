@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  eventbustrigger:accountId: 563373298995
+  eventbustrigger:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  eventbustrigger:baseDomain: api.centercard.com
+  eventbustrigger:slotDomain: <<slot>>-prod-api.centercard.com
+  eventbustrigger:eventStoreStream: arn:aws:dynamodb:us-west-2:563373298995:table/EventStore_prod/stream/2018-11-02T19:16:44.310
+  eventbustrigger:env: prod
+  eventbustrigger:serviceName: eventbustrigger
+  eventbustrigger:slotsCount: 1

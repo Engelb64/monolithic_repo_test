@@ -1,0 +1,56 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_emails",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "email-importer"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_emails",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "email-importer"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_emails",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "email-importer"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_emails", "read_emails", "update_emails"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["create_emails", "read_emails", "update_emails"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_emails", "read_emails", "update_emails"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["create_emails", "read_emails", "update_emails"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["create_emails", "read_emails", "update_emails"]
+  }
+]

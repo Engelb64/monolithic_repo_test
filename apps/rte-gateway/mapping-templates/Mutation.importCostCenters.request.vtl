@@ -1,0 +1,17 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+        "headers": {
+            #parse("standardHeaders.vtl")
+        },
+        "body": {
+            "fileName": $utils.toJson($ctx.args.fileName),
+            "deactivateExistingItems": $utils.toJson($ctx.args.deactivateExistingItems),
+            "type": "import"
+        }
+    },
+    "resourcePath": "/${slot}jobs/v3.0/costcenters/import"
+}

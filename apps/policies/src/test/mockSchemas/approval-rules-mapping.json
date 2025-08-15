@@ -1,0 +1,85 @@
+{
+  "approval-rules": {
+    "settings": {
+      "max_inner_result_window": "10000"
+    },
+    "mappings": {
+      "properties": {
+        "ID": {
+          "type": "keyword"
+        },
+        "orgID": {
+          "type": "keyword"
+        },
+        "creator": {
+          "type": "keyword"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "effectiveDateTime": {
+          "type": "date"
+        },
+        "createdDateTime": {
+          "type": "date"
+        },
+        "endDateTime": {
+          "type": "date"
+        },
+        "order": {
+          "type": "double"
+        },
+        "type": {
+          "type": "keyword"
+        },
+        "description": {
+          "type": "keyword"
+        },
+        "status": {
+          "type": "keyword"
+        },
+        "evaluation": {
+          "type": "nested",
+          "properties": {
+            "conditions": {
+              "type": "nested",
+              "properties": {
+                "property": {
+                  "type": "keyword"
+                },
+                "value": {
+                  "type": "keyword"
+                },
+                "operator": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "if": {
+              "type": "keyword"
+            },
+            "actions": {
+              "type": "nested",
+              "properties": {
+                "approvers": {
+                  "type": "nested",
+                  "properties": {
+                    "fullName": {
+                      "type": "keyword"
+                    },
+                    "ID": {
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "operator": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

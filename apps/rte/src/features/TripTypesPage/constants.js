@@ -1,0 +1,13 @@
+export const CONTAINER_ID = "new-trip-type-form";
+export const NEW_TRIP_TYPE = "new-trip-type";
+export const EDIT_TRIP_TYPE = "edit-trip-type";
+export const TRIP_TYPE_TABLE = "trip-types-table";
+export const NEW_TRIP_TYPE_SAVE = "new-trip-type-save";
+export const EDIT_TRIP_TYPE_SAVE = "edit-trip-type-save";
+export const NEW_TRIP_TYPE_DELETE = "new-trip-type-delete";
+export const EDIT_TRIP_TYPE_CANCEL = "edit-trip-type-cancel";
+export const NEW_TRIP_TYPE_CATEGORY = "new-trip-type-category";
+export const EDIT_TRIP_TYPE_CATEGORY = "edit-trip-type-category";
+export const VALIDATION_NAME = "Please enter a trip type name";
+export const VALIDATION_CATEGORY = "Please select a trip category";
+export const VALIDATION_NAME_DIFF = "Please enter a different trip type name";

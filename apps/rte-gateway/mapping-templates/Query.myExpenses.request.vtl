@@ -1,0 +1,24 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "personal": $ctx.args.isPersonal,
+  "requiresattention": $ctx.args.requiresAttention,
+  "status": $ctx.args.status,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "filter": $ctx.args.filter,
+  "sort": $ctx.args.sort,
+  "delegateof": $ctx.args.delegateOf
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/me${queryString}"
+}

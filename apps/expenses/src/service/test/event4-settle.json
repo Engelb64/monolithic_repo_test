@@ -1,0 +1,19 @@
+{
+  "data": {
+    "ID": "bff6ae24-f947-44aa-947a-d6d872511293",
+    "merchantName": "UNITED",
+    "merchantRawName": "UNITED      0162465169627800-932-2732 TX",
+    "postedDateTime": "2019-07-30T16:51:56.000Z",
+    "transactionInfo": {
+      "amount": 98100,
+      "id": "992065",
+      "responseCode": "00",
+      "type": 3
+    }
+  },
+  "entityIDTimeStamp": "bff6ae24-f947-44aa-947a-d6d872511293|2019-07-30T16:52:41.182Z",
+  "entityType": "expense",
+  "eventType": "settle",
+  "key": "c5aef873-1c06-4138-a4cd-c55091b98558",
+  "timeStamp": "2019-07-30T16:52:41.182Z"
+}

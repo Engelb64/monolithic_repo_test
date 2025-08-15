@@ -1,0 +1,64 @@
+{
+  "name": "@core/reporter",
+  "version": "0.0.0",
+  "description": "Reporting for Center ID Cloud - generates CSV exports",
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "docker:build": "TAG=$(git rev-parse --short HEAD) && docker build --platform linux/x86_64 -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/reporter:$TAG -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/reporter:latest .",
+    "docker:push": "TAG=$(git rev-parse --short HEAD) && docker push 563373298995.dkr.ecr.us-west-2.amazonaws.com/reporter:$TAG",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@atomictech/xlsx-write-stream": "~2.0.2",
+    "@core/cache-injector": "workspace:*",
+    "@core/cards-sdk": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/service": "workspace:*",
+    "@core/sqs": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "cuid": "^3.0.0",
+    "lodash": "^4.17.21",
+    "luxon": "^3.4.4",
+    "minimist": "~1.2.5",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/test-utils": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/lodash": "^4.14.195",
+    "@types/luxon": "^2.3.2",
+    "@types/minimist": "^1.2.5",
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "esbuild": "^0.19.9",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

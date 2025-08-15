@@ -1,0 +1,16 @@
+{
+  "name": "Appsync",
+  "schemaPath": "./schema.graphql",
+  "extensions": {
+    "endpoints": {
+      "Remote GraphQL Endpoint": {
+        "url": "https://dzpwo7kkh5g3nn7inlxuyywkvy.appsync-api.us-west-2.amazonaws.com/graphql",
+        "headers": {
+          "Content-Type": "application/graphql",
+          "x-api-key": "da2-seerwcjewbaxhlezaaf3iaeu2e"
+        },
+        "introspect": true
+      }
+    }
+  }
+}

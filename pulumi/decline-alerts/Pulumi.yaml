@@ -1,0 +1,3 @@
+name: decline-alerts
+runtime: nodejs
+description: Pulumi stacks for Decline-Alerts service

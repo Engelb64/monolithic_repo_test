@@ -1,0 +1,129 @@
+/**
+ * This aggregation retrieves the list of merchant rules, intended as a way
+ * to look at all of the rules at a glance to spot-check for errors/typos.
+ */
+
+use("Center");
+
+db.MerchantRule.aggregate([
+  {
+    $lookup: {
+      from: "Merchant",
+      localField: "merchantID",
+      foreignField: "_id",
+      as: "MerchantByID",
+    },
+  },
+  {
+    $lookup: {
+      from: "Merchant",
+      localField: "merchantID",
+      foreignField: "mergedIDs",
+      as: "MerchantByMergedID",
+    },
+  },
+  {
+    $addFields: {
+      mcc_in: {
+        $cond: {
+          if: { $gt: [{ $size: { $ifNull: ["$mcc.in", []] } }, 0] },
+          then: {
+            $concat: [
+              "[",
+              {
+                $toLower: {
+                  $reduce: {
+                    input: "$mcc.in",
+                    initialValue: "",
+                    in: {
+                      $concat: [
+                        "$$value",
+                        {
+                          $cond: [
+                            {
+                              $eq: ["$$value", ""],
+                            },
+                            "",
+                            ", ",
+                          ],
+                        },
+                        "$$this",
+                      ],
+                    },
+                  },
+                },
+              },
+              "]",
+            ],
+          },
+          else: "",
+        },
+      },
+
+      name_in: {
+        $cond: {
+          if: { $gt: [{ $size: { $ifNull: ["$name.in", []] } }, 0] },
+          then: {
+            $concat: [
+              "[",
+              {
+                $toLower: {
+                  $reduce: {
+                    input: "$name.in",
+                    initialValue: "",
+                    in: {
+                      $concat: [
+                        "$$value",
+                        {
+                          $cond: [
+                            {
+                              $eq: ["$$value", ""],
+                            },
+                            "",
+                            ", ",
+                          ],
+                        },
+                        "$$this",
+                      ],
+                    },
+                  },
+                },
+              },
+              "]",
+            ],
+          },
+          else: "",
+        },
+      },
+
+      merchant: { $first: { $concatArrays: ["$MerchantByID", "$MerchantByMergedID"] } },
+      // Count these as a double-check for invalid duplicate IDs
+      numMerchants: { $size: "$MerchantByID" },
+      numMergedIDMechants: { $size: "$MerchantByMergedID" },
+    },
+  },
+  {
+    $sort: {
+      "merchant.name": 1,
+    },
+  },
+  {
+    // Instead of $project, use $replaceRoot along with $ifNull...null to ensure columns stay in the requested order
+    $replaceRoot: {
+      newRoot: {
+        "rule id": "$_id",
+        "merchant name": "$merchant.name",
+        "merchant mcc": "$merchant.mcc",
+        "merchant id": "$merchant._id",
+        enabled: "$enabled",
+        description: "$description",
+        weight: "$weight",
+        "mcc match": { $ifNull: ["$mcc.eq", "$mcc.regex", "$mcc_in", ""] },
+        "mcc match negate": { $cond: { if: { $eq: ["$mcc.not", true] }, then: true, else: "" } },
+        "name match": { $ifNull: ["$name.eq", "$name.regex", "$name_in", ""] },
+        "name match negate": { $cond: { if: { $eq: ["$name.not", true] }, then: true, else: "" } },
+        "num merchants (should be 1)": { $sum: ["$numMerchants", "$numMergedIDMechants"] },
+      },
+    },
+  },
+]);

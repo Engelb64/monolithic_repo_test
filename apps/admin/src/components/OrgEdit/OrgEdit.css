@@ -1,0 +1,278 @@
+div.form-part {
+  float: left;
+  width: 45%;
+  margin: 20px 0;
+  text-align: right;
+}
+
+div.form-part-inner-left {
+  float: right;
+}
+
+div.form-part-inner-right {
+  float: left;
+}
+
+div.form-separator {
+  float: left;
+  width: 10%;
+  height: 10px;
+}
+
+div.new-user-form div.submit, div.org-edit-form div.submit {
+  clear: both;
+  text-align: center;
+}
+
+div.new-user-info {
+  margin-top: 15px;
+}
+
+div.form-part div.data-input {
+  width: 100%;
+}
+
+div.card-program div.data-input, div.cost-center div.data-input, div.cur-selector div.data-input {
+  display: inline-block;
+  margin-right: 25px;
+}
+
+.data-input {
+  display: inline-block;
+  margin-right: 25px;
+}
+
+div.cost-center div.data-input {
+  display: inline-block;
+  margin-right: 25px;
+}
+
+div.data-input {
+  display: inline-block;
+  margin-right: 25px;
+}
+
+div.parent-cc {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+div.cc-selector, div.tmc-selector {
+  float: right;
+  margin-left: 10px;
+  border-color: #90908a;
+  border-radius: 5px;
+  border-width: 2px;
+  border-style: inset;
+}
+
+.btn-remove-tmc {
+  width: 25px;
+  border-radius: 20px;
+  height: 25px
+}
+
+div.cc-selector input:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+div.card-program button {
+  width: 200px;
+}
+
+div.org-edit-form input {
+  width: 350px;
+}
+
+div.org-edit-form #edit-org-id {
+  width: 300px;
+}
+
+div.org-edit-form button.copy-org-id {
+  width: 50px;
+  margin: 0;
+  padding: 0;
+}
+
+div.card-programs-list {
+  margin: auto;
+  padding: 0 25px;
+}
+
+div.card-programs-list div.card-programs-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  max-width: 1450px;
+  margin: 0 auto 20px;
+}
+
+.program-type-settings {
+  display: flex;
+  flex-direction: column;
+  margin: 50px auto 30px;
+  align-items: flex-start;
+  max-width: 500px;
+  text-align: left;
+}
+
+.flex {
+  display: flex;
+}
+
+.program-type-settings .subtext {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.radio-group {
+  margin: 20px 0;
+}
+
+.secondary-group {
+  display: flex;
+  flex-direction: column;
+  margin-left: 50px;
+}
+
+.program-type-settings label, .program-type-settings button {
+  cursor: pointer;
+}
+
+.program-type-settings button {
+  align-self: center;
+}
+
+.icon-wrapper-tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.icon-wrapper-tooltip .tooltip {
+  position: absolute;
+  background: lightgrey;
+  border-radius: 4px;
+  padding: 6px 12px;
+  bottom: 100%;
+  left: 80%;
+  display: none;
+  font-size: 1rem;
+  line-height: 1;
+  white-space:nowrap;
+}
+
+.icon-wrapper-tooltip:hover .tooltip {
+  display: block;
+}
+
+.program-type-settings input {
+  margin: 0 10px;
+  vertical-align: middle;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  width: 25px;
+  cursor: pointer;
+  min-width: 25px;
+}
+
+input[type="checkbox"].small, input[type="radio"].small {
+  width: 16px;
+  cursor: pointer;
+  min-width: 16px;
+  margin-top: 0;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.group-title {
+  margin: 0;
+}
+
+div.card-programs-list div.card-programs-list-item div.data-input button {
+  width: 200px;
+  margin: 0;
+}
+
+div.card-program {
+  clear: both;
+}
+
+div.show-toggle {
+  clear: both;
+}
+
+div.toggles-head div.toggle-row {
+  margin-bottom: 10px;
+}
+
+div.toggle-row, div.toggle-col {
+  height: 34px;
+}
+
+div.toggles-list div.row-odd {
+  width: 100%;
+  background-color: #dcdcdc
+}
+
+div.toggle-col {
+  float: left;
+  font-weight: bold;
+}
+
+span.toggle-disabled {
+  color: red;
+}
+
+span.toggle-enabled {
+  color: green;
+}
+
+span.toggle-default {
+  color: blue;
+}
+
+div.toggle-id {
+  text-align: left;
+  width: 30%;
+  padding-left: 10%;
+}
+
+div.toggle-default {
+  width: 15%;
+}
+
+div.toggle-override {
+  width: 10%;
+}
+
+div.toggle-ovrride-switch {
+  margin-top: 5px;
+}
+
+div.cur-selector {
+  box-sizing: content-box;
+  width: 354px;
+  margin-left: 10px;
+  border-color: #90908a;
+  border-radius: 5px;
+  border-width: 2px;
+  border-style: inset;
+}
+
+label.cur-label {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+div.cur-selector input:focus {
+  box-shadow: none;
+  outline: none;
+}

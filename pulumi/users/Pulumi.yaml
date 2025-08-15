@@ -1,0 +1,3 @@
+name: users
+runtime: nodejs
+description: Pulumi stack for Users service

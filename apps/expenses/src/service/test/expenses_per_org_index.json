@@ -1,0 +1,1514 @@
+{
+  "index_patterns": ["expenses_org_*"],
+  "template": {
+    "settings": {
+      "index": {
+        "analysis": {
+          "analyzer": {
+            "character_analyzer": {
+              "pattern": "",
+              "type": "pattern"
+            }
+          },
+          "normalizer": {
+            "lowercase_normalizer": {
+              "type": "custom",
+              "char_filter": [],
+              "filter": ["lowercase"]
+            }
+          }
+        },
+        "number_of_shards": "1",
+        "number_of_replicas": "1"
+      }
+    },
+    "mappings": {
+      "_routing": {
+        "required": false
+      },
+      "numeric_detection": false,
+      "dynamic_date_formats": ["strict_date_optional_time", "yyyy/MM/dd HH:mm:ss Z||yyyy/MM/dd Z"],
+      "dynamic_templates": [
+        {
+          "strings": {
+            "match_mapping_type": "string",
+            "path_match": "*customFields.*",
+            "mapping": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "type": "keyword",
+                  "ignore_above": 256,
+                  "normalizer": "lowercase_normalizer"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "_meta": {},
+      "dynamic": true,
+      "_source": {
+        "excludes": [],
+        "includes": [],
+        "enabled": true
+      },
+      "date_detection": false,
+      "properties": {
+        "parent": {
+          "type": "object",
+          "properties": {
+            "dateTime": {
+              "type": "date"
+            },
+            "amount": {
+              "type": "long"
+            },
+            "requiresAttention": {
+              "type": "boolean"
+            },
+            "purpose": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "attendees": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "lastName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            },
+            "userFullName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "merchant": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "categoryCode": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            },
+            "postedDateTime": {
+              "type": "date"
+            },
+            "lockedDateTime": {
+              "type": "date"
+            },
+            "isPersonal": {
+              "type": "boolean"
+            },
+            "userID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "orgID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "transactionID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "policyID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "costCenterID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "hasReceipts": {
+              "type": "boolean"
+            },
+            "expenseTypeID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "receiptAffidavit": {
+              "type": "object",
+              "properties": {
+                "receiptAffidavitAvailable": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "ID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "isApproved": {
+              "type": "boolean"
+            },
+            "currencyCode": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "isTransactionSettled": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "text"
+        },
+        "splits": {
+          "type": "nested",
+          "properties": {
+            "dateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "parent": {
+              "type": "object",
+              "enabled": false
+            },
+            "notes": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "requiresAttention": {
+              "type": "boolean"
+            },
+            "splits": {
+              "type": "object"
+            },
+            "purpose": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "customFields": {
+              "type": "object",
+              "properties": {
+                "distance": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "distanceUnits": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            },
+            "isMileage": {
+              "type": "boolean"
+            },
+            "flags": {
+              "type": "nested",
+              "properties": {
+                "description": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "ID": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                },
+                "source": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "title": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "type": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                },
+                "group": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "text",
+                      "fields": {
+                        "keyword": {
+                          "ignore_above": 256,
+                          "type": "keyword"
+                        }
+                      }
+                    },
+                    "type": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            },
+            "isDraft": {
+              "type": "boolean"
+            },
+            "approvers": {
+              "type": "nested",
+              "properties": {
+                "dateTime": {
+                  "format": "strict_date_time",
+                  "type": "date"
+                },
+                "userFullName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "userID": {
+                  "type": "keyword"
+                },
+                "status": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "postedDateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "userID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "parentID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "transactionID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "merchantName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "policyID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "hasReceipts": {
+              "type": "boolean"
+            },
+            "hasReceipt": {
+              "type": "boolean"
+            },
+            "submittedDateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "hasSplits": {
+              "type": "boolean"
+            },
+            "expenseTypeID": {
+              "null_value": "null",
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "receiptAffidavit": {
+              "type": "object",
+              "properties": {
+                "receiptAffidavitAvailable": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "ID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "events": {
+              "type": "object",
+              "enabled": false
+            },
+            "amount": {
+              "type": "long"
+            },
+            "attendees": {
+              "type": "nested",
+              "properties": {
+                "firstName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "fullName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "relationship": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "expenseTypeName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "currentApprover": {
+              "type": "object",
+              "properties": {
+                "costCenter": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "text",
+                      "fields": {
+                        "keyword": {
+                          "ignore_above": 256,
+                          "type": "keyword"
+                        }
+                      }
+                    },
+                    "ID": {
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "text",
+                      "fields": {
+                        "keyword": {
+                          "ignore_above": 256,
+                          "type": "keyword"
+                        }
+                      }
+                    },
+                    "fullName": {
+                      "type": "text",
+                      "fields": {
+                        "keyword": {
+                          "ignore_above": 256,
+                          "type": "keyword"
+                        }
+                      }
+                    },
+                    "ID": {
+                      "type": "keyword"
+                    },
+                    "user": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            },
+            "userFullName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "merchant": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "fielddata": true,
+                  "type": "text",
+                  "fields": {
+                    "spelling": {
+                      "analyzer": "character_analyzer",
+                      "type": "text"
+                    }
+                  }
+                },
+                "ID": {
+                  "null_value": "null",
+                  "ignore_above": 256,
+                  "type": "keyword"
+                },
+                "categoryCode": {
+                  "type": "keyword"
+                },
+                "logoUri": {
+                  "fielddata": true,
+                  "type": "text"
+                },
+                "rawName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "friendlyName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            },
+            "isPersonal": {
+              "type": "boolean"
+            },
+            "areSplitsInDraft": {
+              "type": "boolean"
+            },
+            "orgID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "exportInfo": {
+              "type": "object",
+              "properties": {
+                "exportDateTime": {
+                  "format": "strict_date_time",
+                  "type": "date"
+                },
+                "errors": {
+                  "type": "text"
+                },
+                "status": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "approvedDateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "costCenterID": {
+              "null_value": "null",
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "costCenterName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "isASplit": {
+              "type": "boolean"
+            },
+            "isOOP": {
+              "type": "boolean"
+            },
+            "currencyCode": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "isTransactionSettled": {
+              "type": "boolean"
+            },
+            "status": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "isMileage": {
+          "type": "boolean"
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "createdDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "project": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "userID": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "lastEventTimeStamp": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "hasReceipt": {
+          "type": "boolean"
+        },
+        "submittedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "ID": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "relatedTransactions": {
+          "type": "nested",
+          "properties": {
+            "amount": {
+              "type": "long"
+            },
+            "id": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "type": {
+              "type": "long"
+            },
+            "responseCode": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "events": {
+          "type": "object",
+          "enabled": false
+        },
+        "attendees": {
+          "type": "nested",
+          "properties": {
+            "firstName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "lastName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "fullName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "relationship": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "currentApprover": {
+          "type": "object",
+          "properties": {
+            "costCenter": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "ID": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "user": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "fullName": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "ID": {
+                  "type": "keyword"
+                },
+                "user": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "userFullName": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "fielddata": true,
+              "type": "text",
+              "fields": {
+                "spelling": {
+                  "analyzer": "character_analyzer",
+                  "type": "text"
+                }
+              }
+            },
+            "ID": {
+              "null_value": "null",
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "categoryCode": {
+              "type": "keyword"
+            },
+            "logoUri": {
+              "fielddata": true,
+              "type": "text"
+            },
+            "rawName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "friendlyName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "isPersonal": {
+          "type": "boolean"
+        },
+        "sentBack": {
+          "type": "object",
+          "properties": {
+            "timeStamp": {
+              "type": "date"
+            },
+            "message": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "type": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "orgID": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "sentBackDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "costCenterName": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "sentBackDate": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "last4": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "type": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "referenceID": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "isTransactionSettled": {
+          "type": "boolean"
+        },
+        "status": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "dateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "note": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "isPendingSettle": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "purpose": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "fields": {
+          "dynamic": false,
+          "type": "object",
+          "properties": {
+            "forex": {
+              "type": "object",
+              "properties": {
+                "originatingCurrency": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "keyword"
+                    },
+                    "amountRaw": {
+                      "type": "long"
+                    },
+                    "namePlural": {
+                      "type": "keyword"
+                    },
+                    "symbol": {
+                      "type": "keyword"
+                    },
+                    "crossBorderFee": {
+                      "type": "long"
+                    },
+                    "amountTotal": {
+                      "type": "long"
+                    }
+                  }
+                },
+                "billingCurrency": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "keyword"
+                    },
+                    "amountRaw": {
+                      "type": "long"
+                    },
+                    "namePlural": {
+                      "type": "keyword"
+                    },
+                    "symbol": {
+                      "type": "keyword"
+                    },
+                    "crossBorderFee": {
+                      "type": "long"
+                    },
+                    "amountTotal": {
+                      "type": "long"
+                    }
+                  }
+                },
+                "exchangeRate": {
+                  "type": "float"
+                }
+              }
+            },
+            "travel": {
+              "type": "object",
+              "properties": {
+                "booking": {
+                  "type": "object",
+                  "properties": {
+                    "ID": {
+                      "type": "keyword"
+                    },
+                    "type": {
+                      "type": "keyword"
+                    },
+                    "userID": {
+                      "type": "keyword"
+                    },
+                    "expenseID": {
+                      "type": "keyword"
+                    },
+                    "createdDateTime": {
+                      "type": "date"
+                    },
+                    "updatedDateTime": {
+                      "type": "date"
+                    },
+                    "airfare": {
+                      "type": "object",
+                      "properties": {
+                        "passengerName": {
+                          "type": "text"
+                        },
+                        "ticketNumber": {
+                          "type": "keyword"
+                        },
+                        "customerCode": {
+                          "type": "keyword"
+                        },
+                        "finalDestinationCity": {
+                          "type": "text"
+                        },
+                        "flightLegs": {
+                          "type": "object",
+                          "properties": {
+                            "departureTime": {
+                              "type": "keyword"
+                            },
+                            "stopOverCode": {
+                              "type": "keyword"
+                            },
+                            "destinationAirportCode": {
+                              "type": "keyword"
+                            },
+                            "originAirportCode": {
+                              "type": "keyword"
+                            },
+                            "travelDate": {
+                              "type": "keyword"
+                            },
+                            "departureDate": {
+                              "type": "keyword"
+                            },
+                            "arrivalDate": {
+                              "type": "keyword"
+                            }
+                          }
+                        },
+                        "issuingCarrier": {
+                          "type": "keyword"
+                        },
+                        "issueDate": {
+                          "type": "keyword"
+                        },
+                        "travelAgencyCode": {
+                          "type": "keyword"
+                        },
+                        "travelAgencyName": {
+                          "type": "keyword"
+                        },
+                        "totalFare": {
+                          "type": "float"
+                        },
+                        "totalFees": {
+                          "type": "float"
+                        },
+                        "totalTaxes": {
+                          "type": "float"
+                        }
+                      }
+                    },
+                    "hotel": {
+                      "type": "object",
+                      "properties": {
+                        "folioName": {
+                          "type": "keyword"
+                        },
+                        "arrivalDate": {
+                          "type": "keyword"
+                        },
+                        "departureDate": {
+                          "type": "keyword"
+                        },
+                        "customerServiceNumber": {
+                          "type": "keyword"
+                        },
+                        "propertyPhoneNumber": {
+                          "type": "keyword"
+                        },
+                        "roomRate": {
+                          "type": "float"
+                        },
+                        "roomTax": {
+                          "type": "float"
+                        }
+                      }
+                    },
+                    "rail": {
+                      "type": "object",
+                      "properties": {
+                        "passengerName": {
+                          "type": "text"
+                        },
+                        "ticketNumber": {
+                          "type": "keyword"
+                        },
+                        "destinationStation": {
+                          "type": "keyword"
+                        },
+                        "travelAgencyCode": {
+                          "type": "keyword"
+                        },
+                        "travelAgencyName": {
+                          "type": "keyword"
+                        },
+                        "travelDate": {
+                          "type": "keyword"
+                        },
+                        "departureDate": {
+                          "type": "keyword"
+                        },
+                        "arrivalDate": {
+                          "type": "keyword"
+                        },
+                        "originStation": {
+                          "type": "keyword"
+                        },
+                        "numberOfAdults": {
+                          "type": "short"
+                        },
+                        "numberOfChildren": {
+                          "type": "short"
+                        },
+                        "fare": {
+                          "type": "float"
+                        },
+                        "serviceClass": {
+                          "type": "keyword"
+                        },
+                        "serviceProvider": {
+                          "type": "keyword"
+                        }
+                      }
+                    },
+                    "rental": {
+                      "type": "object",
+                      "properties": {
+                        "checkoutDate": {
+                          "type": "keyword"
+                        },
+                        "rentalAgreementNumber": {
+                          "type": "keyword"
+                        },
+                        "customerServiceNumber": {
+                          "type": "keyword"
+                        },
+                        "rentalLocationCity": {
+                          "type": "text"
+                        },
+                        "rentalLocationState": {
+                          "type": "text"
+                        },
+                        "rentalLocationCountry": {
+                          "type": "text"
+                        },
+                        "rentalLocationID": {
+                          "type": "keyword"
+                        },
+                        "rentalClassID": {
+                          "type": "keyword"
+                        },
+                        "rentalRateIndicator": {
+                          "type": "keyword"
+                        },
+                        "rentalRate": {
+                          "type": "float"
+                        },
+                        "renterName": {
+                          "type": "text"
+                        },
+                        "programCode": {
+                          "type": "keyword"
+                        },
+                        "returnCity": {
+                          "type": "text"
+                        },
+                        "returnState": {
+                          "type": "text"
+                        },
+                        "returnCountry": {
+                          "type": "text"
+                        },
+                        "returnDate": {
+                          "type": "keyword"
+                        },
+                        "returnLocationID": {
+                          "type": "keyword"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "reimbursement": {
+              "type": "object",
+              "properties": {
+                "transferID": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                },
+                "errorMessage": {
+                  "type": "text",
+                  "fields": {
+                    "keyword": {
+                      "ignore_above": 256,
+                      "type": "keyword"
+                    }
+                  }
+                },
+                "isReimbursable": {
+                  "type": "boolean"
+                },
+                "paymentDateTime": {
+                  "type": "date"
+                },
+                "scheduledPaymentDateTime": {
+                  "type": "date"
+                },
+                "status": {
+                  "type": "keyword",
+                  "ignore_above": 256
+                }
+              }
+            }
+          }
+        },
+        "customFields": {
+          "type": "object",
+          "properties": {
+            "distance": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "distanceUnits": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "flags": {
+          "type": "nested",
+          "properties": {
+            "name": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "description": {
+              "type": "text"
+            },
+            "ID": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "source": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "title": {
+              "type": "text"
+            },
+            "type": {
+              "ignore_above": 256,
+              "type": "keyword"
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "text"
+                },
+                "ID": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                },
+                "type": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "approvers": {
+          "type": "nested",
+          "properties": {
+            "dateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "userFullName": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "ignore_above": 256,
+                  "type": "keyword"
+                }
+              }
+            },
+            "userID": {
+              "type": "keyword"
+            },
+            "status": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "postedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "lockedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "parentID": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "transactionID": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "hasReceiptAffidavit": {
+          "type": "boolean"
+        },
+        "policyID": {
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "hasReceipts": {
+          "type": "boolean"
+        },
+        "hasSplits": {
+          "type": "boolean"
+        },
+        "expenseTypeID": {
+          "null_value": "null",
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "receiptAffidavit": {
+          "type": "object",
+          "properties": {
+            "receiptAffidavitAvailable": {
+              "type": "boolean"
+            }
+          }
+        },
+        "isApproved": {
+          "type": "boolean"
+        },
+        "amount": {
+          "type": "long"
+        },
+        "updatedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "expenseTypeName": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "ignore_above": 256,
+              "type": "keyword"
+            }
+          }
+        },
+        "areSplitsInDraft": {
+          "type": "boolean"
+        },
+        "exportInfo": {
+          "type": "object",
+          "properties": {
+            "exportDateTime": {
+              "format": "strict_date_time",
+              "type": "date"
+            },
+            "splitsErrors": {
+              "type": "object"
+            },
+            "errors": {
+              "type": "text"
+            },
+            "status": {
+              "type": "keyword"
+            }
+          }
+        },
+        "approvedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "rejectedDateTime": {
+          "format": "strict_date_time",
+          "type": "date"
+        },
+        "costCenterID": {
+          "null_value": "null",
+          "ignore_above": 256,
+          "type": "keyword"
+        },
+        "isASplit": {
+          "type": "boolean"
+        },
+        "isOOP": {
+          "type": "boolean"
+        },
+        "currencyCode": {
+          "ignore_above": 256,
+          "type": "keyword"
+        }
+      }
+    },
+    "aliases": {
+      "{index}-alias": {}
+    }
+  }
+}

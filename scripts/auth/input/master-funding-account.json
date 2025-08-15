@@ -1,0 +1,63 @@
+[
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_master_funding_account",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/autodeposits/*"],
+    "service": "masterfundingaccount"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_master_funding_account",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/activity", "v3.0/*/autodeposits", "v3.0/*/balance"],
+    "service": "masterfundingaccount"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_master_funding_account",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/autodeposits", "v3.0/deposit/*"],
+    "service": "masterfundingaccount"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_master_funding_account",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/autodeposits/*"],
+    "service": "masterfundingaccount"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_master_funding_account"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["get_master_funding_account"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_master_funding_account",
+      "delete_master_funding_account",
+      "get_master_funding_account",
+      "update_master_funding_account"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_master_funding_account"]
+  }
+]

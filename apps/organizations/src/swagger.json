@@ -1,0 +1,1760 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Organizations",
+    "version": "3.0",
+    "description": "The API for the Organizations service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/organizations",
+  "tags": [
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "organizations",
+      "description": "Manage Organizations"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "type": "token"
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "fundingSourceID": {
+      "name": "fundingSourceID",
+      "in": "path",
+      "description": "The ID of the funding-source",
+      "required": true,
+      "type": "string"
+    },
+    "organizationID": {
+      "name": "organizationID",
+      "in": "path",
+      "description": "The ID of the organization",
+      "required": true,
+      "type": "string"
+    }
+  },
+  "paths": {
+    "/v3.0": {
+      "get": {
+        "tags": ["organizations"],
+        "summary": "Get list of organizations",
+        "description": "Gets a list of organizations. NOTE: You must have system administrator access to call this API.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "operationId": "getOrganizations",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "Prefix of org name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Organization name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Organization status",
+            "required": false,
+            "type": "string",
+            "enum": ["onboarding", "active", "archived"]
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "The ID of the first organization to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortfield",
+            "in": "query",
+            "description": "Sort field",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortorder",
+            "in": "query",
+            "description": "Sort order",
+            "required": false,
+            "type": "string",
+            "enum": ["asc", "dsc"]
+          },
+          {
+            "name": "accountcode",
+            "in": "query",
+            "description": "Card program Account Code of org",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedOrganizationsList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["organizations"],
+        "summary": "Create an organization",
+        "description": "Creates an organization. NOTE: Input for timezone will be ignored.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "operationId": "postOrganization",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostOrganization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PostOrganizationResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/googlemapsapikey": {
+      "get": {
+        "tags": ["organizations"],
+        "summary": "Get API keys from AWS",
+        "description": "Gets the API keys from AWS Secrets Manager",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GoogleApiKey"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/cardprograms": {
+      "get": {
+        "tags": ["organizations"],
+        "summary": "Get organization card program instances",
+        "description": "Returns detailed information about the card program instances for an organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardProgramList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["organizations"],
+        "summary": "Create a card program instance",
+        "description": "Creates a card program instance for this organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The details of the organization",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCardProgram"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardProgram"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/cardprograms/{instanceID}": {
+      "patch": {
+        "tags": ["organizations"],
+        "summary": "Update a card program instance",
+        "description": "Updates a card program instance for this organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "instanceID",
+            "in": "path",
+            "description": "The ID of the card program instance",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The updates of the card program",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PartialUpdateCardProgram"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["organizations"],
+        "summary": "Update a card program instance",
+        "description": "Updates a card program instance for this organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "organizationID",
+            "in": "path",
+            "description": "The ID of the organization",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "instanceID",
+            "in": "path",
+            "description": "The ID of the card program instance",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["organizations expiry"],
+        "summary": "Update a card program instance expiry",
+        "description": "Updates a card program expiry instance for this organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "organizationID",
+            "in": "path",
+            "description": "The ID of the organization",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "instanceID",
+            "in": "path",
+            "description": "The ID of the card program instance",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/basicinfo/{organizationID}": {
+      "get": {
+        "tags": ["basic organization info"],
+        "summary": "Get basic organization information",
+        "description": "Returns basic information about an organization",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BasicOrganization"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}": {
+      "delete": {
+        "tags": ["organizations"],
+        "summary": "Delete an organization",
+        "description": "Closes an account for an organization.  NOTE: You must have system administrator access to call this API.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "operationId": "deleteOrganization",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "organizationID",
+            "in": "path",
+            "description": "The ID of the organization",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["organizations"],
+        "summary": "Get organization information",
+        "description": "Returns detailed information about an organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "tmc",
+            "in": "query",
+            "description": "TMC flag",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includegooglemapsapikey",
+            "in": "query",
+            "description": "whether to include Google Maps Api Key. Default: true for mobile clients, otherwise false",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["organizations"],
+        "summary": "Update organization",
+        "description": "Updates information about an organization.  NOTE: You must have system administrator access to call this API.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "operationId": "putOrganization",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The organization information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          {
+            "name": "skipevent",
+            "description": "Save the event but do not process it in other services",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/status": {
+      "patch": {
+        "tags": ["organizations"],
+        "summary": "Update organization status",
+        "description": "Updates status of an organization.  NOTE: You must have system administrator access to call this API.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "operationId": "patchOrganizationStatus",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The organization status",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/verification": {
+      "put": {
+        "tags": ["organizations"],
+        "summary": "Mark as KYC/AML Verified",
+        "description": "Marks the organization as having successfully completed KYC and AML checks.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/dwolla": {
+      "delete": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The organization information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DwollaCustomer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "patch": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The dwolla customer update information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DwollaCustomerUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{organizationID}/dwolla/{fundingSourceID}": {
+      "put": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fundingSourceID"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The organization information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DwollaFundingSource"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["organizations", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fundingSourceID"
+          },
+          {
+            "$ref": "#/parameters/organizationID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "409": {
+            "$ref": "#/responses/409"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "address1": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "PostTravelPartner": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "PostTravelManagedCompanies": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Type of TMC Partner"
+        },
+        "orgID": {
+          "type": "string",
+          "description": "Provided by TMC partner"
+        },
+        "legalEntityID": {
+          "type": "string",
+          "description": "Spotnana-specific field"
+        }
+      },
+      "required": ["name", "orgID"]
+    },
+    "GetTravelPartner": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "partner": {
+          "type": "string"
+        }
+      }
+    },
+    "BasicOrganization": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "currencyCode": {
+          "type": "string"
+        },
+        "fiscalYearStartDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kycAMLComplete": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "programID": {
+          "type": "string"
+        },
+        "sandbox": {
+          "type": "boolean"
+        },
+        "shippingAddress": {
+          "$ref": "#/definitions/Address"
+        },
+        "cardPrograms": {
+          "$ref": "#/definitions/CardProgramList"
+        },
+        "stakeholderID": {
+          "type": "string",
+          "description": "deprecated"
+        },
+        "createdOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "travelPartners": {
+          "$ref": "#/definitions/GetTravelPartner"
+        },
+        "partnerFields": {
+          "type": "object",
+          "properties": {
+            "spotnana": {
+              "$ref": "#/definitions/PartnerFields"
+            },
+            "gant": {
+              "$ref": "#/definitions/PartnerFields"
+            }
+          }
+        },
+        "comdata": {
+          "$ref": "#/definitions/ComdataAccount"
+        },
+        "googleApiKey": {
+          "$ref": "#/definitions/GoogleApiKey"
+        },
+        "chatbotConfig": {
+          "$ref": "#/definitions/ChatbotConfig"
+        }
+      }
+    },
+    "PartnerFields": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": ["spotnana", "gant", "test"]
+        },
+        "label": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "legalEntityID": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "ssoLink": {
+          "type": "string"
+        },
+        "urlPolicyiFrame": {
+          "type": "string"
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["onboarding", "active", "archived"]
+        }
+      },
+      "required": ["status"]
+    },
+    "PaginatedOrganizationsList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Organization"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "next": {
+              "type": ["string", "null"]
+            },
+            "offset": {
+              "type": ["string", "null"]
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": ["string", "null"]
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "CardProgram": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "issueCards": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "programID": {
+          "type": "string"
+        },
+        "masterFundingAccountReferenceID": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "debit", "mfa"]
+        },
+        "defaultLimitProfile": {
+          "type": "string"
+        },
+        "isPrefunded": {
+          "type": ["boolean", "null"]
+        },
+        "overwrittenAccFunding": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CardProgramList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CardProgram"
+      }
+    },
+    "GoogleApiKey": {
+      "type": "string"
+    },
+    "ChatbotConfig": {
+      "type": "object",
+      "properties": {
+        "orgID": {
+          "type": "string"
+        },
+        "developerName": {
+          "type": "string"
+        },
+        "siteURL": {
+          "type": "string"
+        },
+        "scrtURL": {
+          "type": "string"
+        }
+      }
+    },
+    "PostOrganization": {
+      "type": "object",
+      "properties": {
+        "currencyCode": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shippingAddress": {
+          "$ref": "#/definitions/Address"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "travelPartners": {
+          "$ref": "#/definitions/PostTravelPartner"
+        },
+        "partnerFields": {
+          "$ref": "#/definitions/PostTravelManagedCompanies"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "sandbox": {
+          "type": "boolean"
+        }
+      },
+      "required": ["currencyCode", "name", "timeZone"]
+    },
+    "ComdataAccount": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "customerIDs": {
+          "$ref": "#/definitions/CustomerIDList"
+        }
+      },
+      "required": ["accountCode", "customerIDs"]
+    },
+    "ComdataCustomerID": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "customerID": {
+          "type": "string"
+        }
+      },
+      "required": ["accountCode", "customerID"]
+    },
+    "CustomerIDList": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "PostOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "PostCardProgram": {
+      "type": "object",
+      "properties": {
+        "programID": {
+          "type": "string",
+          "description": "The ID of the card program to be enrolled in"
+        },
+        "comdataID": {
+          "type": "object",
+          "properties": {
+            "accountCode": {
+              "type": "string"
+            },
+            "customerID": {
+              "type": "string"
+            }
+          },
+          "required": ["accountCode", "customerID"]
+        },
+        "defaultLimitProfile": {
+          "type": "string"
+        }
+      },
+      "required": ["programID", "comdataID"]
+    },
+    "PartialUpdateCardProgram": {
+      "type": "object",
+      "properties": {
+        "isPrefunded": {
+          "type": ["boolean", "null"]
+        },
+        "overwrittenAccFunding": {
+          "type": "boolean"
+        }
+      },
+      "required": ["overwrittenAccFunding"]
+    },
+    "DwollaCustomer": {
+      "type": "object",
+      "required": ["customerID"],
+      "properties": {
+        "customerID": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["receive-only", "personal", "business"]
+        }
+      }
+    },
+    "DwollaFundingSource": {
+      "type": "object",
+      "properties": {
+        "accountName": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "bankName": {
+          "type": "string"
+        },
+        "isVerified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "DwollaCustomerUpdate": {
+      "type": "object",
+      "properties": {
+        "isDirectReimbursable": {
+          "type": "boolean"
+        },
+        "isDailyScheduleAllowed": {
+          "type": "boolean"
+        },
+        "isNextDayPaymentAllowed": {
+          "type": "boolean"
+        },
+        "maxExpenseAmount": {
+          "type": "number"
+        },
+        "fundingSources": {
+          "type": "object"
+        },
+        "paymentSchedule": {
+          "type": "object",
+          "properties": {
+            "cadence": {
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "204": {
+      "description": "No content."
+    },
+    "400": {
+      "description": "Invalid request.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "404": {
+      "description": "Not Found.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "409": {
+      "description": "Conflict.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    }
+  }
+}

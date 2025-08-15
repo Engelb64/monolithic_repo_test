@@ -1,0 +1,168 @@
+import type { IConnectorInfo } from "../../lib/connectors/base/IConnectorInfo";
+
+// @FIXME Remove type casting at end of this block and make this data match the interface
+export const connectorInfo: IConnectorInfo = {
+  ID: "ebaa34fe-098e-ffba-c3ea-e30494ab55cc",
+  connected: false,
+  advancedSettings: {
+    exportReadyToPost: false,
+    exportUnsubmitted: false,
+    exportSubmitted: false,
+    exportReviewed: true,
+  },
+  exportSettings: {
+    businessExpenses: {
+      accountTypeFilter: ["balancesheet"],
+      possibleExportTypes: ["journalEntry"],
+    },
+    personalExpenses: {
+      accountTypeFilter: ["balancesheet"],
+      possibleExportTypes: ["journalEntry"],
+    },
+    archiveExpenses: true,
+    reimbursableExpenses: {
+      possibleExportTypes: ["journalEntry", "vendorBill"],
+    },
+  },
+  sourceTypes: [
+    {
+      dateTime: null,
+      description: "Import Cost Centers from Sage Intacct",
+      label: "Cost Centers",
+      synced: false,
+      sourceType: "costcenters",
+    },
+    {
+      dateTime: null,
+      description: "Import Expense Types from Sage Intacct",
+      label: "Expense Types",
+      synced: false,
+      sourceType: "expensetypes",
+    },
+    {
+      dateTime: null,
+      description: "Import Location from Sage Intacct",
+      label: "Location",
+      synced: false,
+      categorization: "listLocations",
+      sourceType: "locations",
+    },
+    {
+      dateTime: null,
+      description: "Import Project from Sage Intacct",
+      label: "Project",
+      synced: false,
+      categorization: "listProjects",
+      sourceType: "projects",
+    },
+    {
+      dateTime: "",
+      description: "Import Customer from Sage Intacct",
+      label: "Customer",
+      synced: false,
+      categorization: "listCustomers",
+      sourceType: "customers",
+    },
+    {
+      dateTime: "",
+      description: "Import Vendor from Sage Intacct",
+      label: "Vendor",
+      synced: false,
+      categorization: "listVendors",
+      sourceType: "vendors",
+    },
+    {
+      dateTime: "",
+      description: "Import Class from Sage Intacct",
+      label: "Class",
+      synced: false,
+      categorization: "listClasses",
+      sourceType: "classes",
+    },
+    {
+      dateTime: "",
+      description: "Import Entity from Sage Intacct",
+      label: "Entity",
+      synced: false,
+      categorization: undefined,
+      sourceType: "entity",
+    },
+  ],
+  importSettings: {
+    costCenters: {
+      possibleSources: ["class", "department", "location"],
+    },
+    dimensions: [
+      {
+        name: "Location",
+        type: "locations",
+        categorization: "listLocations",
+      },
+      {
+        name: "Project",
+        type: "projects",
+        categorization: "listProjects",
+      },
+      {
+        name: "Customer",
+        type: "customers",
+        categorization: "listCustomers",
+      },
+      {
+        name: "Vendor",
+        type: "vendors",
+        categorization: "listVendors",
+      },
+      {
+        name: "Class",
+        type: "classes",
+        categorization: "listClasses",
+      },
+    ],
+  },
+  authDefaults: [],
+  authForm: [
+    {
+      label: "Company ID",
+      propertyName: "companyID",
+      required: true,
+      type: "textbox",
+    },
+    {
+      label: "User ID",
+      propertyName: "userID",
+      required: true,
+      type: "textbox",
+    },
+    {
+      label: "Password",
+      propertyName: "password",
+      required: true,
+      type: "password",
+    },
+    {
+      label: "Location ID",
+      propertyName: "locationID",
+      required: false,
+      type: "textbox",
+    },
+  ],
+  name: "Sage Intacct",
+  scopes: {},
+  setupWizardURI: "https://stage.app-center.com/admin/integrations",
+  status: "active",
+  templateID: 362,
+  type: "intacct",
+  webhookBaseURI: "",
+  workflowID: "08a16520-cefe-429d-ab58-9a7efe5574ba",
+  apiBaseURI: "http://localhost",
+  authorizationURI: "https://appcenter.intuit.com/connect/oauth2",
+  centerAppTemplateID: 455,
+  class: "ERP",
+  clientID: "",
+  exportWorkflowTemplateID: 40,
+  imageURI: "/static/media/intacctLogo.9a047bce.svg",
+  clientSecret: "be5cc9f2-1821-4404-a997-7ab32b550a0c",
+  dimensionWorkflowTemplateIDs: [48, 49, 50, 51, 52],
+  ERPAppTemplateID: 461,
+} as unknown as IConnectorInfo;

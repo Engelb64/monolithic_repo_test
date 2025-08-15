@@ -1,0 +1,13 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "ride_share_endpoint_read_2525" READ
+
+NODE ride_share_0
+SQL >
+
+    %
+        {% set bookingType = 'misc' %}
+        SELECT sum(amount) as total FROM apply_param_filters
+        WHERE merchantCategoryCode = '4121'
+
+

@@ -1,0 +1,165 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "costcenters"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/costcenters/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "costcenters.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "costcenters"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/batch/get"],
+        "service": "costcenters"
+      }
+    ],
+    "name": "costcenters.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_cost_center",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/*/spenders/*"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_cost_centers",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_my_cost_centers",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/me"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_spenders_cost_centers",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/spenders"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "patch_cost_center",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "cost_center_batch_read",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/batch/get"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_cost_center",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*/spenders"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_cost_center",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/*/spenders"],
+    "service": "costcenters"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["read_cost_centers", "read_my_cost_centers", "read_spenders_cost_centers"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["read_cost_centers", "read_my_cost_centers", "read_spenders_cost_centers"]
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "cost_center_batch_read",
+      "create_cost_center",
+      "delete_cost_center",
+      "patch_cost_center",
+      "read_cost_centers",
+      "read_my_cost_centers",
+      "read_spenders_cost_centers",
+      "update_cost_center"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "cost_center_batch_read",
+      "costcenters.admin",
+      "create_cost_center",
+      "delete_cost_center",
+      "patch_cost_center",
+      "read_cost_centers",
+      "read_my_cost_centers",
+      "read_spenders_cost_centers",
+      "update_cost_center"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["read_my_cost_centers"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["read_cost_centers", "read_my_cost_centers"]
+  }
+]

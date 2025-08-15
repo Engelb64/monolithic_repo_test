@@ -1,0 +1,43 @@
+{
+  "name": "@scripts/default-approver",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild migrate-default-approver.ts --bundle --minify --sourcemap --platform=node --outfile=dist/migrate-default-approver.js",
+    "build:migrate": "esbuild migrate-default-approver.ts --bundle --minify --sourcemap --platform=node --outfile=dist/migrate-default-approver.js",
+    "build:reconcile": "esbuild reconcile-default-approver.ts --bundle --minify --sourcemap --platform=node --outfile=dist/reconcile-default-approver.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "migrate-default-approver": "node --trace-warnings ./dist/migrate-default-approver.js",
+    "reconcile-default-approver": "node --trace-warnings ./dist/reconcile-default-approver.js",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.19.9",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

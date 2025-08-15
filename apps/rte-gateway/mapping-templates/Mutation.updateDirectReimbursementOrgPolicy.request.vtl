@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PATCH",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "isDirectReimbursable": $ctx.args.isDirectReimbursable,
+        "paymentSchedule": $ctx.args.paymentSchedule
+      })
+    },
+    "resourcePath": "/${slot}organizations/v3.0/${ctx.args.orgID}/dwolla"
+}

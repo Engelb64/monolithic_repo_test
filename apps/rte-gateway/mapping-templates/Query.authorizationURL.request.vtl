@@ -1,0 +1,18 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "url": $ctx.args.url,
+  "connectortype": $ctx.args.connectorType
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}erpconnectors/v3.0/authorizationurl${queryString}"
+}

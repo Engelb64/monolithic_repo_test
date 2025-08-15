@@ -1,0 +1,7 @@
+{
+  "env": "stage",
+  "region": "us-west-2",
+  "loggerFileName": "forms",
+  "orgIDs": ["12345-23424-1323-323"],
+  "dryRun": true
+}

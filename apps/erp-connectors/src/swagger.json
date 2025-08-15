@@ -1,0 +1,1629 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "ERP Connectors",
+    "version": "3.0",
+    "description": "The API for the ERP Connectors service"
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/erpconnectors",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "connector", "description": "ERP Connector" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get ERP connectors",
+        "description": "Returns a collection of ERP Connectors",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetConnectorsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{ID}": {
+      "delete": {
+        "tags": ["connector"],
+        "summary": "Disconnect",
+        "description": "Disconnects from the specified system",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "ID",
+            "in": "path",
+            "description": "ID of connector",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/accounts": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get general ledger accounts",
+        "description": "Returns a collection of general ledger accounts from the ERP system",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetAccountsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/dimensions": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get syncable dimensions",
+        "description": "Returns a list of syncable dimensions",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetDimensionResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/dimensions/{dimensionType}": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get dimensions from ERP",
+        "description": "Get dimensions for given dimension type from connected ERP",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "dimensionType",
+            "in": "path",
+            "description": "type of dimension to sync",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetCustomDimensionResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["connector"],
+        "summary": "Sync dimension with ERP",
+        "description": "Sync syncable dimension with connected ERP",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "dimensionType",
+            "in": "path",
+            "description": "type of dimension to sync",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetDimensionResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/authentication/form": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get authentication metadata for ERP system",
+        "description": "Get the metadata to render an authentication form for the ERP system",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "erptypecode",
+            "description": "ERP Type Code",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "forcenter",
+            "description": "If true, the form is for Center creds",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetAuthFormResponse" }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/authentication/credentials": {
+      "post": {
+        "tags": ["connector"],
+        "summary": "Send credentials to connector",
+        "description": "Sends ERP system credentials to the connector",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "description": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/authorizationurl": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get authorization URL",
+        "description": "Gets the URL for the ERP system to authorize the user",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "connectortype",
+            "description": "The type code for the connector",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "url",
+            "description": "URL of the web page to return to after authorization is complete",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetAuthURLResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/changelist": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get the changelist for the specified expenses",
+        "description": "Get the changelist for the specified expenses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "fromdate",
+            "description": "Date in ISO 8601 format",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "todate",
+            "description": "Date in ISO 8601 format",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "postingdate",
+            "description": "Posting date in ISO 8601 format. Defaults to today when not provided.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/GetChangeListResponse" }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/changeset": {
+      "post": {
+        "tags": ["connector"],
+        "summary": "Execute the changeset",
+        "description": "Execute the changeset from the changelist",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "description": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ChangeSet"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/configuration": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get connector configuration",
+        "description": "Returns the configuration for the ERP connector",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetConnectorConfigurationResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "patch": {
+        "tags": ["connector"],
+        "summary": "Update connector configuration",
+        "description": "Updates the configuration for the ERP connector",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "description": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/PutConnectorConfigurationRequest" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK" },
+          "204": { "description": "No Content" },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/costcenters": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get cost centers",
+        "description": "Returns a collection of cost centers from the ERP system",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "description": "Source of cost center entities (for QuickBooks Online only).",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": ["class", "department", "location"],
+            "default": "class"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetOrgUnitsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/connectionstates": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get connection states",
+        "description": "Returns an array of connection states.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "connected",
+            "description": "Indicates whether response should include connected or disconnected connection states. If parameter is not passed response will include both.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetConnectionStatesResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/forms/{formType}": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get ERP specific custom forms",
+        "description": "Returns an array of custom forms.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "formType",
+            "in": "path",
+            "description": "type of custom forms to return",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetCustomFormsResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/oauth2/{proxy+}": {
+      "x-amazon-apigateway-any-method": {
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "proxy",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {},
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sourcetypes": {
+      "get": {
+        "tags": ["connector"],
+        "summary": "Get connector source types",
+        "description": "Returns the source types for the ERP connector",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetConnectorSourceTypesResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/sourcetypes/{sourceType}": {
+      "patch": {
+        "tags": ["connector"],
+        "summary": "Update sync status for the active connector's source type",
+        "description": "Updates the sync status for the active connector's source type",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "sourceType",
+            "in": "path",
+            "description": "source type name",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "description": "The attributes required to update the source type to reflect success and errors.",
+            "in": "body",
+            "required": false,
+            "schema": { "$ref": "#/definitions/UpdateSourceTypeRequest" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetConnectorSourceTypesResponse"
+            }
+          },
+          "204": { "description": "No Content" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "ChangeSet": {
+      "type": "object",
+      "properties": {
+        "expenseID": { "type": "string" },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "properties": {
+                  "amount": { "type": "number" },
+                  "costCenter": {
+                    "type": "object",
+                    "properties": {
+                      "externalID": { "type": "string" },
+                      "name": { "type": "string" }
+                    },
+                    "required": ["externalID", "name"]
+                  },
+                  "expenseAccount": {
+                    "type": "object",
+                    "properties": {
+                      "externalID": { "type": "string" },
+                      "name": { "type": "string" }
+                    },
+                    "required": ["externalID", "name"]
+                  },
+                  "isOOP": { "type": "boolean" },
+                  "isPersonal": { "type": "boolean" },
+                  "merchantName": { "type": "string" },
+                  "paymentAccount": {
+                    "type": "object",
+                    "properties": {
+                      "externalID": { "type": "string" },
+                      "name": { "type": "string" }
+                    },
+                    "required": ["externalID", "name"]
+                  },
+                  "postingDate": { "type": "string" },
+                  "spender": {
+                    "type": "object",
+                    "properties": {
+                      "ID": { "type": "string" },
+                      "name": { "type": "string" }
+                    },
+                    "required": ["ID", "name"]
+                  },
+                  "splitID": { "type": "string" },
+                  "transactionDate": { "type": "string" },
+                  "creditMemo": { "type": "string" },
+                  "debitMemo": { "type": "string" }
+                },
+                "required": [
+                  "amount",
+                  "expenseAccount",
+                  "merchantName",
+                  "paymentAccount",
+                  "postingDate",
+                  "spender",
+                  "transactionDate"
+                ]
+              },
+              "entityType": {
+                "type": "string",
+                "enum": ["expense", "journalEntry", "vendorBill"]
+              },
+              "target": { "type": "string", "enum": ["CENTER", "ERP"] }
+            },
+            "required": ["data", "entityType", "target"]
+          }
+        },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["expenseID", "changes"]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "ExpenseExportSettings": {
+      "type": "object",
+      "properties": {
+        "accountToCredit": {
+          "type": "object",
+          "properties": {
+            "externalID": { "type": "string" },
+            "name": { "type": "string" }
+          },
+          "required": ["ID", "name"]
+        },
+        "exportType": { "type": "string", "required": ["exportType"] },
+        "form": {
+          "type": "object",
+          "properties": {
+            "ID": { "type": "string" },
+            "name": { "type": "string" }
+          }
+        }
+      }
+    },
+    "GetAccessTokenResponse": {
+      "type": "object",
+      "properties": {
+        "access_token": { "type": "string" },
+        "expires_in": { "type": "string" },
+        "refresh_token": { "type": "string" },
+        "token_type": { "type": "string" }
+      }
+    },
+    "GetAccountResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" }
+      }
+    },
+    "GetAccountsResponse": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/GetAccountResponse" }
+    },
+    "GetCustomDimensionResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scriptID": "string",
+          "internalID": "string",
+          "syncInternalID": "string",
+          "type": "string",
+          "name": "string"
+        }
+      }
+    },
+    "GetDimensionResponse": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "GetCustomFormsResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "internalID": "string",
+          "name": "string"
+        }
+      }
+    },
+    "GetAuthFormResponse": {
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "maxLength": { "type": "number" },
+              "minLength": { "type": "number" },
+              "passwordMustBeVerified": { "type": "boolean" },
+              "propertyName": { "type": "string" },
+              "required": { "type": "boolean" },
+              "type": { "type": "string" }
+            }
+          },
+          "required": ["label", "propertyName", "required", "type"]
+        }
+      }
+    },
+    "GetAuthURLResponse": {
+      "properties": {
+        "URL": { "type": "string" }
+      }
+    },
+    "GetChangeListResponse": {
+      "type": "object",
+      "properties": {
+        "total": { "type": "number" },
+        "changeSets": { "type": "array", "items": { "$ref": "#/definitions/ChangeSet" } }
+      }
+    },
+    "GetConnectorResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "configured": { "type": "boolean" },
+        "connected": { "type": "boolean" },
+        "name": { "type": "string" }
+      }
+    },
+    "GetConnectorsResponse": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/GetConnectorResponse" }
+    },
+    "GetConnectionStatesResponse": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/ConnectionStates" }
+    },
+    "ConnectionStates": {
+      "type": "object",
+      "properties": {
+        "orgID": { "type": "string" },
+        "type": { "type": "string" },
+        "connected": { "type": "boolean" }
+      }
+    },
+    "GetOrgUnitResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "name": { "type": "string" },
+        "parentID": { "type": "string" }
+      }
+    },
+    "GetOrgUnitsResponse": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/GetOrgUnitResponse" }
+    },
+    "GetConnectorConfigurationResponse": {
+      "type": "object",
+      "properties": {
+        "advancedSettings": {
+          "type": "object",
+          "properties": {
+            "exportUnsubmitted": { "type": "boolean" },
+            "exportSubmitted": { "type": "boolean" },
+            "exportReviewed": { "type": "boolean" },
+            "exportReadyToPost": { "type": "boolean" }
+          }
+        },
+        "exportSettings": {
+          "type": "object",
+          "properties": {
+            "archiveExpenses": { "type": "boolean" },
+            "businessExpenses": {
+              "type": "object",
+              "properties": {
+                "accountToCredit": {
+                  "type": "object",
+                  "properties": {
+                    "externalID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "exportType": { "type": "string" },
+                "form": {
+                  "type": "object",
+                  "properties": {
+                    "ID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "possibleExportTypes": { "type": "array", "items": { "type": "string" } },
+                "accountTypeFilter": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "personalExpenses": {
+              "type": "object",
+              "properties": {
+                "accountToCredit": {
+                  "type": "object",
+                  "properties": {
+                    "externalID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "exportType": { "type": "string" },
+                "form": {
+                  "type": "object",
+                  "properties": {
+                    "ID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "possibleExportTypes": { "type": "array", "items": { "type": "string" } },
+                "accountTypeFilter": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "reimbursableExpenses": {
+              "type": "object",
+              "properties": {
+                "accountToCredit": {
+                  "type": "object",
+                  "properties": {
+                    "externalID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "exportType": { "type": "string" },
+                "form": {
+                  "type": "object",
+                  "properties": {
+                    "ID": { "type": "string" },
+                    "name": { "type": "string" }
+                  }
+                },
+                "possibleExportTypes": { "type": "array", "items": { "type": "string" } },
+                "accountTypeFilter": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "importSettings": {
+          "type": "object",
+          "properties": {
+            "costCenters": {
+              "type": "object",
+              "properties": {
+                "possibleSources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "source": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PutConnectorConfigurationRequest": {
+      "type": "object",
+      "properties": {
+        "advancedSettings": {
+          "type": "object",
+          "properties": {
+            "exportUnsubmitted": { "type": "boolean" },
+            "exportSubmitted": { "type": "boolean" },
+            "exportReviewed": { "type": "boolean" },
+            "exportReadyToPost": { "type": "boolean" }
+          }
+        },
+        "exportSettings": {
+          "type": "object",
+          "properties": {
+            "archiveExpenses": { "type": "boolean" },
+            "businessExpenses": { "$ref": "#/definitions/ExpenseExportSettings" },
+            "personalExpenses": { "$ref": "#/definitions/ExpenseExportSettings" },
+            "reimbursableExpenses": { "$ref": "#/definitions/ExpenseExportSettings" }
+          }
+        },
+        "importSettings": {
+          "type": "object",
+          "properties": {
+            "costCenters": {
+              "type": "object",
+              "properties": {
+                "source": { "type": "string" }
+              }
+            }
+          },
+          "required": ["costCenters"]
+        }
+      },
+      "required": ["exportSettings", "importSettings"]
+    },
+    "GetConnectorSourceTypesResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dateTime": { "type": "string" },
+          "description": { "type": "string" },
+          "error": { "type": "string" },
+          "label": { "type": "string" },
+          "sourceType": { "type": "string" },
+          "syncInternalID": { "type": "string" },
+          "scriptID": { "type": "string" },
+          "mappingName": { "type": "string" },
+          "synced": { "type": "boolean" },
+          "syncDateTime": { "type": "string" },
+          "syncEnabled": { "type": "boolean" },
+          "syncEnabledOn": { "type": "string" },
+          "forceSync": { "type": "boolean" },
+          "lastSyncCheck": { "type": "string" }
+        }
+      }
+    },
+    "UpdateSourceTypeRequest": {
+      "type": "object",
+      "properties": {
+        "synced": { "type": "boolean" },
+        "error": { "type": "string" },
+        "type": { "type": "string" },
+        "internalID": { "type": "string" },
+        "syncInternalID": { "type": "string" },
+        "scriptID": { "type": "string" },
+        "mappingField": {
+          "type": "object",
+          "properties": {
+            "key": { "type": "string" },
+            "meta": {
+              "type": "object",
+              "properties": {
+                "internalID": { "type": "string" },
+                "scriptID": { "type": "string" }
+              }
+            },
+            "required": ["key"]
+          }
+        },
+        "mappingName": { "type": "string" },
+        "syncEnabled": { "type": "boolean" },
+        "forceSync": { "type": "boolean" },
+        "isnamefield": { "type": "boolean" }
+      }
+    }
+  },
+  "responses": {
+    "200": { "description": "OK." },
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

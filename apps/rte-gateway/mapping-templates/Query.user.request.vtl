@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "showcarditems": $ctx.args.showcarditems,
+  "includebusinessinfo": true,
+  "includedefaultapproverschedule": true
+})
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}users/v3.0/${ctx.args.id}${queryString}"
+}

@@ -1,0 +1,27 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "9T33LP2848.com.centerid.centerDEV",
+          "9T33LP2848.com.centerid.centerSTAG",
+          "9T33LP2848.com.centerid.center"
+        ],
+        "components": [
+          {
+            "/": "/password/*",
+            "exclude": true
+          },
+          {
+            "/": "/*",
+            "exclude": false
+          }
+        ],
+        "defaults": {
+          "caseSensitive": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Section component matches the snapshot 1`] = `
+.c0 {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width:768px) {
+  .c0 {
+    margin-bottom: 1rem;
+  }
+}
+
+<div
+  class="c0"
+>
+  Test
+</div>
+`;

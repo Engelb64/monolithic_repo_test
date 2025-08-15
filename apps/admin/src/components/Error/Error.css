@@ -1,0 +1,23 @@
+.error-body {
+    width: 60%;
+    margin: auto;
+    border: 2px solid #c10404;
+    background-color: #690a0a4f;
+}
+
+.error-body .dismiss-error {
+    border: none;
+    background-color: transparent;
+    float: right;
+    padding: 0;
+    margin: 0;
+    width: 80px;
+    height: 30px;
+    font-weight: normal;
+}
+
+.error-body .error-message {
+    clear: right;
+    margin-right: 10px;
+    font-weight: bold;
+}

@@ -1,0 +1,15 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  emails:accountId: "563373298995"
+  emails:allExpenseEmailsBucket: "cid-all-expense-emails-0c889f38-b921-4641-b5c6-1c1c83cbc228"
+  emails:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  emails:baseDomain: "stage2-api.centercard.com"
+  emails:configBucket: "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  emails:csEmailsBucket: "cid-stage-cs-emails-a7078089-c4d3-4d38-94e2-47abf58cac24"
+  emails:env: "stage"
+  emails:serviceName: "emails"
+  emails:slotDomain: "<<slot>>-stage-api.centercard.com"
+  emails:slotsCount: 24
+  emails:virtualCardsBucket: "cid-stage-virtual-cards-export"

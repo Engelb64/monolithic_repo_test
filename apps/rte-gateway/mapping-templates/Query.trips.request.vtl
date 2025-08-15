@@ -1,0 +1,22 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "orgid": $ctx.args.orgID,
+  "search": $ctx.args.search,
+  "userid": $ctx.args.userid,
+  "name": $ctx.args.name,
+  "sort": $ctx.args.sort,
+  "withExpenses": $ctx.args.withExpenses
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+    },
+    "resourcePath": "/${slot}travel/v3.0/trips${queryString}"
+}

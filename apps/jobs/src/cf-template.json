@@ -1,0 +1,1005 @@
+{
+  "mappings": ["../../../../deploy/cloud-formation-templates/cf-mappings.json"],
+  "includes": [
+    "../../../../deploy/cloud-formation-templates/${Env}/cf-api-authorizer-lambda-logs-eks.json"
+  ],
+  "template": {
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Parameters": {
+      "APIDescription": {
+        "Type": "String"
+      },
+      "APIName": {
+        "Type": "String"
+      },
+      "APIRoleName": {
+        "Type": "String"
+      },
+      "Env": {
+        "Type": "String"
+      },
+      "DBEnv": {
+        "Type": "String"
+      },
+      "LambdaAlias": { "Type": "String" },
+      "LambdaDescription": {
+        "Type": "String"
+      },
+      "LambdaName": {
+        "Type": "String"
+      },
+      "LambdaRoleName": {
+        "Type": "String"
+      },
+      "MajorVersion": {
+        "Type": "Number"
+      },
+      "MinorVersion": {
+        "Type": "Number"
+      },
+      "PatchNumber": {
+        "Type": "Number"
+      },
+      "ResourceName": {
+        "Type": "String"
+      },
+      "Runtime": {
+        "Type": "String"
+      },
+      "ServiceName": {
+        "Type": "String"
+      },
+      "ServiceNameMappingKey": {
+        "Type": "String"
+      },
+      "ServiceDescription": {
+        "Type": "String"
+      },
+      "ZipFileName": {
+        "Type": "String"
+      },
+      "Architecture": {
+        "Type": "String"
+      }
+    },
+    "Conditions": {
+      "DoCreateS3Buckets": { "Fn::Equals": [{ "Ref": "Env" }, { "Ref": "DBEnv" }] }
+    },
+    "Resources": {
+      "Lambda": {
+        "Properties": {
+          "Timeout": 900,
+          "Architectures": [
+            {
+              "Ref": "Architecture"
+            }
+          ],
+          "Environment": {
+            "Variables": {
+              "AWS_NODEJS_CONNECTION_REUSE_ENABLED": "1",
+              "NODE_OPTIONS": "--enable-source-maps",
+              "TSID_ENVIRONMENT": {
+                "Ref": "Env"
+              },
+              "CID_DB_ENV": {
+                "Fn::FindInMap": [
+                  "Config",
+                  {
+                    "Ref": "Env"
+                  },
+                  "dbEnv"
+                ]
+              },
+              "CID_CONFIG_BUCKET": {
+                "Fn::FindInMap": [
+                  "Config",
+                  {
+                    "Ref": "Env"
+                  },
+                  "configurationBucket"
+                ]
+              },
+              "CID_ALLOW_SNS_REDIRECT": {
+                "Fn::FindInMap": ["Config", { "Ref": "Env" }, "AllowSNSRedirect"]
+              },
+              "CLOUDWATCH_MAX_LOG_SIZE_IN_KB": 64
+            }
+          }
+        }
+      },
+      "UsersMappingTableForAuthorizer": {
+        "Type": "AWS::IAM::Policy",
+        "Properties": {
+          "PolicyName": "AccessUsersMappingTable",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/UsersMapping_${DBEnv}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/UsersMapping_${DBEnv}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "CardsTableQueryPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "Properties": {
+          "PolicyName": "CardsTableQueryPolicy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:Query"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Cards_${DBEnv}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Cards_${DBEnv}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "FeatureTogglesTableForAuthorizer": {
+        "Type": "AWS::IAM::Policy",
+        "Properties": {
+          "PolicyName": "AccessFeatureTogglesTable",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/FeatureToggles_${DBEnv}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/FeatureToggles_${DBEnv}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "API": {
+        "Type": "AWS::ApiGateway::RestApi",
+        "DependsOn": "APIRole",
+        "Properties": {
+          "Name": {
+            "Ref": "APIName"
+          },
+          "Description": {
+            "Ref": "APIDescription"
+          },
+          "MinimumCompressionSize": 500,
+          "Body": null
+        }
+      },
+      "SQSPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "SendMessageToSQS",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["sqs:SendMessage"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:tsid-${Env}-job-in-queue-v3-e427e-8942-4485-b9cd"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:tsid-${Env}-importer-queue-v3-e427e-8942-4485-b9cd"
+                  }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "LambdaJobResultsPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "GetJobResults",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["s3:GetObject", "s3:ListBucket"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:s3:::cid-${Env}-reports-bucket-4f8a6548-c194-4cbe-82ac-53fee32ea1e5"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:s3:::cid-${Env}-reports-bucket-4f8a6548-c194-4cbe-82ac-53fee32ea1e5/*"
+                  },
+                  {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:aws:s3:::",
+                        {
+                          "Fn::FindInMap": [
+                            "Config",
+                            {
+                              "Ref": "Env"
+                            },
+                            "configurationBucket"
+                          ]
+                        },
+                        "/feature-toggles.json"
+                      ]
+                    ]
+                  }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "JobsReadWriteTestOrgsBucket": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "JobsReadWriteTestOrgsBucket",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["s3:GetObject", "s3:PutObject"],
+                "Resource": ["arn:aws:s3:::test-orgs-bucket/*"],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "JobCreateTopic": {
+        "Type": "AWS::SNS::Topic",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "TopicName": { "Fn::Sub": "eventbus-job-create-${Env}" }
+        }
+      },
+      "JobUpdateTopic": {
+        "Type": "AWS::SNS::Topic",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "TopicName": { "Fn::Sub": "eventbus-job-update-${Env}" }
+        }
+      },
+      "JobUpdateLambdaInvocationPermission": {
+        "Type": "AWS::Lambda::Permission",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-job-update-${Env}"
+          }
+        }
+      },
+      "SNSSubscriptionCreateJob": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda", "JobCreateTopic"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-job-create-${Env}"
+          }
+        }
+      },
+      "CreateJobSNSLambdaInvokePermission": {
+        "Type": "AWS::Lambda::Permission",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-job-create-${Env}"
+          },
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] }
+        }
+      },
+      "SNSSubscriptionUpdateJob": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda", "JobUpdateTopic"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-job-update-${Env}"
+          }
+        }
+      },
+      "SNSSubscriptionFormActivate": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-form-activate-${Env}"
+          }
+        }
+      },
+      "FormActivateSNSLambdaInvokePermission": {
+        "Type": "AWS::Lambda::Permission",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-form-activate-${Env}"
+          },
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] }
+        }
+      },
+      "SNSSubscriptionReporterJobStatusUpdate": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-reporter-jobstatusupdate-${Env}"
+          }
+        }
+      },
+      "SNSSubscriptionExpenseApproveEvent": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-expense-approve-${Env}"
+          }
+        }
+      },
+      "SNSSftpPublishPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["LambdaRole"],
+        "Properties": {
+          "PolicyName": "SNSSftpPublishPolicy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["SNS:Publish"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-sftp-event-${Env}"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "SNSSendSFTPEvent": {
+        "Type": "AWS::SNS::Topic",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "TopicName": { "Fn::Sub": "eventbus-sftp-event-${Env}" }
+        }
+      },
+      "SFTPEventLambdaInvocationPermission": {
+        "Type": "AWS::Lambda::Permission",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-sftp-event-${Env}"
+          }
+        }
+      },
+      "ExpenseApproveLambdaInvocationPermission": {
+        "Type": "AWS::Lambda::Permission",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-expense-approve-${Env}"
+          }
+        }
+      },
+      "SNSSubscriptionExpenseLockEvent": {
+        "Type": "AWS::SNS::Subscription",
+        "DependsOn": ["Lambda"],
+        "Properties": {
+          "Protocol": "lambda",
+          "Endpoint": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "TopicArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-expense-lock-${Env}"
+          }
+        }
+      },
+      "ExpenseLockLambdaInvocationPermission": {
+        "Type": "AWS::Lambda::Permission",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-expense-lock-${Env}"
+          }
+        }
+      },
+      "JobReporterStatusUpdateSNSLambdaInvokePermission": {
+        "Type": "AWS::Lambda::Permission",
+        "Properties": {
+          "Action": "lambda:InvokeFunction",
+          "Principal": "sns.amazonaws.com",
+          "SourceArn": {
+            "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-reporter-jobstatusupdate-${Env}"
+          },
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] }
+        }
+      },
+      "InvokeErpConnectorsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeErpConnectorsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:erpconnectors-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeExpensesLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeExpensesLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:expenses-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeFormsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeFormsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:forms-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeCardsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeCardsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:cards-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeNotificationsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeNotificationsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:notifications-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokePoliciesLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokePoliciesLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:policies-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "InvokeUsersLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeUsersLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:users-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeUtilsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeUtilsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:utils-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeCostCentersLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeCostCenters",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:costcenters-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "InvokeOrganizationsLambdaPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": "LambdaRole",
+        "Properties": {
+          "PolicyName": "InvokeOrganizationsLambda",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["lambda:InvokeFunction"],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:organizations-v3-0-${Env}*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "LambdaDatabasePolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["JobsTable"],
+        "Properties": {
+          "PolicyName": "AccessJobsTable",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:BatchWriteItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Jobs_${Env}"
+                  },
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Jobs_${Env}/index/*"
+                  }
+                ]
+              }
+            ]
+          },
+          "Roles": [
+            {
+              "Ref": "LambdaRole"
+            }
+          ]
+        }
+      },
+      "JobsTable": {
+        "Type": "AWS::DynamoDB::Table",
+        "DependsOn": "Lambda",
+        "Properties": {
+          "TableName": {
+            "Fn::Sub": "Jobs_${Env}"
+          },
+          "TimeToLiveSpecification": {
+            "AttributeName": "expiryDate",
+            "Enabled": true
+          },
+          "BillingMode": "PAY_PER_REQUEST",
+          "AttributeDefinitions": [
+            {
+              "AttributeName": "key",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "status",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "orgID",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "childJobKey",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "type",
+              "AttributeType": "S"
+            },
+            {
+              "AttributeName": "expiryDate",
+              "AttributeType": "N"
+            },
+            {
+              "AttributeName": "compositeKey",
+              "AttributeType": "S"
+            }
+          ],
+          "KeySchema": [
+            {
+              "AttributeName": "key",
+              "KeyType": "HASH"
+            },
+            {
+              "AttributeName": "childJobKey",
+              "KeyType": "RANGE"
+            }
+          ],
+          "GlobalSecondaryIndexes": [
+            {
+              "IndexName": "status-index",
+              "KeySchema": [
+                {
+                  "AttributeName": "status",
+                  "KeyType": "HASH"
+                }
+              ],
+              "Projection": {
+                "ProjectionType": "ALL"
+              }
+            },
+            {
+              "IndexName": "orgID-type-index",
+              "KeySchema": [
+                {
+                  "AttributeName": "orgID",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "type",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "Projection": {
+                "ProjectionType": "ALL"
+              }
+            },
+            {
+              "IndexName": "orgID-compositeKey-index",
+              "KeySchema": [
+                {
+                  "AttributeName": "orgID",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "compositeKey",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "Projection": {
+                "ProjectionType": "ALL"
+              }
+            }
+          ]
+        }
+      },
+      "VirtualCardsBucket": {
+        "Type": "AWS::S3::Bucket",
+        "DependsOn": ["VirtualCardsBucketPolicy", "VirtualCardsTopicPolicy"],
+        "Condition": "DoCreateS3Buckets",
+        "Properties": {
+          "BucketName": {
+            "Fn::Sub": "cid-${DBEnv}-virtual-cards-export"
+          },
+          "LifecycleConfiguration": {
+            "Rules": [
+              {
+                "Id": "DeleteInTwoWeeks",
+                "Prefix": "",
+                "Status": "Enabled",
+                "ExpirationInDays": "14"
+              }
+            ]
+          },
+          "NotificationConfiguration": {
+            "TopicConfigurations": [
+              {
+                "Event": "s3:ObjectCreated:*",
+                "Topic": {
+                  "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-virtual-cards-exported-${Env}"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "VirtualCardsBucketPolicy": {
+        "Type": "AWS::IAM::Policy",
+        "DependsOn": ["LambdaRole"],
+        "Properties": {
+          "PolicyName": "WriteVirtualCardsBucket",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "",
+                "Action": ["s3:ListBucket"],
+                "Resource": [{ "Fn::Sub": "arn:aws:s3:::cid-${DBEnv}-virtual-cards-export" }],
+                "Effect": "Allow"
+              },
+              {
+                "Sid": "",
+                "Action": ["s3:PutObject"],
+                "Resource": [
+                  { "Fn::Sub": "arn:aws:s3:::cid-${DBEnv}-virtual-cards-export" },
+                  { "Fn::Sub": "arn:aws:s3:::cid-${DBEnv}-virtual-cards-export/*" }
+                ],
+                "Effect": "Allow"
+              }
+            ]
+          },
+          "Roles": [{ "Ref": "LambdaRole" }]
+        }
+      },
+      "VirtualCardsTopicPolicy": {
+        "Type": "AWS::SNS::TopicPolicy",
+        "DependsOn": ["VirtualCardsBucketPolicy"],
+        "Properties": {
+          "Topics": [
+            {
+              "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-virtual-cards-exported-${Env}"
+            }
+          ],
+          "PolicyDocument": {
+            "Id": "TopicPolicy",
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Principal": { "Service": "s3.amazonaws.com" },
+                "Sid": "AllowPublishingExportEventToSNS",
+                "Effect": "Allow",
+                "Action": ["sns:Publish"],
+                "Resource": {
+                  "Fn::Sub": "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:eventbus-virtual-cards-exported-${Env}"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "TriggerVirtualCardsExportRule": {
+        "Type": "AWS::Events::Rule",
+        "Properties": {
+          "Description": "A rule that triggers virtual cards export",
+          "Name": { "Fn::Sub": "TriggerVirtualCardsExport-${Env}" },
+          "ScheduleExpression": "cron(0 10 ? * SUN *)",
+          "State": {
+            "Fn::If": ["CreateProdResources", "ENABLED", "DISABLED"]
+          },
+          "Targets": [
+            {
+              "Arn": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+              "Id": { "Fn::Sub": "Jobs-v3-0-${Env}" },
+              "Input": "{\"action\":\"exportVirtualCards\",\"data\":{\"audience\":[\"centeridsupport@corpay.com\",\"support@getcenter.com\"]}}"
+            }
+          ]
+        }
+      },
+      "TriggerVirtualCardsExportRulePolicy": {
+        "DependsOn": ["Lambda", "TriggerVirtualCardsExportRule"],
+        "Type": "AWS::Lambda::Permission",
+        "Properties": {
+          "FunctionName": { "Fn::Join": ["", [{ "Fn::GetAtt": ["Lambda", "Arn"] }, ":stable"]] },
+          "Action": "lambda:InvokeFunction",
+          "Principal": "events.amazonaws.com",
+          "SourceArn": { "Fn::GetAtt": ["TriggerVirtualCardsExportRule", "Arn"] }
+        }
+      }
+    }
+  }
+}

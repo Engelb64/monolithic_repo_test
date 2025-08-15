@@ -1,0 +1,12 @@
+config:
+  aws:region: us-west-2
+  policies:accountId: 563373298995
+  policies:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  policies:baseDomain: api.centercard.com
+  policies:slotDomain: <<slot>>-prod-api.centercard.com
+  policies:env: prod
+  policies:devServiceAccountId: "066666635659"
+  policies:serviceName: policies
+  policies:slotsCount: 1
+  policies:sftpRole: STAGE-SFTP-Role
+  policies:sftpServerUrl: sftp.app-center.com

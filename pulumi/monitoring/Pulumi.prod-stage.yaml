@@ -1,0 +1,6 @@
+config:
+  aws:region: us-west-2
+  monitoring:accountId: 563373298995
+  monitoring:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  monitoring:env: stage
+  monitoring:serviceName: monitoring

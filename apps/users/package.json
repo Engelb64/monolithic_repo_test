@@ -1,0 +1,81 @@
+{
+  "name": "@core/users",
+  "version": "0.0.0",
+  "description": "Users Lambda",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node ./build.mjs",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "prebuild": "rm -rf dist",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/service/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/auth-provider": "workspace:*",
+    "@core/cache-injector": "workspace:*",
+    "@core/card-templates-sdk": "workspace:*",
+    "@core/cards-sdk": "workspace:*",
+    "@core/cdc": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/comdata": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/feature-flags": "workspace:*",
+    "@core/import-csv": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/metric-events": "workspace:*",
+    "@core/processor-client": "workspace:*",
+    "@core/rule-builder": "workspace:*",
+    "@core/service": "workspace:*",
+    "@core/sqs": "workspace:*",
+    "auth0": "^4.0.0",
+    "aws-sdk": "2.1502.0",
+    "axios": "^1.9.0",
+    "bson": "^6.8.0",
+    "csv-parse": "^4.16.0",
+    "esbuild": "^0.19.9",
+    "fast-json-patch": "~3.1",
+    "iconv-lite": "^0.6.3",
+    "jschardet": "^3.0.0",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.4",
+    "moment-timezone": "0.5.31",
+    "retry-axios": "~2.4.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/test-utils": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "dd-trace": "^5.24.0",
+    "glob": "^11.0.0",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9",
+    "xid-js": "~1.0.1"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

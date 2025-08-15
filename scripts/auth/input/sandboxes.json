@@ -1,0 +1,16 @@
+[
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_spend_data_sandbox",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/spenddata"],
+    "service": "sandboxes"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data_sandbox"]
+  }
+]

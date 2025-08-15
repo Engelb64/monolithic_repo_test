@@ -1,0 +1,42 @@
+{
+  "name": "@scripts/merchants",
+  "version": "1.0.0",
+  "description": "package with scripts for merchants",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "export-prod-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node export-prod-merchants",
+    "sync-prod-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node sync-prod-merchants",
+    "update-curated-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node update-curated-merchants"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/mongo": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "lodash": "^4.17.21",
+    "mongodb": "~6.9.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz",
+    "yargs": "^17.7.2"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@types/yargs": "^17.0.32",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

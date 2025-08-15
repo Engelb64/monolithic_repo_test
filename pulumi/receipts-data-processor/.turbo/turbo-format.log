@@ -1,0 +1,6 @@
+
+> @core/pulumi-receipts-data-processor@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/receipts-data-processor
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

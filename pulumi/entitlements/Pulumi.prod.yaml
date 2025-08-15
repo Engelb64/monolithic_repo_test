@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  entitlements:accountId: 563373298995
+  entitlements:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  entitlements:baseDomain: api.centercard.com
+  entitlements:slotDomain: <<slot>>-prod-api.centercard.com
+  entitlements:env: prod
+  entitlements:devServiceAccountId: "066666635659"
+  entitlements:serviceName: entitlements
+  entitlements:slotsCount: 1

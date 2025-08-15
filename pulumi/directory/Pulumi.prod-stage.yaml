@@ -1,0 +1,9 @@
+config:
+  aws:region: us-west-2
+  directory:accountId: "563373298995"
+  directory:baseDomain: stage2-api.centercard.com
+  directory:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  directory:env: stage
+  directory:serviceName: directory
+  directory:slotDomain: <<slot>>-stage-api.centercard.com
+  directory:slotsCount: 24

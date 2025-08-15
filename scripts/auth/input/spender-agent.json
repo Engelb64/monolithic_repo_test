@@ -1,0 +1,40 @@
+[
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_spend_data",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/spend-data"],
+    "service": "spender-agent"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["create_spend_data"]
+  }
+]

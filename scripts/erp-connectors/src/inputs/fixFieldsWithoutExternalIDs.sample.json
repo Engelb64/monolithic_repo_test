@@ -1,0 +1,25 @@
+{
+  "fieldID": "66913038-3108-4583-8f28-e57f9a056628",
+  "orgID": "123-123-4474-bf13-e0f6ff75969e",
+  "listItems": [
+    {
+      "name": "Wilton HD - 319620",
+      "ID": "0f96fd71-2f17-41cd-aea2-ce8ffbb63363",
+      "ruleIDs": ["7ded57ec-54fa-4bcf-bb67-2810b1ad3185"],
+      "isDeleted": false
+    },
+    {
+      "name": "Windstream Page & Lindbergh Relo 2024 - 320805",
+      "ID": "cfbc3cde-dda9-48c3-86e1-d92264f34482",
+      "ruleIDs": ["192f3a57-33f4-4768-833d-9146164d8294"],
+      "isDeleted": false
+    },
+    {
+      "name": "Yaeger-Ameren Drive Testing - 320035",
+      "ID": "9aea99db-671b-446c-9246-51de80bad6b2",
+      "ruleIDs": ["3d059e52-5832-4413-b90c-387989b80941"],
+      "isDeleted": false
+    }
+  ],
+  "env": "prod"
+}

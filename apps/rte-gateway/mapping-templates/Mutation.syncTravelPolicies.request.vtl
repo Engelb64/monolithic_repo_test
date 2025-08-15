@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PATCH",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "policyID": $ctx.args.policyID,
+        "operation": $ctx.args.operation
+      })
+    },
+    "resourcePath": "/${slot}travel/v3.0/travel-policies/${ctx.args.tmc}"
+}

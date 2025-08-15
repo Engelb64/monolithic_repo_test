@@ -1,0 +1,16 @@
+{
+  "data": {
+    "ID": "bff6ae24-f947-44aa-947a-d6d872511293",
+    "merchant": {
+      "categoryCode": "3000",
+      "friendlyName": "UNITED      0162456919871",
+      "ID": "bbd076ac-bf7f-4580-b9ec-4bebbaa147a8",
+      "logoUri": null
+    }
+  },
+  "entityIDTimeStamp": "bff6ae24-f947-44aa-947a-d6d872511293|2019-07-30T04:52:25.259Z",
+  "entityType": "expense",
+  "eventType": "update",
+  "key": "c5aef873-1c06-4138-a4cd-c55091b98558",
+  "timeStamp": "2019-07-30T04:52:25.259Z"
+}

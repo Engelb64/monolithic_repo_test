@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "DELETE",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "itemIDs": $ctx.arguments.itemIDs
+      })
+    },
+    "resourcePath": "/${slot}policies/v3.0/rules/${ctx.arguments.ruleID}/items"
+}

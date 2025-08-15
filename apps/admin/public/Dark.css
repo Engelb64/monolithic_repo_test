@@ -1,0 +1,48 @@
+body {
+  background-color: #2e2d34;
+  color: #918a41;
+}
+
+input {
+  background-color: #22212b;
+  color: #867139;
+}
+
+input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px currentColor;
+}
+
+button {
+  background-color: #202431;
+  color: #918e4c;
+}
+
+a {
+  color: #347d85;
+}
+
+div.row-odd {
+  background-color: #3e3e3e !important;
+}
+
+input:checked + .slider {
+  background-color: #918e4c !important;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+div.cc-selector div {
+  background-color: #22212b;
+  color: #867139;
+}
+
+.confirm-dialog-inner {
+  background-color: #3e3e3e !important;
+}
+
+span.toggle-default {
+  color: #7777cd !important;
+}

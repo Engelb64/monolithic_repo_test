@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  transactions:accountId: 563373298995
+  transactions:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  transactions:baseDomain: stage2-api.centercard.com
+  transactions:slotDomain: <<slot>>-stage-api.centercard.com
+  transactions:env: stage
+  transactions:devServiceAccountId: 461017507871
+  transactions:serviceName: transactions
+  transactions:slotsCount: 24

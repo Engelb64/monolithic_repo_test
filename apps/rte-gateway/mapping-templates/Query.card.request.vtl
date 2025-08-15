@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/${ctx.args.ID}"
+}

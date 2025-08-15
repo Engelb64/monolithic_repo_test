@@ -1,0 +1,34 @@
+{
+  "name": "@scripts/mileage-form-change",
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "update-mileage-form": "AWS_SDK_LOAD_CONFIG=1 ts-node dist/index"
+  },
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@scripts/mock": "workspace:*"
+  },
+  "devDependencies": {
+    "@core/tsconfig": "workspace:*",
+    "@types/node": "^20.17.47",
+    "esbuild": "^0.19.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

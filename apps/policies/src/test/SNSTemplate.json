@@ -1,0 +1,15 @@
+{
+  "Records": [
+    {
+      "EventSource": "aws:sns",
+      "EventVersion": "1.0",
+      "EventSubscriptionArn": "arn:aws:sns:us-west-2:555555555555:eventbus-user-create-dev:5555-5555-5555-5555",
+      "Sns": {
+        "Type": "Notification",
+        "TopicArn": "arn:aws:sns:us-west-2:555555555555:eventbus-user-create-dev",
+        "Message": "",
+        "Timestamp": ""
+      }
+    }
+  ]
+}

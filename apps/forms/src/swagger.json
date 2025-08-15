@@ -1,0 +1,6090 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Forms",
+    "version": "3.0",
+    "description": "This API enables control and viewing of various forms and fields in each org"
+  },
+  "host": "dev-api.centercard.com",
+  "basePath": "/forms",
+  "schemes": ["https"],
+  "externalDocs": {
+    "url": "https://centerid.atlassian.net/wiki/spaces/tsidcloud/pages/13634435/Forms+and+Fields"
+  },
+  "tags": [
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "forms",
+      "description": "APIs to create/update/remove forms and fields in each org"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "identitySource": "method.request.header.Authorization",
+        "type": "request"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Get list of forms in the org",
+        "description": "Make this request to get list of all forms in one org.",
+        "operationId": "getListOfForms",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/embedfieldproperties"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListOfForms"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Create a new form",
+        "description": "Creates a new form",
+        "operationId": "createForm",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The form body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormCreate"
+            }
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormID"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/expense/evaluation": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Evaluate a new form",
+        "description": "Evaluates an expense against all expense forms",
+        "operationId": "evaluateForm",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EvaluateFormForExpense"
+            }
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "expenseid",
+            "in": "query",
+            "description": "ID of the expense that needs a form, if this parameter is provided, the body of the request will be ignored",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "splitid",
+            "in": "query",
+            "description": "ID of the split that needs a form, if this parameter is provided, the body of the request will be ignored",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "fielditemslimit",
+            "in": "query",
+            "description": "Controls number of list items that will be attached to a list fields in a form, if this parameter is not provided the default and maximum is 100",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "skipvalues",
+            "in": "query",
+            "description": "Determines should values property be included into expenseTypeID and costCenterID fields",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "prioritizerole",
+            "in": "query",
+            "description": "Filter cost centers for SP. Not passing this parameter defaults to getting cost centers from user context.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sections",
+            "in": "query",
+            "description": "When it's set to true the response is in section-based formant vs old form-based format.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "includeformrefreshfields",
+            "in": "query",
+            "description": "When it's set to true the response includes formRefreshFields",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/EvaluateFormResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/ruleitems/evaluation": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Evaluate a rule items",
+        "description": "Evaluate a rule items (replacing ID in an element with objects with ID and name)",
+        "operationId": "evaluateRuleItems",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The expense body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EvaluateRuleItems"
+            }
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/EvaluateFormResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}": {
+      "get": {
+        "tags": ["forms"],
+        "summary": "Get a form by ID",
+        "description": "Get a form by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/draft"
+          },
+          {
+            "$ref": "#/parameters/embedfieldproperties"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Edit form",
+        "description": "Edits the form body",
+        "operationId": "updateForm",
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated form body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormUpdateBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Delete a form",
+        "description": "Removes form",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/draft"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/status": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Publish a draft form",
+        "description": "Remove an active form and make a draft form as active",
+        "operationId": "publishDraftForm",
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/order": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Fields order",
+        "description": "Update fields order in the form",
+        "operationId": "updateFieldOrder",
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Reordered fields list",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldsOrderUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Add a new field to the form",
+        "description": "Add a new field to the form",
+        "operationId": "addField",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The form field body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldID"
+            }
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fieldsBulk": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Bulk add new fields to the form",
+        "description": "Bulk add new fields to the form",
+        "operationId": "bulkAddFields",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The form fields body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkFormFieldAdd"
+            }
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/fieldposition"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields/{fieldID}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field"],
+        "summary": "Update default rule of the form field",
+        "description": "Update default rule (isVisible and isRequired) of the form field",
+        "operationId": "updateFormField",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated field state body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormFieldUpdate"
+            }
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "413": {
+            "$ref": "#/responses/413"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Delete a form field",
+        "description": "Remove a form field",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields/{fieldID}/rules": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field rule"],
+        "summary": "Add rule",
+        "description": "Add new rule to the form field",
+        "operationId": "addFormFieldRule",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Added form field rule body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormFieldRuleInput"
+            }
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields/{fieldID}/rules/{ruleID}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field rule"],
+        "summary": "Update rule",
+        "description": "Update form field rule",
+        "operationId": "updateFormFieldRule",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated form field rule body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormFieldRuleInput"
+            }
+          },
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field rule"],
+        "summary": "Delete rule",
+        "description": "Delete rule from the form field",
+        "operationId": "deleteFormFieldRule",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields/{fieldID}/rules/order": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field rule"],
+        "summary": "Field rules order",
+        "description": "Update field rules order in the form",
+        "operationId": "updateFieldRulesOrder",
+        "produces": ["application/json"],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Reordered field rules list",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldRulesOrderUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{formID}/fields/{fieldID}/decorations": {
+      "patch": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["form field"],
+        "summary": "Update decorations property of the form field",
+        "description": "Update decorations property of the form field",
+        "operationId": "updateFormFieldDecorations",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated form field decoration body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FormFieldDecoration"
+            }
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/createddatetime"
+          },
+          {
+            "$ref": "#/parameters/embedfieldproperties"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/exportforms": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["forms"],
+        "summary": "Get list of export forms in the org",
+        "description": "Make this request to get list of all export forms in one org.",
+        "operationId": "getListOfExportForms",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "$ref": "#/parameters/draft"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListOfForms"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/exportforms/{formID}": {
+      "get": {
+        "tags": ["forms"],
+        "summary": "Get a form by ID",
+        "description": "Get a form by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/formID"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FormGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Get list of fields in one org",
+        "description": "Make this request to get list of all fields in one org.",
+        "operationId": "getListOfFields",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "$ref": "#/parameters/sort"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListOfFields"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Create a new field",
+        "description": "Creates a new field",
+        "operationId": "createField",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The field body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldCreate"
+            }
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldID"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}": {
+      "get": {
+        "tags": ["fields"],
+        "summary": "Get a field by ID",
+        "description": "Get a field by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Edit field",
+        "description": "Edits the field body",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated field body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldUpdateBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Remove field",
+        "description": "Removes field",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/customfields/{fieldID}": {
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Remove custom field",
+        "description": "Remove custom field",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/list": {
+      "post": {
+        "tags": ["fields"],
+        "summary": "Get field items by field ID",
+        "description": "Use this endpoint to get field items by field ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "List item values",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldItemsGetRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldItemsGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values": {
+      "get": {
+        "tags": ["fields"],
+        "summary": "Get field items by field ID",
+        "description": "Use this endpoint to get field items by field ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showhidden"
+          },
+          {
+            "$ref": "#/parameters/ruleids"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Current page offset, used to get a next page",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "contains",
+            "in": "query",
+            "description": "String value to match on",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "onlycount",
+            "in": "query",
+            "description": "Get only total count",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldItemsGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["fields"],
+        "summary": "Update properties of list field items by field ID",
+        "description": "Use this endpoint to update list field items by field ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "List item values",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateListItemsProperties"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/FieldItemsUpdateResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Add list items values",
+        "description": "Adds list item values to the specified field of list type",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "List item values",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldAddListItemsValues"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/values/{listItemID}": {
+      "get": {
+        "tags": ["fields"],
+        "summary": "Get field item by item ID",
+        "description": "Use this endpoint to get field item by item ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/listItemID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListItemGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/{listItemID}": {
+      "get": {
+        "tags": ["fields"],
+        "summary": "Get field items by field ID",
+        "description": "Use this endpoint to get field items by field ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/listItemID"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListItemGetResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["fields"],
+        "summary": "Update properties of field value by field ID and list item ID",
+        "description": "Use this endpoint to update field value by field ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/listItemID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Item value",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateListItemProperties"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["fields"],
+        "summary": "Delete field item by field and item ID",
+        "description": "Use this endpoint to delete field item by fieldID and itemID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/listItemID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/status": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Deactivate list items values",
+        "description": "Mark values as deleted",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "List ID of values",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateListItemsValuesStatus"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/visibilityRules": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Add Visibility Rule",
+        "description": "Add visibility rule to the field",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Visibility Rule Body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FieldVisibilityRuleInput"
+            }
+          },
+          {
+            "name": "operationname",
+            "in": "query",
+            "description": "The name of an operation which will be complete",
+            "required": false,
+            "type": "string",
+            "enum": ["add", "replace"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "schema": {
+                "$ref": "#/definitions/RuleID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Delete Visibility Rules",
+        "description": "Delete All Visibility Rules From Specified List Items",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "List of list item IDs",
+            "in": "body",
+            "description": "IDs of list items from which rules should be removed",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DeleteVisibilityRuleRequestBody"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/visibilityRules/{ruleID}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Update Visibility Rule",
+        "description": "Update visibility rule of the field",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/injectusers"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Visibility Rule Body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/VisibilityRuleUpdateBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "schema": {
+                "$ref": "#/definitions/RuleID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["fields"],
+        "summary": "Delete visibility rule",
+        "description": "Delete a visibility rule from the field",
+        "operationId": "deleteVisibilityRule",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ruleID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "List of list item IDs",
+            "in": "body",
+            "description": "IDs of list items from which the rule should be removed",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DeleteVisibilityRuleRequestBody"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/values": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["values"],
+        "summary": "Get list of items by field property",
+        "description": "Make this request to get list items by property of any field.",
+        "operationId": "getListItemsByFieldProperty",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/showhidden"
+          },
+          {
+            "$ref": "#/parameters/ruleids"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "description": "Property of any field",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Current page offset, used to get a next page",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldItemsGetResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/values/search": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["values"],
+        "summary": "Get list of items by field property and IDs or names",
+        "description": "Make this request to get list items by property and IDs or names of any field.",
+        "operationId": "searchListItems",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showdeleted"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedfields"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Search parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SearchListItems"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/FieldItemsSearchResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/uploaduri": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["listitem"],
+        "summary": "Get upload list item file URI",
+        "description": "Gets a URI to upload a list item csv file",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "name": "contenttype",
+            "in": "query",
+            "description": "The MIME type of upload file",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UploadURIResponse"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/values/verifyfile": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["listitem"],
+        "summary": "Check list item file for errors",
+        "description": "Gets a status after checking list item file for errors",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "description": "The file name for s3",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "importListItemsWithVisibilityRules": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/importlistitems": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["listitem"],
+        "summary": "Import list items from file",
+        "description": "The file from S3 with list items will be imported into the field",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "name": "Import list items from file",
+            "in": "body",
+            "description": "IDs of list items from which the rule should be removed",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportListItems"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListItemsCount"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/fields/{fieldID}/values/export": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["listitem"],
+        "summary": "Export all list items",
+        "description": "Download CSV with list items",
+        "consumes": ["application/json"],
+        "produces": ["text/csv"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "name": "expensetypesexport",
+            "in": "query",
+            "required": false,
+            "description": "The flag specifies which export we should do",
+            "type": "boolean"
+          },
+          {
+            "name": "includevisibilityrules",
+            "in": "query",
+            "required": false,
+            "description": "The flag specifies whether to export visibility rules",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "timeoutInMillis": 60000,
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/sections": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["sections"],
+        "summary": "Get list of sections in one org",
+        "description": "Make this request to get list of all sections in one org.",
+        "operationId": "getListOfSections",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/showcentermanagedsections"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ListOfSections"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/sections/{sectionID}/fields/{fieldID}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["sections"],
+        "summary": "Edit section",
+        "description": "Edits the section body",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/sectionID"
+          },
+          {
+            "$ref": "#/parameters/fieldID"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated field body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SectionFieldUpdateBody"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/actions": {
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["actions", "create"],
+        "summary": "Create Action",
+        "description": "Create Action",
+        "operationId": "createAction",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Action body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ActionCreate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["actions"],
+        "summary": "Get actions",
+        "description": "Get actions",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Actions"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/actions/{actionID}": {
+      "get": {
+        "tags": ["actions"],
+        "summary": "Get action by ID",
+        "description": "Get action by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/actionID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ActionItem"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["actions"],
+        "summary": "Update action by ID",
+        "description": "Update action by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/actionID"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Updated action body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ActionItem"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["actions"],
+        "summary": "Run action",
+        "description": "Make this request you run specify action",
+        "operationId": "searchListItems",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/actionID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Action parameters",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/sections/{sectionID}": {
+      "put": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["sections", "update"],
+        "summary": "Update Section",
+        "description": "Update Section",
+        "operationId": "updateSection",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Action body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SectionUpdateBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["actions"],
+        "summary": "Get actions",
+        "description": "Get actions",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/orgID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Actions"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/sync-standard-sections-forms": {
+      "post": {
+        "tags": ["utils", "forms", "standardSectionsForms"],
+        "summary": "Sync standard sections and forms",
+        "description": "Get updates in standard sections/forms and apply to the desired org",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "org's ID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Option to test before applying changes",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/StandardSectionsFormsSyncResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/utils/standard-items/private": {
+      "post": {
+        "tags": ["utils", "forms", "standardItems"],
+        "summary": "Sync standard fields",
+        "description": "Get updates in standard items and apply to the standard org",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "org's ID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Option to test before applying changes",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "createOnly",
+            "in": "query",
+            "description": "Option to just apply create items and skip updates",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Specify what items needs to be synced",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StandardItemsSyncRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/StandardItemsSyncResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "orgID": {
+      "name": "orgID",
+      "in": "query",
+      "description": "The ID of the organization",
+      "required": false,
+      "type": "string"
+    },
+    "formID": {
+      "name": "formID",
+      "in": "path",
+      "description": "ID of the form",
+      "required": true,
+      "type": "string"
+    },
+    "sectionID": {
+      "name": "sectionID",
+      "in": "path",
+      "description": "ID of the section",
+      "required": true,
+      "type": "string"
+    },
+    "actionID": {
+      "name": "actionID",
+      "in": "path",
+      "description": "ID of the actionID",
+      "required": true,
+      "type": "string"
+    },
+    "fieldID": {
+      "name": "fieldID",
+      "in": "path",
+      "description": "ID of the field",
+      "required": true,
+      "type": "string"
+    },
+    "listItemID": {
+      "name": "listItemID",
+      "in": "path",
+      "description": "ID of the list item",
+      "required": true,
+      "type": "string"
+    },
+    "ruleID": {
+      "name": "ruleID",
+      "in": "path",
+      "description": "ID of the rule",
+      "required": true,
+      "type": "string"
+    },
+    "showdeleted": {
+      "name": "showdeleted",
+      "in": "query",
+      "description": "Determines should deleted fields be included into response",
+      "required": false,
+      "type": "boolean"
+    },
+    "draft": {
+      "name": "draft",
+      "in": "query",
+      "description": "Determines which form must be returned (active or draft)",
+      "required": false,
+      "type": "boolean"
+    },
+    "createddatetime": {
+      "name": "createddatetime",
+      "in": "query",
+      "description": "Date when the form was created",
+      "required": false,
+      "type": "string"
+    },
+    "fieldposition": {
+      "name": "fieldposition",
+      "in": "query",
+      "description": "Position of the new field in form",
+      "required": false,
+      "type": "string"
+    },
+    "sort": {
+      "name": "sort",
+      "in": "query",
+      "description": "Sort by item property, example: `description[asc]`",
+      "required": false,
+      "type": "string"
+    },
+    "embedfieldproperties": {
+      "name": "embedfieldproperties",
+      "in": "query",
+      "description": "Determines should some field properties be included into form's field objects",
+      "required": false,
+      "type": "boolean"
+    },
+    "showcentermanagedfields": {
+      "name": "showcentermanagedfields",
+      "in": "query",
+      "description": "Controls should Center managed fields be included into form's field objects and all fields list",
+      "required": false,
+      "type": "boolean"
+    },
+    "ruleids": {
+      "name": "ruleids",
+      "in": "query",
+      "description": "Visibility rule IDs which determine list items that should be in an response",
+      "required": false,
+      "type": "string"
+    },
+    "showhidden": {
+      "name": "showhidden",
+      "in": "query",
+      "description": "Determines should hidden list items (list items that have visibility rules) be included into response.",
+      "required": false,
+      "type": "boolean"
+    },
+    "limit": {
+      "name": "limit",
+      "in": "query",
+      "description": "Actual results size",
+      "required": false,
+      "type": "number"
+    },
+    "showcentermanagedsections": {
+      "name": "showcentermanagedsections",
+      "in": "query",
+      "description": "Controls should Center managed sections be included into form's field objects and all sections list",
+      "required": false,
+      "type": "boolean"
+    },
+    "injectusers": {
+      "name": "injectusers",
+      "in": "query",
+      "description": "Return users data as an object with ID and name",
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "definitions": {
+    "VisibilityRulesProperties": {
+      "type": "array",
+      "description": "Array of visibility rules that can define whether the item from the list of values for the field should be visible or hidden",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": "string"
+                },
+                "property": {
+                  "type": "string",
+                  "description": "Property on a field object"
+                },
+                "value": {
+                  "type": ["string", "null", "boolean", "number", "array"]
+                }
+              }
+            }
+          },
+          "if": {
+            "type": "string",
+            "items": {
+              "type": "string",
+              "enum": ["any", "all"]
+            }
+          }
+        }
+      }
+    },
+    "StandardSectionsFormsSyncResponse": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean"
+        },
+        "sectionAndFormUpdates": {
+          "type": "object"
+        },
+        "createdSections": {
+          "type": "array"
+        },
+        "errors": {
+          "type": "array"
+        }
+      }
+    },
+    "StandardItemsSyncRequest": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "description": "Provide array of field properties",
+          "items": {
+            "type": "string"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "description": "Provide array of message properties",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "Provide array of action properties",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "StandardItemsSyncResponse": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "$ref": "#/definitions/CreatedOrUpdated"
+        },
+        "fields": {
+          "$ref": "#/definitions/CreatedOrUpdated"
+        },
+        "messages": {
+          "$ref": "#/definitions/CreatedOrUpdated"
+        }
+      }
+    },
+    "CreatedOrUpdated": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "array"
+        },
+        "updated": {
+          "type": "array"
+        }
+      }
+    },
+    "valueType": {
+      "type": "string",
+      "description": "Additional field value typing",
+      "enum": ["string", "int", "double", "array", "bool"]
+    },
+    "notReadyToSubmitReasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "A reason why the provided expense cannot be submitted"
+      }
+    },
+    "ListOfFields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/FieldGetResponse"
+      }
+    },
+    "FieldCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "uiType": {
+          "type": "string",
+          "description": "How the field must be presented in UI",
+          "enum": [
+            "input-dropdown-list",
+            "input-dropdown-list-search",
+            "input-toggle",
+            "input-text-field",
+            "input-numeric-field",
+            "input-object",
+            "button"
+          ]
+        },
+        "values": {
+          "description": "List of values to show in dropdown, only available if the field type is dropdown-list or dropdown-list-search. Each object inside `values` can include another `values` object in a recursive manner",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ruleIDs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "defaultValue": {
+          "type": "string",
+          "description": "May be available on fields with type of dropdown-list or dropdown-list-search, holds a value from the values array to present in UI as default"
+        },
+        "checkParent": {
+          "type": "boolean",
+          "description": "This property allow splits to take field values from its parent expense"
+        },
+        "useMultiSetMap": {
+          "description": "True: Use a Multi-Set Mapping so set the value, False: Use simple default values",
+          "type": "boolean"
+        },
+        "mappingRuleID": {
+          "type": "string",
+          "description": "Rule ID from policy rules that is assigned to a field"
+        },
+        "connectorID": {
+          "type": "string",
+          "description": "Connector ID from external systems"
+        },
+        "connectorTypeCode": {
+          "type": "string",
+          "description": "Connector type from external systems"
+        },
+        "connectorDimension": {
+          "type": "string",
+          "description": "Connector dimension from external systems"
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string",
+                      "description": "Any property on a field object "
+                    },
+                    "value": {
+                      "type": ["string", "null", "boolean", "number", "array"]
+                    }
+                  }
+                }
+              },
+              "if": {
+                "type": "string",
+                "items": {
+                  "type": "string",
+                  "enum": ["any", "all"]
+                }
+              }
+            }
+          }
+        },
+        "isCenterManaged": {
+          "type": "boolean",
+          "description": "Indicates whether this form is center managed"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this form is standard or user created"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft"]
+        },
+        "valuesDataSource": {
+          "type": "string",
+          "description": "Applies only to input-dropdown-list and input-dropdown-list-search and helps to determine where values should be sourced from",
+          "enum": ["formsResponse", "separateAPI"]
+        },
+        "valueType": {
+          "type": "string",
+          "description": "Additional field value typing",
+          "enum": ["string", "int", "double", "array", "bool"]
+        },
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        }
+      },
+      "required": ["name", "uiType"],
+      "additionalProperties": false
+    },
+    "FieldID": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "FieldUpdateBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "connectorID": {
+          "type": "string",
+          "description": "Connector ID from external systems"
+        },
+        "connectorTypeCode": {
+          "type": "string",
+          "description": "Connector type from external systems"
+        },
+        "connectorDimension": {
+          "type": "string",
+          "description": "Connector dimension from external systems"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Indicates the status of a field (active/inactive)"
+        },
+        "uiType": {
+          "type": "string",
+          "description": "How the field must be presented in UI",
+          "enum": [
+            "input-dropdown-list",
+            "input-dropdown-list-search",
+            "input-toggle",
+            "input-text-field",
+            "input-numeric-field",
+            "input-object",
+            "button"
+          ]
+        },
+        "defaultValue": {
+          "type": ["string", "null", "number"],
+          "description": "May be available on fields with type of dropdown-list or dropdown-list-search, holds a value from the values array to present in UI as default"
+        },
+        "checkParent": {
+          "type": "boolean",
+          "description": "This property allow splits to take field values from its parent expense"
+        },
+        "useMultiSetMap": {
+          "description": "True: Use a Multi-Set Mapping so set the value, False: Use simple default values",
+          "type": "boolean"
+        },
+        "mappingRuleID": {
+          "type": "string",
+          "description": "Rule ID from policy rules that is assigned to a field"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "importedDateTime": {
+          "type": "string",
+          "description": "Import of expense field list items end"
+        },
+        "importStartedDateTime": {
+          "type": ["string", "null"],
+          "description": "Import of expense field list items start - should be cleaned up on successful import"
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string",
+                      "description": "Any property on a field object "
+                    },
+                    "value": {
+                      "type": ["string", "null", "boolean", "number", "array"]
+                    }
+                  }
+                }
+              },
+              "if": {
+                "type": "string",
+                "items": {
+                  "type": "string",
+                  "enum": ["any", "all", "none"]
+                }
+              }
+            }
+          }
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "isCenterManaged": {
+          "type": "boolean",
+          "description": "Indicates whether this form is center managed"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this form is standard or user created"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft"]
+        },
+        "valueType": {
+          "type": "string",
+          "description": "Additional field value typing",
+          "enum": ["string", "int", "double", "array", "bool"]
+        },
+        "valuesDataSource": {
+          "type": "string",
+          "description": "Applies only to input-dropdown-list and input-dropdown-list-search and helps to determine where values should be sourced from",
+          "enum": ["formsResponse", "separateAPI"]
+        },
+        "visibilityRuleFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of properties that is and/or was mentioned in the visibility rules"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FieldAddListItemsValues": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "description": "Array of values that will be presented as list items on the field. Each object inside `values` can include another `values` object in a recursive manner",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "values": {},
+              "name": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "description": {
+                "type": "string"
+              },
+              "externalID": {
+                "type": ["string", "null"]
+              },
+              "isDeleted": {
+                "type": ["boolean", "null"]
+              },
+              "glCodeID": {
+                "type": ["string", "null"]
+              }
+            }
+          }
+        }
+      },
+      "required": ["values"]
+    },
+    "ActionCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "uiType": {
+          "type": "string",
+          "description": "How the field must be presented in UI",
+          "enum": ["button"]
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects"
+        },
+        "isCenterManaged": {
+          "type": "boolean",
+          "description": "Indicates whether this form is center managed"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this form is standard or user created"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft"]
+        },
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "definitionParams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "definition": {
+          "items": {
+            "$ref": "#/definitions/DefinitionItems"
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Action"]
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": true
+    },
+    "ActionItem": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "uiType": {
+          "type": "string",
+          "description": "How the field must be presented in UI",
+          "enum": ["button"]
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects"
+        },
+        "isCenterManaged": {
+          "type": "boolean",
+          "description": "Indicates whether this form is center managed"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this form is standard or user created"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft"]
+        },
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "definitionParams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "definition": {
+          "items": {
+            "$ref": "#/definitions/DefinitionItems"
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Action"]
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the field was created"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the field was updated"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Indicates the status of a field (active/inactive)"
+        }
+      },
+      "required": ["name"]
+    },
+    "Actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ActionItem"
+      }
+    },
+    "DefinitionItems": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["http"]
+        },
+        "method": {
+          "type": "string",
+          "enum": ["POST", "GET", "DELETE", "PUT", "PATCH"]
+        },
+        "service": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "pathParams": {
+          "type": "array"
+        },
+        "body": {
+          "type": ["array", "object"],
+          "description": "Edition property, can be array or object"
+        },
+        "bodyParams": {
+          "type": "array"
+        }
+      },
+      "required": ["type"]
+    },
+    "UpdateListItemsValuesStatus": {
+      "type": "object",
+      "properties": {
+        "listItemIDs": {
+          "description": "Array of list items IDs that will be deactivated.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isDeleted": {
+          "type": "boolean"
+        }
+      },
+      "required": ["listItemIDs", "isDeleted"]
+    },
+    "UpdateListItemsProperties": {
+      "type": "object",
+      "properties": {
+        "listItems": {
+          "description": "Array of list items with IDs, new names, and descriptions.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "externalID": {
+                "type": "string"
+              },
+              "isDeleted": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 255
+              }
+            }
+          }
+        }
+      },
+      "required": ["listItems"]
+    },
+    "UpdateListItemProperties": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "glCodeID": {
+          "type": ["string", "null"]
+        },
+        "isDeleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SearchListItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string"
+          },
+          "listItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["property"]
+      }
+    },
+    "ListItemGetResponse": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "ID": {
+          "type": "string"
+        },
+        "ruleIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FieldItemsGetRequest": {
+      "type": "object",
+      "properties": {
+        "showdeleted": {
+          "type": "boolean"
+        },
+        "showhidden": {
+          "type": "boolean"
+        },
+        "ruleids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "externalids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "string"
+        },
+        "contains": {
+          "type": "string"
+        },
+        "onlycount": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FieldItemsSearchResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "externalID": {
+            "type": "string"
+          },
+          "fieldID": {
+            "type": "string"
+          },
+          "fieldProperty": {
+            "type": "string"
+          },
+          "ID": {
+            "type": "string"
+          },
+          "ruleIDs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "FieldItemsGetResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ListItemGetResponse"
+          }
+        },
+        "visibilityRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VisibilityRulesProperties"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "previousOffset": {
+              "type": "string"
+            },
+            "last": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "FieldItemsUpdateResponse": {
+      "type": "object",
+      "properties": {
+        "appliedChanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notAppliedChanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "FieldGetResponse": {
+      "type": "object",
+      "properties": {
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the field was created"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the field was updated"
+        },
+        "importedDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the field was imported"
+        },
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "ID": {
+          "type": "string"
+        },
+        "uiType": {
+          "type": "string",
+          "description": "How the field must be presented in UI",
+          "enum": [
+            "input-dropdown-list",
+            "input-dropdown-list-search",
+            "input-toggle",
+            "input-text-field",
+            "input-numeric-field",
+            "input-object",
+            "button"
+          ]
+        },
+        "valueType": {
+          "$ref": "#/definitions/valueType"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Indicates the status of a field (active/inactive)"
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this field is available in all orgs, or might be available only in some specific ones"
+        },
+        "useMultiSetMap": {
+          "type": "boolean",
+          "description": "True: Use a Multi-Set Mapping so set the value, False: Use simple default values"
+        },
+        "mappingRuleID": {
+          "type": "string",
+          "description": "Rule ID from policy rules that is assigned to a field"
+        },
+        "values": {
+          "description": "List of values to show in dropdown, only available if the field type is dropdown-list or dropdown-list-search. Each object inside `values` can include another `values` object in a recursive manner",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "values": {},
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "defaultValue": {
+          "type": "string",
+          "description": "May be available on fields with type of dropdown-list or dropdown-list-search, holds a value from the values array to present in UI as default"
+        },
+        "checkParent": {
+          "type": "boolean",
+          "description": "This property allow splits to take field values from its parent expense"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "visibilityRules": {
+          "type": "array",
+          "description": "Array of visibility rules that can define whether the item from the list of values for the field should be visible or hidden",
+          "items": {
+            "$ref": "#/definitions/VisibilityRulesProperties"
+          }
+        },
+        "connectorID": {
+          "type": "string",
+          "description": "Connector ID from external systems"
+        },
+        "connectorTypeCode": {
+          "type": "string",
+          "description": "Connector type from external systems"
+        },
+        "connectorDimension": {
+          "type": "string",
+          "description": "Connector dimension from external systems"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "draft"]
+        },
+        "isCenterManaged": {
+          "type": "boolean",
+          "description": "Indicates whether this form is center managed"
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string",
+                      "description": "Any property on a field object "
+                    },
+                    "value": {
+                      "type": ["string", "null", "boolean", "number", "array"]
+                    }
+                  }
+                }
+              },
+              "if": {
+                "type": "string",
+                "items": {
+                  "type": "string",
+                  "enum": ["any", "all"]
+                }
+              }
+            }
+          }
+        },
+        "valuesDataSource": {
+          "type": "string",
+          "description": "Applies only to input-dropdown-list and input-dropdown-list-search and helps to determine where values should be sourced from",
+          "enum": ["formsResponse", "separateAPI"]
+        },
+        "rulesExceedsPayloadSize": {
+          "type": "boolean",
+          "description": "Indicates whether the field's visibility rules is almost up to the max payload size of 6MB"
+        }
+      },
+      "required": ["name", "property", "uiType"]
+    },
+    "FieldVisibilityRuleInput": {
+      "type": "object",
+      "properties": {
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Property of any field"
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            },
+            "required": ["operator", "property"]
+          }
+        },
+        "listItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["if", "conditions", "listItems"]
+    },
+    "VisibilityRuleUpdateBody": {
+      "type": "object",
+      "properties": {
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Property of any field"
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            },
+            "required": ["operator", "property"]
+          }
+        },
+        "listItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["if", "conditions", "listItems"]
+    },
+    "DeleteVisibilityRuleRequestBody": {
+      "type": "object",
+      "properties": {
+        "listItemIDs": {
+          "description": "Array of list items IDs from which the rule should be removed.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["listItemIDs"]
+    },
+    "RuleID": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "FormID": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "FormCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of this form"
+        }
+      }
+    },
+    "FormUpdateBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of this form"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of this form"
+        },
+        "formSelectionConditions": {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/FormSelectionConditionUpdate"
+            }
+          ]
+        }
+      }
+    },
+    "ListOfForms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/FormGetResponse"
+      }
+    },
+    "FormGetResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "createdDateTime": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "canBeUsedOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of tags that indicates for where the field can be used, e.g. 'export' - on export forms,'expenseDetails' - on expense details forms, 'ruleCondition' - for conditions in rules (form selection rules, form field rules, custom/auto approval rules, flag rules)"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this form is standard or user created"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "formSelectionConditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Sets conditions whether this form should be applied to an object, like an expense for example.",
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string",
+                      "description": "Any property or a custom field on expense object "
+                    },
+                    "value": {
+                      "type": ["string", "null", "boolean", "number", "array"]
+                    }
+                  }
+                }
+              },
+              "if": {
+                "type": "string",
+                "items": {
+                  "type": "string",
+                  "enum": ["any", "all"]
+                }
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/FormFieldPart"
+            }
+          ]
+        },
+        "lockedFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FormFieldPart": {
+      "type": "object",
+      "properties": {
+        "isVisible": {
+          "type": "boolean",
+          "description": "Indicates whether this field should be visible on a form UI"
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether this field is required to create/submit an object, like an expense"
+        },
+        "creatorID": {
+          "type": "string",
+          "description": "ID of a creator user"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the form field was created"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the form field was updated"
+        },
+        "importedDateTime": {
+          "type": "string",
+          "format": "dateTime",
+          "description": "Date when the form field was imported"
+        },
+        "name": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "description": {
+          "type": "string",
+          "description": "A string defined by the user, that will show up in the UI"
+        },
+        "property": {
+          "type": "string",
+          "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+        },
+        "isUserDefined": {
+          "type": "boolean",
+          "description": "Indicates whether this field is available in all orgs, or might be available only in some specific ones"
+        },
+        "useMultiSetMap": {
+          "type": "boolean",
+          "description": "True: Use a Multi-Set Mapping so set the value, False: Use simple default values"
+        },
+        "mappingRuleID": {
+          "type": "string",
+          "description": "Rule ID from policy rules that is assigned to a field"
+        },
+        "ID": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "description": "Array of rules that can set different properties on the field object based on conditions in each rule and values on evaluated objects",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string",
+                      "description": "Any property on a field object "
+                    },
+                    "value": {
+                      "type": ["string", "null", "boolean", "number", "array"]
+                    }
+                  }
+                }
+              },
+              "if": {
+                "type": "string",
+                "items": {
+                  "type": "string",
+                  "enum": ["any", "all"]
+                }
+              }
+            }
+          }
+        },
+        "connectorID": {
+          "type": "string",
+          "description": "Connector ID from external systems"
+        },
+        "connectorTypeCode": {
+          "type": "string",
+          "description": "Connector type from external systems"
+        },
+        "connectorDimension": {
+          "type": "string",
+          "description": "Connector dimension from external systems"
+        }
+      }
+    },
+    "FormFieldAdd": {
+      "type": "object",
+      "properties": {
+        "referenceID": {
+          "type": ["string", "null"],
+          "description": "ID of another entity in FormsFields table"
+        },
+        "decorations": {
+          "type": ["object", "null"],
+          "properties": {
+            "name": {
+              "type": ["string", "null"]
+            },
+            "property": {
+              "type": ["string", "null"]
+            },
+            "parentOnly": {
+              "type": "boolean",
+              "description": "Specifies where to get values for Advanced Expense Objects Fields"
+            },
+            "uiType": {
+              "type": ["string", "null"]
+            },
+            "delimiter": {
+              "type": ["string", "null"]
+            },
+            "fieldIDs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "characterLimit": {
+              "type": ["object", "null"],
+              "properties": {
+                "start": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "BulkFormFieldAdd": {
+      "type": "object",
+      "properties": {
+        "newFields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "referenceID": {
+                "type": ["string", "null"],
+                "description": "ID of another entity in FormsFields table"
+              },
+              "decorations": {
+                "type": ["object", "null"],
+                "properties": {
+                  "name": {
+                    "type": ["string", "null"]
+                  },
+                  "uiType": {
+                    "type": ["string", "null"]
+                  },
+                  "delimiter": {
+                    "type": ["string", "null"]
+                  },
+                  "fieldIDs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "subfield": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "index": {
+                        "type": ["number", "null"]
+                      },
+                      "properties": {
+                        "type": ["array", "null"],
+                        "items": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "FieldsOrderUpdate": {
+      "description": "List of field IDs for updating order",
+      "type": "object",
+      "properties": {
+        "fieldIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FormFieldUpdate": {
+      "type": "object",
+      "properties": {
+        "isVisible": {
+          "type": "boolean",
+          "description": "Indicates whether this field should be visible on a form UI"
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether this field is required to create/submit an object, like an expense"
+        }
+      }
+    },
+    "FormSelectionConditionUpdate": {
+      "type": "object",
+      "description": "Sets conditions whether this form should be applied to an object, like an expense for example.",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Any property or a custom field on expense object "
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            }
+          }
+        },
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        }
+      }
+    },
+    "EvaluateFormResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "ID of the form"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the form"
+        },
+        "isExpenseReadyToSubmit": {
+          "type": "boolean",
+          "description": "Indicates whether parent/top level expense is ready to be submitted"
+        },
+        "notReadyToSubmitReasons": {
+          "$ref": "#/definitions/notReadyToSubmitReasons"
+        },
+        "areSplitsReadyToSubmit": {
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "ID of the split"
+              },
+              "isExpenseReadyToSubmit": {
+                "type": "boolean",
+                "description": "Is this split ready to be submitted"
+              },
+              "notReadyToSubmitReasons": {
+                "$ref": "#/definitions/notReadyToSubmitReasons"
+              }
+            },
+            "description": "Array of items with split IDs and reasons why the provided split expense cannot be submitted"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "isEnabled": {
+                "type": "boolean",
+                "description": "Indicates whether this field should be enabled on a form UI"
+              },
+              "isRequired": {
+                "type": "boolean",
+                "description": "Indicates whether this field is required to create/submit an object, like an expense"
+              },
+              "isVisible": {
+                "type": "boolean",
+                "description": "Indicates whether this field should be visible on a form UI"
+              },
+              "name": {
+                "type": "string",
+                "description": "A string defined by the user, that will show up in the UI"
+              },
+              "description": {
+                "type": "string",
+                "description": "A string defined by the user, that will show up in the UI"
+              },
+              "ID": {
+                "type": "string",
+                "description": "ID of the field"
+              },
+              "property": {
+                "type": "string",
+                "description": "Indicates what property on the described object, like expense object for example, the field refers to"
+              },
+              "isUserDefined": {
+                "type": "boolean",
+                "description": "Indicates whether this field is available in all orgs, or might be available only in some specific ones"
+              },
+              "values": {
+                "type": "array",
+                "description": "Array of values in case this field supports multi values",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ID": {
+                      "type": "string"
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string"
+                          },
+                          "property": {
+                            "type": "string",
+                            "description": "Any property on a field object "
+                          },
+                          "value": {
+                            "type": ["string", "null", "boolean", "number", "array"]
+                          }
+                        }
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "items": {
+                        "type": "string",
+                        "enum": ["any", "all"]
+                      }
+                    }
+                  }
+                }
+              },
+              "uiType": {
+                "type": "string",
+                "description": "How the field must be presented in UI",
+                "enum": [
+                  "input-dropdown-list",
+                  "input-dropdown-list-search",
+                  "input-toggle",
+                  "input-text-field",
+                  "input-numeric-field",
+                  "input-object",
+                  "button"
+                ]
+              },
+              "valueType": {
+                "$ref": "#/definitions/valueType"
+              },
+              "defaultValue": {
+                "type": "string",
+                "description": "Indicates what value should be set by default"
+              },
+              "checkParent": {
+                "type": "boolean",
+                "description": "This property allow splits to take field values from its parent expense"
+              },
+              "calculatedProperties": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "offset": {
+                "type": "string",
+                "description": "Can be available only on list type fields. Use it to retrieve the next page of values"
+              },
+              "totalValuesSize": {
+                "type": "number",
+                "description": "Can be available only on list type fields. Use it to determine if the next page is available. If this is larger than number of items in values, use offset to get the next page"
+              },
+              "connectorID": {
+                "type": "string",
+                "description": "Connector ID from external systems"
+              },
+              "connectorTypeCode": {
+                "type": "string",
+                "description": "Connector type from external system"
+              },
+              "connectorDimension": {
+                "type": "string",
+                "description": "Connector dimension from external system"
+              },
+              "valuesDataSource": {
+                "type": "string",
+                "description": "Applies only to input-dropdown-list and input-dropdown-list-search and helps to determine where values should be sourced from",
+                "enum": ["formsResponse", "separateAPI"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "EvaluateFormForExpense": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvedDateTime": {
+          "type": "string"
+        },
+        "lockedDateTime": {
+          "type": "string"
+        },
+        "areSplitsInDraft": {
+          "type": "boolean"
+        },
+        "attendees": {
+          "type": "object"
+        },
+        "costCenterID": {
+          "type": "string"
+        },
+        "costCenterName": {
+          "type": "string"
+        },
+        "currentApprover": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "customFields": {
+          "type": "object"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expenseTypeID": {
+          "type": "string"
+        },
+        "expenseTypeName": {
+          "type": "string"
+        },
+        "exportInfo": {
+          "type": "object",
+          "$ref": "#/definitions/ExportInfo"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "isDeleted": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "amountExceedsPolicy",
+                "exceedsAttendeeLimit",
+                "delinquentApproval",
+                "delinquentSubmission"
+              ]
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["policyViolation", "overdue"]
+                }
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "hasReceipts": {
+          "type": "boolean"
+        },
+        "hasSplits": {
+          "type": "boolean"
+        },
+        "isASplit": {
+          "type": "boolean"
+        },
+        "isDraft": {
+          "type": "boolean"
+        },
+        "isPersonal": {
+          "type": "boolean"
+        },
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "categoryCode": {
+              "type": "string"
+            },
+            "merchantID": {
+              "type": "string"
+            },
+            "merchantFriendlyName": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "ocrData": {
+          "type": "object"
+        },
+        "policyID": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "rejectedDateTime": {
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "sentBackDateTime": {
+          "type": "string"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "submitted", "unsubmitted"]
+        },
+        "submittedDateTime": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string"
+        },
+        "userFullName": {
+          "type": "string"
+        }
+      }
+    },
+    "EvaluateRuleItems": {
+      "type": "object",
+      "properties": {
+        "ruleItems": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "showDeleted": {
+          "type": "boolean"
+        }
+      },
+      "required": ["ruleItems"]
+    },
+    "ExportInfo": {
+      "type": "object",
+      "properties": {
+        "dateTime": {
+          "type": "string",
+          "format": "dateTime"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error"]
+        }
+      }
+    },
+    "FieldEvaluationPart": {
+      "type": "object",
+      "description": "Can be of type boolean or object. Array of rules that can set different properties on the field object based on conditions in each rule and values",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Any property or a custom field on expense object "
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            }
+          }
+        },
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        }
+      }
+    },
+    "FormFieldRuleInput": {
+      "type": "object",
+      "properties": {
+        "if": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["any", "all"]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Property of any field in the form (refference to other field on the form)"
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            },
+            "required": ["operator", "property"]
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "property": {
+                "type": "string",
+                "description": "Any property of this field"
+              },
+              "value": {
+                "type": ["string", "null", "boolean", "number", "array"]
+              }
+            },
+            "required": ["operator", "property"]
+          }
+        }
+      },
+      "required": ["if", "conditions", "actions"]
+    },
+    "FieldRulesOrderUpdate": {
+      "description": "List of rules IDs of field for updating order",
+      "type": "object",
+      "properties": {
+        "ruleIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FormFieldDecoration": {
+      "type": "object",
+      "properties": {
+        "defaultValue": {
+          "type": ["string", "null", "boolean", "number", "array"],
+          "description": "This value will be set on expense on it's creation, should match control values and type"
+        },
+        "checkParent": {
+          "type": "boolean",
+          "description": "This property allow splits to take field values from its parent expense"
+        },
+        "name": {
+          "type": "string",
+          "description": "This value will be set on export configuration form"
+        },
+        "fieldIDs": {
+          "type": "array",
+          "description": "This property contains referenceIDs for concatenated fields",
+          "items": {
+            "type": "string"
+          }
+        },
+        "delimiter": {
+          "type": ["string", "null"],
+          "description": "This property contains delimiter for concatenated fields"
+        },
+        "characterLimit": {
+          "type": ["object", "null"],
+          "description": "This property set caracter limit for field",
+          "properties": {
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            }
+          }
+        },
+        "property": {
+          "type": ["string", "null"]
+        },
+        "parentOnly": {
+          "type": "boolean",
+          "description": "Specifies where to get values for Advanced Expense Objects Fields"
+        }
+      }
+    },
+    "UploadURIResponse": {
+      "type": "object",
+      "properties": {
+        "URI": {
+          "type": "string"
+        },
+        "fileID": {
+          "type": "string"
+        }
+      }
+    },
+    "ListItemsCount": {
+      "type": "object",
+      "properties": {
+        "totalCount": {
+          "type": "string"
+        },
+        "deactivateItemsCount": {
+          "type": "string"
+        }
+      }
+    },
+    "ImportListItems": {
+      "type": "object",
+      "properties": {
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing list items"
+        },
+        "deactivateVisibilityRules": {
+          "type": "boolean",
+          "description": "Deactivate existing visibility rules"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "expenseTypesImport": {
+          "type": "boolean",
+          "description": "Import expense types"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "Custom bucket (optional)"
+        }
+      },
+      "required": ["fileName"]
+    },
+    "SectionFieldPart": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Field name"
+        },
+        "property": {
+          "type": "string",
+          "description": "Field property"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Indicates whether this field should be enabled on a form UI"
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether this field is required to create/submit an object, like an expense"
+        },
+        "isVisible": {
+          "type": "boolean",
+          "description": "Indicates whether this field should be visible on a form UI"
+        }
+      }
+    },
+    "SectionGetResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Section name"
+        },
+        "fields": {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/SectionFieldPart"
+            }
+          ]
+        }
+      }
+    },
+    "SectionUpdateBody": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Section name"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "isUserDefined": {
+          "type": "boolean"
+        },
+        "isCenterManaged": {
+          "type": "boolean"
+        },
+        "lockedFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": [
+            {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Field name"
+                },
+                "property": {
+                  "type": "string",
+                  "description": "Field property"
+                },
+                "isEnabled": {
+                  "type": "boolean",
+                  "description": "Indicates whether this field should be enabled on a form UI"
+                },
+                "isRequired": {
+                  "type": "boolean",
+                  "description": "Indicates whether this field is required to create/submit an object, like an expense"
+                },
+                "isVisible": {
+                  "type": "boolean",
+                  "description": "Indicates whether this field should be visible on a form UI"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ListOfSections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SectionGetResponse"
+      }
+    },
+    "SectionFieldUpdateBody": {
+      "type": "object",
+      "properties": {
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether this field is required to create/submit an object, like an expense"
+        }
+      },
+      "required": ["isRequired"]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": {
+    "204": {
+      "description": "No content."
+    },
+    "400": {
+      "description": "Invalid request.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    }
+  }
+}

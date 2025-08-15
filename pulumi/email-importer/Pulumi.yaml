@@ -1,0 +1,3 @@
+name: email-importer
+runtime: nodejs
+description: Pulumi stacks for Email-Importer service

@@ -1,0 +1,16 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+    #set( $result = {
+        "values": {
+            "expenseID": $ctx.arguments.id,
+            "comment": $ctx.arguments.comment
+        },
+        "timeStamp": $util.time.nowISO8601(),
+        "type": "addComment"
+    })
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

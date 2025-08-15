@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  flags:accountId: 563373298995
+  flags:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  flags:importBucket: cid-stage-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f
+  flags:baseDomain: stage2-api.centercard.com
+  flags:slotDomain: <<slot>>-stage-api.centercard.com
+  flags:env: stage
+  flags:devServiceAccountId: 461017507871
+  flags:serviceName: flags
+  flags:slotsCount: 24

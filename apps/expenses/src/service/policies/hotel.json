@@ -1,0 +1,44 @@
+{
+  "ID": "",
+  "name": "Default Hotel Policy",
+  "effectiveDateTime": "2018-01-01T00:00:00",
+  "form": {
+    "fields": [
+      {
+        "property": "expenseTypeID",
+        "description": "Expense Type",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "costCenterID",
+        "description": "Cost Center",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "purpose",
+        "description": "Business Purpose",
+        "type": "string",
+        "required": true
+      },
+      {
+        "property": "receipt",
+        "description": "Receipt",
+        "type": "object",
+        "required": true
+      },
+      {
+        "property": "notes",
+        "description": "Additional Notes",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "rules": []
+}

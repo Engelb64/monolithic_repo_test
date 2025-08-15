@@ -1,0 +1,48 @@
+{
+  "locations": {
+    "creatorID": "5dfa94d6c15cf00efd06a02d",
+    "name": "Locations",
+    "description": "Locations from NetSuite",
+    "createdDateTime": "2021-09-02T22:21:47.039Z",
+    "updatedDateTime": "2021-09-02T22:21:47.039Z",
+    "isDeleted": false,
+    "uiType": "input-dropdown-list-search",
+    "ID": "1a425295-0058-471d-a8a8-810b7dc1af92",
+    "isUserDefined": true,
+    "property": "customFields.locations_1a425295-0058-471d-a8a8-810b7dc1af92",
+    "canBeUsedOn": [
+      "export",
+      "expenseDetails",
+      "ruleCondition",
+      "searchCriteria",
+      "insights",
+      "mappingConfiguration"
+    ],
+    "useMultiSetMap": false,
+    "connectorTypeCode": "netsuite",
+    "connectorDimension": "locations"
+  },
+  "vendors": {
+    "creatorID": "5dfa94d6c15cf00efd06a02d",
+    "name": "Vendor",
+    "description": "Vendor from NetSuite",
+    "createdDateTime": "2021-09-02T22:21:47.039Z",
+    "updatedDateTime": "2021-09-02T22:21:47.039Z",
+    "isDeleted": true,
+    "uiType": "input-dropdown-list-search",
+    "ID": "1a425295-0058-471d-a8a8-810b7dc1af92",
+    "isUserDefined": true,
+    "property": "customFields.vendors_1a425295-0058-471d-a8a8-810b7dc1af92",
+    "canBeUsedOn": [
+      "export",
+      "expenseDetails",
+      "ruleCondition",
+      "searchCriteria",
+      "insights",
+      "mappingConfiguration"
+    ],
+    "useMultiSetMap": false,
+    "connectorTypeCode": "netsuite",
+    "connectorDimension": "vendors"
+  }
+}

@@ -1,0 +1,1505 @@
+{
+  "id": "4af01427-9102-4019-bf0f-b67ce4facf5f",
+  "version": "2.0",
+  "name": "Center ERP Connectors",
+  "url": "https://stage.app-center.com",
+  "tests": [{
+    "id": "b9e6f9fd-18f0-42a9-aec0-a940d8f792da",
+    "name": "CMD: Connect to NetSuite",
+    "commands": [{
+      "id": "057123f4-9bd1-4b33-8dda-43239073acc6",
+      "comment": "",
+      "command": "click",
+      "target": "css=.ant-col:nth-child(2) .ant-card-body",
+      "targets": [
+        ["css=.ant-col:nth-child(2) .sc-1p2vwmm-0", "css:finder"],
+        ["xpath=//img[@alt='NetSuite']", "xpath:img"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div[2]/div[2]/div/div/div/div/img", "xpath:idRelative"],
+        ["xpath=//div[2]/div/div/div/div/img", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "292b0dac-28f6-4bc3-b7e8-eb5a36f34852",
+      "comment": "",
+      "command": "click",
+      "target": "id=account",
+      "targets": [
+        ["id=account", "id"],
+        ["css=#account", "css:finder"],
+        ["xpath=//input[@id='account']", "xpath:attributes"],
+        ["xpath=//div[2]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "6536b456-7019-4ce0-a5be-37b4603da211",
+      "comment": "",
+      "command": "type",
+      "target": "id=account",
+      "targets": [
+        ["id=account", "id"],
+        ["css=#account", "css:finder"],
+        ["xpath=//input[@id='account']", "xpath:attributes"],
+        ["xpath=//div[2]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteAccount}"
+    }, {
+      "id": "35113499-02dd-4b14-bbb6-b9e51e0e7fda",
+      "comment": "",
+      "command": "click",
+      "target": "id=consumerkey",
+      "targets": [
+        ["id=consumerkey", "id"],
+        ["css=#consumerkey", "css:finder"],
+        ["xpath=//input[@id='consumerkey']", "xpath:attributes"],
+        ["xpath=//div[3]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "0eb37080-e2d6-48bd-9bfe-fc5f8ac34142",
+      "comment": "",
+      "command": "click",
+      "target": "id=consumerkey",
+      "targets": [
+        ["id=consumerkey", "id"],
+        ["css=#consumerkey", "css:finder"],
+        ["xpath=//input[@id='consumerkey']", "xpath:attributes"],
+        ["xpath=//div[3]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "c1209eef-13c7-423b-a8ba-07aae80d734d",
+      "comment": "",
+      "command": "doubleClick",
+      "target": "id=consumerkey",
+      "targets": [
+        ["id=consumerkey", "id"],
+        ["css=#consumerkey", "css:finder"],
+        ["xpath=//input[@id='consumerkey']", "xpath:attributes"],
+        ["xpath=//div[3]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "64cccf47-5d25-4be4-ae7b-e504c6a2c92c",
+      "comment": "",
+      "command": "type",
+      "target": "id=consumerkey",
+      "targets": [
+        ["id=consumerkey", "id"],
+        ["css=#consumerkey", "css:finder"],
+        ["xpath=//input[@id='consumerkey']", "xpath:attributes"],
+        ["xpath=//div[3]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteConsumerKey}"
+    }, {
+      "id": "6f2a3ebb-ae36-4c1b-bae2-dd996d6c8959",
+      "comment": "",
+      "command": "click",
+      "target": "id=tokenid",
+      "targets": [
+        ["id=tokenid", "id"],
+        ["css=#tokenid", "css:finder"],
+        ["xpath=//input[@id='tokenid']", "xpath:attributes"],
+        ["xpath=//div[4]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "fdbd2760-daaf-4b6f-aee5-88866eeaa9cf",
+      "comment": "",
+      "command": "click",
+      "target": "id=tokenid",
+      "targets": [
+        ["id=tokenid", "id"],
+        ["css=#tokenid", "css:finder"],
+        ["xpath=//input[@id='tokenid']", "xpath:attributes"],
+        ["xpath=//div[4]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "63980527-a482-421a-809f-72cb18b113c6",
+      "comment": "",
+      "command": "doubleClick",
+      "target": "id=tokenid",
+      "targets": [
+        ["id=tokenid", "id"],
+        ["css=#tokenid", "css:finder"],
+        ["xpath=//input[@id='tokenid']", "xpath:attributes"],
+        ["xpath=//div[4]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "c708e1fc-3b92-48e2-b439-d2268f71096f",
+      "comment": "",
+      "command": "type",
+      "target": "id=tokenid",
+      "targets": [
+        ["id=tokenid", "id"],
+        ["css=#tokenid", "css:finder"],
+        ["xpath=//input[@id='tokenid']", "xpath:attributes"],
+        ["xpath=//div[4]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteTokenID}"
+    }, {
+      "id": "5d59453c-1c11-47cb-b48c-9d73cb4459e8",
+      "comment": "",
+      "command": "click",
+      "target": "id=tokensecret",
+      "targets": [
+        ["id=tokensecret", "id"],
+        ["css=#tokensecret", "css:finder"],
+        ["xpath=//input[@id='tokensecret']", "xpath:attributes"],
+        ["xpath=//span/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "c75af339-3576-48d0-b890-dc44c4968270",
+      "comment": "",
+      "command": "type",
+      "target": "id=tokensecret",
+      "targets": [
+        ["id=tokensecret", "id"],
+        ["css=#tokensecret", "css:finder"],
+        ["xpath=//input[@id='tokensecret']", "xpath:attributes"],
+        ["xpath=//span/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteTokenSecret}"
+    }, {
+      "id": "778fe31f-6a9c-4bd8-b855-56be154aa715",
+      "comment": "",
+      "command": "click",
+      "target": "id=verify-tokensecret",
+      "targets": [
+        ["id=verify-tokensecret", "id"],
+        ["css=#verify-tokensecret", "css:finder"],
+        ["xpath=//input[@id='verify-tokensecret']", "xpath:attributes"],
+        ["xpath=//div[6]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "66c1124b-a5e8-447c-bd7f-ace499bde4e7",
+      "comment": "",
+      "command": "type",
+      "target": "id=verify-tokensecret",
+      "targets": [
+        ["id=verify-tokensecret", "id"],
+        ["css=#verify-tokensecret", "css:finder"],
+        ["xpath=//input[@id='verify-tokensecret']", "xpath:attributes"],
+        ["xpath=//div[6]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteTokenSecret}"
+    }, {
+      "id": "074b2513-3f6c-469e-82b3-3a5db7a54214",
+      "comment": "",
+      "command": "click",
+      "target": "id=consumersecret",
+      "targets": [
+        ["id=consumersecret", "id"],
+        ["css=#consumersecret", "css:finder"],
+        ["xpath=//input[@id='consumersecret']", "xpath:attributes"],
+        ["xpath=//div[7]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "0b544a9f-356f-482f-9c04-ae0e2c6842b1",
+      "comment": "",
+      "command": "type",
+      "target": "id=consumersecret",
+      "targets": [
+        ["id=consumersecret", "id"],
+        ["css=#consumersecret", "css:finder"],
+        ["xpath=//input[@id='consumersecret']", "xpath:attributes"],
+        ["xpath=//div[7]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteConsumerSecret}"
+    }, {
+      "id": "d0077c75-4434-42c7-9669-935256e23420",
+      "comment": "",
+      "command": "click",
+      "target": "id=verify-consumersecret",
+      "targets": [
+        ["id=verify-consumersecret", "id"],
+        ["css=#verify-consumersecret", "css:finder"],
+        ["xpath=//input[@id='verify-consumersecret']", "xpath:attributes"],
+        ["xpath=//div[8]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "0b9046ba-3185-4d19-a8ad-72430841daca",
+      "comment": "",
+      "command": "type",
+      "target": "id=verify-consumersecret",
+      "targets": [
+        ["id=verify-consumersecret", "id"],
+        ["css=#verify-consumersecret", "css:finder"],
+        ["xpath=//input[@id='verify-consumersecret']", "xpath:attributes"],
+        ["xpath=//div[8]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": "${netsuiteConsumerSecret}"
+    }, {
+      "id": "ac8d08d1-d535-4bd7-a553-5e2496ac0ccd",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-connect-btn",
+      "targets": [
+        ["id=erp-connect-btn", "id"],
+        ["css=#erp-connect-btn", "css:finder"],
+        ["xpath=//button[@id='erp-connect-btn']", "xpath:attributes"],
+        ["xpath=//button[2]", "xpath:position"],
+        ["xpath=//button[contains(.,'Connect to NetSuite')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "1473f3e5-4812-44e9-8bbf-f420e72d1cf6",
+      "comment": "",
+      "command": "runScript",
+      "target": "window.scrollTo(0,0)",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "b406f4b7-d5c0-4d19-b765-eb83e4eea0f9",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "id=disconnect-btn",
+      "targets": [
+        ["id=disconnect-btn", "id"],
+        ["css=#disconnect-btn", "css:finder"],
+        ["xpath=//button[@id='disconnect-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[4]/div/button", "xpath:idRelative"],
+        ["xpath=//div[4]/div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Disconnect Intacct')]", "xpath:innerText"]
+      ],
+      "value": "5000"
+    }]
+  }, {
+    "id": "a76a130f-73e3-4db0-ae8d-f2a9fbee2e05",
+    "name": "Connect to Intacct and Disconnect",
+    "commands": [{
+      "id": "fa39223f-5340-412a-8aea-436d7664106e",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "acd7b138-91cf-400c-a045-81ab87d45ec1",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "78b08fb0-993a-4f6b-afab-c37790f2d6a5",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Intacct",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "5cc6180c-c462-4271-8997-0d7627e0f266",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "2a632e38-592b-469c-a576-2310d575b4dd",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "4ca7f2b1-9cb8-4866-b7d3-2dc5a6c9f67b",
+    "name": "Import Cost Centers from Intacct",
+    "commands": [{
+      "id": "dfd5b3d0-2e5a-49b3-8eea-ea15ba93c612",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "087783c0-97b1-4a06-9cff-0acc0ac8eacd",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "f54ef753-8dfc-40e4-8bbf-81606c690d83",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Intacct",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "35b328f0-1266-4f59-a6a2-768c3470d83b",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "f94e992b-1a73-4a6a-9b3c-96e12d191343",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "f2f87d6c-1a0a-4854-b4a7-fed3e456352f",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "8dfbba56-bfd6-4c6e-a2b7-96c1977b0227",
+    "name": "CMD: Login to Center",
+    "commands": [{
+      "id": "cba0eb95-aec0-4474-85ad-e2563ca9069b",
+      "comment": "",
+      "command": "//open",
+      "target": "",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "b4c6071e-7f7a-45cf-8bc6-b0e5e7f2d337",
+      "comment": "",
+      "command": "open",
+      "target": "/login",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "6c49a760-9249-4b09-ae06-2de165c04d2a",
+      "comment": "",
+      "command": "setWindowSize",
+      "target": "1501x980",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "958685ed-b9a5-4e5e-93cd-c52f03cbaad0",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [
+        ["id=password", "id"],
+        ["name=password", "name"],
+        ["css=#password", "css:finder"],
+        ["xpath=//input[@id='password']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div[2]/div[2]/div/span/span/span/input", "xpath:idRelative"],
+        ["xpath=//span/span/span/input", "xpath:position"]
+      ],
+      "value": "${centerPassword}"
+    }, {
+      "id": "50621086-6263-4a20-a728-209afff7cbfa",
+      "comment": "",
+      "command": "type",
+      "target": "id=username",
+      "targets": [
+        ["id=username", "id"],
+        ["name=username", "name"],
+        ["css=#username", "css:finder"],
+        ["xpath=//input[@id='username']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/div/div[2]/div/span/span/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": "${centerLoginID}"
+    }, {
+      "id": "557f3d5c-0567-4108-bcd4-e20f814dfd7c",
+      "comment": "",
+      "command": "click",
+      "target": "id=login-btn",
+      "targets": [
+        ["id=login-btn", "id"],
+        ["css=#login-btn", "css:finder"],
+        ["xpath=//button[@id='login-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/div/div/div/form/button", "xpath:idRelative"],
+        ["xpath=//button", "xpath:position"],
+        ["xpath=//button[contains(.,'Log in')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "9e8e90c5-921c-41f1-bb99-2b5fb52cecb3",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "css=#administration-link > .ant-menu-submenu-title",
+      "targets": [
+        ["css=#administration-link > .ant-menu-submenu-title", "css:finder"],
+        ["xpath=//li[@id='administration-link']/div", "xpath:idRelative"],
+        ["xpath=//li[12]/div", "xpath:position"]
+      ],
+      "value": "30000"
+    }]
+  }, {
+    "id": "708189e2-c393-41a5-9e91-7a110687f306",
+    "name": "CMD: Connect to Intacct",
+    "commands": [{
+      "id": "f80b40fe-e61a-4446-94c1-9beff4ac0fef",
+      "comment": "",
+      "command": "click",
+      "target": "css=.ant-col:nth-child(1) .ant-card-body",
+      "targets": [
+        ["css=.ant-col:nth-child(3) .ant-card-body", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div[2]/div[3]/div/div/div/div", "xpath:idRelative"],
+        ["xpath=//div[3]/div/div/div/div", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "073d4e44-699d-4a0c-933a-27b4bb67ac48",
+      "comment": "",
+      "command": "type",
+      "target": "id=username",
+      "targets": [],
+      "value": "${centerLoginID}"
+    }, {
+      "id": "fbf1d48e-80e5-42dd-a555-5f0933e64065",
+      "comment": "",
+      "command": "type",
+      "target": "id=password",
+      "targets": [],
+      "value": "${centerPassword}"
+    }, {
+      "id": "4216c76d-a173-429f-9d12-78028c4e5d56",
+      "comment": "",
+      "command": "type",
+      "target": "id=verify-password",
+      "targets": [],
+      "value": "${centerPassword}"
+    }, {
+      "id": "7cc96cf8-4e3a-4694-a093-f0ecc11c58b2",
+      "comment": "",
+      "command": "click",
+      "target": "css=.ant-btn-primary",
+      "targets": [
+        ["css=.ant-btn-primary", "css:finder"],
+        ["xpath=(//button[@type='button'])[4]", "xpath:attributes"],
+        ["xpath=//button[2]", "xpath:position"],
+        ["xpath=//button[contains(.,'Next')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "7d983602-5381-482d-a0eb-0a21a01b10e8",
+      "comment": "",
+      "command": "waitForElementPresent",
+      "target": "id=erp-connect-btn",
+      "targets": [],
+      "value": "15000"
+    }, {
+      "id": "9b8305f6-4844-4b29-8a3f-659d91321766",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-connect-btn",
+      "targets": [
+        ["id=erp-connect-btn", "id"],
+        ["linkText=Connect to QuickBooks", "linkText"],
+        ["css=#erp-connect-btn", "css:finder"],
+        ["xpath=//a[@id='erp-connect-btn']", "xpath:attributes"],
+        ["xpath=//a[contains(@href, 'https://appcenter.intuit.com/connect/oauth2?client_id=ABdYV4O93Hu7d9JTUlCdL5Fk7ANPoz163q2b6w51uX8DkImDdP&redirect_uri=https%3A%2F%2Fstage2-api.centercard.com%2Ferpconnectors%2Fv3.0%2Foauth2%2Fcallback&scope=com.intuit.quickbooks.accounting%20com.intuit.quickbooks.payment&response_type=code&state=MWRkZTUyYTItMmMyNi00OWEwLWJmODEtMDlkNmFhNTQxZjEy%3AcXVpY2tib29rcw%3D%3D%3ANjlaclRVVXYtMmNyT1VRQW5jS2FnQ096NVF4aEhoWERJWlpr%3AaHR0cHM6Ly9zdGFnZS5hcHAtY2VudGVyLmNvbS9hZG1pbi9pbnRlZ3JhdGlvbnMvcXVpY2tib29rcy9zZXR1cA%3D%3D')]", "xpath:href"],
+        ["xpath=//div[3]/div/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Connect to QuickBooks')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "58a01caa-ee8e-4e0a-8d1f-de7a2e2f039d",
+      "comment": "",
+      "command": "type",
+      "target": "id=companyid",
+      "targets": [
+        ["id=companyid", "id"],
+        ["css=#companyid", "css:finder"],
+        ["xpath=//input[@id='companyid']", "xpath:attributes"],
+        ["xpath=//div[2]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": "${intacctCompanyID}"
+    }, {
+      "id": "7e40035c-55b3-4e9c-9f3a-4323ef5151a8",
+      "comment": "",
+      "command": "type",
+      "target": "id=userid",
+      "targets": [
+        ["id=userid", "id"],
+        ["css=#userid", "css:finder"],
+        ["xpath=//input[@id='userid']", "xpath:attributes"],
+        ["xpath=//div[3]/div[2]/div/span/span/input", "xpath:position"]
+      ],
+      "value": "${intacctLoginID}"
+    }, {
+      "id": "d30c8fd4-2f34-4a68-ba31-472062a644a7",
+      "comment": "",
+      "command": "type",
+      "target": "id=user_password",
+      "targets": [
+        ["id=user_password", "id"],
+        ["css=#user_password", "css:finder"],
+        ["xpath=//input[@id='user_password']", "xpath:attributes"],
+        ["xpath=//span/span/span/input", "xpath:position"]
+      ],
+      "value": "${intacctPassword}"
+    }, {
+      "id": "5f6ba175-907a-44d4-8468-bd1920f3148f",
+      "comment": "",
+      "command": "type",
+      "target": "id=verify-user_password",
+      "targets": [
+        ["id=verify-user_password", "id"],
+        ["css=#verify-user_password", "css:finder"],
+        ["xpath=//input[@id='verify-user_password']", "xpath:attributes"],
+        ["xpath=//div[5]/div[2]/div/span/span/span/input", "xpath:position"]
+      ],
+      "value": "${intacctPassword}"
+    }, {
+      "id": "14a03b37-2b88-479a-b4ce-eed46a7edadb",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-connect-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ef4a81eb-2934-4358-8ed6-b8501a2ca104",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "id=disconnect-btn",
+      "targets": [
+        ["id=disconnect-btn", "id"],
+        ["css=#disconnect-btn", "css:finder"],
+        ["xpath=//button[@id='disconnect-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[4]/div/button", "xpath:idRelative"],
+        ["xpath=//div[4]/div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Disconnect Intacct')]", "xpath:innerText"]
+      ],
+      "value": "5000"
+    }]
+  }, {
+    "id": "afb26505-0d35-424e-81ac-26bc1f5bafc1",
+    "name": "CMD: Disconnect",
+    "commands": [{
+      "id": "570ad77a-d57f-40b3-b317-b576bfc20a95",
+      "comment": "",
+      "command": "click",
+      "target": "id=disconnect-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ea755b9a-9863-4c65-be75-64c508d6a77c",
+      "comment": "",
+      "command": "click",
+      "target": "id=disconnect-modal-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "cb3d4e79-1c5d-4b5b-a393-e2da09604f0a",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "css=.sc-174zlbu-1",
+      "targets": [
+        ["css=.sc-174zlbu-1", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[2]/p", "xpath:idRelative"],
+        ["xpath=//p", "xpath:position"],
+        ["xpath=//p[contains(.,'Center integrates with the software that powers your business. Here you can set up a new connection or configure an existing one.')]", "xpath:innerText"]
+      ],
+      "value": "5000"
+    }]
+  }, {
+    "id": "260b2a9d-042b-4faf-a094-ff67396c5c84",
+    "name": "CMD: Import Cost Centers",
+    "commands": [{
+      "id": "41ea400e-2066-4f9d-94c3-387fb1671e60",
+      "comment": "",
+      "command": "click",
+      "target": "id=costcenters-configure-btn",
+      "targets": [
+        ["id=costcenters-configure-btn", "id"],
+        ["css=#costcenters-configure-btn", "css:finder"],
+        ["xpath=//button[@id='costcenters-configure-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[2]/div/div/div/ul/li/ul/li/div/div/button", "xpath:idRelative"],
+        ["xpath=//li/div/div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Sync')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "e7504055-ac25-4696-9d0c-89838829c4b0",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-import-cost-centers-next-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "9c30b29b-4d77-44fa-af54-9fd7ea5846cd",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-import-cost-centers-cancel-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "75d04a6a-39c7-4f70-baff-ee8573ab1bc8",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "id=disconnect-btn",
+      "targets": [
+        ["id=disconnect-btn", "id"],
+        ["css=#disconnect-btn", "css:finder"],
+        ["xpath=//button[@id='disconnect-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[4]/div/button", "xpath:idRelative"],
+        ["xpath=//div[4]/div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Disconnect Intacct')]", "xpath:innerText"]
+      ],
+      "value": "3000"
+    }, {
+      "id": "e2019d96-13ec-4f63-b7c6-8e57b52a4375",
+      "comment": "",
+      "command": "//runScript",
+      "target": "window.scrollTo(0,0)",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "c1fc1ffd-2cf1-480e-b079-c3918b625bcf",
+    "name": "CMD: Connect to Quickbooks",
+    "commands": [{
+      "id": "2c7dad81-b818-4037-9cd7-ec96f4d01f24",
+      "comment": "",
+      "command": "click",
+      "target": "css=.ant-col:nth-child(3) .ant-card-body",
+      "targets": [
+        ["css=.ant-col:nth-child(3) .ant-card-body", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div[2]/div[3]/div/div/div/div", "xpath:idRelative"],
+        ["xpath=//div[3]/div/div/div/div", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "6572554d-69f7-41ef-a4a3-001c0976ffe1",
+      "comment": "",
+      "command": "click",
+      "target": "css=.ant-btn-primary",
+      "targets": [
+        ["css=.ant-btn-primary", "css:finder"],
+        ["xpath=(//button[@type='button'])[4]", "xpath:attributes"],
+        ["xpath=//button[2]", "xpath:position"],
+        ["xpath=//button[contains(.,'Next')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "9b7f116c-e506-41c4-b120-85c1720deb50",
+      "comment": "",
+      "command": "waitForElementPresent",
+      "target": "id=erp-connect-btn",
+      "targets": [],
+      "value": "15000"
+    }, {
+      "id": "e2e3a93c-62df-4d5b-a1a0-32af5d42c3c7",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-connect-btn",
+      "targets": [
+        ["id=erp-connect-btn", "id"],
+        ["linkText=Connect to QuickBooks", "linkText"],
+        ["css=#erp-connect-btn", "css:finder"],
+        ["xpath=//a[@id='erp-connect-btn']", "xpath:attributes"],
+        ["xpath=//a[contains(@href, 'https://appcenter.intuit.com/connect/oauth2?client_id=ABdYV4O93Hu7d9JTUlCdL5Fk7ANPoz163q2b6w51uX8DkImDdP&redirect_uri=https%3A%2F%2Fstage2-api.centercard.com%2Ferpconnectors%2Fv3.0%2Foauth2%2Fcallback&scope=com.intuit.quickbooks.accounting%20com.intuit.quickbooks.payment&response_type=code&state=MWRkZTUyYTItMmMyNi00OWEwLWJmODEtMDlkNmFhNTQxZjEy%3AcXVpY2tib29rcw%3D%3D%3ANjlaclRVVXYtMmNyT1VRQW5jS2FnQ096NVF4aEhoWERJWlpr%3AaHR0cHM6Ly9zdGFnZS5hcHAtY2VudGVyLmNvbS9hZG1pbi9pbnRlZ3JhdGlvbnMvcXVpY2tib29rcy9zZXR1cA%3D%3D')]", "xpath:href"],
+        ["xpath=//div[3]/div/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Connect to QuickBooks')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "bee2c325-9f64-49fd-95f2-ce31fe14c079",
+      "comment": "",
+      "command": "waitForElementPresent",
+      "target": "id=ius-userid",
+      "targets": [],
+      "value": "5000"
+    }, {
+      "id": "7ec8481b-9b8d-472f-bff1-b060938d9f95",
+      "comment": "",
+      "command": "click",
+      "target": "id=ius-userid",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "92b70077-ca03-4912-b612-d2991087f25c",
+      "comment": "",
+      "command": "type",
+      "target": "id=ius-userid",
+      "targets": [],
+      "value": "${quickbooksLoginID}"
+    }, {
+      "id": "550ef618-81a0-42e6-95c3-1cd6c7ae95ea",
+      "comment": "",
+      "command": "click",
+      "target": "id=ius-password",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "769fae23-1eea-4b80-841e-5ab154e8f63c",
+      "comment": "",
+      "command": "type",
+      "target": "id=ius-password",
+      "targets": [],
+      "value": "${quickbooksPassword}"
+    }, {
+      "id": "194b69dd-c045-4845-bf47-dbff2e416f31",
+      "comment": "",
+      "command": "click",
+      "target": "id=ius-sign-in-submit-btn",
+      "targets": [
+        ["id=ius-sign-in-submit-btn", "id"],
+        ["name=SignIn", "name"],
+        ["css=#ius-sign-in-submit-btn", "css:finder"],
+        ["xpath=//button[@id='ius-sign-in-submit-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='ius-sign-in-actions']/button", "xpath:idRelative"],
+        ["xpath=//div[3]/button", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "ed03fc2a-a4fa-4425-91ef-4b1a92e71a54",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Select QBO Company",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "a81d23b9-ad22-4554-87dd-d7b83095607c",
+      "comment": "",
+      "command": "click",
+      "target": "css=.gYvrJh",
+      "targets": [
+        ["css=.gYvrJh", "css:finder"],
+        ["xpath=//div[@id='app']/div/div/div/div/div/div/div/div/div[4]/div/button[2]", "xpath:idRelative"],
+        ["xpath=//button[2]", "xpath:position"],
+        ["xpath=//button[contains(.,'Next')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "a626241a-14e7-4983-94b5-17599018fb7b",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "id=disconnect-btn",
+      "targets": [
+        ["id=disconnect-btn", "id"],
+        ["css=#disconnect-btn", "css:finder"],
+        ["xpath=//button[@id='disconnect-btn']", "xpath:attributes"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[4]/div/button", "xpath:idRelative"],
+        ["xpath=//div[4]/div/button", "xpath:position"],
+        ["xpath=//button[contains(.,'Disconnect Intacct')]", "xpath:innerText"]
+      ],
+      "value": "5000"
+    }]
+  }, {
+    "id": "dcf75d4f-aebd-4e9e-ae75-adf138ee3727",
+    "name": "CMD: Logout from Center",
+    "commands": [{
+      "id": "3e461859-ac34-47e7-ae81-e5f66673108e",
+      "comment": "",
+      "command": "click",
+      "target": "css=.anuf9b-1 > .sc-1ispeev-0",
+      "targets": [
+        ["css=.anuf9b-1 > .sc-1ispeev-0", "css:finder"],
+        ["xpath=//span[@id='user-menu']/div/div/div/div/span", "xpath:idRelative"],
+        ["xpath=//div/div/div/span", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "137f0afd-71c9-426b-9dd6-4218464d6f28",
+      "comment": "",
+      "command": "click",
+      "target": "id=logout-link",
+      "targets": [
+        ["id=logout-link", "id"],
+        ["css=#logout-link", "css:finder"],
+        ["xpath=//li[@id='logout-link']", "xpath:attributes"],
+        ["xpath=//div[2]/div/div/ul/li[3]", "xpath:position"],
+        ["xpath=//li[contains(.,'Log out')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "e6add08d-593c-467e-be00-ac9ce5779564",
+      "comment": "",
+      "command": "pause",
+      "target": "",
+      "targets": [],
+      "value": "5000"
+    }]
+  }, {
+    "id": "80d390c2-5dec-4f48-9846-f49015556d01",
+    "name": "Connect to Quickbooks and Disconnect",
+    "commands": [{
+      "id": "010aa70e-553f-44e1-a4c3-71c3842ed807",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ac4b4ed8-865f-4677-9ece-9faf602acfe6",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "30e651b7-acec-4664-ac23-0872bb4bbcf9",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Quickbooks",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "9d08dff6-25ab-4cc3-b02a-739c37bdcbfe",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ae606f52-8014-4814-8888-9a1190dc321a",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "8e16fc10-ce9d-47d3-b166-ea0bdb9d9d8b",
+    "name": "Connect to NetSuite and Disconnect",
+    "commands": [{
+      "id": "fa571696-eb1e-41dc-b24f-ba308f5af361",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "1ec5abaf-513d-41c2-bef7-b64b9871577f",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "b70d05ec-50ef-4fd9-897f-98de1dbe9e57",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to NetSuite",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "0b1bad52-1a95-48f0-bd49-71010d9b3d11",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "e6b2117c-f777-4e63-b866-11877ae4b654",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "9bd10893-0ed2-41d0-bf99-5d0702b0153e",
+    "name": "CMD: Go to Integrations Page",
+    "commands": [{
+      "id": "c1200e87-7c46-41d6-b90d-c27296d0227a",
+      "comment": "",
+      "command": "mouseOver",
+      "target": "css=#administration-link > .ant-menu-submenu-title",
+      "targets": [
+        ["css=#administration-link > .ant-menu-submenu-title", "css:finder"],
+        ["xpath=//li[@id='administration-link']/div", "xpath:idRelative"],
+        ["xpath=//li[12]/div", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "8ac7c408-f62b-41d7-a362-ab85dc8561e3",
+      "comment": "",
+      "command": "click",
+      "target": "id=administration-integrations-link",
+      "targets": [
+        ["id=administration-integrations-link", "id"],
+        ["linkText=Integrations", "linkText"],
+        ["css=#administration-integrations-link", "css:finder"],
+        ["xpath=//a[@id='administration-integrations-link']", "xpath:attributes"],
+        ["xpath=//ul[@id='/admin$Menu']/li[7]/a", "xpath:idRelative"],
+        ["xpath=//a[contains(@href, '/admin/integrations')]", "xpath:href"],
+        ["xpath=//li[7]/a", "xpath:position"],
+        ["xpath=//a[contains(.,'Integrations')]", "xpath:innerText"]
+      ],
+      "value": ""
+    }, {
+      "id": "117027d2-3bea-48bc-8c21-049e64eff369",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "css=.sc-174zlbu-1",
+      "targets": [
+        ["css=.sc-174zlbu-1", "css:finder"],
+        ["xpath=//div[@id='root']/div/div/section/section/main/div/div/div/div[2]/p", "xpath:idRelative"],
+        ["xpath=//p", "xpath:position"],
+        ["xpath=//p[contains(.,'Center integrates with the software that powers your business. Here you can set up a new connection or configure an existing one.')]", "xpath:innerText"]
+      ],
+      "value": "3000"
+    }]
+  }, {
+    "id": "d2b34fb8-fd01-4cc7-ac6d-413aa9c6a312",
+    "name": "CMD: Import Accounts and Expense Types",
+    "commands": [{
+      "id": "0c2587c8-4d50-4d6a-b8a0-7358f33c5ade",
+      "comment": "",
+      "command": "click",
+      "target": "id=expensetypes-configure-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "eb543563-642c-4186-aecc-4ca791bf683a",
+      "comment": "Wait for items to finish loading",
+      "command": "waitForElementVisible",
+      "target": "css=.ant-table-selection .ant-checkbox-input",
+      "targets": [
+        ["css=.ant-table-selection .ant-checkbox-input", "css:finder"],
+        ["xpath=(//input[@value=''])[2]", "xpath:attributes"],
+        ["xpath=//div[@id='erp-import-accounts-table']/div[2]/div/table/thead/tr/th/span/div/span/div/label/span/input", "xpath:idRelative"],
+        ["xpath=//span/div/label/span/input", "xpath:position"]
+      ],
+      "value": "5000"
+    }, {
+      "id": "85939da2-7136-4019-887d-d757c9f62132",
+      "comment": "Count the number of accounts in the table",
+      "command": "storeXpathCount",
+      "target": "xpath=/html/body/div/div/div[1]/section/section/main/div/div/section/section/main/div/div[3]/div/div/div/div[2]/div/table/tbody/tr",
+      "targets": [],
+      "value": "numberOfAccounts"
+    }, {
+      "id": "7db1e393-d433-42ce-be30-38ca50b34bfc",
+      "comment": "If Accounts Are Visible",
+      "command": "if",
+      "target": "${numberOfAccounts} != \"0\"",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "18282ecd-8269-4b50-b37d-1279d10d00ef",
+      "comment": "",
+      "command": "echo",
+      "target": "Number of Accounts: ${numberOfAccounts}",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "a18f5de3-80d6-4282-8be4-b1c1aa1f6958",
+      "comment": "",
+      "command": "click",
+      "target": "id=erp-import-accounts-next-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "4f20be8d-0f10-4ea8-82f9-d347be1dfe84",
+      "comment": "",
+      "command": "else",
+      "target": "",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "638ba608-0868-48af-b882-89cde53f0f8a",
+      "comment": "",
+      "command": "echo",
+      "target": "No Accounts Visible",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "bc9a46d7-d2b1-463a-9607-6c8dfa3903c0",
+      "comment": "",
+      "command": "end",
+      "target": "",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "9180c146-68b0-4148-b312-de1a947c7a50",
+      "comment": "Back Out",
+      "command": "click",
+      "target": "id=erp-import-accounts-cancel-btn",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "bb31110d-7001-4234-bbc0-1944005e17cd",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "id=disconnect-btn",
+      "targets": [],
+      "value": "3000"
+    }]
+  }, {
+    "id": "63c8b6f2-4e12-4ee8-b05b-c1edded1f667",
+    "name": "Import Accounts and Expense Types from Intacct",
+    "commands": [{
+      "id": "e2d68354-21fd-43c5-b5da-a740ae993a9d",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "d3aefe29-d7d1-49d3-86f4-e756472822c9",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "af8b4ba7-5668-4095-902a-e6c454945687",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Intacct",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "a8d9f73e-ae88-4911-8219-59b2d5dc78b1",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "24f0d317-db9f-4784-a74b-69db6b78a542",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "df80b9de-162f-45f5-8776-b26846206cfc",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "2459d039-3bb8-469b-bb87-0887286c6bd2",
+    "name": "Import Cost Centers from NetSuite",
+    "commands": [{
+      "id": "061b8666-5e66-4161-ba24-afe5e931771b",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": "Log in to Center"
+    }, {
+      "id": "397cbaa6-b535-49f7-926b-88837a0e7c7d",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ff5c2d8e-8318-4223-ae8e-5fa8f1f6f6e7",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to NetSuite",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "648d4855-4ff7-4afd-a55e-ab1a4707e3a5",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "e50bd209-3ea6-47dd-8edb-a18f401c8a67",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "36d9f946-6315-4dd7-9884-0342989b35e6",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "ef06709b-39c5-487f-a0cd-f02e78d8c3c8",
+    "name": "Import Accounts and Expense Types from NetSuite",
+    "commands": [{
+      "id": "a2cc9319-7688-4a74-be55-df87dd3c3ef3",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": "Log in to Center"
+    }, {
+      "id": "280f01b6-cdb4-4972-a99e-8906ce647642",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "ab5a469d-ffa7-4ce5-be01-5a6ee3a78fc5",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to NetSuite",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "78ca08e2-54e1-400e-9e7b-4d870da78300",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "82846e17-019b-4c3b-8dd2-af32cc337c5e",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "a3a10e1b-7021-40b9-b13f-815c9c60d23d",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "c3d2e89d-2f9d-47fc-adeb-91ff8128a372",
+    "name": "CMD: Select QBO Company",
+    "commands": [{
+      "id": "664605b5-31f9-4633-9779-80142bd0a766",
+      "comment": "Wait for Company Selection Dialog",
+      "command": "waitForElementVisible",
+      "target": "css=.header",
+      "targets": [
+        ["css=.header", "css:finder"],
+        ["xpath=//div[@id='app']/div/div/div/div/div/div/div/div/div[2]/div/div", "xpath:idRelative"],
+        ["xpath=//div[2]/div/div", "xpath:position"]
+      ],
+      "value": "30000"
+    }, {
+      "id": "7e8a9350-a9b9-4805-af0b-d4d63a9a9932",
+      "comment": "",
+      "command": "click",
+      "target": "id=idsDropdownTypeaheadTextField2",
+      "targets": [
+        ["id=idsDropdownTypeaheadTextField2", "id"],
+        ["css=#idsDropdownTypeaheadTextField2", "css:finder"],
+        ["xpath=//input[@id='idsDropdownTypeaheadTextField2']", "xpath:attributes"],
+        ["xpath=//div[@id='app']/div/div/div/div/div/div/div/div/div[2]/div/div[3]/div/div/label/div/input", "xpath:idRelative"],
+        ["xpath=//input", "xpath:position"]
+      ],
+      "value": ""
+    }, {
+      "id": "a37061c0-9b5b-45d7-9ec2-bb6d3b7a8bb1",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "css=#idsDropdownTypeahead1-item-0 .company-label",
+      "targets": [],
+      "value": "5000"
+    }, {
+      "id": "97dc61d4-dee3-4f7c-9491-0883164a56b9",
+      "comment": "",
+      "command": "type",
+      "target": "id=idsDropdownTypeaheadTextField2",
+      "targets": [],
+      "value": "${quickbooksCompanyName}"
+    }, {
+      "id": "bc5b4123-0332-463b-8edf-72d19f10c352",
+      "comment": "",
+      "command": "sendKeys",
+      "target": "id=idsDropdownTypeahead1-item-0",
+      "targets": [],
+      "value": "${KEY_ENTER}"
+    }, {
+      "id": "5b804231-b7f2-484c-b34d-21abbd5f9f00",
+      "comment": "",
+      "command": "waitForElementVisible",
+      "target": "css=.gYvrJh",
+      "targets": [
+        ["css=.gYvrJh", "css:finder"],
+        ["xpath=//div[@id='app']/div/div/div/div/div/div/div/div/div[4]/div/button[2]", "xpath:idRelative"],
+        ["xpath=//button[2]", "xpath:position"],
+        ["xpath=//button[contains(.,'Next')]", "xpath:innerText"]
+      ],
+      "value": "30000"
+    }]
+  }, {
+    "id": "71a32555-2d65-4356-b322-aeac8fc2724b",
+    "name": "Import Cost Centers from QuickBooks",
+    "commands": [{
+      "id": "7437dcd4-bcff-45b0-9b1c-51fd5d29f7a3",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "c53af3b6-11e8-4774-a26e-1be6ffe38ae0",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "5d5e1479-d7bc-4e57-84bc-92198402a5c0",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Quickbooks",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "3e060839-68d1-4251-bdc5-4fc12d1ff90b",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "9b3f2987-a350-4414-bb02-a721861a8e21",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "9a4f5001-7127-4f1d-bed9-45c3b6642bef",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "2a261b5a-c341-4fcb-bd3c-848e028fb8ab",
+    "name": "Import Accounts and Expense Types from QuickBooks",
+    "commands": [{
+      "id": "54a8814b-72e0-449f-a374-5b1c1a74d1ff",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": "Log in to Center"
+    }, {
+      "id": "4c7e4043-52d4-4725-8e53-17e9eb97abbb",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "768ec370-a7a5-4612-af53-9f7beaa0b278",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Quickbooks",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "4df7ec03-ff26-4318-b9d7-3214c2cede95",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "00cbf8eb-26b7-422e-bd0f-0274403f7771",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "b5777c81-15dc-48bc-aada-77681a5f2e51",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "7b2115fa-1dc4-4254-afd7-7fe7f26737c8",
+    "name": "QuickBooks Smoke Test",
+    "commands": [{
+      "id": "8ac210fa-fcf7-4b69-8409-d93b9cddf9e9",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "2df85566-dfde-493d-a4fa-6fc49dc57b0e",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "83617c43-62b9-450a-8b03-4996849d54c6",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to QuickBooks",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "72954909-ab90-4676-8a19-a1948815fe22",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "fddf4277-d0be-4c6a-9c66-bae03dde5beb",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "fbfdf513-7486-4ba8-8a74-c94bbbcd69b9",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "877598f9-3054-42f6-a558-717a1a87ae52",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "c462aab2-23f6-4b57-929c-e01c9e709501",
+    "name": "Intacct Smoke Test",
+    "commands": [{
+      "id": "a8f7d4db-eb9d-4084-911d-b863b687dc76",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "d412f469-e249-4389-822b-6bd326d79c23",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "b218359c-5e7b-415a-8faa-df8579d57226",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to Intacct",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "552da64a-fd2f-4fd8-a22b-c5fefa6aba74",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "17db4630-ce50-433a-85ae-7bc3970c374a",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "efec054f-da81-4640-b76c-4f4dd21d284a",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "0c13ee83-c329-4fdc-886e-2f1944908acb",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "35921bbc-dac5-4580-ae6f-8b420ce217e9",
+    "name": "NetSuite Smoke Test",
+    "commands": [{
+      "id": "876ed073-b6cd-427e-8e4b-e8200ce4c783",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Login to Center",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "91e89ed9-10c1-43b9-8591-6f8304caf4ff",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Go to Integrations Page",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "35399496-333a-4161-be35-5c666d5892c1",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Connect to NetSuite",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "de6c27c6-4241-479e-aac2-736b26081b4d",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Cost Centers",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "68dc8c52-f0bb-456b-8971-d6976e9826e9",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Import Accounts and Expense Types",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "636acd1b-4352-46a1-8adb-6b0499620e7d",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Disconnect",
+      "targets": [],
+      "value": ""
+    }, {
+      "id": "e285a214-33c1-4253-bbce-bb32d963475e",
+      "comment": "",
+      "command": "run",
+      "target": "CMD: Logout from Center",
+      "targets": [],
+      "value": ""
+    }]
+  }],
+  "suites": [{
+    "id": "698cf723-a5e6-411c-a4f5-008c7ea91029",
+    "name": "Test Intacct Integration",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": ["a76a130f-73e3-4db0-ae8d-f2a9fbee2e05", "4ca7f2b1-9cb8-4866-b7d3-2dc5a6c9f67b", "63c8b6f2-4e12-4ee8-b05b-c1edded1f667"]
+  }, {
+    "id": "2ca1c1bb-660e-4d5f-a687-5f2af022773b",
+    "name": "Test NetSuite Integration",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": ["8e16fc10-ce9d-47d3-b166-ea0bdb9d9d8b", "2459d039-3bb8-469b-bb87-0887286c6bd2", "ef06709b-39c5-487f-a0cd-f02e78d8c3c8"]
+  }, {
+    "id": "9a5d01b1-5fe3-46e0-9942-5df7082b7ed9",
+    "name": "Test QuickBooks Integration",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 300,
+    "tests": ["80d390c2-5dec-4f48-9846-f49015556d01", "71a32555-2d65-4356-b322-aeac8fc2724b", "2a261b5a-c341-4fcb-bd3c-848e028fb8ab"]
+  }],
+  "urls": ["https://stage.app-center.com/"],
+  "plugins": []
+}

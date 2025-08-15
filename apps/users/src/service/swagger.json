@@ -1,0 +1,3226 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Users",
+    "version": "2.0",
+    "description": "The API for the users service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/users",
+  "tags": [
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "users",
+      "description": "APIs to manage users"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "identitySource": "method.request.header.Authorization",
+        "type": "request"
+      }
+    }
+  },
+  "paths": {
+    "/v3.0/": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get users by org",
+        "description": "Get all users in one org.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "loginid",
+            "in": "query",
+            "description": "The loginid of the desired user (only returns one record)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortby",
+            "in": "query",
+            "description": "Provide sorting keys, right now only `firstname` or `lastname` are supported. If no key is provided, sort by `firstname` will be applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Provide order, `ascending` or `descending`. If no key is provided, `ascending` order is applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether response should include deleted(archived) users",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Return only count of users",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "Whether response should only include user ID's",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "roles",
+            "in": "query",
+            "description": "Get users of specified roles",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "Search string for finding a partial/full match based on a set of user properties",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prioritizerole",
+            "in": "query",
+            "description": "Filter request response for insightsViewer or EA. Not passing this parameter defaults to EA role prioritization.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "omitprops",
+            "in": "query",
+            "description": "Skip cost centers from response",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "usertype",
+            "in": "query",
+            "description": "Get users of specified type (guest, employee)",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedUserList"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["users"],
+        "summary": "Create a new user",
+        "description": "Create a new user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateUserRequest"
+            }
+          },
+          {
+            "name": "nowelcomeemail",
+            "description": "Don't send welcome email (default is send)",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UserInfoWithToggles"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/simplelist": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get simple users list by org",
+        "description": "Get ids and names of all users in one org.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "loginid",
+            "in": "query",
+            "description": "The loginid of the desired user (only returns one record)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortby",
+            "in": "query",
+            "description": "Provide sorting keys, right now only `firstname` or `lastname` are supported. If no key is provided, sort by `firstname` will be applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Provide order, `ascending` or `descending`. If no key is provided, `ascending` order is applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether response should include deleted(archived) users",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "roles",
+            "in": "query",
+            "description": "Get users of specified roles",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "Search string for finding a partial/full match based on a set of user properties",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "prioritizerole",
+            "in": "query",
+            "description": "Filter request response for insightsViewer or EA. Not passing this parameter defaults to EA role prioritization.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "usertype",
+            "in": "query",
+            "description": "Get users of specified type (guest, employee)",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedUserList"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/me": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get current user info",
+        "description": "Get the details of a single user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UserInfoWithToggles"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "patch": {
+        "tags": ["users"],
+        "summary": "Patch user",
+        "description": "Update my details.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "User information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Patch"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {}
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/me/incrementalinfo": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Set user's DOB and home address",
+        "description": "Update my DOB and home address when requested for additional sanction screening.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "User information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserIncrementalInfo"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/reminders": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get reminders",
+        "description": "Get reminders for the user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UserRemindersResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/batch": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Get users by IDs",
+        "description": "Batch get users",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BatchGetUsers"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UserInfoWithToggles"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+
+    "/v3.0/fraudalert": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Enable fraud alert for user's master card",
+        "description": "Enable fraud alert for user's master card by setting a flag in Comdata MasterCard",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FraudAlertRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/updateaddress": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Update user's address",
+        "description": "Update user's address",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Address"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/enable": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Enables a user's access to the application",
+        "description": "Enables a user's access to the application",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EnableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/disable": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Disables a user's access to the application",
+        "description": "Disables a user's access to the application",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DisableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/bulk/defaultapprover": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Update default approvers",
+        "description": "Bulk update default approvers",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Schedule"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/UserBulkResponse"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/passwordresetemail": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["users"],
+        "summary": "Send password reset email",
+        "description": "Sends a password reset email to the user.",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PasswordResetEmailRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/resetpassword": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["users"],
+        "summary": "password reset",
+        "description": "Reset password for the given user given a password reset code",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PasswordResetRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/uploaduri": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get users list item file URI",
+        "description": "Gets a URI to upload users csv file",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "contenttype",
+            "in": "query",
+            "description": "The MIME type of upload file",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "description": "The name of upload file",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UploadURIResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/verifyfile/{filename}": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Verify users file",
+        "description": "Parse and verify users file",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "description": "The file name for s3",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/ValidationFileError"
+            }
+          },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/import": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Import users from file",
+        "description": "The file from S3 with users will be imported",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Import users from file",
+            "in": "body",
+            "description": "Import users from file",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportUsersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ImportUsersResponse"
+            }
+          },
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/ValidationFileError"
+            }
+          },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/importdelegates": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Import importDelegates from file",
+        "description": "Adding delegates",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Import importDelegates from file",
+            "in": "body",
+            "description": "Import importDelegates from file",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportUsersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ImportUsersResponse"
+            }
+          },
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/ValidationFileError"
+            }
+          },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/export": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["users"],
+        "summary": "Export all users in org",
+        "description": "Download CSV with users",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortby",
+            "in": "query",
+            "description": "Provide sorting keys, right now only `firstname` or `lastname` are supported. If no key is provided, sort by `firstname` will be applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Provide order, `ascending` or `descending`. If no key is provided, `ascending` order is applied",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether response should include deleted(archived) users",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "downloadURI": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/ValidationFileError"
+            }
+          },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/orgs": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get user organizations",
+        "description": "Get all organizations for a single user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "loginid",
+            "in": "query",
+            "description": "The loginID of the user (Allowed only for FM/CR role)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "onlyids",
+            "description": "Include only the organization IDs",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AllUserOrganizations"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get user",
+        "description": "Get the details of a single user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "consistentread",
+            "in": "query",
+            "description": "Pass false to return faster but perhaps not always consistent. Defaults to true",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UserInfoWithToggles"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["users"],
+        "summary": "Update user",
+        "description": "Update the details of a single user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "User information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdatedUserInfo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {}
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "patch": {
+        "tags": ["users"],
+        "summary": "Patch user",
+        "description": "Update the details of a single user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "User information to update.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchUser"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {}
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["users"],
+        "summary": "Delete user",
+        "description": "Delete(archive) a user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/dwolla": {
+      "delete": {
+        "tags": ["users", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "409": { "$ref": "#/responses/409" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "get": {
+        "tags": ["users", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "tags": ["users", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The organization information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DwollaCustomer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "409": { "$ref": "#/responses/409" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/dwolla/{fundingSourceID}": {
+      "put": {
+        "tags": ["users", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "fundingSourceID",
+            "in": "path",
+            "description": "The ID of the funding-source",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The user information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DwollaFundingSource"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "409": { "$ref": "#/responses/409" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/dwolla/funding-sources": {
+      "delete": {
+        "tags": ["users", "dwolla"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "409": { "$ref": "#/responses/409" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/devicetoken": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Submit mobile device token",
+        "description": "Submit mobile device token to enable push notifications for the user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DeviceTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "schema": {
+              "$ref": "#/definitions/DeviceTokenResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/removedevicetoken": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Remove mobile device token for a user",
+        "description": "Remove mobile device token to disable push notifications for the user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RemoveDeviceTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/issuevcemail": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Send issue new virtual card email",
+        "description": "Sends the email about issuing new virtual card to the user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "204"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/{userID}/password": {
+      "put": {
+        "tags": ["users"],
+        "summary": "Set password",
+        "description": "Sets the password for the authenticated user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetPassword"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/cardreplacement": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Send replacement email",
+        "description": "Sends the replacement email to the user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "204"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/{userID}/welcomeemail": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Send welcome email",
+        "description": "Sends the welcome email to the user.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "204"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/travelers": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Get travelers by org",
+        "description": "Get all travelers in one org.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "Search string for finding a partial/full match based on a set of user properties",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "userid",
+            "description": "The ID of the user whose info you want to return",
+            "required": false,
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedUserList"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/status/{loginID}": {
+      "get": {
+        "tags": ["users"],
+        "summary": "Gets the user status in auth",
+        "description": "Gets the user status in auth",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "loginID",
+            "in": "path",
+            "description": "The email address for the user to check",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/StatusResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{userID}/appreview": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Set app review",
+        "description": "Sends app review of the user to store it",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "The ID of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AppReview"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "aws_proxy",
+          "httpMethod": "POST",
+          "uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:apigateway:",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ":lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": ["Lambda", "Arn"]
+                },
+                ":${stageVariables.lambdaAlias}",
+                "/invocations"
+              ]
+            ]
+          },
+          "credentials": {
+            "Fn::GetAtt": ["APIRole", "Arn"]
+          },
+          "passthroughBehavior": "when_no_match",
+          "contentHandling": "CONVERT_TO_TEXT",
+          "responses": {
+            "default": {
+              "statusCode": "204"
+            }
+          }
+        }
+      }
+    },
+    "/v3.0/sync/policies": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Update user policies and riles",
+        "description": "Update user policies and riles",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "org's ID",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Option to test before applying changes",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Option to test before applying changes",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of the rule to be checked",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SyncPoliciesResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Address": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "address2": {
+          "type": ["string", "null"]
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "isChanged": {
+          "type": "boolean"
+        },
+        "isVerified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AppReview": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comments": {
+          "type": "string"
+        },
+        "isPositive": {
+          "type": "boolean"
+        }
+      },
+      "required": ["isPositive"]
+    },
+    "CostCenters": {
+      "type": "object",
+      "properties": {
+        "costCenterIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UsersOf": {
+      "type": "object",
+      "properties": {
+        "usersIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DwollaCustomer": {
+      "type": "object",
+      "required": ["customerID"],
+      "properties": {
+        "customerID": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["unverified", "personal", "business"]
+        }
+      }
+    },
+    "DwollaFundingSource": {
+      "type": "object",
+      "properties": {
+        "accountName": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "bankName": {
+          "type": "string"
+        },
+        "isVerified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "DeviceTokenRequest": {
+      "type": "object",
+      "properties": {
+        "deviceToken": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios"]
+        }
+      },
+      "required": ["deviceToken", "platform"]
+    },
+    "DeviceTokenResponse": {
+      "type": "object",
+      "properties": {
+        "platformARN": {
+          "type": "string"
+        }
+      },
+      "required": ["deviceToken", "platform"]
+    },
+    "RemoveDeviceTokenRequest": {
+      "type": "object",
+      "properties": {
+        "platformARN": {
+          "type": "string"
+        }
+      },
+      "required": ["platformARN"]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "ValidationFileError": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "downloadURI": {
+          "type": "string"
+        }
+      }
+    },
+    "UserCreateResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "SingleUserOrganization": {
+      "type": "object",
+      "properties": {
+        "userID": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "orgName": {
+          "type": "string"
+        }
+      }
+    },
+    "StatusResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "AllUserOrganizations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SingleUserOrganization"
+      }
+    },
+    "UserBulkResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "defaultApprover": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ruleID": {
+              "type": "string"
+            }
+          }
+        },
+        "defaultApproverSchedule": { "$ref": "#/definitions/DefaultApproverSchedule" }
+      }
+    },
+    "SyncPoliciesResponse": {
+      "type": "object",
+      "properties": {
+        "fail": {
+          "type": "array"
+        },
+        "multipleDefaultApproverRules": {
+          "type": "array",
+          "description": "several default approval rules exist"
+        },
+        "userHasApprover_RuleDoesntExist": {
+          "type": "array",
+          "description": "user has default approver, but the default approver rule doesn't exist. Will create new rule"
+        },
+        "userHasApproverWithoutRuleID_RuleExists": {
+          "type": "array",
+          "description": "user has default approver without ruleID; Will add ruleID to the user and update approval rule with the user's defaultApprover if different"
+        },
+        "userApproverDiffersFromRule": {
+          "type": "array",
+          "description": "user has approver assigned, but the rule has another approver. Updating rule to match approver from user"
+        },
+        "userMissingApprover_RuleExists": {
+          "type": "array",
+          "description": "user doesn't have default approver ('defaultApproverID': null), but the rule exists. Will attach rule to the user"
+        }
+      }
+    },
+    "UserInfoWithToggles": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "cardItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProfileCardItem"
+          }
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProfileCard"
+          }
+        },
+        "defaultApprover": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ruleID": {
+              "type": "string"
+            }
+          }
+        },
+        "defaultApproverSchedule": { "$ref": "#/definitions/DefaultApproverSchedule" },
+        "delegateOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/usersOfResponse"
+          }
+        },
+        "department": {
+          "type": "string"
+        },
+        "DOB": {
+          "type": "string"
+        },
+        "emailAddress": {
+          "type": "string"
+        },
+        "employeeID": {
+          "type": "string"
+        },
+        "expenseHubConfiguredFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "fraudEnrolled": {
+          "type": "boolean"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "loginID": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "pushNotificationARN": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sanctionStatus": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "toggles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "travelArrangerOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/usersOfResponse"
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "UserRemindersResponse": {
+      "type": "object",
+      "properties": {
+        "cardReissuance": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "PaginatedUserList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserInfoWithToggles"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "last": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "next": {
+              "type": ["string", "null"]
+            },
+            "offset": {
+              "type": ["string", "null"]
+            },
+            "pages": {
+              "type": "number"
+            },
+            "previous": {
+              "type": ["string", "null"]
+            },
+            "totalItems": {
+              "type": "number"
+            }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination", "balance", "limit", "spent"]
+    },
+    "CreateUserRequest": {
+      "type": "object",
+      "required": [
+        "orgID",
+        "loginID",
+        "password",
+        "emailAddress",
+        "lastName",
+        "firstName",
+        "roles",
+        "costCenterIDs",
+        "defaultCostCenterID"
+      ],
+      "properties": {
+        "orgID": { "type": "string" },
+        "loginID": { "type": "string" },
+        "password": { "type": "string" },
+        "emailAddress": { "type": "string" },
+        "lastName": { "type": "string" },
+        "firstName": { "type": "string" },
+        "employeeID": { "type": "string" },
+        "phone": { "type": "string" },
+        "department": { "type": "string" },
+        "title": { "type": "string" },
+        "DOB": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "billingAddress": { "$ref": "#/definitions/Address" },
+        "costCenterIDs": { "type": "array", "items": { "type": "string" } },
+        "defaultCostCenterID": { "type": "string" },
+        "defaultApproverID": { "type": "string" },
+        "defaultApproverSchedule": {
+          "$ref": "#/definitions/DefaultApproverSchedule"
+        },
+        "insightsViewerOf": { "$ref": "#/definitions/CostCenters" },
+        "spotnanaPersonaType": { "$ref": "#/definitions/SpotnanaPersonaType" },
+        "travelPolicies": { "$ref": "#/definitions/TravelPolicies" },
+        "loginRestricted": { "type": "boolean" },
+        "office": { "type": "string" },
+        "reimbursementPolicy": { "type": "string" },
+        "emailsDisabled": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "BatchGetUsers": {
+      "type": "object",
+      "required": ["keys"],
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UpdatedUserInfo": {
+      "type": "object",
+      "properties": {
+        "emailAddress": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "lastName": { "type": "string" },
+        "firstName": { "type": "string" },
+        "employeeID": { "type": "string" },
+        "phone": { "type": "string" },
+        "department": { "type": "string" },
+        "title": { "type": "string" },
+        "DOB": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "billingAddress": { "$ref": "#/definitions/Address" },
+        "costCenterIDs": { "type": "array", "items": { "type": "string" } },
+        "defaultCostCenterID": { "type": "string" },
+        "defaultApproverID": { "type": "string" },
+        "defaultApproverSchedule": { "$ref": "#/definitions/DefaultApproverSchedule" },
+        "insightsViewerOf": { "$ref": "#/definitions/CostCenters" },
+        "delegateOf": { "$ref": "#/definitions/UsersOf" },
+        "travelArrangerOf": { "$ref": "#/definitions/UsersOf" },
+        "travelPolicies": { "$ref": "#/definitions/TravelPolicies" },
+        "spotnanaPersonaType": { "$ref": "#/definitions/SpotnanaPersonaType" },
+        "office": { "type": "string" },
+        "reimbursementPolicy": { "type": "string" }
+      }
+    },
+    "UserIncrementalInfo": {
+      "type": "object",
+      "properties": {
+        "DOB": { "type": "string" },
+        "homeAddress": { "$ref": "#/definitions/Address" }
+      },
+      "required": ["DOB", "homeAddress"]
+    },
+    "DefaultApprover": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "ruleID": {
+          "type": "string"
+        }
+      }
+    },
+    "DefaultApproverSchedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "defaultApprover": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "effectiveDate": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z)$"
+          },
+          "defaultApproverID": {
+            "type": ["string", "null"]
+          },
+          "fromEffectiveDate": {
+            "type": "boolean"
+          }
+        },
+        "required": ["effectiveDate", "fromEffectiveDate"]
+      }
+    },
+    "Patch": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": ["add", "replace", "remove"]
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {
+          "type": "object"
+        }
+      }
+    },
+    "PatchUser": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Patch"
+      }
+    },
+    "CardRequest": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "cardReferenceID": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "deviceID": {
+          "type": "string"
+        },
+        "programID": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "active"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "debit"]
+        }
+      },
+      "required": ["ID", "cardReferenceID", "description", "programID", "status", "type"]
+    },
+    "CardUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "deviceID": {
+          "type": "string"
+        },
+        "last4": {
+          "type": "string"
+        },
+        "programID": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "active",
+            "Lost",
+            "Stolen",
+            "NoWithdrawals",
+            "Closed",
+            "LostCardNotCaptured",
+            "StolenCardNotCaptured",
+            "Inactive",
+            "Re-issued",
+            "FraudBlocked"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "debit"]
+        }
+      }
+    },
+    "SetPassword": {
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": ["password"]
+    },
+    "EnableRequest": {
+      "type": "object",
+      "properties": {
+        "loginID": {
+          "type": "string"
+        }
+      },
+      "required": ["loginID"]
+    },
+    "DisableRequest": {
+      "type": "object",
+      "properties": {
+        "loginID": {
+          "type": "string"
+        }
+      },
+      "required": ["loginID"]
+    },
+    "PasswordResetEmailRequest": {
+      "type": "object",
+      "properties": {
+        "loginID": {
+          "type": "string"
+        }
+      },
+      "required": ["loginID"]
+    },
+    "PasswordResetRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": ["code", "password"]
+    },
+    "Period": {
+      "type": "string",
+      "description": "Budget period in the format YYYY-Mn",
+      "pattern": "^[0-9]{4}-[mq][1-9][0-2]{0,1}$"
+    },
+    "ProfileCard": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      },
+      "required": ["ID"]
+    },
+    "ProfileCardItem": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "cardholderID": {
+          "type": "string"
+        },
+        "cardProgramInstanceID": {
+          "type": "string"
+        },
+        "cardReferenceID": {
+          "type": "string",
+          "description": "i2c CardReferenceID"
+        },
+        "last4": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "statusCode": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["debit", "credit", "mfa"]
+        },
+        "limit": {
+          "type": "number"
+        },
+        "replacementFor": {
+          "type": "string"
+        },
+        "isProvisioning": {
+          "type": "string"
+        }
+      }
+    },
+    "usersOfResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        }
+      }
+    },
+    "FraudAlertRequest": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "type": "boolean"
+        }
+      },
+      "required": ["enable"]
+    },
+    "UploadURIResponse": {
+      "type": "object",
+      "properties": {
+        "URI": {
+          "type": "string"
+        },
+        "fileID": {
+          "type": "string"
+        }
+      }
+    },
+    "ImportUsersRequest": {
+      "type": "object",
+      "properties": {
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing users"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "range": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": ["fileName"]
+    },
+    "ImportUsersResponse": {
+      "type": "object",
+      "properties": {
+        "usersCount": {
+          "type": "number"
+        },
+        "totalRows": {
+          "type": "number"
+        }
+      }
+    },
+    "HideUserAlertsRequest": {
+      "type": "object",
+      "properties": {
+        "flag": {
+          "type": "string",
+          "description": "User alert flag"
+        }
+      },
+      "required": ["flag"]
+    },
+    "SpotnanaPersonaType": {
+      "type": "string",
+      "enum": ["GUEST", "EMPLOYEE"]
+    },
+    "TravelPolicies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": {
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
+    "409": { "description": "Conflict.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

@@ -1,0 +1,1338 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Jobs",
+    "version": "3.0",
+    "description": "The API for the jobs service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/jobs",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "jobs", "description": "APIs to manage async/sync jobs" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expenses/exports": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start expenses extract job",
+        "description": "Starts expenses extract job and returns job data to request its status.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StartExpenseExtractionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ExportJobResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Get jobs by org",
+        "description": "Get jobs by org.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetExportsResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expenses/exports/{jobID}/changes": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start change report job",
+        "description": "Starts job type described in a path param and returns job ID to request its status.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmptyRequest"
+            }
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "The jon ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/forms/values/import": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start import list items",
+        "description": "Starts list items validation file for import",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Import list items from file",
+            "in": "body",
+            "description": "Body for validation and import list items",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportListItemsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/users/import": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start import users",
+        "description": "Starts validation file with users for import",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Import users from file",
+            "in": "body",
+            "description": "Body for validation and import users",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportUsersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/definitions/ValidationFileError"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expenses/bulkstatuschange": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start expenses bulk status change job",
+        "description": "Starts job type described in the body and returns job ID to request its status.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StartBulkExpenseStatusChangeJobRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/policies/import": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start mapping import",
+        "description": "Starts policies mapping validation file for import",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Import mapping rule items from file",
+            "in": "body",
+            "description": "Body for validation and import import mapping rule items",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportRuleItemsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/policies/ruleitems/export": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Start export rule items",
+        "description": "Start export rule items",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "ruleid",
+            "in": "query",
+            "type": "string",
+            "description": "Rule id for add mapping rules",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/POST_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/costcenters/import": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start import cost centers",
+        "description": "Starts validation file with cost centers for import",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Import cost centers from file",
+            "in": "body",
+            "description": "Body for validation and import cost centers",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportCostCenterRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/POST_200"
+          },
+          "400": {
+            "$ref": "#/definitions/ValidationFileError"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bulk": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start bulk job",
+        "description": "Starts bulk job and returns job ID to request its status.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkJobRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/POST_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expenses/bulkstatuschange/{jobID}": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Get bulk expense status change job status by ID.",
+        "description": "Get bulk expense status expense job status by ID.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/GET_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/test": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start test async job",
+        "description": "Starts test job and returns job ID to request its status.",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/POST_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/expenses/exports/{jobID}": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Get expense export by ID.",
+        "description": "Get expense export by ID.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ExportJobResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "tags": ["jobs"],
+        "summary": "Delete a job export",
+        "description": "Soft delete a job export by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{jobID}": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Get job status",
+        "description": "Get job status and result by ID.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/GET_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "429": { "$ref": "#/responses/429" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "patch": {
+        "tags": ["jobs"],
+        "summary": "Update a job",
+        "description": "Update a job status or updatable attributes",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/JobUpdateRequest"
+            }
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "tags": ["jobs"],
+        "summary": "Delete a job",
+        "description": "Soft delete a job by ID",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "jobID",
+            "in": "path",
+            "description": "ID of the job",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Get jobs by org",
+        "description": "Get jobs by org.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Actual results size",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "ID of the first item to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "The status of the jobs to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "jobtype",
+            "in": "query",
+            "description": "The type of the jobs to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "operationtype",
+            "in": "query",
+            "description": "The operation type of the jobs to return",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "userid",
+            "in": "query",
+            "description": "The user ID of the jobs to return",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GetJobsResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/users/export": {
+      "get": {
+        "tags": ["jobs"],
+        "summary": "Start export users",
+        "description": "Start export users",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/POST_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/virtualcards/export": {
+      "post": {
+        "tags": ["jobs"],
+        "summary": "Start exporting virtual cards",
+        "description": "Starts virtual cards export and returns job ID to request its status.",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The message to be sent to the cloud",
+            "schema": {
+              "$ref": "#/definitions/StartVirtualCardsExportRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/responses/POST_200" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "GetExportsResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ExportJobResponse"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "next": { "type": "string" },
+            "offset": { "type": "string" },
+            "pages": { "type": "number" },
+            "previous": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "totalItems": { "type": "number" }
+          }
+        }
+      }
+    },
+    "StartBulkExpenseStatusChangeJobRequest": {
+      "type": "object",
+      "properties": {
+        "operationType": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["approveAll", "archiveAll", "approveSelected", "archiveSelected"]
+          }
+        }
+      }
+    },
+    "StartVirtualCardsExportRequest": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "StartExpenseExtractionRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "start": { "type": "string" },
+        "end": { "type": "string" },
+        "filePostingDate": { "type": "string" },
+        "filterByDate": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["postedDateTime", "approvedDateTime", "lockedDateTime"]
+          }
+        },
+        "expenseStatuses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["unsubmitted", "readyToSubmit", "submitted", "approved", "readyToPost"]
+          }
+        },
+        "format": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["csv", "pdf", "xsl"]
+          }
+        },
+        "isOOP": {
+          "type": "boolean"
+        },
+        "filter": {
+          "type": "string"
+        },
+        "jobType": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": ["insights", "exports"]
+          }
+        },
+        "viewName": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": [
+              "travel-report-overview",
+              "travel-report-airfare",
+              "travel-report-vehicleRental",
+              "travel-report-hotel"
+            ]
+          }
+        }
+      }
+    },
+    "ExportJobResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "changecount": { "type": "number" },
+        "timeStamp": { "type": "string" },
+        "result": { "type": "string" },
+        "jobType": { "type": "string" },
+        "status": { "type": "string" },
+        "warning": { "type": "string" },
+        "endDate": { "type": "string" },
+        "filterByDate": { "type": "string" },
+        "expenseStatuses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["unsubmitted", "readyToSubmit", "submitted", "approved", "readyToPost"]
+          }
+        },
+        "format": { "type": "string" },
+        "filter": { "type": "string" },
+        "isOOP": { "type": "boolean" },
+        "name": { "type": "string" },
+        "startDate": { "type": "string" },
+        "changeReports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": { "type": "string" },
+              "changecount": { "type": "number" },
+              "timeStamp": { "type": "string" },
+              "jobType": { "type": "string" },
+              "status": { "type": "string" },
+              "warning": { "type": "string" },
+              "endDate": { "type": "string" },
+              "format": { "type": "string" },
+              "name": { "type": "string" },
+              "startDate": { "type": "string" }
+            }
+          }
+        },
+        "viewName": {
+          "type": "string",
+          "items": {
+            "type": "string",
+            "enum": [
+              "travel-report-overview",
+              "travel-report-airfare",
+              "travel-report-vehicleRental",
+              "travel-report-hotel"
+            ]
+          }
+        }
+      }
+    },
+    "GetJobsResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JobResponse"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "next": { "type": "string" },
+            "offset": { "type": "string" },
+            "pages": { "type": "number" },
+            "previous": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "totalItems": { "type": "number" }
+          }
+        }
+      }
+    },
+    "JobResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "status": { "type": "string" },
+        "timeStamp": { "type": "string" },
+        "jobType": { "type": "string" },
+        "operationType": { "type": "string" },
+        "user": { "type": "string" }
+      }
+    },
+    "BulkJobRequest": {
+      "type": "object",
+      "properties": {
+        "operationType": { "type": "string" },
+        "operations": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      }
+    },
+    "EmptyRequest": {
+      "type": "object",
+      "properties": {}
+    },
+    "JobUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string" }
+      }
+    },
+    "JobIDResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "childID": { "type": "string" }
+      }
+    },
+    "JobStatusResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "status": { "type": "string" },
+        "error": { "type": "string" },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "url": { "type": "string" },
+        "usersCount": { "type": "string" },
+        "importListItemsWithVisibilityRules": { "type": "boolean" }
+      }
+    },
+    "ImportListItemsRequest": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "fieldID": {
+          "type": "string",
+          "description": "Field id for adding list items"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type operation"
+        },
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing list items"
+        },
+        "deactivateVisibilityRules": {
+          "type": "boolean",
+          "description": "Deactivate existing visibility rules"
+        },
+        "sftp": {
+          "type": "boolean",
+          "description": "Sftp mode"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "externalBucket"
+        },
+        "eventTime": {
+          "type": "string",
+          "description": "sftp event time"
+        }
+      },
+      "required": ["fileName", "fieldID", "type"]
+    },
+    "ImportUsersRequest": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type operation"
+        },
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate users not in the file"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "External bucket"
+        },
+        "sftp": {
+          "type": "boolean",
+          "description": "Sftp mode"
+        }
+      },
+      "required": ["fileName", "type"]
+    },
+    "ImportRuleItemsRequest": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "ruleID": {
+          "type": "string",
+          "description": "Rule id for add mapping rules"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type operation"
+        },
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing list items"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "External bucket"
+        },
+        "sftp": {
+          "type": "boolean",
+          "description": "Sftp mode"
+        }
+      },
+      "required": ["fileName", "ruleID", "type"]
+    },
+    "ImportCostCenterRequest": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type operation"
+        },
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing cost centers"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "External bucket"
+        },
+        "sftp": {
+          "type": "boolean",
+          "description": "Sftp mode"
+        },
+        "eventTime": {
+          "type": "string",
+          "description": "Sftp event time"
+        }
+      },
+      "required": ["fileName", "type"]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "ValidationFileError": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" },
+        "downloadURI": { "type": "string" }
+      }
+    }
+  },
+  "responses": {
+    "POST_200": { "description": "OK", "schema": { "$ref": "#/definitions/JobIDResponse" } },
+    "GET_200": { "description": "OK", "schema": { "$ref": "#/definitions/JobStatusResponse" } },
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
+    "429": { "description": "Rate Exceeded.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

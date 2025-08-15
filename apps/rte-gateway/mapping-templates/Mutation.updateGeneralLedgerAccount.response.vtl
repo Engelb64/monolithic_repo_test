@@ -1,0 +1,16 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+    #set( $result = { 
+        "ID": $ctx.args.id,
+        "externalID": $ctx.args.input.externalID,
+        "code": $ctx.args.input.code,
+        "name": $ctx.args.input.name,
+        "connectorID": $ctx.args.input.connectorID,
+        "connectorTypeCode": $ctx.args.input.connectorTypeCode
+    } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

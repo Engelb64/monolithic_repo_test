@@ -1,0 +1,20 @@
+[
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": ["groot_notification"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["devapi", "groot_branding", "groot_notification", "hrconnect"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_hris_config", "groot_notification"]
+  }
+]

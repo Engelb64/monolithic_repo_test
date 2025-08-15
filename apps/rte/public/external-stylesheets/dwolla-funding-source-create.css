@@ -1,0 +1,62 @@
+.dwolla-input-container,
+.dwolla-input-container select {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+}
+
+.dwolla-width-1 {
+    width: 100%;
+}
+
+.dwolla-width-2 {
+    width: initial;
+}
+
+.dwolla-input-container label {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: -0.0125rem;
+    cursor: pointer;
+}
+
+.dwolla-input-container input,
+.dwolla-input-container select {
+    height: 36px;
+    padding: 6px 11px !important;
+    font-size: 16px;
+    box-sizing: border-box;
+    margin: 0;
+    width: 100% !important;
+    line-height: 1.5;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #e4e7ed;
+    border-radius: 1px;
+    color: #0c2b4a;
+}
+
+.dwolla-input-container input:hover,
+.dwolla-input-container select:hover {
+    outline: 1px solid #0c2b4a;
+}
+
+.dwolla-input-container input:focus-visible,
+.dwolla-input-container select:focus-visible {
+    outline: 1px solid #0c2b4a;
+}
+
+.dwolla-funding-source-submit {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.dwolla-funding-source-submit input[type="submit"] {
+    width: auto;
+}
+
+.dwolla-funding-source-submit input[type="submit"]:disabled {
+    cursor: not-allowed;
+    border-color: #d9d9d9;
+    color: rgba(0,0,0,.25);
+    background-color: rgba(0,0,0,.04);
+}

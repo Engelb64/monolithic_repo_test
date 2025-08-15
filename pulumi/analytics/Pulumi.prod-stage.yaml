@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  analytics:accountId: 563373298995
+  analytics:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  analytics:baseDomain: stage2-api.centercard.com
+  analytics:slotDomain: <<slot>>-stage-api.centercard.com
+  analytics:env: stage
+  analytics:devServiceAccountId: 461017507871
+  analytics:serviceName: analytics
+  analytics:slotsCount: 24

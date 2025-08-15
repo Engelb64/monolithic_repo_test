@@ -1,0 +1,17 @@
+#if($ctx.result.statusCode >= 200 && $ctx.result.statusCode < 300)
+ #set( $body = $util.parseJson($ctx.result.body) )
+      #set( $result = { 
+        "customerID": $body.customerID,
+        "isDirectReimbursable": $body.isDirectReimbursable,
+        "wasDirectPolicyEverSelected": $body.wasDirectPolicyEverSelected,
+        "paymentSchedule": $body.paymentSchedule,
+        "isDailyScheduleAllowed": $body.isDailyScheduleAllowed,
+        "fundingSources": $body.fundingSources,
+        "maxExpenseAmount": $body.maxExpenseAmount
+        })
+    $utils.toJson($result)
+
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

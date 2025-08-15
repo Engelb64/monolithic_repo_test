@@ -1,0 +1,6 @@
+listitem,conditionrule,cost center,cost center:operator,receipt,receipt:operator,receipt attached,receipt attached:operator,receipt affidavit attached,receipt affidavit attached:operator
+first,all,company,is,true,is,,,,
+first,all,engineering,is,true,is,,,,
+second,all,company,is,true,is,,,,
+second,all,company,is,,,true,is,,
+second,all,company,is,,,,,true,is

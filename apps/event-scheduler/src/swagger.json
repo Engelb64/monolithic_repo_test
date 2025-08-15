@@ -1,0 +1,628 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0/schedule/{entityName}/{entityId}/{eventId}": {
+      "post": {
+        "operationId": "EventSchedulerController_createScheduledEvent",
+        "summary": "Creates a scheduled event",
+        "description": "Creates a scheduled event",
+        "parameters": [
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enitityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScheduledEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A scheduled event has been created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "put": {
+        "operationId": "EventSchedulerController_updateScheduledEvent",
+        "summary": "Updates a scheduled event",
+        "description": "Updates a scheduled event",
+        "parameters": [
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enitityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScheduledEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A scheduled event has been updated"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "delete": {
+        "operationId": "EventSchedulerController_deleteEventSchedule",
+        "summary": "Deletes a scheduled event",
+        "description": "Deletes a scheduled event",
+        "parameters": [
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A scheduled event has been updated"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/schedule/test": {
+      "post": {
+        "operationId": "EventSchedulerController_testEventExecution",
+        "summary": "Test event execution",
+        "description": "Test event execution immediately",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScheduledEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event has been executed immediately for testing purposes"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/schedule/batch": {
+      "post": {
+        "operationId": "EventSchedulerController_scheduleManyEvents",
+        "summary": "Schedules multiple events",
+        "description": "Schedules multiple events",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Multiple events have been scheduled"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "delete": {
+        "operationId": "EventSchedulerController_deleteManyEvents",
+        "summary": "Deletes multiple events",
+        "description": "Deletes multiple events",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Multiple events have been deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/schedule/entity/{entityName}": {
+      "get": {
+        "operationId": "EventSchedulerController_getAllSchedulesForEntityByOrgId",
+        "summary": "Retrieves multiple event schedule records based on entity name and orgId",
+        "description": "Retrieves multiple event schedule records based on entity name and orgId",
+        "parameters": [
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "description": "the name of the entity for which to retrieve schedules",
+            "schema": {
+              "enum": ["cards"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Multiple events have been found for a given entity within an org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreateScheduledEventDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/schedule/{entityName}/{entityId}": {
+      "delete": {
+        "operationId": "EventSchedulerController_deleteAllPendingSchedulesForEntityByEntityId",
+        "summary": "Deletes all pending schedules for an entity by entity ID",
+        "description": "Deletes all pending schedules for an entity by entity ID",
+        "parameters": [
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "description": "the name of the entity for which to retrieve an id's schedules for deletion",
+            "schema": {
+              "enum": ["cards"],
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "path",
+            "description": "the id of the record within the provided entity for which to delete all pending schedules",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Multiple events have been deleted"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/schedule/{entityName}/status/{status}/effectiveDate/{effectiveDate}": {
+      "get": {
+        "operationId": "EventSchedulerController_getSchedulesByStatusAndEffectiveDate",
+        "summary": "Get all scheduled events based on a status and effective date",
+        "description": "Get all scheduled events based on a status and effective date",
+        "parameters": [
+          {
+            "name": "effectiveDate",
+            "required": true,
+            "in": "path",
+            "description": "The date on which the schedule should execute",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityName",
+            "required": true,
+            "in": "path",
+            "description": "The entity for which to retrieve schedules",
+            "schema": {
+              "enum": ["card"],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "path",
+            "description": "The current status of the scheduled events to filter by",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a set of records were retrieved"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["event-scheduler"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Event Scheduler API",
+    "description": "An API for managing event schedules.",
+    "version": "3.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "event-scheduler",
+      "description": "Manage Event Schedules"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "CreateScheduledEventDto": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "The name of the entity for which the event is scheduled",
+            "example": "Card"
+          },
+          "eventType": {
+            "type": "string",
+            "description": "The type of event being scheduled, allowing for filtering and multiple events for the same record",
+            "example": "card-lock"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "description": "The date when the event becomes effective",
+            "example": "YYYY-MM-DD"
+          },
+          "entityId": {
+            "type": "string",
+            "description": "The unique ID of the record associated with this event",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "eventId": {
+            "type": "string",
+            "description": "The unique ID of the scheduled event, which may be passed in from the consumer, if none is provided one will be generated",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "orgID": {
+            "type": "string",
+            "description": "For use when an org is not present, such as when the endpoint is called by a CR, primarily for internal use",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "targetService": {
+            "type": "string",
+            "description": "The name of the target service lambda to be invoked",
+            "example": "cards"
+          },
+          "targetResourcePath": {
+            "type": "string",
+            "description": "The target service lambda resource path to be invoked",
+            "example": "/v3.0/add-scheduled-event"
+          },
+          "targetHttpMethod": {
+            "type": "string",
+            "description": "The HTTP method with which to invoke the target lambda",
+            "example": "/v3.0/add-scheduled-event"
+          },
+          "payload": {
+            "type": "object",
+            "description": "The payload that will be passed to the event",
+            "example": {
+              "key1": "value1",
+              "key2": "value2"
+            }
+          }
+        },
+        "required": [
+          "entityName",
+          "eventType",
+          "effectiveDate",
+          "entityId",
+          "eventId",
+          "orgID",
+          "targetService",
+          "targetResourcePath",
+          "targetHttpMethod",
+          "payload"
+        ]
+      }
+    }
+  }
+}

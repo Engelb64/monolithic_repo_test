@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+       "body": {
+        "amount": $utils.toJson($ctx.arguments.amount)
+      }
+    },
+    "resourcePath": "/${slot}masterfundingaccount/v3.0/deposit/${ctx.arguments.id}"
+}

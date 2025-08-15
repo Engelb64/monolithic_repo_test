@@ -1,0 +1,13 @@
+{
+    "acxDate": "",
+    "search": {
+        "orgId": "",
+        "idMatchNumber": "",
+        "date": "",
+        "amount": 0
+    },
+    "remove": [
+        { "orgId": "", "expenseId": "" }
+    ],
+    "restore": []
+}

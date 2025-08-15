@@ -1,0 +1,36 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_card_program",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "cardprograms"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_default_card_limit",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/defaultcardlimit"],
+    "service": "cardprograms"
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": ["read_card_program", "read_default_card_limit"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["read_card_program", "read_default_card_limit"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["read_card_program"]
+  }
+]

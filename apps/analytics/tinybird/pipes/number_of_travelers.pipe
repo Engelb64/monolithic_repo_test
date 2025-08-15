@@ -1,0 +1,10 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "number_of_travelers_endpoint_read_7048" READ
+
+NODE number_of_travelers_0
+SQL >
+
+    SELECT count(DISTINCT travelerID) as totalTravelers FROM apply_param_filters
+
+

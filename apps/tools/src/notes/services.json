@@ -1,0 +1,71 @@
+{
+  "lambdas": [
+    "acxscraper",
+    "cardprograms",
+    "cards",
+    "comdataassetfetcher",
+    "communicationpreferences",
+    "costcenters",
+    "decline-alerts",
+    "diagnostic-pack",
+    "directory",
+    "dwolla",
+    "email-importer",
+    "emails",
+    "erpconnectors",
+    "eventbustrigger",
+    "expense-correlator",
+    "expense-verifier",
+    "expenses",
+    "flags",
+    "forms",
+    "generalledger",
+    "imageconverter",
+    "jobs",
+    "log-filter",
+    "masterfundingaccount",
+    "merchants",
+    "notifications",
+    "oauth",
+    "organizations",
+    "policies",
+    "receipts",
+    "reports",
+    "sftp",
+    "spender-agent",
+    "transactions",
+    "travel",
+    "users",
+    "utils"
+  ],
+  "k8s": [
+    {
+      "name": "tools",
+      "github": "tools"
+    },
+    {
+      "name": "reporter",
+      "github": "reporter"
+    },
+    {
+      "name": "importer",
+      "github": "importer"
+    },
+    {
+      "name": "cards-sync",
+      "github": "cards-sync"
+    },
+    {
+      "name": "global-policy-run",
+      "github": "global-policy-run"
+    },
+    {
+      "name": "card-credit-queue-consumer",
+      "github": "credit-queue-consumer"
+    },
+    {
+      "name": "transaction-credit-queue-consumer",
+      "github": "credit-queue-consumer"
+    }
+  ]
+}

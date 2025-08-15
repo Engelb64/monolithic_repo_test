@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $ctx.args.input.isOOP = true )
+#set( $params = {
+  "delegateof": $ctx.args.delegateOf
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson($ctx.args.input)
+    },
+    "resourcePath": "/${slot}expenses/v3.0${queryString}"
+}

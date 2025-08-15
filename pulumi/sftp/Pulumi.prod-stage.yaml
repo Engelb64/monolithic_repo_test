@@ -1,0 +1,17 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  sftp:accountId: "563373298995"
+  sftp:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  sftp:baseDomain: "stage2-api.centercard.com"
+  sftp:configBucket: "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  sftp:env: "stage"
+  sftp:importBucket: "cid-stage-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f"
+  sftp:serviceName: "sftp"
+  sftp:sftpBucket: "stage-sftp.app-center.com"
+  sftp:sftpHostedZone: "Z05417462FU61QQNSV2VK"
+  sftp:sftpHostname: "stage-sftp.app-center.com"
+  sftp:sftpRole: "STAGE-SFTP-Role"
+  sftp:slotDomain: "<<slot>>-stage-api.centercard.com"
+  sftp:slotsCount: 24

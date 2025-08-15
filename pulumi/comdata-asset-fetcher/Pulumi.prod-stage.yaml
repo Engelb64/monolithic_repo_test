@@ -1,0 +1,16 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  comdataassetfetcher:accountId: "563373298995"
+  comdataassetfetcher:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  comdataassetfetcher:baseDomain: "stage2-api.centercard.com"
+  comdataassetfetcher:catACxBucket: "*-acx-bucket-594264067293/*"
+  comdataassetfetcher:configBucket: "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  comdataassetfetcher:env: "stage"
+  comdataassetfetcher:reportsBucket: "cid-stage-reports-bucket-4f8a6548-c194-4cbe-82ac-53fee32ea1e5"
+  comdataassetfetcher:serviceName: "comdataassetfetcher"
+  comdataassetfetcher:slotDomain: "<<slot>>-stage-api.centercard.com"
+  comdataassetfetcher:slotsCount: 24
+  comdataassetfetcher:statementsBucket: "cid-credit-statements"
+  comdataassetfetcher:verificationBucket: "comdata-verification"

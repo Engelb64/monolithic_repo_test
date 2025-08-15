@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  cardprograms:accountId: 563373298995
+  cardprograms:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  cardprograms:baseDomain: api.centercard.com
+  cardprograms:slotDomain: <<slot>>-prod-api.centercard.com
+  cardprograms:env: prod
+  cardprograms:devServiceAccountId: "066666635659"
+  cardprograms:serviceName: cardprograms
+  cardprograms:slotsCount: 1

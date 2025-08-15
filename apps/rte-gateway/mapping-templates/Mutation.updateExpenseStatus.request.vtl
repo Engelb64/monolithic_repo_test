@@ -1,0 +1,21 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "delegateof": $ctx.args.delegateOf,
+  "prioritizerole": $ctx.args.prioritizeRole
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "status": $utils.toJson($ctx.args.status)
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/${ctx.args.id}/status${queryString}"
+}

@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  oauth:accountId: 563373298995
+  oauth:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  oauth:baseDomain: api.centercard.com
+  oauth:slotDomain: <<slot>>-prod-api.centercard.com
+  oauth:env: prod
+  oauth:devServiceAccountId: "066666635659"
+  oauth:serviceName: oauth
+  oauth:slotsCount: 1

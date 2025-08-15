@@ -1,0 +1,18 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "total_by_category_endpoint_read_3879" READ
+
+NODE total_by_category_0
+SQL >
+
+    SELECT sum(amount) as total, bookingType FROM apply_param_filters
+    GROUP BY bookingType
+
+
+
+NODE total_by_category_1
+SQL >
+
+    SELECT * FROM total_by_category_0
+
+

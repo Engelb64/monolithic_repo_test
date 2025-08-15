@@ -1,0 +1,15 @@
+{
+  "create": "Expense created. ${timeStamp}",
+  "settle": "Transaction settled. ${timeStamp}",
+  "update": "${fullName} edited ${field}. ${timeStamp}",
+  "submit": "${fullName} submitted for approval. ${timeStamp}",
+  "approve": "${fullName} approved expense. ${timeStamp}",
+  "reject": "${fullName} denied expense. ${timeStamp}",
+  "addComment": "${fullName} added a comment. ${timeStamp}",
+  "sendBack": "${fullName} sent back expense. ${timeStamp}",
+  "addFlag": "${flag} was added to the expense. ${timeStamp}",
+  "removeFlag": "${flag} was removed from the expense. ${timeStamp}",
+  "setApprover": "Approver set to ${fullName}. ${timeStamp}",
+  "lock": "Expense archived. ${timeStamp}",
+  "adjustAmount": "Transaction amount settled (${amount}). ${timeStamp}"
+}

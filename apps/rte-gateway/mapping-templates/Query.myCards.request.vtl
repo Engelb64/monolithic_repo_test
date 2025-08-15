@@ -1,0 +1,23 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "orgid": $ctx.args.orgID,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "status": $ctx.args.status,
+  "search": $ctx.args.search,
+  "sort": $ctx.args.sort
+} )
+
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/me${queryString}"
+}

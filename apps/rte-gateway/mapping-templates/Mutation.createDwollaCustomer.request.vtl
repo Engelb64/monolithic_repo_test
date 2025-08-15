@@ -1,0 +1,31 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "firstName":$ctx.arguments.firstName,
+        "lastName": $ctx.arguments.lastName,
+        "email":$ctx.arguments.email,
+        "address1":$ctx.arguments.address1,
+        "address2":$ctx.arguments.address2,
+        "businessClassification":$ctx.arguments.businessClassification,
+        "businessName":$ctx.arguments.businessName,
+        "businessType":$ctx.arguments.businessType,
+        "city":$ctx.arguments.city,
+        "dateOfBirth":$ctx.arguments.dateOfBirth,
+        "doingBusinessAs":$ctx.arguments.doingBusinessAs,
+        "ein":$ctx.arguments.ein,
+        "ipAddress":$ctx.arguments.ipAddress,
+        "postalCode":$ctx.arguments.postalCode,
+        "ssn":$ctx.arguments.ssn,
+        "state":$ctx.arguments.state,
+        "type":$ctx.arguments.type
+      })
+    },
+    "resourcePath": "/${slot}dwolla/v3.0/customers"
+}

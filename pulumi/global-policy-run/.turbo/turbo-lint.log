@@ -1,0 +1,4 @@
+
+> @core/pulumi-global-policy-run@ lint /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/global-policy-run
+> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
+

@@ -1,0 +1,20 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $utils.parseJson($ctx.result.body) )
+    #set( $map = {} )
+    #set( $result = [] )
+  
+    #foreach($item in $body)
+        #foreach($field in $item.form.fields)
+            #if( !$map.get($field.property) && $field.custom && ($field.type == "dropdown-list" || $field.type == "dropdown-list-search"))
+                 $util.qr($map.put($field.property, true))   
+                 $util.qr($result.add($field))
+            #end
+        #end
+    #end
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

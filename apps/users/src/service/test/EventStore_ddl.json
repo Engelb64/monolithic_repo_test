@@ -1,0 +1,87 @@
+{
+  "Type": "AWS::DynamoDB::Table",
+  "Properties": {
+    "TableName": "EventStore_${env}",
+    "AttributeDefinitions": [
+      { "AttributeName": "key", "AttributeType": "S" },
+      { "AttributeName": "timeStamp", "AttributeType": "S" },
+      { "AttributeName": "entityType", "AttributeType": "S" },
+      { "AttributeName": "entityIDTimeStamp", "AttributeType": "S" },
+      { "AttributeName": "entityTypeTimeStamp", "AttributeType": "S" }
+    ],
+    "KeySchema": [
+      { "AttributeName": "key", "KeyType": "HASH" },
+      { "AttributeName": "timeStamp", "KeyType": "RANGE" }
+    ],
+    "ProvisionedThroughput": {
+      "ReadCapacityUnits": 5,
+      "WriteCapacityUnits": 5
+    },
+    "StreamSpecification": {
+      "StreamViewType": "NEW_IMAGE",
+      "StreamEnabled": true
+    },
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "entityType-index",
+        "KeySchema": [
+          {
+            "AttributeName": "entityType",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "key",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        },
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 5,
+          "WriteCapacityUnits": 5
+        }
+      },
+      {
+        "IndexName": "orgID-entityIDTimeStamp-index",
+        "KeySchema": [
+          {
+            "AttributeName": "key",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "entityIDTimeStamp",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        },
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 5,
+          "WriteCapacityUnits": 5
+        }
+      },
+      {
+        "IndexName": "orgID-entityTypeTimeStamp-index",
+        "KeySchema": [
+          {
+            "AttributeName": "key",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "entityTypeTimeStamp",
+            "KeyType": "RANGE"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        },
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 5,
+          "WriteCapacityUnits": 5
+        }
+      }
+    ]
+  }
+}

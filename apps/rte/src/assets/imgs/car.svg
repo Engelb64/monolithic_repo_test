@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="12" fill="none" viewBox="0 0 17 12">
+    <path fill-rule="evenodd" stroke="#001C3D" d="M4.161.508h8.678c.252 0 .621.379.824.846l1.472 3.385c.204.468.07.847-.299.847H2.164c-.369 0-.503-.38-.3-.847l1.473-3.385c.203-.467.572-.846.824-.846z" clip-rule="evenodd"/>
+    <path fill="#001C3D" fill-rule="evenodd" d="M11.708 6.094a1.523 1.523 0 1 0 0-3.047 1.523 1.523 0 0 0 0 3.047z" clip-rule="evenodd"/>
+    <rect width="2.524" height="5.078" x="1.349" y="6.3" stroke="#001C3D" rx=".5"/>
+    <rect width="2.524" height="5.078" x="13.127" y="6.3" stroke="#001C3D" rx=".5"/>
+    <rect width="15.984" height="5.078" x=".508" y="4.57" fill="#F9F9F9" stroke="#001C3D" rx=".5"/>
+    <path fill="#001C3D" d="M2.611 6.3h1.683v.809H2.611zM12.867 6.3h1.683v.809h-1.683z"/>
+</svg>

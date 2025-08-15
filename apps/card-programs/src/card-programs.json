@@ -1,0 +1,106 @@
+{
+  "dev": [
+    {
+      "ID": "EMVMFA",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": false,
+      "name": "EMV Master Funding Account",
+      "startingNumbers": "931601",
+      "type": "mfa"
+    },
+    {
+      "ID": "EMV Debit Card",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": true,
+      "name": "EMV Debit",
+      "startingNumbers": "414108",
+      "type": "debit"
+    },
+    {
+      "ID": "Comdata Credit",
+      "active": true,
+      "issueCards": true,
+      "name": "Comdata Credit",
+      "startingNumbers": "556735",
+      "type": "credit"
+    }
+  ],
+  "stage": [
+    {
+      "ID": "EMVMFA",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": false,
+      "name": "EMV Master Funding Account",
+      "startingNumbers": "931601",
+      "type": "mfa"
+    },
+    {
+      "ID": "EMV Debit Card",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": true,
+      "name": "EMV Debit",
+      "startingNumbers": "414108",
+      "type": "debit"
+    },
+    {
+      "ID": "Comdata Credit",
+      "active": true,
+      "issueCards": true,
+      "name": "Comdata Credit",
+      "startingNumbers": "556735",
+      "type": "credit"
+    }
+  ],
+  "beta": [
+    {
+      "ID": "EMVMFA",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": false,
+      "name": "EMV Master Funding Account",
+      "startingNumbers": "931601",
+      "type": "mfa"
+    },
+    {
+      "ID": "EMV Debit Card",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": true,
+      "name": "EMV Debit",
+      "startingNumbers": "414108",
+      "type": "debit"
+    }
+  ],
+  "prod": [
+    {
+      "ID": "EMVMFA",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": false,
+      "name": "EMV Master Funding Account",
+      "startingNumbers": "931601",
+      "type": "mfa"
+    },
+    {
+      "ID": "EMV Debit Card",
+      "active": true,
+      "bank": "CBKC",
+      "issueCards": true,
+      "name": "EMV Debit",
+      "startingNumbers": "414108",
+      "type": "debit"
+    },
+    {
+      "ID": "Comdata Credit",
+      "active": true,
+      "issueCards": true,
+      "name": "Comdata Credit",
+      "startingNumbers": "556735",
+      "type": "credit"
+    }
+  ]
+}

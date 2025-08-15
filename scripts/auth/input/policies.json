@@ -1,0 +1,299 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0/order/rules/*", "v3.0/rules", "v3.0/rules/*"],
+        "service": "policies"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0"],
+        "service": "costcenters"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/policies/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "rules.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0"],
+        "service": "costcenters"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/order/rules/*", "v3.0/rules", "v3.0/rules/*"],
+        "service": "policies"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      }
+    ],
+    "name": "rules.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_rule",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/rules/*"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_merchant_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/merchant/rules"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_policies",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_rule_items",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/rules/*/export",
+      "v3.0/rules/*/items",
+      "v3.0/rules/*/items/*",
+      "v3.0/rules/*/items/verifyfile",
+      "v3.0/rules/items/uploaduri"
+    ],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/order/rules/*", "v3.0/rules", "v3.0/rules/*"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_travel_policy_groups",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/travelpolicygroups"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_travel_policy_rule_group",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/travelpolicyrulegroup/*"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_rule_items",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/rules/*/items", "v3.0/rules/*/items/validate"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/rules", "v3.0/rules/bulk"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "evaluate_expense",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expense/workflow/execution"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "evaluate_merchant",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/merchant/evaluation"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "evaluate_expense_events",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expense/workflow/execution"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "import_default_approver",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/import/defaultapprover/*"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_merchant_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/merchant/rules"],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_rule_items",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/rules/*/items/*",
+      "v3.0/rules/*/items/bulksetvalue",
+      "v3.0/rules/*/items/import"
+    ],
+    "service": "policies"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_rules",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/order/rules/*", "v3.0/rules", "v3.0/rules/*", "v3.0/rules/*/status"],
+    "service": "policies"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_merchant_rules",
+      "get_policies",
+      "get_rule_items",
+      "get_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_merchant_rules",
+      "get_policies",
+      "get_rule_items",
+      "get_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": ["delete_rule", "update_rule_items", "update_rules"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_rule_items",
+      "create_rules",
+      "delete_rule",
+      "evaluate_expense",
+      "evaluate_expense_events",
+      "evaluate_merchant",
+      "get_merchant_rules",
+      "get_policies",
+      "get_rule_items",
+      "get_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group",
+      "rules.admin",
+      "update_rule_items",
+      "update_rules"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_rule_items",
+      "create_rules",
+      "delete_rule",
+      "evaluate_expense",
+      "evaluate_merchant",
+      "get_merchant_rules",
+      "get_policies",
+      "get_rule_items",
+      "get_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group",
+      "update_rule_items",
+      "update_rules"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "get_merchant_rules",
+      "get_policies",
+      "get_rule_items",
+      "get_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": ["create_rules", "update_rule_items", "update_rules"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_rules",
+      "get_travel_policy_groups",
+      "get_travel_policy_rule_group",
+      "update_rule_items",
+      "update_rules"
+    ]
+  }
+]

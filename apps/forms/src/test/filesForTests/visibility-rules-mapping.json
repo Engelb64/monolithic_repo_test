@@ -1,0 +1,37 @@
+{
+  "visibility-rules": {
+    "settings": {
+      "max_inner_result_window": "10000"
+    },
+    "mappings": {
+      "properties": {
+        "ID": {
+          "type": "keyword"
+        },
+        "conditions": {
+          "type": "nested",
+          "properties": {
+            "operator": {
+              "type": "keyword"
+            },
+            "property": {
+              "type": "keyword"
+            },
+            "value": {
+              "type": "keyword"
+            }
+          }
+        },
+        "fieldID": {
+          "type": "keyword"
+        },
+        "if": {
+          "type": "keyword"
+        },
+        "orgID": {
+          "type": "keyword"
+        }
+      }
+    }
+  }
+}

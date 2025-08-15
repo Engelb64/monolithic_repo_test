@@ -1,0 +1,20 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+    #set( $result = { 
+        "ID": $ctx.args.id,
+        "externalID": $ctx.args.input.externalID,
+        "name": $ctx.args.input.name
+    } )
+
+    #if( !$util.isNull($ctx.args.input.glCodeID ) )
+       #set( $result.glCode = { "ID": $ctx.args.input.glCodeID } )
+    #end
+    #if( !$util.isNull($ctx.args.input.isDeleted ) )
+       #set( $result.isDeleted = $ctx.args.input.isDeleted )
+    #end
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

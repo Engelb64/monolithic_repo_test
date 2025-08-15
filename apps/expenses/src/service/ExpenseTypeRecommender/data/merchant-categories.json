@@ -1,0 +1,4332 @@
+[
+  {
+    "code": "7311",
+    "description": "Advertising Services",
+    "status": "active"
+  },
+  {
+    "code": "3000",
+    "description": "UNITED AIRLINES UNITED AIR",
+    "status": "active"
+  },
+  {
+    "code": "3001",
+    "description": "AMERICAN AIRLINES AMERICAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3002",
+    "description": "PAN AMERICAN PAN AM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3003",
+    "description": "EUROFLY AIRLINES EUROFLY AIR",
+    "status": "active"
+  },
+  {
+    "code": "3004",
+    "description": "DRAGON AIRLINES DRAGONAIR",
+    "status": "active"
+  },
+  {
+    "code": "3005",
+    "description": "BRITISH AIRWAYS BRITISH AWYS",
+    "status": "active"
+  },
+  {
+    "code": "3006",
+    "description": "JAPAN AIRLINES JAL AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3007",
+    "description": "AIR FRANCE AIR FRANCE",
+    "status": "active"
+  },
+  {
+    "code": "3008",
+    "description": "LUFTHANSA LUFTHANSA",
+    "status": "active"
+  },
+  {
+    "code": "3009",
+    "description": "AIR CANADA AIR CANADA",
+    "status": "active"
+  },
+  {
+    "code": "3010",
+    "description": "KLM (ROYAL DUTCH AIRLINES) KLM AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3011",
+    "description": "AEROFLOT AEROFLOT",
+    "status": "active"
+  },
+  {
+    "code": "3012",
+    "description": "QANTAS QANTAS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3013",
+    "description": "ALITALIA ALITALIA",
+    "status": "active"
+  },
+  {
+    "code": "3014",
+    "description": "SAUDI ARABIAN AIRLINES SAUDIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3015",
+    "description": "SWISS INTERNATIONAL AIRLINES SWISSINTAIR",
+    "status": "active"
+  },
+  {
+    "code": "3016",
+    "description": "SAS SAS",
+    "status": "active"
+  },
+  {
+    "code": "3017",
+    "description": "SOUTH AFRICAN AIRWAYS SAA AIRWAYS",
+    "status": "active"
+  },
+  {
+    "code": "3018",
+    "description": "VARIG (BRAZIL) VARIG",
+    "status": "active"
+  },
+  {
+    "code": "3020",
+    "description": "AIR-INDIA AIR-INDIA",
+    "status": "active"
+  },
+  {
+    "code": "3021",
+    "description": "AIR ALGERIE AIR ALGERIE",
+    "status": "active"
+  },
+  {
+    "code": "3022",
+    "description": "PHILIPPINE AIRLINES PAL AIR",
+    "status": "active"
+  },
+  {
+    "code": "3023",
+    "description": "MEXICANA MEXICANA",
+    "status": "active"
+  },
+  {
+    "code": "3024",
+    "description": "PAKISTAN INTERNATIONAL PAKISTAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3025",
+    "description": "AIR NEW ZEALAND AIR NZ",
+    "status": "active"
+  },
+  {
+    "code": "3026",
+    "description": "EMIRATES AIRLINES EMIRATES",
+    "status": "active"
+  },
+  {
+    "code": "3027",
+    "description": "UTA/INTERAIR UTA AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3028",
+    "description": "AIR MALTA AIR MALTA",
+    "status": "active"
+  },
+  {
+    "code": "3029",
+    "description": "SN BRUSSELS AIRLINES SNBRSSLSAIR",
+    "status": "active"
+  },
+  {
+    "code": "3030",
+    "description": "AEROLINEAS ARGENTINAS AERO ARGENT",
+    "status": "active"
+  },
+  {
+    "code": "3031",
+    "description": "OLYMPIC AIRWAYS OLYMPIC AIR",
+    "status": "active"
+  },
+  {
+    "code": "3032",
+    "description": "EL AL EL AL",
+    "status": "active"
+  },
+  {
+    "code": "3033",
+    "description": "ANSETT AIRLINES ANSETT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3034",
+    "description": "ETIHAD AIRWAYS ETIHADAIR",
+    "status": "active"
+  },
+  {
+    "code": "3035",
+    "description": "TAP (PORTUGAL) TAP AIR",
+    "status": "active"
+  },
+  {
+    "code": "3036",
+    "description": "VASP (BRAZIL) VASP AIR",
+    "status": "active"
+  },
+  {
+    "code": "3037",
+    "description": "EGYPTAIR EGYPTAIR",
+    "status": "active"
+  },
+  {
+    "code": "3038",
+    "description": "KUWAIT AIRWAYS KUWAIT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3039",
+    "description": "AVIANCA AVIANCA",
+    "status": "active"
+  },
+  {
+    "code": "3040",
+    "description": "GULF AIR (BAHRAIN) GULF AIR",
+    "status": "active"
+  },
+  {
+    "code": "3041",
+    "description": "BALKAN-BULGARIAN AIRLINES BALKAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3042",
+    "description": "FINNAIR FINNAIR",
+    "status": "active"
+  },
+  {
+    "code": "3043",
+    "description": "AER LINGUS AER LINGUS",
+    "status": "active"
+  },
+  {
+    "code": "3044",
+    "description": "AIR LANKA AIR LANKA",
+    "status": "active"
+  },
+  {
+    "code": "3045",
+    "description": "NIGERIA AIRWAYS NIGERIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3046",
+    "description": "CRUZEIRO DO SUL (BRAZIL) CRUZEIRO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3047",
+    "description": "THY (TURKEY) THY AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3048",
+    "description": "ROYAL AIR MAROC AIR MAROC",
+    "status": "active"
+  },
+  {
+    "code": "3049",
+    "description": "TUNIS AIR TUNIS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3050",
+    "description": "ICELANDAIR ICELANDAIR",
+    "status": "active"
+  },
+  {
+    "code": "3051",
+    "description": "AUSTRIAN AIRLINES AUSTRIAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3052",
+    "description": "LAN AIRLINES LAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3053",
+    "description": "AVIACO (SPAIN) AVIACO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3054",
+    "description": "LADECO (CHILE) LADECO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3055",
+    "description": "LAB (BOLIVIA) LAB AIR",
+    "status": "active"
+  },
+  {
+    "code": "3056",
+    "description": "JET AIRWAYS JET AIR",
+    "status": "active"
+  },
+  {
+    "code": "3057",
+    "description": "VIRGIN AMERICA VIR AMER",
+    "status": "active"
+  },
+  {
+    "code": "3058",
+    "description": "DELTA DELTA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3059",
+    "description": "DBA AIRLINES DBA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3060",
+    "description": "NORTHWEST NWA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3061",
+    "description": "CONTINENTAL CONTINENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3062",
+    "description": "HAPAG-LLOYD EXPRESS AIRLINES HLX AIR",
+    "status": "active"
+  },
+  {
+    "code": "3063",
+    "description": "US AIRWAYS USAIRWAYS",
+    "status": "active"
+  },
+  {
+    "code": "3064",
+    "description": "ADRIA AIRWAYS ADRIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3065",
+    "description": "AIRINTER AIRINTER",
+    "status": "active"
+  },
+  {
+    "code": "3066",
+    "description": "SOUTHWEST SOUTHWESTAIR",
+    "status": "active"
+  },
+  {
+    "code": "3067",
+    "description": "VANGUARD AIRLINES VANGUARD AIR",
+    "status": "active"
+  },
+  {
+    "code": "3068",
+    "description": "AIR ASTANA AIR ASTANA",
+    "status": "active"
+  },
+  {
+    "code": "3069",
+    "description": "SUN COUNTRY AIRLINES SUNCNTRYAIR",
+    "status": "active"
+  },
+  {
+    "code": "3071",
+    "description": "AIR BRITISH COLUMBIA AIR BC",
+    "status": "active"
+  },
+  {
+    "code": "3072",
+    "description": "CEBU PACIFIC AIRLINES CEBU PAC",
+    "status": "active"
+  },
+  {
+    "code": "3075",
+    "description": "SINGAPORE AIRLINES SINGAPOREAIR",
+    "status": "active"
+  },
+  {
+    "code": "3076",
+    "description": "AEROMEXICO AEROMEXICO",
+    "status": "active"
+  },
+  {
+    "code": "3077",
+    "description": "THAI AIRWAYS THAI AIRWAYS",
+    "status": "active"
+  },
+  {
+    "code": "3078",
+    "description": "CHINA AIRLINES CHINA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3079",
+    "description": "JETSTAR AIRWAYS JETSTAR AIR",
+    "status": "active"
+  },
+  {
+    "code": "3082",
+    "description": "KOREAN AIRLINES KOREAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3083",
+    "description": "AIR AFRIQUE AIR AFRIQUE",
+    "status": "active"
+  },
+  {
+    "code": "3084",
+    "description": "EVA AIRWAYS EVA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3085",
+    "description": "MIDWEST EXPRESS AIRLINES MIDWEST EXP",
+    "status": "active"
+  },
+  {
+    "code": "3086",
+    "description": "CARNIVAL AIRLINES CARNIVAL AIR",
+    "status": "active"
+  },
+  {
+    "code": "3087",
+    "description": "METRO AIRLINES METRO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3088",
+    "description": "CROATIA AIRLINES CROATIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3089",
+    "description": "TRANSAERO TRANSAERO",
+    "status": "active"
+  },
+  {
+    "code": "3090",
+    "description": "UNI AIRWAYS CORPORATION UNIAIR",
+    "status": "active"
+  },
+  {
+    "code": "3094",
+    "description": "ZAMBIA AIRWAYS ZAMBIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3096",
+    "description": "AIR ZIMBABWE AIR ZIMBABWE",
+    "status": "active"
+  },
+  {
+    "code": "3097",
+    "description": "SPANAIR SPANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3098",
+    "description": "ASIANA AIRLINES ASIANA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3099",
+    "description": "CATHAY PACIFIC CATHAYPACAIR",
+    "status": "active"
+  },
+  {
+    "code": "3100",
+    "description": "MALAYSIAN AIRLINE SYSTEM MALAY AIR",
+    "status": "active"
+  },
+  {
+    "code": "3102",
+    "description": "IBERIA IBERIA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3103",
+    "description": "GARUDA (INDONESIA) GARUDA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3106",
+    "description": "BRAATHENS S.A.F.E. (NORWAY) BRAATHENS",
+    "status": "active"
+  },
+  {
+    "code": "3110",
+    "description": "WINGS AIRWAYS WINGS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3111",
+    "description": "BRITISH MIDLAND BRMIDLANDAIR",
+    "status": "active"
+  },
+  {
+    "code": "3112",
+    "description": "WINDWARD ISLAND WINDWRDISAIR",
+    "status": "active"
+  },
+  {
+    "code": "3115",
+    "description": "TOWER AIR TOWERAIR",
+    "status": "active"
+  },
+  {
+    "code": "3117",
+    "description": "VIASA VIASA",
+    "status": "active"
+  },
+  {
+    "code": "3118",
+    "description": "VALLEY AIRLINES VALLEY AIR",
+    "status": "active"
+  },
+  {
+    "code": "3125",
+    "description": "TAN TAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3126",
+    "description": "TALAIR TALAIR",
+    "status": "active"
+  },
+  {
+    "code": "3127",
+    "description": "TACA INTERNATIONAL TACAINTL AIR",
+    "status": "active"
+  },
+  {
+    "code": "3129",
+    "description": "SURINAM AIRWAYS SURINAM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3130",
+    "description": "SUNWORLD INTERNATIONAL SUNWORLD AIR",
+    "status": "active"
+  },
+  {
+    "code": "3131",
+    "description": "VLM AIRLINES VLM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3132",
+    "description": "FRONTIER AIRLINES FRONTIER AIR",
+    "status": "active"
+  },
+  {
+    "code": "3133",
+    "description": "SUNBELT AIRLINES SUNBELT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3135",
+    "description": "SUDAN AIRWAYS SUDAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3136",
+    "description": "QATAR AIRWAYS QATAR AIR",
+    "status": "active"
+  },
+  {
+    "code": "3137",
+    "description": "SINGLETON SINGLETONAIR",
+    "status": "active"
+  },
+  {
+    "code": "3138",
+    "description": "SIMMONS AIRLINES SIMMONS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3143",
+    "description": "SCENIC AIRLINES SCENIC AIR",
+    "status": "active"
+  },
+  {
+    "code": "3144",
+    "description": "VIRGIN ATLANTIC VIRGINATLAIR",
+    "status": "active"
+  },
+  {
+    "code": "3145",
+    "description": "SAN JUAN AIRLINES SAN JUAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3146",
+    "description": "LUXAIR LUXAIR",
+    "status": "active"
+  },
+  {
+    "code": "3148",
+    "description": "AIR LITTORAL SA AIRLITTORAL",
+    "status": "active"
+  },
+  {
+    "code": "3151",
+    "description": "AIR ZAIRE AIR ZAIRE",
+    "status": "active"
+  },
+  {
+    "code": "3154",
+    "description": "PRINCEVILLE PRINCVLLEAIR",
+    "status": "active"
+  },
+  {
+    "code": "3156",
+    "description": "GO FLY LTD GOFLY",
+    "status": "active"
+  },
+  {
+    "code": "3159",
+    "description": "PBA PBA AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3161",
+    "description": "ALL NIPPON AIRWAYS ANA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3164",
+    "description": "NORONTAIR NORONTAIR",
+    "status": "active"
+  },
+  {
+    "code": "3165",
+    "description": "NEW YORK HELICOPTER NY HELI",
+    "status": "active"
+  },
+  {
+    "code": "3167",
+    "description": "AEROCONTINENTE AEROCONTINEN",
+    "status": "active"
+  },
+  {
+    "code": "3170",
+    "description": "MOUNT COOK MT COOK AIR",
+    "status": "active"
+  },
+  {
+    "code": "3171",
+    "description": "CANADIAN AIRLINES INTERNATIONAL CANADIAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3172",
+    "description": "NATIONAIR NATIONAIR",
+    "status": "active"
+  },
+  {
+    "code": "3174",
+    "description": "JETBLUE AIRWAYS JETBLUE",
+    "status": "active"
+  },
+  {
+    "code": "3175",
+    "description": "MIDDLE EAST AIR MIDEAST AIR",
+    "status": "active"
+  },
+  {
+    "code": "3176",
+    "description": "METROFLIGHT AIRLINES METROFLT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3177",
+    "description": "AIRTRAN AIRWAYS AIRTRANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3178",
+    "description": "MESA AIR MESA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3180",
+    "description": "WESTJET AIRLINES WESTJETAIR",
+    "status": "active"
+  },
+  {
+    "code": "3181",
+    "description": "MALEV MALEV AIR",
+    "status": "active"
+  },
+  {
+    "code": "3182",
+    "description": "LOT (POLAND) LOT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3183",
+    "description": "OMAN AVIATION SERVICES OMANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3184",
+    "description": "LIAT LIAT AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3185",
+    "description": "LAV (VENEZUELA) LAV AIR",
+    "status": "active"
+  },
+  {
+    "code": "3186",
+    "description": "LAP (PARAGUAY) LAP AIR",
+    "status": "active"
+  },
+  {
+    "code": "3187",
+    "description": "LACSA (COSTA RICA) LACSA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3188",
+    "description": "VIRGIN EXPRESS VIRGINEXPAIR",
+    "status": "active"
+  },
+  {
+    "code": "3190",
+    "description": "JUGOSLAV AIR JUGOSLAV AIR",
+    "status": "active"
+  },
+  {
+    "code": "3191",
+    "description": "ISLAND AIRLINES ISLAND AIR",
+    "status": "active"
+  },
+  {
+    "code": "3193",
+    "description": "INDIAN AIRLINES INDIAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3196",
+    "description": "HAWAIIAN AIR HAWAIIAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3197",
+    "description": "HAVASU AIRLINES HAVASU AIR",
+    "status": "active"
+  },
+  {
+    "code": "3200",
+    "description": "GUYANA AIRWAYS GUYANA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3203",
+    "description": "GOLDEN PACIFIC AIR GOLDPAC AIR",
+    "status": "active"
+  },
+  {
+    "code": "3204",
+    "description": "FREEDOM AIR FREEDOM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3206",
+    "description": "CHINA EASTERN AIRLINES CHINEASTAIR",
+    "status": "active"
+  },
+  {
+    "code": "3211",
+    "description": "NORWEGIAN AIR SHUTTLE NORWEGIANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3212",
+    "description": "DOMINICANA DOMINICA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3213",
+    "description": "MALMO AVIATION MALMO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3215",
+    "description": "DAN AIR SERVICES DANAIRSERV",
+    "status": "active"
+  },
+  {
+    "code": "3216",
+    "description": "CUMBERLAND AIRLINES CUMBERLNDAIR",
+    "status": "active"
+  },
+  {
+    "code": "3217",
+    "description": "CSA CSA AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3218",
+    "description": "CROWN AIR CROWN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3219",
+    "description": "COPA COPA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3220",
+    "description": "COMPANIA FAUCETT COMP FAU AIR",
+    "status": "active"
+  },
+  {
+    "code": "3221",
+    "description": "TRANSPORTES AEROS MILITARES ECUATORIANOS TAME Airlines",
+    "status": "active"
+  },
+  {
+    "code": "3222",
+    "description": "COMMAND AIRWAYS COMMAND AIR",
+    "status": "active"
+  },
+  {
+    "code": "3223",
+    "description": "COMAIR COMAIR",
+    "status": "active"
+  },
+  {
+    "code": "3226",
+    "description": "SKYWAYS AIR SKYWAYS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3228",
+    "description": "CAYMAN AIRWAYS CAYMANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3229",
+    "description": "SAETA Ð SOCIAEDAD ECUATORIANOS DE",
+    "status": "active"
+  },
+  {
+    "code": "3231",
+    "description": "SAHSA Ð SERVICIO AEREO DE HONDURAS SAHSA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3233",
+    "description": "CAPITOL AIR CAPITOL AIR",
+    "status": "active"
+  },
+  {
+    "code": "3234",
+    "description": "CARIBBEAN AIRLINES CARIBBEANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3235",
+    "description": "BROCKWAY AIR BROCKWAY AIR",
+    "status": "active"
+  },
+  {
+    "code": "3236",
+    "description": "AIR ARABIA AIRLINE AIR ARABIA",
+    "status": "active"
+  },
+  {
+    "code": "3238",
+    "description": "BEMIDJI AIRLINES BEMIDJI AIR",
+    "status": "active"
+  },
+  {
+    "code": "3239",
+    "description": "BAR HARBOR AIRLINES BARHARBORAIR",
+    "status": "active"
+  },
+  {
+    "code": "3240",
+    "description": "BAHAMASAIR BAHAMASAIR",
+    "status": "active"
+  },
+  {
+    "code": "3241",
+    "description": "AVIATECA (GUATEMALA) AVIATECA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3242",
+    "description": "AVENSA AVENSA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3243",
+    "description": "AUSTRIAN AIR SERVICE AUST AIRSERV",
+    "status": "active"
+  },
+  {
+    "code": "3245",
+    "description": "EASYJET AIRLINES EASYJET AIR",
+    "status": "active"
+  },
+  {
+    "code": "3246",
+    "description": "RYANAIR RYANAIR",
+    "status": "active"
+  },
+  {
+    "code": "3247",
+    "description": "GOL AIRLINES GOL AIR",
+    "status": "active"
+  },
+  {
+    "code": "3248",
+    "description": "TAM AIRLINES TAM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3251",
+    "description": "ALOHA AIRLINES ALOHA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3252",
+    "description": "ALM ALM AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3254",
+    "description": "US AIR SHUTTLE USAIRSHUTL",
+    "status": "active"
+  },
+  {
+    "code": "3256",
+    "description": "ALASKA AIRLINES ALASKA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3259",
+    "description": "AMERICAN TRANS AIR ATA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3260",
+    "description": "SPIRIT AIRLINES SPIRIT AIR",
+    "status": "active"
+  },
+  {
+    "code": "3261",
+    "description": "AIR CHINA AIR CHINA",
+    "status": "active"
+  },
+  {
+    "code": "3262",
+    "description": "RENO AIR, INC. RENO AIR",
+    "status": "active"
+  },
+  {
+    "code": "3263",
+    "description": "AERO SERVICO CARABOBO ASC AIRLINE",
+    "status": "active"
+  },
+  {
+    "code": "3266",
+    "description": "AIR SEYCHELLES AIR SEYCH",
+    "status": "active"
+  },
+  {
+    "code": "3267",
+    "description": "AIR PANAMA AIR PANAMA",
+    "status": "active"
+  },
+  {
+    "code": "3280",
+    "description": "AIR JAMAICA AIR JAMAICA",
+    "status": "active"
+  },
+  {
+    "code": "3282",
+    "description": "AIR DJIBOUTI AIR DJIBOUTI",
+    "status": "active"
+  },
+  {
+    "code": "3284",
+    "description": "AERO VIRGIN ISLANDS AERVIRGINIS",
+    "status": "active"
+  },
+  {
+    "code": "3285",
+    "description": "AEROPERU AEROPERU",
+    "status": "active"
+  },
+  {
+    "code": "3286",
+    "description": "AEROLINEAS NICARAGUENSIS AERONICARAG",
+    "status": "active"
+  },
+  {
+    "code": "3287",
+    "description": "AERO COACH AVIATION AEROCOACH AV",
+    "status": "active"
+  },
+  {
+    "code": "3292",
+    "description": "CYPRUS AIRWAYS CYPRUS AIR",
+    "status": "active"
+  },
+  {
+    "code": "3293",
+    "description": "ECUATORIANA ECUATORIANA",
+    "status": "active"
+  },
+  {
+    "code": "3294",
+    "description": "ETHIOPIAN AIRLINES ETHIOPIAN AIR",
+    "status": "active"
+  },
+  {
+    "code": "3295",
+    "description": "KENYA AIRWAYS KENYA AIR",
+    "status": "active"
+  },
+  {
+    "code": "3296",
+    "description": "AIR BERLIN AIR BERLIN",
+    "status": "active"
+  },
+  {
+    "code": "3297",
+    "description": "TAROM ROMANIAN AIR TRANSPORT TAROM AIR",
+    "status": "active"
+  },
+  {
+    "code": "3298",
+    "description": "AIR MAURITIUS AIRMAURITIUS",
+    "status": "active"
+  },
+  {
+    "code": "3299",
+    "description": "WIDEROEÕS FLYVESELSKAP WIDEROES",
+    "status": "active"
+  },
+  {
+    "code": "3300",
+    "description": "AZUL AIR AZUL AIR",
+    "status": "active"
+  },
+  {
+    "code": "4511",
+    "description": "Airlines and Air Carriers (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "4582",
+    "description": "Airports, Flying Fields, and Airport Terminals",
+    "status": "active"
+  },
+  {
+    "code": "8398",
+    "description": "Charitable and Social Service Organizations",
+    "status": "active"
+  },
+  {
+    "code": "8641",
+    "description": "Civic, Social, and Fraternal Associations",
+    "status": "active"
+  },
+  {
+    "code": "8651",
+    "description": "Political Organizations",
+    "status": "active"
+  },
+  {
+    "code": "8661",
+    "description": "Religious Organizations",
+    "status": "active"
+  },
+  {
+    "code": "8675",
+    "description": "Automobile Associations",
+    "status": "active"
+  },
+  {
+    "code": "8699",
+    "description": "Membership Organizations (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "4131",
+    "description": "Bus Lines",
+    "status": "active"
+  },
+  {
+    "code": "3351",
+    "description": "AFFILIATED AUTO RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3352",
+    "description": "AMERICAN INTL RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3353",
+    "description": "BROOKS RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3354",
+    "description": "ACTION AUTO RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3355",
+    "description": "SIXT CAR RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3357",
+    "description": "HERTZ",
+    "status": "active"
+  },
+  {
+    "code": "3359",
+    "description": "PAYLESS CAR RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3360",
+    "description": "SNAPPY CAR RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3361",
+    "description": "AIRWAYS RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3362",
+    "description": "ALTRA AUTO RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3364",
+    "description": "AGENCY RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3366",
+    "description": "BUDGET RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3368",
+    "description": "HOLIDAY RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3370",
+    "description": "RENT-A-WRECK",
+    "status": "active"
+  },
+  {
+    "code": "3374",
+    "description": "ACCENT RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3376",
+    "description": "AJAX RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3380",
+    "description": "TRIANGLE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3381",
+    "description": "EUROP CAR",
+    "status": "active"
+  },
+  {
+    "code": "3385",
+    "description": "TROPICAL RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3386",
+    "description": "SHOWCASE RENTAL CARS",
+    "status": "active"
+  },
+  {
+    "code": "3387",
+    "description": "ALAMO RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3388",
+    "description": "MERCHANTS RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3389",
+    "description": "AVIS RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3390",
+    "description": "DOLLAR RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3391",
+    "description": "EUROPE BY CAR",
+    "status": "active"
+  },
+  {
+    "code": "3393",
+    "description": "NATIONAL CAR RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3394",
+    "description": "KEMWELL GROUP RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3395",
+    "description": "THRIFTY CAR RENTAL",
+    "status": "active"
+  },
+  {
+    "code": "3396",
+    "description": "TILDEN RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3398",
+    "description": "ECONO-CAR RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3400",
+    "description": "AUTO HOST CAR RENTALS",
+    "status": "active"
+  },
+  {
+    "code": "3405",
+    "description": "ENTERPRISE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3409",
+    "description": "GENERAL RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3412",
+    "description": "A-1 RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3414",
+    "description": "GODFREY NATL RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3420",
+    "description": "ANSA INTL RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3421",
+    "description": "ALLSTATE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3423",
+    "description": "AVCAR RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3425",
+    "description": "AUTOMATE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3427",
+    "description": "AVON RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3428",
+    "description": "CAREY RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3429",
+    "description": "INSURANCE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3430",
+    "description": "MAJOR RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3431",
+    "description": "REPLACEMENT RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3432",
+    "description": "RESERVE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3433",
+    "description": "UGLY DUCKLING RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3434",
+    "description": "USA RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3435",
+    "description": "VALUE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3436",
+    "description": "AUTOHANSA RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3437",
+    "description": "CITE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3438",
+    "description": "INTERENT RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3439",
+    "description": "MILLEVILLE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "3441",
+    "description": "ADVANTAGE RENT-A-CAR",
+    "status": "active"
+  },
+  {
+    "code": "7512",
+    "description": "Automobile Rental Agency",
+    "status": "active"
+  },
+  {
+    "code": "7513",
+    "description": "Truck and Utility Trailer Rentals",
+    "status": "active"
+  },
+  {
+    "code": "2842",
+    "description": "Specialty Cleaning, Polishing and Sanitation Preparations",
+    "status": "active"
+  },
+  {
+    "code": "7217",
+    "description": "Carpet and Upholstery Cleaning",
+    "status": "active"
+  },
+  {
+    "code": "7342",
+    "description": "Exterminating and Disinfecting Services",
+    "status": "active"
+  },
+  {
+    "code": "7349",
+    "description": "Cleaning, Maintenance, and Janitorial Services",
+    "status": "active"
+  },
+  {
+    "code": "5137",
+    "description": "MenÕs, WomenÕs, and ChildrenÕs Uniforms and Commercial Clothing",
+    "status": "active"
+  },
+  {
+    "code": "5139",
+    "description": "Commercial Footwear",
+    "status": "active"
+  },
+  {
+    "code": "5611",
+    "description": "MenÕs and BoysÕ Clothing and Accessories Stores",
+    "status": "active"
+  },
+  {
+    "code": "5621",
+    "description": "WomenÕs Ready-To-Wear Stores ..",
+    "status": "active"
+  },
+  {
+    "code": "5631",
+    "description": "WomenÕs Accessory and Specialty Shops",
+    "status": "active"
+  },
+  {
+    "code": "5641",
+    "description": "ChildrenÕs and InfantsÕ Wear Stores",
+    "status": "active"
+  },
+  {
+    "code": "5651",
+    "description": "Family Clothing Stores",
+    "status": "active"
+  },
+  {
+    "code": "5655",
+    "description": "Sports and Riding Apparel Stores",
+    "status": "active"
+  },
+  {
+    "code": "5661",
+    "description": "Shoe Stores",
+    "status": "active"
+  },
+  {
+    "code": "5681",
+    "description": "Furriers and Fur Shops",
+    "status": "active"
+  },
+  {
+    "code": "5691",
+    "description": "MenÕs and WomenÕs Clothing Stores",
+    "status": "active"
+  },
+  {
+    "code": "5697",
+    "description": "Tailors, Seamstresses, Mending, and Alterations",
+    "status": "active"
+  },
+  {
+    "code": "5698",
+    "description": "Wig and Toupee Stores",
+    "status": "active"
+  },
+  {
+    "code": "5699",
+    "description": "Miscellaneous Apparel and Accessory Shops",
+    "status": "active"
+  },
+  {
+    "code": "7296",
+    "description": "Clothing Rental Ð Costumes, Uniforms, Formal Wear",
+    "status": "active"
+  },
+  {
+    "code": "1740",
+    "description": "Masonry, Stonework, Tile Setting, Plastering and Insulation Contractors",
+    "status": "active"
+  },
+  {
+    "code": "1750",
+    "description": "Carpentry Contractors",
+    "status": "active"
+  },
+  {
+    "code": "1761",
+    "description": "Roofing, Siding, and Sheet Metal Work Contractors",
+    "status": "active"
+  },
+  {
+    "code": "0780",
+    "description": "Landscaping and Horticultural Services",
+    "status": "active"
+  },
+  {
+    "code": "1520",
+    "description": "General Contractors Ð Residential and Commercial",
+    "status": "active"
+  },
+  {
+    "code": "1711",
+    "description": "Heating, Plumbing, and Air Conditioning Contractors",
+    "status": "active"
+  },
+  {
+    "code": "1731",
+    "description": "Electrical Contractors",
+    "status": "active"
+  },
+  {
+    "code": "1771",
+    "description": "Concrete Work Contractors",
+    "status": "active"
+  },
+  {
+    "code": "1799",
+    "description": "Special Trade Contractors (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5815",
+    "description": "Digital Goods Media Ð Books, Movies, Music",
+    "status": "active"
+  },
+  {
+    "code": "5816",
+    "description": "Digital Goods Ð Games",
+    "status": "active"
+  },
+  {
+    "code": "5817",
+    "description": "Digital Goods Ð Applications (Excludes Games)",
+    "status": "active"
+  },
+  {
+    "code": "5818",
+    "description": "Digital Goods Ð Large Digital Goods Merchant",
+    "status": "active"
+  },
+  {
+    "code": "5411",
+    "description": "Grocery Stores and Supermarkets",
+    "status": "active"
+  },
+  {
+    "code": "5422",
+    "description": "Freezer and Locker Meat Provisioners",
+    "status": "active"
+  },
+  {
+    "code": "5441",
+    "description": "Candy, Nut, and Confectionery Stores",
+    "status": "active"
+  },
+  {
+    "code": "5451",
+    "description": "Dairy Products Stores",
+    "status": "active"
+  },
+  {
+    "code": "5462",
+    "description": "Bakeries",
+    "status": "active"
+  },
+  {
+    "code": "5499",
+    "description": "Miscellaneous Food Stores, Convenience Stores and Specialty Markets",
+    "status": "active"
+  },
+  {
+    "code": "5811",
+    "description": "Caterers",
+    "status": "active"
+  },
+  {
+    "code": "5812",
+    "description": "Eating Places and Restaurants",
+    "status": "active"
+  },
+  {
+    "code": "5813",
+    "description": "Drinking Places (Alcoholic Beverages), Bars, Taverns, Nightclubs, Cocktail Lounges, and Discotheques",
+    "status": "active"
+  },
+  {
+    "code": "5814",
+    "description": "Fast Food Restaurants",
+    "status": "active"
+  },
+  {
+    "code": "8211",
+    "description": "Elementary and Secondary Schools",
+    "status": "active"
+  },
+  {
+    "code": "8220",
+    "description": "Colleges, Universities, Professional Schools, and Junior Colleges",
+    "status": "active"
+  },
+  {
+    "code": "8241",
+    "description": "Correspondence Schools",
+    "status": "active"
+  },
+  {
+    "code": "8244",
+    "description": "Business and Secretarial Schools",
+    "status": "active"
+  },
+  {
+    "code": "8249",
+    "description": "Vocational and Trade Schools",
+    "status": "active"
+  },
+  {
+    "code": "8299",
+    "description": "Schools and Educational Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "8351",
+    "description": "Child Care Services",
+    "status": "active"
+  },
+  {
+    "code": "4723",
+    "description": "Package Tour Operators Ð Germany Only",
+    "status": "active"
+  },
+  {
+    "code": "5309",
+    "description": "Duty Free Stores",
+    "status": "active"
+  },
+  {
+    "code": "5921",
+    "description": "Package Stores Ð Beer, Wine, and Liquor",
+    "status": "active"
+  },
+  {
+    "code": "7012",
+    "description": "Timeshares",
+    "status": "active"
+  },
+  {
+    "code": "7032",
+    "description": "Sporting and Recreational Camps",
+    "status": "active"
+  },
+  {
+    "code": "7033",
+    "description": "Trailer Parks and Campgrounds",
+    "status": "active"
+  },
+  {
+    "code": "7273",
+    "description": "Dating Services",
+    "status": "active"
+  },
+  {
+    "code": "7297",
+    "description": "Massage Parlors",
+    "status": "active"
+  },
+  {
+    "code": "7298",
+    "description": "Health and Beauty Spas",
+    "status": "active"
+  },
+  {
+    "code": "7519",
+    "description": "Motor Home and Recreational Vehicle Rentals",
+    "status": "active"
+  },
+  {
+    "code": "7800",
+    "description": "Government-Owned Lotteries (US Region only)",
+    "status": "active"
+  },
+  {
+    "code": "7801",
+    "description": "Government Licensed On-Line Casinos (On-Line Gambling) (US Region only)",
+    "status": "active"
+  },
+  {
+    "code": "7802",
+    "description": "Government-Licensed Horse/Dog Racing (US Region only)",
+    "status": "active"
+  },
+  {
+    "code": "7829",
+    "description": "Motion Picture and Video Tape Production and Distribution",
+    "status": "active"
+  },
+  {
+    "code": "7832",
+    "description": "Motion Picture Theaters",
+    "status": "active"
+  },
+  {
+    "code": "7841",
+    "description": "DVD/Video Tape Rental Stores",
+    "status": "active"
+  },
+  {
+    "code": "7911",
+    "description": "Dance Halls, Studios and Schools",
+    "status": "active"
+  },
+  {
+    "code": "7922",
+    "description": "Ticket Agencies and Theatrical Producers (Except Motion Pictures)",
+    "status": "active"
+  },
+  {
+    "code": "7929",
+    "description": "Bands, Orchestras, and Miscellaneous Entertainers (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "7932",
+    "description": "Billiard and Pool Establishments",
+    "status": "active"
+  },
+  {
+    "code": "7933",
+    "description": "Bowling Alleys",
+    "status": "active"
+  },
+  {
+    "code": "7941",
+    "description": "Commercial Sports, Professional Sports Clubs, Athletic Fields, and Sports Promoters",
+    "status": "active"
+  },
+  {
+    "code": "7991",
+    "description": "Tourist Attractions and Exhibits",
+    "status": "active"
+  },
+  {
+    "code": "7992",
+    "description": "Public Golf Courses",
+    "status": "active"
+  },
+  {
+    "code": "7993",
+    "description": "Video Amusement Game Supplies",
+    "status": "active"
+  },
+  {
+    "code": "7994",
+    "description": "Video Game Arcades/Establishments",
+    "status": "active"
+  },
+  {
+    "code": "7995",
+    "description": "Betting, including Lottery Tickets, Casino Gaming Chips, Off-Track Betting, and Wagers at Race Tracks",
+    "status": "active"
+  },
+  {
+    "code": "7996",
+    "description": "Amusement Parks, Circuses, Carnivals, and Fortune Tellers",
+    "status": "active"
+  },
+  {
+    "code": "7997",
+    "description": "Membership Clubs (Sports, Recreation, Athletic), Country Clubs, and Private Golf Courses",
+    "status": "active"
+  },
+  {
+    "code": "7998",
+    "description": "Aquariums, Seaquariums, Dolphinariums, and Zoos",
+    "status": "active"
+  },
+  {
+    "code": "7999",
+    "description": "Recreation Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "4468",
+    "description": "Marinas, Marine Service, and Supplies",
+    "status": "active"
+  },
+  {
+    "code": "4812",
+    "description": "Telecommunication Equipment and Telephone Sales",
+    "status": "active"
+  },
+  {
+    "code": "5013",
+    "description": "Motor Vehicle Supplies and New Parts",
+    "status": "active"
+  },
+  {
+    "code": "5039",
+    "description": "Construction Materials (Not Elsewhere Classified )",
+    "status": "active"
+  },
+  {
+    "code": "5044",
+    "description": "Photographic, Photocopy, Microfilm Equipment and Supplies",
+    "status": "active"
+  },
+  {
+    "code": "5046",
+    "description": "Commercial Equipment (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5047",
+    "description": "Medical, Dental, Ophthalmic and Hospital Equipment and Supplies",
+    "status": "active"
+  },
+  {
+    "code": "5051",
+    "description": "Metal Service Centers and Offices",
+    "status": "active"
+  },
+  {
+    "code": "5065",
+    "description": "Electrical Parts and Equipment",
+    "status": "active"
+  },
+  {
+    "code": "5072",
+    "description": "Hardware, Equipment and Supplies",
+    "status": "active"
+  },
+  {
+    "code": "5074",
+    "description": "Plumbing and Heating Equipment and Supplies",
+    "status": "active"
+  },
+  {
+    "code": "5085",
+    "description": "Industrial Supplies (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5099",
+    "description": "Durable Goods (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5251",
+    "description": "Hardware Stores",
+    "status": "active"
+  },
+  {
+    "code": "5946",
+    "description": "Camera and Photographic Supply Stores",
+    "status": "active"
+  },
+  {
+    "code": "5978",
+    "description": "Typewriter Stores Ð Sales, Rentals, and Service",
+    "status": "active"
+  },
+  {
+    "code": "7394",
+    "description": "Equipment, Tool, Furniture, and Appliance Rental and Leasing",
+    "status": "active"
+  },
+  {
+    "code": "9950",
+    "description": "Intra-Company Purchases",
+    "status": "active"
+  },
+  {
+    "code": "4829",
+    "description": "Wire Transfer Money Orders (WTMOs)",
+    "status": "active"
+  },
+  {
+    "code": "6010",
+    "description": "Financial Institutions Ð Manual Cash Disbursements",
+    "status": "active"
+  },
+  {
+    "code": "6011",
+    "description": "Financial Institutions Ð Automated Cash Disbursements",
+    "status": "active"
+  },
+  {
+    "code": "6012",
+    "description": "Financial Institutions Ð Merchandise, Services, and Debt Repayment",
+    "status": "active"
+  },
+  {
+    "code": "6051",
+    "description": "Non-Financial Institutions Ð Foreign Currency, Money Orders (Not Wire Transfer), Stored Value Card/Load, Travelers Cheques, and Debt Repayment",
+    "status": "active"
+  },
+  {
+    "code": "6211",
+    "description": "Security Brokers/Dealers",
+    "status": "active"
+  },
+  {
+    "code": "6300",
+    "description": "Insurance Sales, Underwriting, and Premiums",
+    "status": "active"
+  },
+  {
+    "code": "6540",
+    "description": "Non-Financial Institutions Ð Stored Value Card Purchase/Load",
+    "status": "active"
+  },
+  {
+    "code": "7276",
+    "description": "Tax Preparation Services",
+    "status": "active"
+  },
+  {
+    "code": "7321",
+    "description": "Consumer Credit Reporting Agencies",
+    "status": "active"
+  },
+  {
+    "code": "8931",
+    "description": "Accounting, Auditing, and Bookkeeping Services",
+    "status": "active"
+  },
+  {
+    "code": "5172",
+    "description": "Petroleum and Petroleum Products",
+    "status": "active"
+  },
+  {
+    "code": "5541",
+    "description": "Service Stations (With or without Ancillary Services)",
+    "status": "active"
+  },
+  {
+    "code": "5542",
+    "description": "Automated Fuel Dispensers",
+    "status": "active"
+  },
+  {
+    "code": "5983",
+    "description": "Fuel Dealers Ð Fuel Oil, Wood, Coal, and Liquefied Petroleum",
+    "status": "active"
+  },
+  {
+    "code": "9311",
+    "description": "Tax Payments",
+    "status": "active"
+  },
+  {
+    "code": "9399",
+    "description": "Government Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "9405",
+    "description": "U.S. Federal Government Agencies or Departments",
+    "status": "active"
+  },
+  {
+    "code": "9702",
+    "description": "Emergency Services (GCAS) (Visa use only)",
+    "status": "active"
+  },
+  {
+    "code": "4111",
+    "description": "Local and Suburban Commuter Passenger Transportation, Including Ferries",
+    "status": "active"
+  },
+  {
+    "code": "4119",
+    "description": "Ambulance Services",
+    "status": "active"
+  },
+  {
+    "code": "4214",
+    "description": "Motor Freight Carriers and Trucking Ð Local and Long Distance, Moving and Storage Companies, and Local Delivery Services",
+    "status": "active"
+  },
+  {
+    "code": "4411",
+    "description": "Steamship and Cruise Lines",
+    "status": "active"
+  },
+  {
+    "code": "4457",
+    "description": "Boat Rentals and Leasing",
+    "status": "active"
+  },
+  {
+    "code": "4789",
+    "description": "Transportation Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "3501",
+    "description": "HOLIDAY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3502",
+    "description": "BEST WESTERN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3503",
+    "description": "SHERATON",
+    "status": "active"
+  },
+  {
+    "code": "3504",
+    "description": "HILTON HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3505",
+    "description": "FORTE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3506",
+    "description": "GOLDEN TULIP HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3507",
+    "description": "FRIENDSHIP INNS",
+    "status": "active"
+  },
+  {
+    "code": "3508",
+    "description": "QUALITY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3509",
+    "description": "MARRIOTT",
+    "status": "active"
+  },
+  {
+    "code": "3510",
+    "description": "DAYS INNS",
+    "status": "active"
+  },
+  {
+    "code": "3511",
+    "description": "ARABELLA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3512",
+    "description": "INTER-CONTINENTAL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3513",
+    "description": "WESTIN",
+    "status": "active"
+  },
+  {
+    "code": "3514",
+    "description": "AMERISUITES",
+    "status": "active"
+  },
+  {
+    "code": "3515",
+    "description": "RODEWAY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3516",
+    "description": "LA QUINTA INN AND SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3517",
+    "description": "AMERICANA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3518",
+    "description": "SOL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3519",
+    "description": "PULLMAN INTERNATIONAL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3520",
+    "description": "MERIDIEN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3521",
+    "description": "ROYAL LAHAINA RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3522",
+    "description": "TOKYO HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3523",
+    "description": "PENINSULA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3524",
+    "description": "WELCOMGROUP HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3525",
+    "description": "DUNFEY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3526",
+    "description": "PRINCE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3527",
+    "description": "DOWNTOWNER-PASSPORT HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3528",
+    "description": "RED LION INNS",
+    "status": "active"
+  },
+  {
+    "code": "3529",
+    "description": "CP HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3530",
+    "description": "RENAISSANCE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3531",
+    "description": "KAUAI COCONUT BEACH RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3532",
+    "description": "ROYAL KONA RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3533",
+    "description": "HOTEL IBIS",
+    "status": "active"
+  },
+  {
+    "code": "3534",
+    "description": "SOUTHERN PACIFIC HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3535",
+    "description": "HILTON INTERNATIONALS",
+    "status": "active"
+  },
+  {
+    "code": "3536",
+    "description": "AMFAC HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3537",
+    "description": "ANA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3538",
+    "description": "CONCORDE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3539",
+    "description": "SUMMERFIELD SUITES HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3540",
+    "description": "IBEROTEL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3541",
+    "description": "HOTEL OKURA",
+    "status": "active"
+  },
+  {
+    "code": "3542",
+    "description": "ROYAL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3543",
+    "description": "FOUR SEASONS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3544",
+    "description": "CIGA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3545",
+    "description": "SHANGRI-LA INTERNATIONAL",
+    "status": "active"
+  },
+  {
+    "code": "3546",
+    "description": "HOTEL SIERRA",
+    "status": "active"
+  },
+  {
+    "code": "3548",
+    "description": "HOTELES MELIA",
+    "status": "active"
+  },
+  {
+    "code": "3549",
+    "description": "AUBERGE DES GOVERNEURS",
+    "status": "active"
+  },
+  {
+    "code": "3550",
+    "description": "REGAL 8 INNS",
+    "status": "active"
+  },
+  {
+    "code": "3551",
+    "description": "MIRAGE HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3552",
+    "description": "COAST HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3553",
+    "description": "PARK INNS INTERNATIONAL",
+    "status": "active"
+  },
+  {
+    "code": "3554",
+    "description": "PINEHURST RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3555",
+    "description": "TREASURE ISLAND HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3556",
+    "description": "BARTON CREEK RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3557",
+    "description": "MANHATTAN EAST SUITE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3558",
+    "description": "JOLLY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3559",
+    "description": "CANDLEWOOD SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3560",
+    "description": "ALADDIN RESORT AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3561",
+    "description": "GOLDEN NUGGET",
+    "status": "active"
+  },
+  {
+    "code": "3562",
+    "description": "COMFORT INNS",
+    "status": "active"
+  },
+  {
+    "code": "3563",
+    "description": "JOURNEYÕS END MOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3564",
+    "description": "SAMÕS TOWN HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3565",
+    "description": "RELAX INNS",
+    "status": "active"
+  },
+  {
+    "code": "3566",
+    "description": "GARDEN PLACE HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3567",
+    "description": "SOHO GRAND HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3568",
+    "description": "LADBROKE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3569",
+    "description": "TRIBECA GRAND HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3570",
+    "description": "FORUM HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3571",
+    "description": "GRAND WAILEA RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3572",
+    "description": "MIYAKO HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3573",
+    "description": "SANDMAN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3574",
+    "description": "VENTURE INNS",
+    "status": "active"
+  },
+  {
+    "code": "3575",
+    "description": "VAGABOND HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3576",
+    "description": "LA QUINTA RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3577",
+    "description": "MANDARIN ORIENTAL HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3578",
+    "description": "FRANKENMUTH BAVARIAN",
+    "status": "active"
+  },
+  {
+    "code": "3579",
+    "description": "HOTEL MERCURE",
+    "status": "active"
+  },
+  {
+    "code": "3580",
+    "description": "HOTEL DEL CORONADO",
+    "status": "active"
+  },
+  {
+    "code": "3581",
+    "description": "DELTA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3582",
+    "description": "CALIFORNIA HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3583",
+    "description": "RADISSON BLU",
+    "status": "active"
+  },
+  {
+    "code": "3584",
+    "description": "PRINCESS HOTELS INTERNATIONAL",
+    "status": "active"
+  },
+  {
+    "code": "3585",
+    "description": "HUNGAR HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3586",
+    "description": "SOKOS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3587",
+    "description": "DORAL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3588",
+    "description": "HELMSLEY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3589",
+    "description": "DORAL GOLF RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3590",
+    "description": "FAIRMONT HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3591",
+    "description": "SONESTA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3592",
+    "description": "OMNI HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3593",
+    "description": "CUNARD HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3594",
+    "description": "ARIZONA BILTMORE",
+    "status": "active"
+  },
+  {
+    "code": "3595",
+    "description": "HOSPITALITY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3596",
+    "description": "WYNN LAS VEGAS",
+    "status": "active"
+  },
+  {
+    "code": "3597",
+    "description": "RIVERSIDE RESORT HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3598",
+    "description": "REGENT INTERNATIONAL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3599",
+    "description": "PANNONIA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3600",
+    "description": "SADDLEBROOK RESORT TAMPA",
+    "status": "active"
+  },
+  {
+    "code": "3601",
+    "description": "TRADEWINDS RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3602",
+    "description": "HUDSON HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3603",
+    "description": "NOAHÕS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3604",
+    "description": "HILTON GARDEN INN",
+    "status": "active"
+  },
+  {
+    "code": "3607",
+    "description": "FONTAINEBLEAU RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3608",
+    "description": "GAYLORD OPRYLAND",
+    "status": "active"
+  },
+  {
+    "code": "3609",
+    "description": "GAYLORD PALMS",
+    "status": "active"
+  },
+  {
+    "code": "3612",
+    "description": "MOEVENPICK HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3613",
+    "description": "MICROTEL INNS & SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3614",
+    "description": "AMERICINN",
+    "status": "active"
+  },
+  {
+    "code": "3615",
+    "description": "TRAVELODGE",
+    "status": "active"
+  },
+  {
+    "code": "3617",
+    "description": "AMERICAÕS BEST VALUE INN",
+    "status": "active"
+  },
+  {
+    "code": "3618",
+    "description": "GREAT WOLF",
+    "status": "active"
+  },
+  {
+    "code": "3619",
+    "description": "ALOFT",
+    "status": "active"
+  },
+  {
+    "code": "3620",
+    "description": "BINIONÕS HORSESHOE CLUB",
+    "status": "active"
+  },
+  {
+    "code": "3621",
+    "description": "EXTENDED STAY",
+    "status": "active"
+  },
+  {
+    "code": "3622",
+    "description": "MERLIN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3623",
+    "description": "DORINT HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3624",
+    "description": "LADY LUCK HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3625",
+    "description": "HOTEL UNIVERSALE",
+    "status": "active"
+  },
+  {
+    "code": "3626",
+    "description": "STUDIO PLUS",
+    "status": "active"
+  },
+  {
+    "code": "3627",
+    "description": "EXTENDED STAY AMERICA",
+    "status": "active"
+  },
+  {
+    "code": "3628",
+    "description": "EXCALIBUR HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3629",
+    "description": "DAN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3630",
+    "description": "EXTENDED STAY DELUXE",
+    "status": "active"
+  },
+  {
+    "code": "3631",
+    "description": "SLEEP INN",
+    "status": "active"
+  },
+  {
+    "code": "3632",
+    "description": "THE PHOENICIAN",
+    "status": "active"
+  },
+  {
+    "code": "3633",
+    "description": "RANK HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3634",
+    "description": "SWISSOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3635",
+    "description": "RESO HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3636",
+    "description": "SAROVA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3637",
+    "description": "RAMADA INNS",
+    "status": "active"
+  },
+  {
+    "code": "3638",
+    "description": "HOWARD JOHNSON",
+    "status": "active"
+  },
+  {
+    "code": "3639",
+    "description": "MOUNT CHARLOTTE THISTLE",
+    "status": "active"
+  },
+  {
+    "code": "3640",
+    "description": "HYATT HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3641",
+    "description": "SOFITEL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3642",
+    "description": "NOVOTEL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3643",
+    "description": "STEIGENBERGER HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3644",
+    "description": "ECONO LODGES",
+    "status": "active"
+  },
+  {
+    "code": "3645",
+    "description": "QUEENS MOAT HOUSES",
+    "status": "active"
+  },
+  {
+    "code": "3646",
+    "description": "SWALLOW HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3647",
+    "description": "HUSA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3648",
+    "description": "DE VERE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3649",
+    "description": "RADISSON HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3650",
+    "description": "RED ROOF INNS",
+    "status": "active"
+  },
+  {
+    "code": "3651",
+    "description": "IMPERIAL LONDON HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3652",
+    "description": "EMBASSY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3653",
+    "description": "PENTA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3654",
+    "description": "LOEWS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3655",
+    "description": "SCANDIC HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3656",
+    "description": "SARA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3657",
+    "description": "OBEROI HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3658",
+    "description": "NEW OTANI HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3659",
+    "description": "TAJ HOTELS INTERNATIONAL",
+    "status": "active"
+  },
+  {
+    "code": "3660",
+    "description": "KNIGHTS INNS",
+    "status": "active"
+  },
+  {
+    "code": "3661",
+    "description": "METROPOLE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3662",
+    "description": "CIRCUS CIRCUS HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3663",
+    "description": "HOTELES EL PRESIDENTE",
+    "status": "active"
+  },
+  {
+    "code": "3664",
+    "description": "FLAG INN",
+    "status": "active"
+  },
+  {
+    "code": "3665",
+    "description": "HAMPTON INNS",
+    "status": "active"
+  },
+  {
+    "code": "3666",
+    "description": "STAKIS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3667",
+    "description": "LUXOR HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3668",
+    "description": "MARITIM HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3669",
+    "description": "ELDORADO HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3670",
+    "description": "ARCADE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3671",
+    "description": "ARCTIA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3672",
+    "description": "CAMPANILE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3673",
+    "description": "IBUSZ HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3674",
+    "description": "RANTASIPI HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3675",
+    "description": "INTERHOTEL CEDOK",
+    "status": "active"
+  },
+  {
+    "code": "3676",
+    "description": "MONTE CARLO HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3677",
+    "description": "CLIMAT DE FRANCE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3678",
+    "description": "CUMULUS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3679",
+    "description": "SILVER LEGACY HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3680",
+    "description": "HOTEIS OTHAN",
+    "status": "active"
+  },
+  {
+    "code": "3681",
+    "description": "ADAMS MARK HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3682",
+    "description": "SAHARA HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3683",
+    "description": "BRADBURY SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3684",
+    "description": "BUDGET HOST INNS",
+    "status": "active"
+  },
+  {
+    "code": "3685",
+    "description": "BUDGETEL INNS",
+    "status": "active"
+  },
+  {
+    "code": "3686",
+    "description": "SUSSE CHALET",
+    "status": "active"
+  },
+  {
+    "code": "3687",
+    "description": "CLARION HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3688",
+    "description": "COMPRI HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3689",
+    "description": "CONSORT HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3690",
+    "description": "COURTYARD BY MARRIOTT",
+    "status": "active"
+  },
+  {
+    "code": "3691",
+    "description": "DILLON INNS",
+    "status": "active"
+  },
+  {
+    "code": "3692",
+    "description": "DOUBLETREE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3693",
+    "description": "DRURY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3694",
+    "description": "ECONOMY INNS OF AMERICA",
+    "status": "active"
+  },
+  {
+    "code": "3695",
+    "description": "EMBASSY SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3696",
+    "description": "EXEL INNS",
+    "status": "active"
+  },
+  {
+    "code": "3697",
+    "description": "FAIRFIELD HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3698",
+    "description": "HARLEY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3699",
+    "description": "MIDWAY MOTOR LODGE",
+    "status": "active"
+  },
+  {
+    "code": "3700",
+    "description": "MOTEL 6",
+    "status": "active"
+  },
+  {
+    "code": "3701",
+    "description": "LA MANSION DEL RIO",
+    "status": "active"
+  },
+  {
+    "code": "3702",
+    "description": "THE REGISTRY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3703",
+    "description": "RESIDENCE INNS",
+    "status": "active"
+  },
+  {
+    "code": "3704",
+    "description": "ROYCE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3705",
+    "description": "SANDMAN INNS",
+    "status": "active"
+  },
+  {
+    "code": "3706",
+    "description": "SHILO INNS",
+    "status": "active"
+  },
+  {
+    "code": "3707",
+    "description": "SHONEYÕS INNS",
+    "status": "active"
+  },
+  {
+    "code": "3708",
+    "description": "VIRGIN RIVER HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3709",
+    "description": "SUPER 8 MOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3710",
+    "description": "THE RITZ-CARLTON",
+    "status": "active"
+  },
+  {
+    "code": "3711",
+    "description": "FLAG INNS (AUSTRALIA)",
+    "status": "active"
+  },
+  {
+    "code": "3712",
+    "description": "BUFFALO BILLÕS HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3713",
+    "description": "QUALITY PACIFIC HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3714",
+    "description": "FOUR SEASONS HOTEL (AUSTRALIA)",
+    "status": "active"
+  },
+  {
+    "code": "3715",
+    "description": "FAIRFIELD INN",
+    "status": "active"
+  },
+  {
+    "code": "3716",
+    "description": "CARLTON HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3717",
+    "description": "CITY LODGE HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3718",
+    "description": "KAROS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3719",
+    "description": "PROTEA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3720",
+    "description": "SOUTHERN SUN HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3721",
+    "description": "HILTON CONRAD",
+    "status": "active"
+  },
+  {
+    "code": "3722",
+    "description": "WYNDHAM",
+    "status": "active"
+  },
+  {
+    "code": "3723",
+    "description": "RICA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3724",
+    "description": "INTER NOR HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3725",
+    "description": "SEA PINES RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3726",
+    "description": "RIO SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3727",
+    "description": "BROADMOOR HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3728",
+    "description": "BALLYÕS HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3729",
+    "description": "JOHN ASCUAGAÕS NUGGET",
+    "status": "active"
+  },
+  {
+    "code": "3730",
+    "description": "MGM GRAND HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3731",
+    "description": "HARRAHÕS HOTELS AND CASINOS",
+    "status": "active"
+  },
+  {
+    "code": "3732",
+    "description": "OPRYLAND HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3734",
+    "description": "HARVEY/BRISTOL HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3735",
+    "description": "MASTERS ECONOMY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3736",
+    "description": "COLORADO BELLE/EDGEWATER RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3737",
+    "description": "RIVIERA HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3738",
+    "description": "TROPICANA RESORT & CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3739",
+    "description": "WOODSIDE HOTELS & RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3740",
+    "description": "TOWNEPLACE SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3741",
+    "description": "MILLENNIUM HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3742",
+    "description": "CLUB MED",
+    "status": "active"
+  },
+  {
+    "code": "3743",
+    "description": "BILTMORE HOTEL & SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3744",
+    "description": "CAREFREE RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3745",
+    "description": "ST. REGIS HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3746",
+    "description": "THE ELIOT HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3747",
+    "description": "CLUBCORP/CLUBRESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3748",
+    "description": "WELLESLEY INNS",
+    "status": "active"
+  },
+  {
+    "code": "3749",
+    "description": "THE BEVERLY HILLS HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3750",
+    "description": "CROWNE PLAZA HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3751",
+    "description": "HOMEWOOD SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3752",
+    "description": "PEABODY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3753",
+    "description": "GREENBRIAR RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3754",
+    "description": "AMELIA ISLAND PLANTATION",
+    "status": "active"
+  },
+  {
+    "code": "3755",
+    "description": "THE HOMESTEAD",
+    "status": "active"
+  },
+  {
+    "code": "3757",
+    "description": "CANYON RANCH",
+    "status": "active"
+  },
+  {
+    "code": "3758",
+    "description": "KAHALA MANDARIN ORIENTAL HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3759",
+    "description": "THE ORCHID AT MAUNA LANI",
+    "status": "active"
+  },
+  {
+    "code": "3760",
+    "description": "HALEKULANI HOTEL/WAIKIKI PARC",
+    "status": "active"
+  },
+  {
+    "code": "3761",
+    "description": "PRIMADONNA HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3762",
+    "description": "WHISKEY PETEÕS HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3763",
+    "description": "CHATEAU ELAN WINERY AND RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3764",
+    "description": "BEAU RIVAGE HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3765",
+    "description": "BELLAGIO",
+    "status": "active"
+  },
+  {
+    "code": "3766",
+    "description": "FREMONT HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3767",
+    "description": "MAIN STREET STATION HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3768",
+    "description": "SILVER STAR HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3769",
+    "description": "STRATOSPHERE HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3770",
+    "description": "SPRINGHILL SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3771",
+    "description": "CAESARÕS HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3772",
+    "description": "NEMACOLIN WOODLANDS",
+    "status": "active"
+  },
+  {
+    "code": "3773",
+    "description": "THE VENETIAN RESORT HOTEL CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3774",
+    "description": "NEW YORK-NEW YORK HOTEL AND CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3775",
+    "description": "SANDS RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3776",
+    "description": "NEVELE GRAND RESORT AND COUNTRY CLUB",
+    "status": "active"
+  },
+  {
+    "code": "3777",
+    "description": "MANDALAY BAY RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3778",
+    "description": "FOUR POINTS HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3779",
+    "description": "W HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3780",
+    "description": "DISNEY RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3781",
+    "description": "PATRICIA GRAND RESORT HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3782",
+    "description": "ROSEN HOTELS AND RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3783",
+    "description": "TOWN AND COUNTRY RESORT & CONVENTION CENTER",
+    "status": "active"
+  },
+  {
+    "code": "3784",
+    "description": "FIRST HOSPITALITY HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3785",
+    "description": "OUTRIGGER HOTELS AND RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3786",
+    "description": "OHANA HOTELS OF HAWAII",
+    "status": "active"
+  },
+  {
+    "code": "3787",
+    "description": "CARIBE ROYALE RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3788",
+    "description": "ALA MOANA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3789",
+    "description": "SMUGGLERÕS NOTCH RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3790",
+    "description": "RAFFLES HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3791",
+    "description": "STAYBRIDGE SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3792",
+    "description": "CLARIDGE CASINO HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3793",
+    "description": "FLAMINGO HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3794",
+    "description": "GRAND CASINO HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3795",
+    "description": "PARIS LAS VEGAS HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3796",
+    "description": "PEPPERMILL HOTEL CASINO",
+    "status": "active"
+  },
+  {
+    "code": "3797",
+    "description": "ATLANTIC CITY HILTON RESORTS",
+    "status": "active"
+  },
+  {
+    "code": "3798",
+    "description": "EMBASSY VACATION RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3799",
+    "description": "HALE KOA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3800",
+    "description": "HOMESTEAD SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3801",
+    "description": "WILDERNESS HOTEL AND RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3802",
+    "description": "THE PALACE HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3807",
+    "description": "ELEMENT",
+    "status": "active"
+  },
+  {
+    "code": "3808",
+    "description": "LXR",
+    "status": "active"
+  },
+  {
+    "code": "3811",
+    "description": "PREMIER INN",
+    "status": "active"
+  },
+  {
+    "code": "3812",
+    "description": "HYATT PLACE",
+    "status": "active"
+  },
+  {
+    "code": "3813",
+    "description": "HOTEL INDIGO",
+    "status": "active"
+  },
+  {
+    "code": "3814",
+    "description": "THE ROOSEVELT HOTEL NY",
+    "status": "active"
+  },
+  {
+    "code": "3815",
+    "description": "NICKELODEON FAMILY SUITES BY HOLIDAY INN",
+    "status": "active"
+  },
+  {
+    "code": "3816",
+    "description": "HOME2SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3818",
+    "description": "MAINSTAY SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3819",
+    "description": "OXFORD SUITES",
+    "status": "active"
+  },
+  {
+    "code": "3820",
+    "description": "JUMEIRAH ESSEX HOUSE",
+    "status": "active"
+  },
+  {
+    "code": "3821",
+    "description": "CARIBE ROYALE",
+    "status": "active"
+  },
+  {
+    "code": "3822",
+    "description": "CROSSLAND",
+    "status": "active"
+  },
+  {
+    "code": "3823",
+    "description": "GRAND SIERRA RESORT",
+    "status": "active"
+  },
+  {
+    "code": "3824",
+    "description": "ARIA",
+    "status": "active"
+  },
+  {
+    "code": "3825",
+    "description": "VDARA",
+    "status": "active"
+  },
+  {
+    "code": "3826",
+    "description": "AUTOGRAPH",
+    "status": "active"
+  },
+  {
+    "code": "3827",
+    "description": "GALT HOUSE",
+    "status": "active"
+  },
+  {
+    "code": "3828",
+    "description": "COSMOPOLITAN OF LAS VEGAS",
+    "status": "active"
+  },
+  {
+    "code": "3829",
+    "description": "COUNTRY INN BY CARLSON",
+    "status": "active"
+  },
+  {
+    "code": "3830",
+    "description": "PARK PLAZA HOTEL",
+    "status": "active"
+  },
+  {
+    "code": "3831",
+    "description": "WALDORF",
+    "status": "active"
+  },
+  {
+    "code": "3832",
+    "description": "CURIO HOTELS",
+    "status": "active"
+  },
+  {
+    "code": "3833",
+    "description": "CANOPY",
+    "status": "active"
+  },
+  {
+    "code": "7011",
+    "description": "Lodging Ð Hotels, Motels, Resorts, Central Reservation Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5960",
+    "description": "Direct Marketing Ð Insurance Services",
+    "status": "active"
+  },
+  {
+    "code": "4899",
+    "description": "Cable, Satellite and Other Pay Television/Radio/Streaming Services",
+    "status": "active"
+  },
+  {
+    "code": "7210",
+    "description": "Laundry, Cleaning, and Garment Services",
+    "status": "active"
+  },
+  {
+    "code": "7211",
+    "description": "Laundries Ð Family and Commercial",
+    "status": "active"
+  },
+  {
+    "code": "7216",
+    "description": "Dry Cleaners",
+    "status": "active"
+  },
+  {
+    "code": "8111",
+    "description": "Legal Services and Attorneys",
+    "status": "active"
+  },
+  {
+    "code": "9211",
+    "description": "Court Costs, Including Alimony and Child Support",
+    "status": "active"
+  },
+  {
+    "code": "9222",
+    "description": "Fines",
+    "status": "active"
+  },
+  {
+    "code": "9223",
+    "description": "Bail and Bond Payments",
+    "status": "active"
+  },
+  {
+    "code": "7277",
+    "description": "Counseling Services Ð Debt, Marriage, and Personal",
+    "status": "active"
+  },
+  {
+    "code": "8011",
+    "description": "Doctors and Physicians (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "8021",
+    "description": "Dentists and Orthodontists",
+    "status": "active"
+  },
+  {
+    "code": "8031",
+    "description": "Osteopaths",
+    "status": "active"
+  },
+  {
+    "code": "8041",
+    "description": "Chiropractors",
+    "status": "active"
+  },
+  {
+    "code": "8042",
+    "description": "Optometrists and Ophthalmologists",
+    "status": "active"
+  },
+  {
+    "code": "8043",
+    "description": "Opticians, Optical Goods, and Eyeglasses",
+    "status": "active"
+  },
+  {
+    "code": "8049",
+    "description": "Podiatrists and Chiropodists",
+    "status": "active"
+  },
+  {
+    "code": "8050",
+    "description": "Nursing and Personal Care Facilities",
+    "status": "active"
+  },
+  {
+    "code": "8062",
+    "description": "Hospitals",
+    "status": "active"
+  },
+  {
+    "code": "8071",
+    "description": "Medical and Dental Laboratories",
+    "status": "active"
+  },
+  {
+    "code": "8099",
+    "description": "Medical Services and Health Practitioners (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "0742",
+    "description": "Veterinary Services",
+    "status": "active"
+  },
+  {
+    "code": "5975",
+    "description": "Hearing Aids Ð Sales, Service, and Supply",
+    "status": "active"
+  },
+  {
+    "code": "5976",
+    "description": "Orthopedic Goods Ð Prosthetic Devices",
+    "status": "active"
+  },
+  {
+    "code": "5021",
+    "description": "Office and Commercial Furniture ...",
+    "status": "active"
+  },
+  {
+    "code": "5111",
+    "description": "Stationery, Office Supplies, Printing and Writing Paper",
+    "status": "active"
+  },
+  {
+    "code": "5192",
+    "description": "Books, Periodicals and Newspapers",
+    "status": "active"
+  },
+  {
+    "code": "5942",
+    "description": "Book Stores",
+    "status": "active"
+  },
+  {
+    "code": "5943",
+    "description": "Stationery Stores, Office and School Supply Stores",
+    "status": "active"
+  },
+  {
+    "code": "5968",
+    "description": "Direct Marketing Ð Continuity/Subscription Merchant",
+    "status": "active"
+  },
+  {
+    "code": "5994",
+    "description": "News Dealers and Newsstands",
+    "status": "active"
+  },
+  {
+    "code": "7333",
+    "description": "Commercial Photography, Art, and Graphics",
+    "status": "active"
+  },
+  {
+    "code": "7338",
+    "description": "Quick Copy, Reproduction, and Blueprinting Services",
+    "status": "active"
+  },
+  {
+    "code": "7523",
+    "description": "Parking Lots, Parking Meters and Garages",
+    "status": "active"
+  },
+  {
+    "code": "4814",
+    "description": "Telecommunication Services, including Local and Long Distance Calls, Credit Card Calls, Calls Through Use of Magnetic-Stripe-Reading Telephones, and Fax Services",
+    "status": "active"
+  },
+  {
+    "code": "4821",
+    "description": "Telegraph Services",
+    "status": "active"
+  },
+  {
+    "code": "4215",
+    "description": "Courier Services Ð Air and Ground, and Freight Forwarders",
+    "status": "active"
+  },
+  {
+    "code": "9402",
+    "description": "Postal Services Ð Government Only",
+    "status": "active"
+  },
+  {
+    "code": "2741",
+    "description": "Miscellaneous Publishing and Printing",
+    "status": "active"
+  },
+  {
+    "code": "2791",
+    "description": "Typesetting, Plate Making and Related Services",
+    "status": "active"
+  },
+  {
+    "code": "5967",
+    "description": "Direct Marketing Ð Inbound Teleservices Merchant",
+    "status": "active"
+  },
+  {
+    "code": "7221",
+    "description": "Photographic Studios",
+    "status": "active"
+  },
+  {
+    "code": "7230",
+    "description": "Beauty and Barber Shops",
+    "status": "active"
+  },
+  {
+    "code": "7251",
+    "description": "Shoe Repair Shops, Shoe Shine Parlors, and Hat Cleaning Shops",
+    "status": "active"
+  },
+  {
+    "code": "7261",
+    "description": "Funeral Services and Crematories",
+    "status": "active"
+  },
+  {
+    "code": "7278",
+    "description": "Buying and Shopping Services and Clubs",
+    "status": "active"
+  },
+  {
+    "code": "7299",
+    "description": "Miscellaneous Personal Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "7339",
+    "description": "Stenographic and Secretarial Support",
+    "status": "active"
+  },
+  {
+    "code": "7375",
+    "description": "Information Retrieval Services",
+    "status": "active"
+  },
+  {
+    "code": "7379",
+    "description": "Computer Maintenance, Repair and Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "7392",
+    "description": "Management, Consulting, and Public Relations Services",
+    "status": "active"
+  },
+  {
+    "code": "7393",
+    "description": "Detective Agencies, Protective Services, and Security Services, including Armored Cars, and Guard Dogs",
+    "status": "active"
+  },
+  {
+    "code": "7395",
+    "description": "Photofinishing Laboratories and Photo Developing",
+    "status": "active"
+  },
+  {
+    "code": "7399",
+    "description": "Business Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "8734",
+    "description": "Testing Laboratories (Non-Medical Testing)",
+    "status": "active"
+  },
+  {
+    "code": "8911",
+    "description": "Architectural, Engineering, and Surveying Services",
+    "status": "active"
+  },
+  {
+    "code": "8999",
+    "description": "Professional Services (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "0763",
+    "description": "Agricultural Co-operatives",
+    "status": "active"
+  },
+  {
+    "code": "4011",
+    "description": "Railroads",
+    "status": "active"
+  },
+  {
+    "code": "4112",
+    "description": "Passenger Railways",
+    "status": "active"
+  },
+  {
+    "code": "6513",
+    "description": "Real Estate Agents and Managers Ð Rentals",
+    "status": "active"
+  },
+  {
+    "code": "7361",
+    "description": "Employment Agencies and Temporary Help Services",
+    "status": "active"
+  },
+  {
+    "code": "7622",
+    "description": "Electronics Repair Shops",
+    "status": "active"
+  },
+  {
+    "code": "7623",
+    "description": "Air Conditioning and Refrigeration Repair Shops",
+    "status": "active"
+  },
+  {
+    "code": "7629",
+    "description": "Electrical and Small Appliance Repair Shops",
+    "status": "active"
+  },
+  {
+    "code": "7631",
+    "description": "Watch, Clock and Jewelry Repair",
+    "status": "active"
+  },
+  {
+    "code": "7641",
+    "description": "Furniture Ð Reupholstery, Repair, and Refinishing",
+    "status": "active"
+  },
+  {
+    "code": "7692",
+    "description": "Welding Services",
+    "status": "active"
+  },
+  {
+    "code": "7699",
+    "description": "Miscellaneous Repair Shops and Related Services",
+    "status": "active"
+  },
+  {
+    "code": "4225",
+    "description": "Public Warehousing and Storage Ð Farm Products, Refrigerated Goods, Household Goods, and Storage",
+    "status": "active"
+  },
+  {
+    "code": "5094",
+    "description": "Precious Stones and Metals, Watches and Jewelry",
+    "status": "active"
+  },
+  {
+    "code": "5122",
+    "description": "Drugs, Drug Proprietaries, and Druggist Sundries",
+    "status": "active"
+  },
+  {
+    "code": "5131",
+    "description": "Piece Goods, Notions, and Other Dry Goods",
+    "status": "active"
+  },
+  {
+    "code": "5169",
+    "description": "Chemicals and Allied Products (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5193",
+    "description": "Florists Supplies, Nursery Stock and Flowers",
+    "status": "active"
+  },
+  {
+    "code": "5198",
+    "description": "Paints, Varnishes and Supplies .....",
+    "status": "active"
+  },
+  {
+    "code": "5199",
+    "description": "Nondurable Goods (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5200",
+    "description": "Home Supply Warehouse Stores",
+    "status": "active"
+  },
+  {
+    "code": "5211",
+    "description": "Lumber and Building Materials Stores",
+    "status": "active"
+  },
+  {
+    "code": "5231",
+    "description": "Glass, Paint, and Wallpaper Stores",
+    "status": "active"
+  },
+  {
+    "code": "5261",
+    "description": "Nurseries and Lawn and Garden Supply Stores",
+    "status": "active"
+  },
+  {
+    "code": "5300",
+    "description": "Wholesale Clubs",
+    "status": "active"
+  },
+  {
+    "code": "5310",
+    "description": "Discount Stores",
+    "status": "active"
+  },
+  {
+    "code": "5311",
+    "description": "Department Stores",
+    "status": "active"
+  },
+  {
+    "code": "5331",
+    "description": "Variety Stores",
+    "status": "active"
+  },
+  {
+    "code": "5399",
+    "description": "Miscellaneous General Merchandise",
+    "status": "active"
+  },
+  {
+    "code": "5712",
+    "description": "Furniture, Home Furnishings, and Equipment Stores, Except Appliances",
+    "status": "active"
+  },
+  {
+    "code": "5713",
+    "description": "Floor Covering Stores",
+    "status": "active"
+  },
+  {
+    "code": "5714",
+    "description": "Drapery, Window Covering, and Upholstery Stores",
+    "status": "active"
+  },
+  {
+    "code": "5718",
+    "description": "Fireplace, Fireplace Screens and Accessories Stores",
+    "status": "active"
+  },
+  {
+    "code": "5719",
+    "description": "Miscellaneous Home Furnishing Specialty Stores",
+    "status": "active"
+  },
+  {
+    "code": "5722",
+    "description": "Household Appliance Stores",
+    "status": "active"
+  },
+  {
+    "code": "5732",
+    "description": "Electronics Stores",
+    "status": "active"
+  },
+  {
+    "code": "5733",
+    "description": "Music Stores Ð Musical Instruments, Pianos, and Sheet Music",
+    "status": "active"
+  },
+  {
+    "code": "5735",
+    "description": "Record Stores",
+    "status": "active"
+  },
+  {
+    "code": "5912",
+    "description": "Drug Stores and Pharmacies",
+    "status": "active"
+  },
+  {
+    "code": "5931",
+    "description": "Used Merchandise and Secondhand Stores",
+    "status": "active"
+  },
+  {
+    "code": "5932",
+    "description": "Antique Shops Ð Sales, Repairs, and Restoration Services",
+    "status": "active"
+  },
+  {
+    "code": "5933",
+    "description": "Pawn Shops",
+    "status": "active"
+  },
+  {
+    "code": "5935",
+    "description": "Wrecking and Salvage Yards",
+    "status": "active"
+  },
+  {
+    "code": "5937",
+    "description": "Antique Reproductions",
+    "status": "active"
+  },
+  {
+    "code": "5940",
+    "description": "Bicycle Shops Ð Sales and Service",
+    "status": "active"
+  },
+  {
+    "code": "5941",
+    "description": "Sporting Goods Stores",
+    "status": "active"
+  },
+  {
+    "code": "5944",
+    "description": "Jewelry Stores, Watches, Clocks, and Silverware Stores",
+    "status": "active"
+  },
+  {
+    "code": "5945",
+    "description": "Hobby, Toy, and Game Shops",
+    "status": "active"
+  },
+  {
+    "code": "5947",
+    "description": "Gift, Card, Novelty and Souvenir Shops",
+    "status": "active"
+  },
+  {
+    "code": "5948",
+    "description": "Luggage and Leather Goods Stores",
+    "status": "active"
+  },
+  {
+    "code": "5949",
+    "description": "Sewing, Needlework, Fabric and Piece Goods Stores",
+    "status": "active"
+  },
+  {
+    "code": "5950",
+    "description": "Glassware/Crystal Stores",
+    "status": "active"
+  },
+  {
+    "code": "5963",
+    "description": "Door-To-Door Sales",
+    "status": "active"
+  },
+  {
+    "code": "5964",
+    "description": "Direct Marketing Ð Catalog Merchant",
+    "status": "active"
+  },
+  {
+    "code": "5965",
+    "description": "Direct Marketing Ð Combination Catalog and Retail Merchant",
+    "status": "active"
+  },
+  {
+    "code": "5966",
+    "description": "Direct Marketing Ð Outbound Telemarketing Merchant",
+    "status": "active"
+  },
+  {
+    "code": "5969",
+    "description": "Direct Marketing Ð Other Direct Marketers (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5970",
+    "description": "ArtistÕs Supply and Craft Shops",
+    "status": "active"
+  },
+  {
+    "code": "5971",
+    "description": "Art Dealers and Galleries",
+    "status": "active"
+  },
+  {
+    "code": "5972",
+    "description": "Stamp and Coin Stores",
+    "status": "active"
+  },
+  {
+    "code": "5973",
+    "description": "Religious Goods Stores",
+    "status": "active"
+  },
+  {
+    "code": "5977",
+    "description": "Cosmetic Stores",
+    "status": "active"
+  },
+  {
+    "code": "5992",
+    "description": "Florists",
+    "status": "active"
+  },
+  {
+    "code": "5993",
+    "description": "Cigar Stores and Stands",
+    "status": "active"
+  },
+  {
+    "code": "5995",
+    "description": "Pet Shops, Pet Foods and Supplies Stores",
+    "status": "active"
+  },
+  {
+    "code": "5996",
+    "description": "Swimming Pools Ð Sales and Service",
+    "status": "active"
+  },
+  {
+    "code": "5997",
+    "description": "Electric Razor Stores Ð Sales and Service",
+    "status": "active"
+  },
+  {
+    "code": "5998",
+    "description": "Tent and Awning Shops",
+    "status": "active"
+  },
+  {
+    "code": "5999",
+    "description": "Miscellaneous and Specialty Retail Shops",
+    "status": "active"
+  },
+  {
+    "code": "4816",
+    "description": "Computer Network/Information Services",
+    "status": "active"
+  },
+  {
+    "code": "5045",
+    "description": "Computers and Computer Peripheral Equipment and Software",
+    "status": "active"
+  },
+  {
+    "code": "5734",
+    "description": "Computer Software Stores",
+    "status": "active"
+  },
+  {
+    "code": "7372",
+    "description": "Computer Programming, Data Processing, and Integrated Systems Design Services",
+    "status": "active"
+  },
+  {
+    "code": "4121",
+    "description": "Taxicabs and Limousines",
+    "status": "active"
+  },
+  {
+    "code": "4784",
+    "description": "Tolls and Bridge Fees",
+    "status": "active"
+  },
+  {
+    "code": "4722",
+    "description": "Travel Agencies and Tour Operators",
+    "status": "active"
+  },
+  {
+    "code": "5962",
+    "description": "Direct Marketing Ð Travel-Related Arrangement Services",
+    "status": "active"
+  },
+  {
+    "code": "4900",
+    "description": "Utilities Ð Electric, Gas, Water, and Sanitary",
+    "status": "active"
+  },
+  {
+    "code": "5271",
+    "description": "Mobile Home Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5551",
+    "description": "Boat Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5561",
+    "description": "Camper, Recreational and Utility Trailer Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5571",
+    "description": "Motorcycle Shops and Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5592",
+    "description": "Motor Homes Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5598",
+    "description": "Snowmobile Dealers",
+    "status": "active"
+  },
+  {
+    "code": "5599",
+    "description": "Miscellaneous Automotive, Aircraft, and Farm Equipment Dealers (Not Elsewhere Classified)",
+    "status": "active"
+  },
+  {
+    "code": "5511",
+    "description": "Car and Truck Dealers (New and Used) Sales, Service, Repairs, Parts, and Leasing",
+    "status": "active"
+  },
+  {
+    "code": "5521",
+    "description": "Car and Truck Dealers (Used Only) Sales, Service, Repairs, Parts, and Leasing",
+    "status": "active"
+  },
+  {
+    "code": "5532",
+    "description": "Automotive Tire Stores",
+    "status": "active"
+  },
+  {
+    "code": "5533",
+    "description": "Automotive Parts and Accessories Stores",
+    "status": "active"
+  },
+  {
+    "code": "7531",
+    "description": "Automotive Body Repair Shops",
+    "status": "active"
+  },
+  {
+    "code": "7534",
+    "description": "Tire Retreading and Repair Shops",
+    "status": "active"
+  },
+  {
+    "code": "7535",
+    "description": "Automotive Paint Shops",
+    "status": "active"
+  },
+  {
+    "code": "7538",
+    "description": "Automotive Service Shops (Non-Dealer)",
+    "status": "active"
+  },
+  {
+    "code": "7542",
+    "description": "Car Washes",
+    "status": "active"
+  },
+  {
+    "code": "7549",
+    "description": "Towing Services",
+    "status": "active"
+  }
+]

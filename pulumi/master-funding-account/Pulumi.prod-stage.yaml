@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  masterfundingaccount:accountId: 563373298995
+  masterfundingaccount:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  masterfundingaccount:importBucket: cid-stage-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f
+  masterfundingaccount:baseDomain: stage2-api.centercard.com
+  masterfundingaccount:slotDomain: <<slot>>-stage-api.centercard.com
+  masterfundingaccount:env: stage
+  masterfundingaccount:devServiceAccountId: 461017507871
+  masterfundingaccount:serviceName: masterfundingaccount
+  masterfundingaccount:slotsCount: 24

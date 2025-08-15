@@ -1,0 +1,50 @@
+{
+  "multisetelastic_v2": {
+    "mappings": {
+      "properties": {
+        "orgID": {
+          "type": "keyword"
+        },
+        "ruleID": {
+          "type": "keyword"
+        },
+        "ID": {
+          "type": "keyword"
+        },
+        "sortableValue": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "hashes": {
+          "type": "keyword",
+          "null_value": "null"
+        },
+        "conditions": {
+          "type": "nested",
+          "properties": {
+            "operator": {
+              "type": "keyword"
+            },
+            "property": {
+              "type": "keyword"
+            },
+            "value": {
+              "type": "keyword",
+              "null_value": "null"
+            }
+          }
+        },
+        "set": {
+          "properties": {
+            "property": {
+              "type": "keyword"
+            },
+            "value": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  }
+}

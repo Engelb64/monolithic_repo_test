@@ -1,0 +1,14 @@
+{
+  "dryRun": true,
+  "listValuesIndex": "field-list-values-alias",
+  "env": "stage",
+  "orgid": "",
+  "fieldID": "",
+  "listItemIDs": "",
+  "namesList": [],
+  "elastic": {
+    "url": "",
+    "user": "",
+    "pass": ""
+  }
+}

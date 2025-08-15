@@ -1,0 +1,229 @@
+{
+  "event-start-card-reissuance-process": {
+    "description": "Card reissuance process started",
+    "roles": ["SP", "FM"],
+    "execute": {
+      "daysBeforeExpiration": 150
+    },
+    "type": "event"
+  },
+  "event-end-card-reissuance-process": {
+    "description": "Card reissuance process end",
+    "roles": ["SP", "FM"],
+    "execute": {
+      "daysBeforeExpiration": 0
+    },
+    "type": "event"
+  },
+  "push-new-expiration-detected": {
+    "description": "new expiry date detected",
+    "execute": {
+      "isExpirationDateDetected": true
+    },
+    "roles": ["SP"],
+    "type": "push-notification"
+  },
+  "email-set-shipping-preference-reminder": {
+    "description": "Reminder to set shipping preference if no action taken",
+    "execute": {
+      "daysBeforeExpiration": 135,
+      "isSelectionMade": false
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "ui-did-receive-card": {
+    "description": "Display Reminder: Did you receive your replacement card?",
+    "dismiss": {
+      "daysBeforeExpiration": 0
+    },
+    "execute": {
+      "daysBeforeExpiration": 10
+    },
+    "roles": ["SP"],
+    "type": "UI"
+  },
+  "ui-set-shipping-preference-edit": {
+    "description": "Display banners reminding to specify preferred delivery options",
+    "dismiss": {
+      "daysBeforeExpiration": 120
+    },
+    "execute": {
+      "daysBeforeExpiration": 150
+    },
+    "roles": ["FM"],
+    "type": "UI"
+  },
+  "email-managers-new-expiration-detected": {
+    "description": "new expiry date detected for FMs",
+    "execute": {
+      "daysBeforeExpiration": 50,
+      "isExpirationDateDetected": true
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-spenders-new-expiration-detected": {
+    "description": "new expiry date detected for spenders",
+    "execute": {
+      "isExpirationDateDetected": true
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-shipping-confirmation-central": {
+    "description": "Confirmation of shipping preference set to central",
+    "execute": {
+      "daysBeforeExpiration": 120
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-shipping-confirmation-individual-verified": {
+    "description": "Confirmation of shipping preference set to individual verified",
+    "execute": {
+      "daysBeforeExpiration": 120
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-shipping-confirmation-individual-unverified": {
+    "description": "Confirmation of shipping preference set to individual unverified",
+    "execute": {
+      "daysBeforeExpiration": 120
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "ui-card-renewal-notification": {
+    "description": "Notification to SPs about card expiration and renewal",
+    "dismiss": {
+      "isExpirationDateDetected": true
+    },
+    "execute": {
+      "daysBeforeExpiration": 90
+    },
+    "roles": ["SP"],
+    "type": "UI"
+  },
+  "ui-approaching-new-expiration-spender": {
+    "description": "Display of the approaching card expiration date, with the option to update the address",
+    "dismiss": {
+      "daysBeforeExpiration": 90,
+      "isSPVerifiedAddress": true
+    },
+    "execute": {
+      "daysBeforeExpiration": 120,
+      "isIndividualVerified": true
+    },
+    "roles": ["SP"],
+    "type": "UI"
+  },
+  "ui-approaching-new-expiration-admin": {
+    "description": "Display of the approaching card expiration date",
+    "dismiss": {
+      "daysBeforeExpiration": 50,
+      "isExpirationDateDetected": true
+    },
+    "execute": {
+      "daysBeforeExpiration": 120
+    },
+    "roles": ["FM", "EA"],
+    "type": "UI"
+  },
+  "push-card-renewal-notification": {
+    "description": "Notification to SPs about card expiration and renewal",
+    "execute": {
+      "daysBeforeExpiration": 90
+    },
+    "roles": ["SP"],
+    "type": "push-notification"
+  },
+  "email-address-verification-all-verified": {
+    "description": "Send email only if all of the users haven't verified their addresses",
+    "execute": {
+      "daysBeforeExpiration": 90,
+      "isSPVerifiedAddress": true,
+      "isIndividualVerified": true
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-address-verification-some-verified": {
+    "description": "Send email only if some of the users haven't verified their addresses",
+    "execute": {
+      "daysBeforeExpiration": 90,
+      "isSPVerifiedAddress": false,
+      "isIndividualVerified": true
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "email-cards-renewed": {
+    "description": "Physical cards have been shipped and virtual cards have been renewed",
+    "execute": {
+      "daysBeforeExpiration": 60,
+      "isExpirationDateDetected": true
+    },
+    "roles": ["SP"],
+    "type": "email"
+  },
+  "ui-set-shipping-preference-selection": {
+    "description": "Display banners reminding to specify preferred delivery options",
+    "dismiss": {
+      "daysBeforeExpiration": 120,
+      "isSelectionMade": true
+    },
+    "execute": {
+      "daysBeforeExpiration": 150
+    },
+    "roles": ["FM"],
+    "type": "UI"
+  },
+  "ui-new-expiration-detected": {
+    "description": "new expiry date detected",
+    "execute": {
+      "isExpirationDateDetected": true
+    },
+    "dismiss": {
+      "daysBeforeExpiration": 30
+    },
+    "roles": ["FM", "SP"],
+    "type": "UI"
+  },
+  "push-did-receive-card": {
+    "description": "Display Reminder: Did you receive your replacement card?",
+    "execute": {
+      "daysBeforeExpiration": 10
+    },
+    "roles": ["SP"],
+    "type": "push-notification"
+  },
+  "email-set-shipping-preference-selection": {
+    "description": "Emails service send email to FM - set shipping preference",
+    "execute": {
+      "daysBeforeExpiration": 150
+    },
+    "roles": ["FM"],
+    "type": "email"
+  },
+  "push-approaching-new-expiration-spender": {
+    "description": "Display of the approaching card expiration date, with the option to update the address",
+    "roles": ["SP"],
+    "execute": {
+      "isIndividualVerified": true,
+      "daysBeforeExpiration": 120
+    },
+    "type": "push-notification"
+  },
+  "push-approaching-new-expiration-spender-reminder": {
+    "description": "Display of the approaching card expiration date, with the option to update the address",
+    "execute": {
+      "daysBeforeExpiration": 100,
+      "isSPVerifiedAddress": false,
+      "isIndividualVerified": true
+    },
+    "roles": ["SP"],
+    "type": "push-notification"
+  }
+}

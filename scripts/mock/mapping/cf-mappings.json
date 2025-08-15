@@ -1,0 +1,179 @@
+{
+  "Mappings": {
+    "Keys": {
+      "prod": {
+        "i2cProxyAccessSecret": "cid-prod-i2c-proxy-access-secret"
+      },
+      "beta": {
+        "i2cProxyAccessSecret": "cid-prod-i2c-proxy-access-secret"
+      },
+      "stage": {
+        "i2cProxyAccessSecret": "cid-stage-i2c-proxy-access-secret"
+      },
+      "dev": {
+        "i2cProxyAccessSecret": "cid-dev-i2c-proxy-access-secret"
+      },
+      "alpha": {
+        "i2cProxyAccessSecret": "cid-alpha-i2c-proxy-access-secret"
+      },
+      "qa": {
+        "i2cProxyAccessSecret": "cid-prod-i2c-proxy-access-secret"
+      }
+    },
+    "Config": {
+      "prod": {
+        "baseURI": "api.centercard.com",
+        "stageBaseURI": "prod-api.centercard.com",
+        "dbEnv": "prod",
+        "configurationBucket": "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4",
+        "devServicesAWSAccount": "066666635659",
+        "eventStoreName": "EventStore_prod",
+        "eventStoreV2Name": "EventStoreV2_prod",
+        "region": "us-west-2",
+        "artifactBucket": "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "slackHookEnabled": "true",
+        "slackDRIWebHook": "https://hooks.slack.com/services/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",
+        "slackEDFWebHook": "https://hooks.slack.com/services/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",
+        "slackErrorsWebHook": "https://hooks.slack.com/services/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",
+        "AllowSNSRedirect": "true",
+        "sftpServerUrl": "sftp.app-center.com",
+        "sftpServerID": "s-0518f121268d4d9ba",
+        "sftpRole": "STAGE-SFTP-Role",
+        "tmcTripSyncEventTriggerRate": "rate(1 hour)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(1 hour)",
+        "reimbursementBatchTriggerRate": "cron(0 12 * * ? *)",
+        "localTimeZone": "America/Los_Angeles",
+        "csEmailsBucket": "cid-prod-cs-emails-a7078089-c4d3-4d38-94e2-47abf58cac24",
+        "eventStoreStreamArn": "arn:aws:dynamodb:us-west-2:563373298995:table/EventStore_prod/stream/2018-11-02T19:16:44.310"
+      },
+      "beta": {
+        "baseURI": "beta-api.centercard.com",
+        "stageBaseURI": "beta-api.centercard.com",
+        "dbEnv": "prod",
+        "configurationBucket": "cid-beta-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4",
+        "eventStoreName": "EventStore_prod",
+        "eventStoreV2Name": "EventStoreV2_prod",
+        "region": "us-west-2",
+        "artifactBucket": "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "slackHookEnabled": "",
+        "slackDRIWebHook": "",
+        "slackEDFWebHook": "",
+        "tmcTripSyncEventTriggerRate": "rate(3000 days)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(3000 days)"
+      },
+      "stage": {
+        "baseURI": "stage2-api.centercard.com",
+        "stageBaseURI": "stage-api.centercard.com",
+        "dbEnv": "stage",
+        "configurationBucket": "cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4",
+        "devServicesAWSAccount": "461017507871",
+        "eventStoreName": "EventStore_stage",
+        "eventStoreV2Name": "EventStoreV2_stage",
+        "region": "us-west-2",
+        "artifactBucket": "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "slackHookEnabled": "true",
+        "slackDRIWebHook": "https://hooks.slack.com/services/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",
+        "slackEDFWebHook": "",
+        "slackErrorsWebHook": "https://hooks.slack.com/services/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",
+        "AllowSNSRedirect": "true",
+        "sftpServerUrl": "stage-sftp.app-center.com",
+        "sftpServerID": "s-37ace0baee1340e19",
+        "sftpRole": "STAGE-SFTP-Role",
+        "tmcTripSyncEventTriggerRate": "rate(3000 days)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(3000 days)",
+        "reimbursementBatchTriggerRate": "cron(0 12 * * ? *)",
+        "localTimeZone": "America/Los_Angeles",
+        "csEmailsBucket": "cid-stage-cs-emails-a7078089-c4d3-4d38-94e2-47abf58cac24",
+        "eventStoreStreamArn": "arn:aws:dynamodb:us-west-2:563373298995:table/EventStore_stage/stream/2018-09-20T22:15:40.124"
+      },
+      "dev": {
+        "baseURI": "dev2-api.centercard.com",
+        "stageBaseURI": "dev-api.centercard.com",
+        "dbEnv": "dev",
+        "configurationBucket": "cid-dev-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4",
+        "devServicesAWSAccount": "461017507871",
+        "eventStoreName": "EventStore_dev",
+        "eventStoreV2Name": "EventStoreV2_dev",
+        "region": "us-west-2",
+        "artifactBucket": "cid-dev-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "slackHookEnabled": "",
+        "slackDRIWebHook": "",
+        "slackEDFWebHook": "",
+        "slackErrorsWebHook": "https://hooks.slack.com/services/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",
+        "AllowSNSRedirect": "true",
+        "sftpServerUrl": "dev-sftp.app-center.com",
+        "sftpServerID": "s-4b46f7975be34e90b",
+        "sftpRole": "STAGE-SFTP-Role",
+        "tmcTripSyncEventTriggerRate": "rate(3000 days)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(3000 days)",
+        "reimbursementBatchTriggerRate": "cron(0 12 * * ? *)",
+        "localTimeZone": "America/Los_Angeles",
+        "csEmailsBucket": "cid-dev-cs-emails-a7078089-c4d3-4d38-94e2-47abf58cac24",
+        "eventStoreStreamArn": "arn:aws:dynamodb:us-west-2:563373298995:table/EventStore_dev/stream/2023-09-22T11:46:41.136"
+      },
+      "qa": {
+        "baseURI": "api-qa.centercard.com",
+        "stageBaseURI": "qa-api.centercard.com",
+        "dbEnv": "qa",
+        "configurationBucket": "tsid-prod-config-bucket-qa",
+        "eventStoreName": "EventStore_qa",
+        "eventStoreV2Name": "EventStoreV2_qa",
+        "region": "us-west-2",
+        "artifactBucket": "cid-prod-deploy-lambda-bucket-qa",
+        "slackHookEnabled": "",
+        "slackDRIWebHook": "",
+        "slackEDFWebHook": "",
+        "tmcTripSyncEventTriggerRate": "rate(3000 days)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(3000 days)"
+      },
+      "alpha": {
+        "baseURI": "alpha-api.centercard.com",
+        "stageBaseURI": "alpha-api.centercard.com",
+        "dbEnv": "dev",
+        "configurationBucket": "cid-alpha-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4",
+        "eventStoreName": "EventStore_dev",
+        "eventStoreV2Name": "EventStoreV2_dev",
+        "region": "us-west-2",
+        "artifactBucket": "cid-dev-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "slackHookEnabled": "",
+        "slackDRIWebHook": "",
+        "slackEDFWebHook": "",
+        "tmcTripSyncEventTriggerRate": "rate(3000 days)",
+        "tmcTravelPoliciesSyncEventTriggerRate": "rate(3000 days)"
+      },
+      "shared": {
+        "artifactBucket": "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1",
+        "ProdEKSSecurityGroupIDs": ["sg-082ec162676e4d832"],
+        "ProdEKSSubnetIDs": [
+          "subnet-01a054feee62b1fd5",
+          "subnet-005f02fa5be7dd700",
+          "subnet-0816b45ae074bc6e5"
+        ],
+        "i2cSecurityGroupIDs": ["sg-0f97a2a1151ae9417"],
+        "i2cSubnetIDs": ["subnet-09b910a012d5ecdc2", "subnet-0b41a2171d5de5be0"]
+      }
+    }
+  },
+  "Conditions": {
+    "CreateProdResources": {
+      "Fn::Equals": [
+        {
+          "Ref": "Env"
+        },
+        "prod"
+      ]
+    },
+    "CreateNonProdResources": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "Env"
+            },
+            "prod"
+          ]
+        }
+      ]
+    }
+  }
+}

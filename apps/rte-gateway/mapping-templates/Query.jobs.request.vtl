@@ -1,0 +1,21 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "status": $ctx.args.status,
+  "jobtype": $ctx.args.jobType,
+  "operationtype": $ctx.args.operationType,
+  "userid": $ctx.args.userId,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset } )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}jobs/v3.0${queryString}"
+}

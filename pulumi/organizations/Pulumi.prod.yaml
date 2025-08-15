@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  organizations:accountId: 563373298995
+  organizations:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  organizations:importBucket: cid-prod-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f
+  organizations:baseDomain: api.centercard.com
+  organizations:slotDomain: <<slot>>-prod-api.centercard.com
+  organizations:env: prod
+  organizations:devServiceAccountId: "066666635659"
+  organizations:serviceName: organizations
+  organizations:slotsCount: 1

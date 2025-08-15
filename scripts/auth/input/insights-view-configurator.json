@@ -1,0 +1,30 @@
+[
+  {
+    "entityType": "permission",
+    "method": "*",
+    "name": "insightsviewconfigurator.admin",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/", "v3.0/*"],
+    "service": "insightsviewconfigurator"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "insightsviewconfigurator.read",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/", "v3.0/*"],
+    "service": "insightsviewconfigurator"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["insightsviewconfigurator.admin"]
+  },
+  {
+    "entityType": "role",
+    "name": "insightsViewer",
+    "orgID": "SYSTEM",
+    "permissions": ["insightsviewconfigurator.admin"]
+  }
+]

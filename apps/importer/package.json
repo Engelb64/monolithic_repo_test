@@ -1,0 +1,66 @@
+{
+  "name": "@core/importer",
+  "version": "0.0.0",
+  "description": "Importing service for Center ID Cloud",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "docker:build": "TAG=$(git rev-parse --short HEAD) && docker build --platform linux/x86_64 -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:$TAG -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:latest .",
+    "docker:push": "TAG=$(git rev-parse --short HEAD) && docker push 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:$TAG",
+    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "lint:all": "eslint .",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/comdata": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/import-csv": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/rule-builder": "workspace:*",
+    "@core/service": "workspace:*",
+    "@core/sqs": "workspace:*",
+    "@core/test-utils": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "axios": "^1.9.0",
+    "cuid": "^3.0.0",
+    "lodash": "^4.17.21",
+    "minimist": "~1.2.5",
+    "uuid": "^9.0.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "esbuild": "^0.19.9",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ],
+    "root": true
+  }
+}

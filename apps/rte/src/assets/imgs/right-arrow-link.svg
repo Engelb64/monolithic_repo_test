@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="11px" viewBox="0 0 18 11" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.2 (57519) - http://www.bohemiancoding.com/sketch -->
+    <defs></defs>
+    <g id="My-Card" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Spend-Summary---activate-replace" transform="translate(-1149.000000, -282.000000)" stroke="#004FE0" stroke-width="1.2879999">
+            <g id="Blue-Arrow" transform="translate(1149.000000, 282.000000)">
+                <path d="M-7.10542736e-15,5.72222222 L16.6090909,5.72222222" id="Path-3"></path>
+                <polyline id="Path-4" transform="translate(12.305207, 5.714045) rotate(-315.000000) translate(-12.305207, -5.714045) " points="8.86884297 2.38071187 15.7415702 2.38071187 15.7415702 9.04737854"></polyline>
+            </g>
+        </g>
+    </g>
+</svg>

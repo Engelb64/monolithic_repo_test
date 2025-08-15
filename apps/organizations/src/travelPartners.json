@@ -1,0 +1,58 @@
+{
+  "dev": {
+    "spotnana": {
+      "ssoLink": "https://stage-app.spotnana.com/flights?idp=center-idp&tmcId=ce951449-45b9-4d9a-b1ce-a69868df3a0e",
+      "label": "Spotnana",
+      "name": "spotnana",
+      "icon": "spotnana",
+      "urlPolicyiFrame": "https://stage-embed-app.spotnana.com?idp=center-token-exchange"
+    },
+    "gant": {
+      "ssoLink": "https://ganttravel.tripcircuit.com/login",
+      "label": "Trip Circuit",
+      "name": "gant",
+      "icon": "gant",
+      "urlPolicyiFrame": ""
+    },
+    "test": {
+      "ssoLink": "https://dev-app-center.auth.us-west-2.amazoncognito.com/oauth2/authorize?client_id=7dn8j62j784crihotmhofs6lmi&redirect_uri=https://en.wikipedia.com&response_type=code",
+      "label": "Test Travel Company",
+      "name": "test",
+      "icon": "test",
+      "urlPolicyiFrame": ""
+    }
+  },
+  "stage": {
+    "spotnana": {
+      "ssoLink": "https://stage-app.spotnana.com/flights?idp=center-idp&tmcId=ce951449-45b9-4d9a-b1ce-a69868df3a0e",
+      "label": "Spotnana",
+      "name": "spotnana",
+      "icon": "spotnana",
+      "urlPolicyiFrame": "https://stage-embed-app.spotnana.com?idp=center-token-exchange"
+    },
+    "gant": {
+      "ssoLink": "https://ganttravel.tripcircuit.com/login",
+      "label": "Trip Circuit",
+      "name": "gant",
+      "icon": "gant",
+      "urlPolicyiFrame": ""
+    },
+    "test": {
+      "ssoLink": "https://dev-app-center.auth.us-west-2.amazoncognito.com/oauth2/authorize?client_id=7dn8j62j784crihotmhofs6lmi&redirect_uri=https://en.wikipedia.com&response_type=code",
+      "label": "Test Travel Company",
+      "name": "test",
+      "icon": "Test",
+      "urlPolicyiFrame": ""
+    }
+  },
+  "prod": {
+    "spotnana": {
+      "ssoLink": "https://app.spotnana.com/flights?idp=center-idp&tmcId=f5afc8fa-cf1c-4b62-b363-c9f063412247",
+      "name": "Spotnana",
+      "icon": "spotnana",
+      "label": "Spotnana",
+      "urlPolicyiFrame": "https://embed-app.spotnana.com?idp=center-token-exchange"
+    },
+    "gant": null
+  }
+}

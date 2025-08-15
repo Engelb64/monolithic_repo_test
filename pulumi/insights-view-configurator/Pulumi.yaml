@@ -1,0 +1,3 @@
+name: insightsviewconfigurator
+runtime: nodejs
+description: Pulumi stacks for insights view configurator service

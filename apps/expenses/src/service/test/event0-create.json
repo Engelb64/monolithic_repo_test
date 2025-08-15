@@ -1,0 +1,43 @@
+{
+  "data": {
+    "amount": 196200,
+    "approvals": [],
+    "attendees": null,
+    "costCenterID": "6444900a-786e-4d81-b91b-6996b3be6a05",
+    "currencyCode": "USD",
+    "dateTime": "2019-07-29T20:15:32.000Z",
+    "events": [],
+    "expenseTypeID": "b27b45f8-c15e-457e-b511-15ebd80f72ed",
+    "flags": null,
+    "hasReceipts": false,
+    "ID": "bff6ae24-f947-44aa-947a-d6d872511293",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "3000",
+      "friendlyName": "UNITED      0162456919871",
+      "ID": "bbd076ac-bf7f-4580-b9ec-4bebbaa147a8",
+      "name": "UNITED                   800-932-2732 TX"
+    },
+    "policyID": "2e1a6902-b242-4494-9d90-b417a1f72ca2",
+    "postedDateTime": null,
+    "relatedTransactions": [
+      {
+        "amount": 196200,
+        "id": "991699",
+        "type": 0
+      }
+    ],
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "589210729323823",
+    "userFullName": "Brian Durkin",
+    "userID": "5cc0e67630a5280f6c0a8f68"
+  },
+  "entityIDTimeStamp": "bff6ae24-f947-44aa-947a-d6d872511293|2019-07-29T20:16:16.923Z",
+  "entityType": "expense",
+  "eventType": "create",
+  "key": "c5aef873-1c06-4138-a4cd-c55091b98558",
+  "timeStamp": "2019-07-29T20:16:16.923Z"
+}

@@ -1,0 +1,28 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "roles": $ctx.args.roles,
+  "limit": $ctx.args.limit,
+  "archived": $ctx.args.archived,
+  "offset": $ctx.args.offset,
+  "status": $ctx.args.status,
+  "prefix": $ctx.args.prefix,
+  "sortby": $ctx.args.sortby,
+  "order": $ctx.args.order,
+  "showcarditems": $ctx.args.showcarditems,
+  "usertype": $ctx.args.usertype,
+  "prioritizerole": $ctx.args.prioritizeRole,
+  "omitprops": true
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}users/v3.0${queryString}"
+}

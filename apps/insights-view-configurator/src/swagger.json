@@ -1,0 +1,270 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0/views": {
+      "get": {
+        "operationId": "ViewsController_getViews",
+        "summary": "Gets a list of user's views",
+        "description": "Gets a list of user's views",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ViewDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["Insights view configurator"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "post": {
+        "operationId": "ViewsController_addView",
+        "summary": "Adds a view",
+        "description": "Adds a view",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "View object to create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["Insights view configurator"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/views/{viewId}": {
+      "put": {
+        "operationId": "ViewsController_updateView",
+        "summary": "Adds a view",
+        "description": "Adds a view",
+        "parameters": [
+          {
+            "name": "viewId",
+            "required": true,
+            "in": "path",
+            "description": "view id to update",
+            "schema": {
+              "example": "view123",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "View object to update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["Insights view configurator"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "delete": {
+        "operationId": "ViewsController_deleteView",
+        "summary": "Delete a view",
+        "description": "Delete a view",
+        "parameters": [
+          {
+            "name": "viewId",
+            "required": true,
+            "in": "path",
+            "description": "View id to delete",
+            "schema": {
+              "example": "view123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["Insights view configurator"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Insights view configurator API",
+    "description": "An API for managing views for insights.",
+    "version": "3.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Insights view configurator",
+      "description": "Manage views"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "ViewFilterDto": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["ID", "name", "property", "values"]
+      },
+      "ViewDto": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ViewFilterDto"
+          }
+        },
+        "required": ["name", "startDate", "endDate", "filters"]
+      }
+    }
+  }
+}

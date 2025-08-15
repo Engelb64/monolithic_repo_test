@@ -1,0 +1,47 @@
+{
+  "name": "@scripts/travel",
+  "version": "1.0.0",
+  "description": "package with scripts for travel",
+  "scripts": {
+    "build": "esbuild batch-create-booking-expenses/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "seed-data": "node --trace-warnings ./dist/index.js > seeded-data.txt",
+    "update-airports": "ts-node update-airports",
+    "batch-update-bookings": "ts-node batch-update-bookings",
+    "booking-metrics": "ts-node booking-metrics"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/mongo": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "axios": "^1.9.0",
+    "csv-parse": "^4.16.0",
+    "iconv-lite": "^0.6.3",
+    "lodash": "^4.17.21",
+    "mongodb": "~6.9.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz",
+    "zod": "~3.24.4"
+  },
+  "devDependencies": {
+    "@types/csv-parse": "^1.2.5",
+    "@types/node": "^20.17.47",
+    "esbuild": "^0.19.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+
+> @scripts/prune-lambda-versions@1.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/scripts/prune-lambda-versions
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

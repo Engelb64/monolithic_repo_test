@@ -1,0 +1,4 @@
+{
+  "ignoreCodes": ["0", "794", "1128"],
+  "validCardStatus": ["IssuedInactive", "Open", "Inactive"]
+}

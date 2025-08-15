@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "createddatetime": $ctx.args.createdDateTime,
+  "injectusers": $ctx.args.injectusers
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson($ctx.args.input)
+    },
+     "resourcePath": "/${slot}forms/v3.0/${ctx.args.id}/fields/${ctx.args.fieldID}/rules${queryString}"
+}

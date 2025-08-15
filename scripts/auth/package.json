@@ -1,0 +1,46 @@
+{
+  "name": "@scripts/auth",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "pnpm run build:migrate-permissions && pnpm run build:audit-permissions",
+    "build:migrate-permissions": "esbuild src/migratePermissions.ts --bundle --minify --sourcemap --platform=node --outfile=dist/migratePermissions.js",
+    "build:audit-permissions": "esbuild src/auditPermissions.ts --bundle --minify --sourcemap --platform=node --outfile=dist/auditPermissions.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "migrate-permissions": "rm -f dist/migrate* && pnpm run build:migrate-permissions && node --trace-warnings ./dist/migratePermissions",
+    "audit-permissions": "rm -f dist/audit* && pnpm run build:audit-permissions && node --trace-warnings ./dist/auditPermissions",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "uuid": "^9.0.1",
+    "zod": "~3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.19.9",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

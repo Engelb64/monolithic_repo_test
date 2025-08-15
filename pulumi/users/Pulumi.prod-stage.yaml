@@ -1,0 +1,12 @@
+config:
+  aws:region: us-west-2
+  users:accountId: 563373298995
+  users:baseDomain: stage2-api.centercard.com
+  users:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  users:devServiceAccountId: 461017507871
+  users:env: stage
+  users:serviceName: users
+  users:sftpServerUrl: stage-sftp.app-center.com
+  users:sftpRole: STAGE-SFTP-Role
+  users:slotDomain: <<slot>>-stage-api.centercard.com
+  users:slotsCount: 24

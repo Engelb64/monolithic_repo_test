@@ -1,0 +1,108 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "erpconnectors"
+      }
+    ],
+    "name": "integrations.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/changelist", "v3.0/sourcetypes"],
+        "service": "erpconnectors"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/changeset"],
+        "service": "erpconnectors"
+      }
+    ],
+    "name": "expensehubreports.action.erpsync",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_erpconnector",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "erpconnectors"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_erpconnector",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0",
+      "v3.0/accounts",
+      "v3.0/authentication/form",
+      "v3.0/authorizationurl",
+      "v3.0/changelist",
+      "v3.0/configuration",
+      "v3.0/costcenters",
+      "v3.0/dimensions",
+      "v3.0/dimensions/*",
+      "v3.0/forms/*",
+      "v3.0/oauth2/callback",
+      "v3.0/orgunits",
+      "v3.0/sourcetypes"
+    ],
+    "service": "erpconnectors"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_erpconnector",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/configuration", "v3.0/sourcetypes/*"],
+    "service": "erpconnectors"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_erpconnector",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0",
+      "v3.0/authentication/credentials",
+      "v3.0/change",
+      "v3.0/changelist",
+      "v3.0/changeset",
+      "v3.0/cloudsnapsync",
+      "v3.0/dimensions/*"
+    ],
+    "service": "erpconnectors"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_erpconnector",
+      "delete_erpconnector",
+      "expensehubreports.action.erpsync",
+      "integrations.admin",
+      "read_erpconnector",
+      "update_erpconnector"
+    ]
+  }
+]

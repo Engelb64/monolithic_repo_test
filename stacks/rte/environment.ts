@@ -1,0 +1,56 @@
+import { use, type StackContext } from "sst/constructs";
+
+import { env } from "../packages/environments";
+import { RTEGatewayStack } from "../rte-gateway";
+import { getGitVersion } from "../shared";
+
+export const getEnvironment = (_: StackContext) => {
+  const { rteGateway } = use(RTEGatewayStack);
+
+  const environment: Environment = {
+    REACT_APP_BUILD_API: env.REACT_APP_BUILD_API,
+    REACT_APP_CONSOLE_LOG_ENABLED: env.REACT_APP_CONSOLE_LOG_ENABLED,
+    REACT_APP_LOG_API_ENABLED: env.REACT_APP_LOG_API_ENABLED,
+    REACT_APP_QBO_CLIENT_ID: env.REACT_APP_QBO_CLIENT_ID,
+    REACT_APP_CZ_APIKEY: env.REACT_APP_CZ_APIKEY,
+    REACT_APP_CZ_SCRIPT_URL: env.REACT_APP_CZ_SCRIPT_URL,
+    REACT_APP_DEVELOPER_API: env.REACT_APP_DEVELOPER_API,
+    REACT_APP_PUSHER_APP_KEY: env.REACT_APP_PUSHER_APP_KEY,
+    REACT_APP_PUSHER_CLUSTER: env.REACT_APP_PUSHER_CLUSTER,
+    REACT_APP_LOGROCKET_KEY: env.REACT_APP_LOGROCKET_KEY,
+    REACT_APP_GRQL_API: rteGateway.customDomainUrl!,
+    REACT_APP_GRQL_API_KEY: rteGateway.cdk.graphqlApi.apiKey!,
+    REACT_APP_VERSION: getGitVersion(),
+    REACT_APP_DD_APP_ID: env.REACT_APP_DD_APP_ID,
+    REACT_APP_DD_CLIENT_TOKEN: env.REACT_APP_DD_CLIENT_TOKEN,
+    REACT_APP_DD_HOST: env.REACT_APP_DD_HOST,
+    REACT_APP_FEATURE_FLAG_CLIENT_ID: env.REACT_APP_FEATURE_FLAG_CLIENT_ID,
+    REACT_APP_FRONTEGG_BASE_URL: env.REACT_APP_FRONTEGG_BASE_URL,
+    REACT_APP_FRONTEGG_CLIENT_ID: env.REACT_APP_FRONTEGG_CLIENT_ID,
+    REACT_APP_METRICS_API_KEY: env.REACT_APP_METRICS_API_KEY,
+  };
+  return environment;
+};
+
+export type Environment = {
+  REACT_APP_BUILD_API: string;
+  REACT_APP_CONSOLE_LOG_ENABLED: string;
+  REACT_APP_CZ_APIKEY: string;
+  REACT_APP_CZ_SCRIPT_URL: string;
+  REACT_APP_DD_APP_ID: string;
+  REACT_APP_DD_CLIENT_TOKEN: string;
+  REACT_APP_DD_HOST: string;
+  REACT_APP_DEVELOPER_API: string;
+  REACT_APP_FEATURE_FLAG_CLIENT_ID: string;
+  REACT_APP_FRONTEGG_BASE_URL: string;
+  REACT_APP_FRONTEGG_CLIENT_ID: string;
+  REACT_APP_GRQL_API: string;
+  REACT_APP_GRQL_API_KEY: string;
+  REACT_APP_LOG_API_ENABLED: string;
+  REACT_APP_LOGROCKET_KEY: string;
+  REACT_APP_METRICS_API_KEY: string;
+  REACT_APP_PUSHER_APP_KEY: string;
+  REACT_APP_PUSHER_CLUSTER: string;
+  REACT_APP_QBO_CLIENT_ID: string;
+  REACT_APP_VERSION: string;
+};

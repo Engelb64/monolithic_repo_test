@@ -1,0 +1,369 @@
+[
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "deny_delete_expense_types",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expensetypes/*"],
+    "service": "expenses"
+  },
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "POST",
+    "name": "deny_create_expense_types",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expensetypes"],
+    "service": "expenses"
+  },
+  {
+    "deny": true,
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "deny_update_expense_types",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expensetypes/*"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "expenses"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/expenses", "v3.0/expenses/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      }
+    ],
+    "name": "expenses.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "expenses"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/expenses", "v3.0/expenses/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      }
+    ],
+    "name": "expenses.edit",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0/expensetypes", "v3.0/expensetypes/*"],
+        "service": "expenses"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/fields", "v3.0/fields/*"],
+        "service": "forms"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/forms/values/import", "v3.0/policies/import"],
+        "service": "jobs"
+      }
+    ],
+    "name": "expensetypes.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "expenses"
+      }
+    ],
+    "name": "expenses.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/expensetypes", "v3.0/expensetypes/*"],
+        "service": "expenses"
+      }
+    ],
+    "name": "expensetypes.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_expense_and_data",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_all_expense_info",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_expenses",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_booking",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/booking"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "change_booking_and_forms",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/booking", "v3.0/policies/forms"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_additional_data",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/*/policyrun",
+      "v3.0/bulkactions",
+      "v3.0/expensetypes",
+      "v3.0/expensetypes/*",
+      "v3.0/expensetypes/batch/get",
+      "v3.0/expensetypes/batch/get/",
+      "v3.0/policies",
+      "v3.0/policies/mappings",
+      "v3.0/search",
+      "v3.0/search/*"
+    ],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_comments",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/comments"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_expenses",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_nextexpenseids",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/nextexpenseids"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_splits",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/splits"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_expenses",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_status",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/status"],
+    "service": "expenses"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_comments",
+      "create_expenses",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_expenses",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_additional_data",
+      "create_comments",
+      "create_expenses",
+      "create_nextexpenseids",
+      "create_splits",
+      "delete_expense_and_data",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "EA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_additional_data",
+      "create_comments",
+      "create_nextexpenseids",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_additional_data",
+      "create_comments",
+      "create_expenses",
+      "create_nextexpenseids",
+      "create_splits",
+      "delete_expense_and_data",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_expenses",
+      "read_all_expense_info",
+      "read_expenses",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "change_booking_and_forms",
+      "create_comments",
+      "create_expenses",
+      "create_nextexpenseids",
+      "create_splits",
+      "delete_expense_and_data",
+      "deny_create_expense_types",
+      "deny_delete_expense_types",
+      "deny_update_expense_types",
+      "read_all_expense_info",
+      "update_booking",
+      "update_expenses"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "insightsViewer",
+    "orgID": "SYSTEM",
+    "permissions": ["read_expenses"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": ["read_expenses"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": ["read_expenses"]
+  },
+  {
+    "entityType": "role",
+    "name": "traveler",
+    "orgID": "SYSTEM",
+    "permissions": ["read_expenses"]
+  }
+]

@@ -1,0 +1,29 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "costCenterid": $ctx.args.costCenterId,
+  "personal": $ctx.args.isPersonal,
+  "requiresattention": $ctx.args.requiresAttention,
+  "status": $ctx.args.status,
+  "prioritizerole": $ctx.args.prioritizeRole,
+  "statusoop": $ctx.args.statusOop,
+  "approvalstatus": $ctx.args.approvalStatus,
+  "userid": $ctx.args.userId,
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "filter": $ctx.args.filter,
+  "sort": $ctx.args.sort,
+  "withoutcheckroles": $ctx.args.withoutCheckRoles
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0${queryString}"
+}

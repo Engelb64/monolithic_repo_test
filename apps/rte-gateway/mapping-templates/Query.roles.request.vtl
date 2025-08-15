@@ -1,0 +1,18 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "query": $ctx.args.search,
+  "offset": $ctx.args.offset
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}entitlements/v3.0/roles${queryString}"
+}

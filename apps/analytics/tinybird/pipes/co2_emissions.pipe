@@ -1,0 +1,10 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "co2_emissions_endpoint_read_4658" READ
+
+NODE co2_emissions_0
+SQL >
+
+    SELECT sum(co2Emissions) as co2Emissions FROM apply_param_filters
+
+

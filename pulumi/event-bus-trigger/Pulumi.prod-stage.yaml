@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  eventbustrigger:accountId: 563373298995
+  eventbustrigger:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  eventbustrigger:baseDomain: stage2-api.centercard.com
+  eventbustrigger:slotDomain: <<slot>>-stage-api.centercard.com
+  eventbustrigger:eventStoreStream: arn:aws:dynamodb:us-west-2:563373298995:table/EventStore_stage/stream/2018-09-20T22:15:40.124
+  eventbustrigger:env: stage
+  eventbustrigger:serviceName: eventbustrigger
+  eventbustrigger:slotsCount: 24

@@ -1,0 +1,850 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "MasterFundingAccount",
+    "version": "3.0",
+    "description": "Master Funding Account Lambda for Center ID Cloud."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/masterfundingaccount",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    {
+      "name": "masterfundingaccount",
+      "description": "APIs to deal with transferring money to MFA from bank account"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/deposit/{fromBankAccountID}": {
+      "post": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Deposit Funds into Master Funding Account",
+        "description": "Deposit funds into the master funding account of the debit program.",
+        "operationId": "postDeposit",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "fromBankAccountID",
+            "in": "path",
+            "description": "The ID of the bank account",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The transfer information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SingleFundingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/autodeposits": {
+      "post": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Auto deposit for master funding account.",
+        "description": "Set up an auto deposit to maintain a target balance in master funding account.",
+        "operationId": "postAutoDeposit",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The transfer information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AutoDepositRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AutoDepositPostResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Get auto deposit transfers",
+        "description": "Gets auto deposit transfer instances for the Master Funding Account",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AutoDepositTransfers"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/autodeposits/{autoDepositID}": {
+      "put": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Update auto deposit for master funding account.",
+        "description": "Update an auto deposit to maintain a target balance in master funding account.",
+        "operationId": "putAutoDeposit",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "autoDepositID",
+            "in": "path",
+            "description": "The ID of the auto deposit",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The transfer information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AutoDepositUpdateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Delete auto deposit for master funding account.",
+        "description": "Delete auto deposit for master funding account.",
+        "operationId": "deleteAutoDeposit",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "autoDepositID",
+            "in": "path",
+            "description": "The ID of the auto deposit",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardProgramInstanceID}/balance": {
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Get Balance",
+        "description": "Gets the balance for the Master Funding Account",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cardProgramInstanceID",
+            "in": "path",
+            "description": "The ID of the card program instance",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardProgramBalance"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardProgramInstanceID}/activity": {
+      "get": {
+        "security": [{ "Authorizer": [] }],
+        "tags": ["masterfundingaccount"],
+        "summary": "Get Balance and Transfer Activity",
+        "description": "Gets the balance and transfer activity for the Master Funding Account",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "orgID",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cardProgramInstanceID",
+            "in": "path",
+            "description": "The ID of the card program instance",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "description": "Object ID returned by a previous call to this API",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of items to return from this call. Smaller count will be returned if collection is exhausted.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "filter transaction by status, currently supported statuses are pending,posted,reversal and transactionfee",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "showpendingfirst",
+            "description": "group pending transaction to front of response",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Date to start from (paired with 'to'),date format YYYY-MM-DD",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Date to query to (paired with 'from'),date format YYYY-MM-DD",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedMFAActivity"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service unavailable.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "definitions": {
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      }
+    },
+    "BankAccountInfo": {
+      "type": "object",
+      "properties": {
+        "accountNumber": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["checking", "savings"] },
+        "name": { "type": "string" },
+        "routingNumber": { "type": "string" },
+        "statusCode": { "type": "string", "enum": ["active", "error", "pending", "submitted"] }
+      },
+      "required": ["accountNumber", "accountType", "bankName", "routingNumber"]
+    },
+    "CardProgram": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "active": { "type": "boolean" },
+        "bank": { "type": "string" },
+        "issueCards": { "type": "boolean" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["credit", "debit"] }
+      }
+    },
+    "CardProgramList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CardProgram"
+      }
+    },
+    "CardTransaction": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "cardReferenceID": { "type": "string" },
+        "transID": { "type": "string" },
+        "amount": { "type": "number" },
+        "balance": { "type": "number" },
+        "ledgerBalance": { "type": "number" },
+        "transactionDate": { "type": "string", "format": "date-time" },
+        "postedDate": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "merchantCategoryCode": { "type": "string" },
+        "merchantName": { "type": "string" },
+        "location": { "type": "string" },
+        "messageType": {
+          "type": "string",
+          "enum": ["0100", "0120", "0200", "0220", "0400", "0420", "0722"]
+        },
+        "merchantCode": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "retrievalReferenceNo": { "type": "string" },
+        "transactionType": { "type": "string", "minLength": 2, "maxLength": 2 }
+      },
+      "required": ["ID", "amount", "transID", "messageType", "transactionType", "transactionDate"]
+    },
+    "PaginatedMFAActivity": {
+      "type": "object",
+      "properties": {
+        "balance": { "type": "number", "description": "Current balance" },
+        "statementBalance": { "type": "number", "description": "Balance at statement end date" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CardTransaction" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "number" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination", "balance", "limit", "spent"]
+    },
+    "PostCardProgramRequest": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "programID": { "type": "string" },
+        "type": { "type": "string", "enum": ["credit", "debit"] }
+      }
+    },
+    "CardProgramInstance": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "active": { "type": "boolean" },
+        "bankSetup": { "type": "object" },
+        "shippingAddress": {
+          "description": "Shipping address for new cards",
+          "$ref": "#/definitions/Address"
+        },
+        "name": { "type": "string" },
+        "programID": { "type": "string" },
+        "stakeholderID": { "type": "string" },
+        "type": { "type": "string", "enum": ["credit", "debit"] }
+      }
+    },
+    "CardProgramInstances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CardProgramInstance"
+      }
+    },
+    "CardProgramBalance": {
+      "type": "object",
+      "properties": {
+        "balance": { "type": "number" }
+      }
+    },
+    "SingleFundingRequest": {
+      "type": "object",
+      "properties": {
+        "amount": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["amount"]
+    },
+    "AutoDepositRequest": {
+      "type": "object",
+      "properties": {
+        "thresholdAmount": { "type": "integer", "minimum": 1 },
+        "fromBankAccountID": { "type": "string" }
+      },
+      "required": ["thresholdAmount", "fromBankAccountID"]
+    },
+    "AutoDepositPostResponse": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" }
+      }
+    },
+    "AutoDepositTransfers": {
+      "type": "array",
+      "items": { "$ref": "AutoDeposit" }
+    },
+    "AutoDeposit": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "thresholdAmount": { "type": "integer", "minimum": 1 },
+        "fromBankAccountID": { "type": "string" },
+        "isEnabled": { "type": "boolean" },
+        "cardReferenceID": { "type": "string" },
+        "transferID": { "type": "string" },
+        "recurrenceID": { "type": "string" }
+      }
+    },
+    "AutoDepositUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "thresholdAmount": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["thresholdAmount"]
+    }
+  }
+}

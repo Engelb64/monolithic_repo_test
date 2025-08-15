@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  flags:accountId: 563373298995
+  flags:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  flags:baseDomain: api.centercard.com
+  flags:slotDomain: <<slot>>-prod-api.centercard.com
+  flags:env: prod
+  flags:devServiceAccountId: "066666635659"
+  flags:serviceName: flags
+  flags:slotsCount: 1

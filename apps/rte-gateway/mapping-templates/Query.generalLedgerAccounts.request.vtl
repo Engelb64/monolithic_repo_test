@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "orgID": $ctx.args.orgId
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}generalledger/v3.0${queryString}"
+}

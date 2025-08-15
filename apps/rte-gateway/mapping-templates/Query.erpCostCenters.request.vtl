@@ -1,0 +1,17 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "source": $ctx.args.source
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}erpconnectors/v3.0/costcenters${queryString}"
+}

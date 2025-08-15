@@ -1,0 +1,3 @@
+{
+  "extends": ["@core/stylelint-config/base"]
+}

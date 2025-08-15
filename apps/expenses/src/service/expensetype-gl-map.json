@@ -1,0 +1,166 @@
+[
+  {
+    "parentExpenseType": "Airfare",
+    "generalLedgerAccountCode": "N/A"
+  },
+  {
+    "parentExpenseType": "Bus",
+    "generalLedgerAccountCode": 1300
+  },
+  {
+    "parentExpenseType": "Car Rental",
+    "generalLedgerAccountCode": 1400
+  },
+  {
+    "parentExpenseType": "Fuel",
+    "generalLedgerAccountCode": 2400
+  },
+  {
+    "parentExpenseType": "Ground Transportation",
+    "generalLedgerAccountCode": 2600
+  },
+  {
+    "parentExpenseType": "Hotel",
+    "generalLedgerAccountCode": 2700
+  },
+  {
+    "parentExpenseType": "Parking",
+    "generalLedgerAccountCode": 3500
+  },
+  {
+    "parentExpenseType": "Railway",
+    "generalLedgerAccountCode": 3900
+  },
+  {
+    "parentExpenseType": "Taxi/Rideshare",
+    "generalLedgerAccountCode": 4500
+  },
+  {
+    "parentExpenseType": "Tolls and Road Charges",
+    "generalLedgerAccountCode": 4600
+  },
+  {
+    "parentExpenseType": "Travel Agency",
+    "generalLedgerAccountCode": 4700
+  },
+  {
+    "parentExpenseType": "Advertising Services",
+    "generalLedgerAccountCode": 1100
+  },
+  {
+    "parentExpenseType": "Association Fees",
+    "generalLedgerAccountCode": 1200
+  },
+  {
+    "parentExpenseType": "Cleaning Services",
+    "generalLedgerAccountCode": 1500
+  },
+  {
+    "parentExpenseType": "Contracting Services",
+    "generalLedgerAccountCode": 1700
+  },
+  {
+    "parentExpenseType": "Digital Goods",
+    "generalLedgerAccountCode": 1800
+  },
+  {
+    "parentExpenseType": "Education and Training",
+    "generalLedgerAccountCode": 2000
+  },
+  {
+    "parentExpenseType": "Financial Services",
+    "generalLedgerAccountCode": 2300
+  },
+  {
+    "parentExpenseType": "Government Expenses",
+    "generalLedgerAccountCode": 2500
+  },
+  {
+    "parentExpenseType": "Insurance",
+    "generalLedgerAccountCode": 2800
+  },
+  {
+    "parentExpenseType": "Internet Services",
+    "generalLedgerAccountCode": 2900
+  },
+  {
+    "parentExpenseType": "Laundry Services",
+    "generalLedgerAccountCode": 3000
+  },
+  {
+    "parentExpenseType": "Legal Expenses",
+    "generalLedgerAccountCode": 3100
+  },
+  {
+    "parentExpenseType": "Medical Services",
+    "generalLedgerAccountCode": 3200
+  },
+  {
+    "parentExpenseType": "Phone Services",
+    "generalLedgerAccountCode": 3600
+  },
+  {
+    "parentExpenseType": "Postage",
+    "generalLedgerAccountCode": "N/A"
+  },
+  {
+    "parentExpenseType": "Professional Services",
+    "generalLedgerAccountCode": 3800
+  },
+  {
+    "parentExpenseType": "Real Estate Services",
+    "generalLedgerAccountCode": 4000
+  },
+  {
+    "parentExpenseType": "Recruiting Services",
+    "generalLedgerAccountCode": 4100
+  },
+  {
+    "parentExpenseType": "Repair Services",
+    "generalLedgerAccountCode": 4200
+  },
+  {
+    "parentExpenseType": "Utilities",
+    "generalLedgerAccountCode": 4800
+  },
+  {
+    "parentExpenseType": "Vehicle Services",
+    "generalLedgerAccountCode": 5000
+  },
+  {
+    "parentExpenseType": "Clothing",
+    "generalLedgerAccountCode": 1600
+  },
+  {
+    "parentExpenseType": "Equipment",
+    "generalLedgerAccountCode": 2200
+  },
+  {
+    "parentExpenseType": "Medical Supplies",
+    "generalLedgerAccountCode": 3300
+  },
+  {
+    "parentExpenseType": "Office Expenses",
+    "generalLedgerAccountCode": 3400
+  },
+  {
+    "parentExpenseType": "Retail",
+    "generalLedgerAccountCode": 4300
+  },
+  {
+    "parentExpenseType": "Vehicle Purchases",
+    "generalLedgerAccountCode": 4900
+  },
+  {
+    "parentExpenseType": "Dining & Meals",
+    "generalLedgerAccountCode": "N/A"
+  },
+  {
+    "parentExpenseType": "Entertainment",
+    "generalLedgerAccountCode": "N/A"
+  },
+  {
+    "parentExpenseType": "Software Licenses",
+    "generalLedgerAccountCode": 4400
+  }
+]

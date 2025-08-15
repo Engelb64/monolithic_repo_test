@@ -1,0 +1,16 @@
+[
+  {
+    "entityType": "permission",
+    "method": "*",
+    "name": "card-templates.admin",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*"],
+    "service": "card-templates"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["card-templates.admin"]
+  }
+]

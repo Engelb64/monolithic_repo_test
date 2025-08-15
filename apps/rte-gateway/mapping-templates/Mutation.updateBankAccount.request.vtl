@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "orgid": $ctx.args.orgId
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "nickname": $utils.toJson($ctx.arguments.nickname)
+      }
+    },
+    "resourcePath": "/${slot}bankaccounts/v3.0/${ctx.arguments.id}${queryString}"
+}

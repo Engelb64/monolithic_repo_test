@@ -1,0 +1,20 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "delegateof": $ctx.arguments.delegateOf
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "comment": $utils.toJson($ctx.arguments.comment)
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/${ctx.arguments.id}/comments${queryString}"
+}

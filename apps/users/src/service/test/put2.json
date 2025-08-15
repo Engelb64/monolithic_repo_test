@@ -1,0 +1,29 @@
+{
+  "ID": "50gPyUg9IAvLqJJxnQ4v5WTEST",
+  "firstName": "Dora",
+  "lastName": "Explorer",
+  "emailAddress": "dora.explorer@aircanada.ca",
+  "emailVerified": false,
+  "roles": [
+    {
+      "role": "FM",
+      "resources": [
+        {
+          "resourceCode": "org",
+          "resource": "959cda07-d971-4bbe-818a-916e6112c84b"
+        },
+        {
+          "resourceCode": "me",
+          "resource": null
+        },
+        {
+          "resourceCode": "user",
+          "resource": null
+        }
+      ]
+    },
+    {
+      "role": "traveler"
+    }
+  ]
+}

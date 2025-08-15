@@ -1,0 +1,1017 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v3.0/status": {
+      "get": {
+        "operationId": "StatusController_getStatus",
+        "summary": "Get service status",
+        "description": "Retrieves the current status of the service",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service status retrieved successfully"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["status"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/roles": {
+      "post": {
+        "operationId": "RolesController_createRole",
+        "summary": "Create a role",
+        "description": "Creates a new role",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Role object to create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRoleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Role created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "get": {
+        "operationId": "RolesController_getAllRoles",
+        "summary": "Get all roles with filters and pagination",
+        "description": "Retrieves all roles with optional filters and pagination",
+        "parameters": [
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Filter roles by name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Limit the number of roles returned",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Pagination offset token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedRolesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/roles/predefined": {
+      "post": {
+        "operationId": "RolesController_createPredefinedRoles",
+        "summary": "Create predefined roles",
+        "description": "Creates FM role and predefined roles for a given org ID",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Predefined roles created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/roles/{roleid}": {
+      "put": {
+        "operationId": "RolesController_updateRole",
+        "summary": "Update a role",
+        "description": "Updates a role",
+        "parameters": [
+          {
+            "name": "roleid",
+            "required": true,
+            "in": "path",
+            "description": "ID of the role",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Role object to update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRoleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Role updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "get": {
+        "operationId": "RolesController_getRole",
+        "summary": "Get role by ID",
+        "description": "Retrieves a specific role by ID",
+        "parameters": [
+          {
+            "name": "roleid",
+            "required": true,
+            "in": "path",
+            "description": "ID of the role",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Role not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      },
+      "delete": {
+        "operationId": "RolesController_deleteRole",
+        "summary": "Deletes a role and cleans up users",
+        "description": "Deletes a role and cleans up users",
+        "parameters": [
+          {
+            "name": "roleid",
+            "required": true,
+            "in": "path",
+            "description": "Role id to delete",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role deleted successfully"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/roles/search": {
+      "post": {
+        "operationId": "RolesController_searchRoles",
+        "summary": "Search for roles by ID",
+        "description": "Searches for roles by ID",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRolesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of requested roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["role"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    },
+    "/v3.0/users/{userid}/syncroles": {
+      "post": {
+        "operationId": "UserController_syncUserRoles",
+        "parameters": [
+          {
+            "name": "userid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Sync user roles",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncUserRolesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "tags": ["user"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "x-amazon-apigateway-integration": {
+          "type": "generated automatically during deployment"
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Entitlements API",
+    "description": "An API for managing roles and permissions entitlements.",
+    "version": "3.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "entitlements",
+      "description": "Manage Entitlements"
+    },
+    {
+      "name": "roles",
+      "description": "Manage Roles"
+    },
+    {
+      "name": "permissions",
+      "description": "Manage Permissions"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "Authorizer": {
+        "scheme": "bearer",
+        "bearerFormat": "bearer",
+        "description": "Please enter token in following format: Bearer + JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "UpsertRoleRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Name of the role",
+            "type": "string",
+            "minLength": 1
+          },
+          "permissions": {
+            "description": "Permissions for the role",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "expenses.read",
+                "expenses.edit",
+                "expenses.admin",
+                "reports.read",
+                "rules.read",
+                "rules.admin",
+                "costcenters.read",
+                "costcenters.admin",
+                "forms.read",
+                "forms.admin",
+                "fields.read",
+                "fields.admin",
+                "expensetypes.read",
+                "expensetypes.admin",
+                "generalledger.read",
+                "generalledger.admin",
+                "notifications.read",
+                "notifications.admin",
+                "entitlements.read",
+                "entitlements.admin",
+                "users.read",
+                "users.edit",
+                "users.admin",
+                "cards.read",
+                "cards.edit",
+                "cards.action.issue",
+                "cards.action.replace",
+                "cards.action.limits",
+                "cards.action.lock",
+                "cards.action.close",
+                "cards.admin",
+                "exports.read",
+                "exports.admin",
+                "reimbursements.read",
+                "reimbursements.admin",
+                "travel.read",
+                "travel.admin",
+                "integrations.admin",
+                "sso.admin",
+                "sftp.admin",
+                "hrc.admin",
+                "account.read",
+                "expensehubreports.action.export",
+                "expensehubreports.action.erpsync"
+              ]
+            }
+          },
+          "constraints": {
+            "description": "Constraints for the role. Keys must be one of [\"users\", \"expenses\", \"cards\"].",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["CC"],
+                  "x-enumNames": ["costCenter"]
+                },
+                "list": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 25,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "required": ["type", "list"]
+            }
+          }
+        },
+        "required": ["name", "permissions"]
+      },
+      "RoleDto": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "description": "ID of the role",
+            "type": "string"
+          },
+          "orgID": {
+            "description": "ID of the organization",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the role",
+            "type": "string"
+          },
+          "permissions": {
+            "description": "Permissions for the role",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "expenses.read",
+                "expenses.edit",
+                "expenses.admin",
+                "reports.read",
+                "rules.read",
+                "rules.admin",
+                "costcenters.read",
+                "costcenters.admin",
+                "forms.read",
+                "forms.admin",
+                "fields.read",
+                "fields.admin",
+                "expensetypes.read",
+                "expensetypes.admin",
+                "generalledger.read",
+                "generalledger.admin",
+                "notifications.read",
+                "notifications.admin",
+                "entitlements.read",
+                "entitlements.admin",
+                "users.read",
+                "users.edit",
+                "users.admin",
+                "cards.read",
+                "cards.edit",
+                "cards.action.issue",
+                "cards.action.replace",
+                "cards.action.limits",
+                "cards.action.lock",
+                "cards.action.close",
+                "cards.admin",
+                "exports.read",
+                "exports.admin",
+                "reimbursements.read",
+                "reimbursements.admin",
+                "travel.read",
+                "travel.admin",
+                "integrations.admin",
+                "sso.admin",
+                "sftp.admin",
+                "hrc.admin",
+                "account.read",
+                "expensehubreports.action.export",
+                "expensehubreports.action.erpsync"
+              ]
+            }
+          },
+          "isCustom": {
+            "description": "Boolean value to indicate if the role is custom",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "description": "Date the role was created",
+            "type": "string"
+          },
+          "modifiedAt": {
+            "description": "Date the role was last modified",
+            "type": "string"
+          },
+          "userCount": {
+            "description": "Number of users with this role",
+            "type": "number"
+          },
+          "userPreviews": {
+            "description": "User previews for the role",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userID": {
+                  "type": "string"
+                },
+                "firstName": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "avatarBackgroundColor": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": ["userID", "firstName", "lastName"]
+            }
+          },
+          "constraints": {
+            "description": "Constraints for the role",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["CC"],
+                  "x-enumNames": ["costCenter"]
+                },
+                "list": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ID": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "archived": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["ID", "name"]
+                  }
+                }
+              },
+              "required": ["type", "list"]
+            }
+          }
+        },
+        "required": [
+          "ID",
+          "orgID",
+          "name",
+          "permissions",
+          "isCustom",
+          "createdAt",
+          "modifiedAt",
+          "userCount",
+          "userPreviews"
+        ]
+      },
+      "PaginatedRolesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "description": "ID of the role",
+                  "type": "string"
+                },
+                "orgID": {
+                  "description": "ID of the organization",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name of the role",
+                  "type": "string"
+                },
+                "permissions": {
+                  "description": "Permissions for the role",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "expenses.read",
+                      "expenses.edit",
+                      "expenses.admin",
+                      "reports.read",
+                      "rules.read",
+                      "rules.admin",
+                      "costcenters.read",
+                      "costcenters.admin",
+                      "forms.read",
+                      "forms.admin",
+                      "fields.read",
+                      "fields.admin",
+                      "expensetypes.read",
+                      "expensetypes.admin",
+                      "generalledger.read",
+                      "generalledger.admin",
+                      "notifications.read",
+                      "notifications.admin",
+                      "entitlements.read",
+                      "entitlements.admin",
+                      "users.read",
+                      "users.edit",
+                      "users.admin",
+                      "cards.read",
+                      "cards.edit",
+                      "cards.action.issue",
+                      "cards.action.replace",
+                      "cards.action.limits",
+                      "cards.action.lock",
+                      "cards.action.close",
+                      "cards.admin",
+                      "exports.read",
+                      "exports.admin",
+                      "reimbursements.read",
+                      "reimbursements.admin",
+                      "travel.read",
+                      "travel.admin",
+                      "integrations.admin",
+                      "sso.admin",
+                      "sftp.admin",
+                      "hrc.admin",
+                      "account.read",
+                      "expensehubreports.action.export",
+                      "expensehubreports.action.erpsync"
+                    ]
+                  }
+                },
+                "isCustom": {
+                  "description": "Boolean value to indicate if the role is custom",
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "description": "Date the role was created",
+                  "type": "string"
+                },
+                "modifiedAt": {
+                  "description": "Date the role was last modified",
+                  "type": "string"
+                },
+                "userCount": {
+                  "description": "Number of users with this role",
+                  "type": "number"
+                },
+                "userPreviews": {
+                  "description": "User previews for the role",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userID": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "avatarBackgroundColor": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": ["userID", "firstName", "lastName"]
+                  }
+                },
+                "constraints": {
+                  "description": "Constraints for the role",
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["CC"],
+                        "x-enumNames": ["costCenter"]
+                      },
+                      "list": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "ID": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "archived": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["ID", "name"]
+                        }
+                      }
+                    },
+                    "required": ["type", "list"]
+                  }
+                }
+              },
+              "required": [
+                "ID",
+                "orgID",
+                "name",
+                "permissions",
+                "isCustom",
+                "createdAt",
+                "modifiedAt",
+                "userCount",
+                "userPreviews"
+              ]
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "string",
+                "nullable": true
+              },
+              "next": {
+                "type": "string",
+                "nullable": true
+              },
+              "offset": {
+                "type": "string",
+                "nullable": true
+              },
+              "pages": {
+                "type": "number"
+              },
+              "previous": {
+                "type": "string",
+                "nullable": true
+              },
+              "previousOffset": {
+                "type": "string",
+                "nullable": true
+              },
+              "limit": {
+                "type": "number"
+              },
+              "totalItems": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "first",
+              "next",
+              "offset",
+              "pages",
+              "previous",
+              "previousOffset",
+              "limit",
+              "totalItems"
+            ]
+          }
+        },
+        "required": ["items", "pagination"]
+      },
+      "SearchRolesRequestDto": {
+        "type": "object",
+        "properties": {
+          "roleIDs": {
+            "description": "IDs of the roles to search for",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["roleIDs"]
+      },
+      "SyncUserRolesRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "avatarBackgroundColor": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "orgId", "firstName", "lastName", "avatarBackgroundColor"]
+      }
+    }
+  }
+}

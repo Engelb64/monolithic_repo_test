@@ -1,0 +1,5 @@
+{
+  "env": "stage",
+  "dryRun": false,
+  "newRate": 70
+}

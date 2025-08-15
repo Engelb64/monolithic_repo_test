@@ -1,0 +1,3 @@
+name: sftp
+runtime: nodejs
+description: Pulumi stacks for sftp

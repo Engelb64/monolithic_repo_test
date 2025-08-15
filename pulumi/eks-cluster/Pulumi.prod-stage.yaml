@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+
+  eks-cluster:env: stage
+  eks-cluster:clusterName: core-k8s
+  eks-cluster:eksVersion: 1.32 # Datadog add-on doesn't yet work with 1.33+
+  eks-cluster:nodeInstanceType: c6a.large
+  eks-cluster:nodeDiskSize: 90
+  eks-cluster:nodeDesiredSize: 3
+  eks-cluster:nodeMinSize: 3
+  eks-cluster:nodeMaxSize: 7

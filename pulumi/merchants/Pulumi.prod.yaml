@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  merchants:accountId: 563373298995
+  merchants:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  merchants:baseDomain: api.centercard.com
+  merchants:slotDomain: <<slot>>-prod-api.centercard.com
+  merchants:env: prod
+  merchants:devServiceAccountId: "066666635659"
+  merchants:serviceName: merchants
+  merchants:slotsCount: 1
+  merchants:merchantLogosBucketName: cid-prod-merchants

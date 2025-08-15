@@ -1,0 +1,41 @@
+NODE mv
+SQL >
+
+    SELECT
+        ID,
+        orgID,
+        amount,
+        areSplitsInDraft,
+        costCenterID,
+        co2Emissions,
+        customFields,
+        bookingType,
+        bookingPlatform,
+        isCompliant,
+        hasSplits,
+        isOOP,
+        isTransactionSettled,
+        lastEventTimeStamp,
+        merchantCategoryCode,
+        merchantID,
+        merchantName,
+        merchantLogo,
+        parentID,
+        postedDateTime,
+        rejectedDateTime,
+        status,
+        travelerID,
+        JSONExtract(
+            coalesce(customFields, ''), 'Map(LowCardinality(String), LowCardinality(String))'
+        ) AS customFieldsMap
+    FROM expenses_landing
+    WHERE
+        rejectedDateTime IS null
+        AND isTransactionSettled = 'true'
+        AND bookingType IN ('airfare', 'vehicleRental', 'hotel', 'misc')
+        AND (bookingType != 'misc' OR (bookingType = 'misc' AND merchantCategoryCode = '4121'))
+
+TYPE materialized
+DATASOURCE mv_expenses_deduped
+
+

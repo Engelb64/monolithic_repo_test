@@ -1,0 +1,45 @@
+TOKEN "apply_param_filters_v2_endpoint_read_5904" READ
+
+NODE param_filters
+DESCRIPTION >
+    Center orgID 12bd1b78-c3fc-4b9c-a416-b1547f7a2cd4
+
+SQL >
+
+    %
+        SELECT
+            *
+        FROM mv_expenses_deduped FINAL
+        WHERE
+            orgID = {{ String(orgID) }}
+            AND (status NOT IN ('unsubmitted', 'readyToSubmit', 'submitted') OR isOOP != 'true')
+            AND bookingType IN {{ Array(bookingType, String, 'airfare,vehicleRental,hotel,misc') }}
+            AND postedDateTime >= parseDateTimeBestEffort({{ DateTime(startDate) }})
+            AND postedDateTime <= parseDateTimeBestEffort({{ DateTime(endDate) }})
+            {% if defined(costCenterID) %} AND costCenterID IN {{ Array(costCenterID, String) }} {% end %}
+            {% if defined(customFieldsFilter) %}
+                {% for kv in JSON(customFieldsFilter) %}
+                    {% if 'val' in kv %}
+                        AND customFieldsMap[{{ kv.get('key', '') }}]
+                        IN {{ Array(kv.get('val', [''])) }}
+                    {% end %}
+                {% end %}
+            {% end %}
+
+
+
+NODE split_filter
+SQL >
+
+    SELECT * 
+    FROM param_filters
+    WHERE (parentID) IN (
+      SELECT ID
+      FROM param_filters
+      WHERE hasSplits = 'true' AND areSplitsInDraft = 'false' AND parentID IS null
+    )
+    OR (
+      (hasSplits = 'false' OR areSplitsInDraft = 'true') AND parentID IS null
+    )
+
+

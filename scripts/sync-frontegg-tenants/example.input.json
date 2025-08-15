@@ -1,0 +1,8 @@
+{
+  "env": "stage",
+  "orgIDs": "all",
+  "frontegg": {
+    "clientID": "",
+    "secret": ""
+  }
+}

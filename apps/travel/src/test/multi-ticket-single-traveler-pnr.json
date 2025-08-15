@@ -1,0 +1,1364 @@
+{
+  "pnrId": "3393825475",
+  "pnrDetails": {
+    "airPnr": {
+      "itineraryInfo": {
+        "legs": [
+          {
+            "legId": "0",
+            "flights": [
+              {
+                "flightId": "0",
+                "flightInfo": {
+                  "departureDateTime": {
+                    "iso8601": "2023-11-07T07:09:00",
+                    "zoneId": "America/Chicago"
+                  },
+                  "arrivalDateTime": {
+                    "iso8601": "2023-11-07T09:30:00",
+                    "zoneId": "America/Chicago"
+                  },
+                  "origin": "OKC",
+                  "destination": "MSP",
+                  "marketing": { "num": "3844", "airlineCode": "DL" },
+                  "operating": { "num": "3844", "airlineCode": "DL" },
+                  "hiddenStops": [],
+                  "vendorConfirmationNumber": "JLV8LE",
+                  "flightCabin": "ECONOMY",
+                  "bookingCode": "E",
+                  "flightStatus": "SCHEDULE_CHANGE",
+                  "meals": [],
+                  "amenities": [
+                    {
+                      "seatAmenity": {
+                        "displayText": "79 cm seat pitch",
+                        "seatType": "standard legroom",
+                        "width": "wider",
+                        "legroom": "standard",
+                        "pitch": 31
+                      }
+                    },
+                    {
+                      "wifiAmenity": { "displayText": "Basic web browsing (fee)", "cost": "paid" }
+                    },
+                    {
+                      "powerAmenity": {
+                        "displayText": "Power & USB outlets",
+                        "powerType": "power/usb",
+                        "cost": "free",
+                        "usbPort": "yes",
+                        "powerOutlet": "yes"
+                      }
+                    },
+                    {
+                      "entertainmentAmenity": {
+                        "displayText": "No entertainment",
+                        "entertainmentType": "none",
+                        "cost": "n/a"
+                      }
+                    },
+                    {
+                      "beverageAmenity": {
+                        "displayText": "Alcohol (fee) & beverages provided",
+                        "beverageType": "alcoholic and nonalcoholic",
+                        "alcoholCost": "paid"
+                      }
+                    },
+                    {
+                      "aircraftAmenity": {
+                        "displayText": "Embraer 175 (long wing)",
+                        "aircraftType": "larger regional jet",
+                        "aircraftModel": "E175"
+                      }
+                    },
+                    {
+                      "layoutAmenity": {
+                        "displayText": "2-2 seat layout",
+                        "directAisleAccess": "no"
+                      }
+                    }
+                  ],
+                  "upas": [
+                    {
+                      "headline": "Excellent service & seats",
+                      "upaDescription": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/small/Seat.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/large/Seat.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/content/www/en_US/traveling-with-us/onboard-experience.html",
+                      "categories": ["UNKNOWN", "SEAT"],
+                      "photo": [
+                        {
+                          "caption": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/large_square_thumb/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/square_thumb/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/large/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Wi-Fi at altitude",
+                      "upaDescription": "Catch up on social media or simply browse the web once you reach 10,000 ft and beyond, with on board Wi-Fi.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/4392e5b7-2c03-4e94-9ea0-9f3b31667839/small/Streaming_Fee_4x.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/4392e5b7-2c03-4e94-9ea0-9f3b31667839/large/Streaming_Fee_4x.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/gb/en/onboard/inflight-entertainment/onboard-wifi",
+                      "categories": ["WIFI"],
+                      "photo": [
+                        {
+                          "caption": "Catch up on social media or simply browse the web once you reach 10,000 ft and beyond, with on board Wi-Fi.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/large_square_thumb/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/square_thumb/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/large/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Building a more efficient fleet",
+                      "upaDescription": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/small/aircraft.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/large/aircraft.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/about-delta/sustainability",
+                      "categories": ["AIRCRAFT"],
+                      "photo": [
+                        {
+                          "caption": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large_square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large/DL_A350.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Complimentary snacks",
+                      "upaDescription": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/small/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/large/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/coronavirus-update-center/ways-we-are-keeping-you-safe/onboard-services",
+                      "categories": ["MEALS"],
+                      "photo": [
+                        {
+                          "caption": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large_square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Refreshing beverages",
+                      "upaDescription": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/small/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/large/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/onboard/onboard-experience/main-cabin-economy-class",
+                      "categories": ["BEVERAGES"],
+                      "photo": [
+                        {
+                          "caption": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large_square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    }
+                  ],
+                  "duration": { "iso8601": "PT2H21M" }
+                },
+                "seats": []
+              }
+            ],
+            "brandName": "Basic Economy",
+            "utas": [
+              { "baggage": { "personalItems": [] } },
+              {
+                "cancellationPolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Non-refundable" },
+                  "assessmentType": "RESTRICTION",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "",
+                    "convertedAmount": 0,
+                    "convertedCurrency": ""
+                  },
+                  "value": { "seat": "UNKNOWN" }
+                }
+              },
+              {
+                "advanceChangePolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Changes not allowed" },
+                  "assessmentType": "RESTRICTION",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "",
+                    "convertedAmount": 0,
+                    "convertedCurrency": ""
+                  },
+                  "value": { "seat": "UNKNOWN" }
+                }
+              },
+              {
+                "seatTypePolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Standard seat" },
+                  "assessmentType": "NEUTRAL",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "",
+                    "convertedAmount": 0,
+                    "convertedCurrency": ""
+                  },
+                  "value": { "seat": "STANDARD" }
+                }
+              }
+            ],
+            "validatingAirline": "DL"
+          },
+          {
+            "legId": "1",
+            "flights": [
+              {
+                "flightId": "1",
+                "flightInfo": {
+                  "departureDateTime": {
+                    "iso8601": "2023-11-09T18:25:00",
+                    "zoneId": "America/Chicago"
+                  },
+                  "arrivalDateTime": {
+                    "iso8601": "2023-11-09T20:25:00",
+                    "zoneId": "America/Denver"
+                  },
+                  "origin": "MSP",
+                  "destination": "SLC",
+                  "marketing": { "num": "1174", "airlineCode": "DL" },
+                  "operating": { "num": "1174", "airlineCode": "DL" },
+                  "hiddenStops": [],
+                  "vendorConfirmationNumber": "JLV8LE",
+                  "flightCabin": "ECONOMY",
+                  "bookingCode": "T",
+                  "flightStatus": "CONFIRMED",
+                  "meals": ["REFRESHMENT_FOR_PURCHASE"],
+                  "amenities": [
+                    {
+                      "seatAmenity": {
+                        "displayText": "79 cm seat pitch",
+                        "seatType": "standard legroom",
+                        "width": "standard",
+                        "legroom": "standard",
+                        "pitch": 31
+                      }
+                    },
+                    { "wifiAmenity": { "displayText": "Streaming Capable Wi-Fi", "cost": "free" } },
+                    {
+                      "powerAmenity": {
+                        "displayText": "Power & USB outlets",
+                        "powerType": "power/usb",
+                        "cost": "free",
+                        "usbPort": "yes",
+                        "powerOutlet": "yes"
+                      }
+                    },
+                    {
+                      "entertainmentAmenity": {
+                        "displayText": "Seatback on-demand & live TV",
+                        "entertainmentType": "on-demand",
+                        "cost": "free"
+                      }
+                    },
+                    {
+                      "beverageAmenity": {
+                        "displayText": "Alcohol (fee) & beverages provided",
+                        "beverageType": "alcoholic and nonalcoholic",
+                        "alcoholCost": "paid"
+                      }
+                    },
+                    {
+                      "aircraftAmenity": {
+                        "displayText": "Boeing 737-900 / Boeing 737-900ER",
+                        "aircraftType": "narrowbody",
+                        "aircraftModel": "737"
+                      }
+                    },
+                    {
+                      "layoutAmenity": {
+                        "displayText": "3-3 seat layout",
+                        "directAisleAccess": "no"
+                      }
+                    }
+                  ],
+                  "upas": [
+                    {
+                      "headline": "Excellent service & seat",
+                      "upaDescription": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/small/Seat.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/large/Seat.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/content/www/en_US/traveling-with-us/onboard-experience.html",
+                      "categories": ["UNKNOWN", "SEAT"],
+                      "photo": [
+                        {
+                          "caption": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/bb609a3f-2724-4d77-8fad-a00f786e965f/large_square_thumb/thoroughly-entertained-0357-vs-r4.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/bb609a3f-2724-4d77-8fad-a00f786e965f/square_thumb/thoroughly-entertained-0357-vs-r4.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/bb609a3f-2724-4d77-8fad-a00f786e965f/large/thoroughly-entertained-0357-vs-r4.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Never run out of battery",
+                      "upaDescription": "Every seat comes with its dedicated personal power ports and USB outlets to allow you uninterrupted use of your personal devices.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/small/Power_4x.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/a38822cd-ee68-4ddd-a933-685ed7e36a03/large/Power_4x.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/apac/en/aircraft/airbus/a220-100",
+                      "categories": ["POWER"],
+                      "photo": [
+                        {
+                          "caption": "Every seat comes with its dedicated personal power ports and USB outlets to allow you uninterrupted use of your personal devices.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/aeb43650-11e4-4137-a84d-fde0f4bf2532/large_square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_043_VS_R3a__1_.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/aeb43650-11e4-4137-a84d-fde0f4bf2532/square_thumb/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_043_VS_R3a__1_.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/aeb43650-11e4-4137-a84d-fde0f4bf2532/large/21-08-MK334050_PCO_6_20211013_Delta_Peloton_6_Bluetooth_Bliss_043_VS_R3a__1_.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Fast, Free Wi-Fi for SkyMiles® Members",
+                      "upaDescription": "Delta is one of the first major US airlines to offer fast, free Wi-Fi to stream, browse, message and more. Wi-Fi Terms of Use apply.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/d218c2d4-01a6-48e8-8d94-7010032ed4b8/small/WiFi_4x.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/d218c2d4-01a6-48e8-8d94-7010032ed4b8/large/WiFi_4x.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://news.delta.com/ces2023/delta-introduces-fast-free-onboard-wi-fi",
+                      "categories": ["WIFI"],
+                      "photo": [
+                        {
+                          "caption": "Delta is one of the first major US airlines to offer fast, free Wi-Fi to stream, browse, message and more. Wi-Fi Terms of Use apply.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/0cf83ebb-c96f-404c-b35d-23064e215ce9/large_square_thumb/22-11-WS894564_pco_Shot07_0446_VS_R3.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/0cf83ebb-c96f-404c-b35d-23064e215ce9/square_thumb/22-11-WS894564_pco_Shot07_0446_VS_R3.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/0cf83ebb-c96f-404c-b35d-23064e215ce9/large/22-11-WS894564_pco_Shot07_0446_VS_R3.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Building a more efficient fleet",
+                      "upaDescription": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/small/aircraft.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/large/aircraft.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/about-delta/sustainability",
+                      "categories": ["AIRCRAFT"],
+                      "photo": [
+                        {
+                          "caption": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large_square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large/DL_A350.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Flight Fuel snack boxes",
+                      "upaDescription": "Need more? Find a variety of snacks along with your favorite treats in our Flight Fuel boxes. Purchase a box with your flight attendant.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/88804f8c-90ea-4456-a28c-3424e5fea759/small/Beverage_Fee_4x.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/88804f8c-90ea-4456-a28c-3424e5fea759/large/Beverage_Fee_4x.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/gb/en/onboard/food-and-beverage/overview",
+                      "categories": ["MEALS"],
+                      "photo": [
+                        {
+                          "caption": "Need more? Find a variety of snacks along with your favorite treats in our Flight Fuel boxes. Purchase a box with your flight attendant.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/da2057e7-ae68-446b-ab19-6faf96ac501f/large_square_thumb/22-07-mk724315-deltaffmarketbox-0075.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/da2057e7-ae68-446b-ab19-6faf96ac501f/square_thumb/22-07-mk724315-deltaffmarketbox-0075.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/da2057e7-ae68-446b-ab19-6faf96ac501f/large/22-07-mk724315-deltaffmarketbox-0075.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Complimentary snacks",
+                      "upaDescription": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/small/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/large/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/coronavirus-update-center/ways-we-are-keeping-you-safe/onboard-services",
+                      "categories": ["MEALS"],
+                      "photo": [
+                        {
+                          "caption": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large_square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Refreshing beverages",
+                      "upaDescription": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/small/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/large/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/onboard/onboard-experience/main-cabin-economy-class",
+                      "categories": ["BEVERAGES"],
+                      "photo": [
+                        {
+                          "caption": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large_square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    }
+                  ],
+                  "duration": { "iso8601": "PT3H" }
+                },
+                "seats": [
+                  {
+                    "travelerId": "0",
+                    "ancillaryId": "0#1",
+                    "seatInfo": {
+                      "amount": {
+                        "amount": 0,
+                        "currencyCode": "",
+                        "convertedAmount": 0,
+                        "convertedCurrency": ""
+                      },
+                      "number": "18D",
+                      "flightSeatStatus": "CONFIRMED",
+                      "sourceFlightSeatStatus": "KK"
+                    }
+                  }
+                ]
+              },
+              {
+                "flightId": "2",
+                "flightInfo": {
+                  "departureDateTime": {
+                    "iso8601": "2023-11-09T21:00:00",
+                    "zoneId": "America/Denver"
+                  },
+                  "arrivalDateTime": {
+                    "iso8601": "2023-11-10T00:25:00",
+                    "zoneId": "America/Chicago"
+                  },
+                  "origin": "SLC",
+                  "destination": "OKC",
+                  "marketing": { "num": "4016", "airlineCode": "DL" },
+                  "operating": { "num": "4016", "airlineCode": "DL" },
+                  "hiddenStops": [],
+                  "vendorConfirmationNumber": "JLV8LE",
+                  "flightCabin": "ECONOMY",
+                  "bookingCode": "T",
+                  "flightStatus": "SCHEDULE_CHANGE",
+                  "meals": [],
+                  "amenities": [
+                    {
+                      "seatAmenity": {
+                        "displayText": "79 cm seat pitch",
+                        "seatType": "standard legroom",
+                        "width": "wider",
+                        "legroom": "standard",
+                        "pitch": 31
+                      }
+                    },
+                    {
+                      "wifiAmenity": { "displayText": "Basic web browsing (fee)", "cost": "paid" }
+                    },
+                    {
+                      "powerAmenity": {
+                        "displayText": "Power & USB outlets",
+                        "powerType": "power/usb",
+                        "cost": "free",
+                        "usbPort": "yes",
+                        "powerOutlet": "yes"
+                      }
+                    },
+                    {
+                      "entertainmentAmenity": {
+                        "displayText": "No entertainment",
+                        "entertainmentType": "none",
+                        "cost": "n/a"
+                      }
+                    },
+                    {
+                      "beverageAmenity": {
+                        "displayText": "Alcohol (fee) & beverages provided",
+                        "beverageType": "alcoholic and nonalcoholic",
+                        "alcoholCost": "paid"
+                      }
+                    },
+                    {
+                      "aircraftAmenity": {
+                        "displayText": "Embraer 175 (long wing)",
+                        "aircraftType": "larger regional jet",
+                        "aircraftModel": "E175"
+                      }
+                    },
+                    {
+                      "layoutAmenity": {
+                        "displayText": "2-2 seat layout",
+                        "directAisleAccess": "no"
+                      }
+                    }
+                  ],
+                  "upas": [
+                    {
+                      "headline": "Excellent service & seats",
+                      "upaDescription": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/small/Seat.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/be954756-c95f-4887-8212-8ecef635cd7d/large/Seat.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/content/www/en_US/traveling-with-us/onboard-experience.html",
+                      "categories": ["UNKNOWN", "SEAT"],
+                      "photo": [
+                        {
+                          "caption": "Experience our signature service and amenities in the comfort of a Main Cabin seat with padding and generous recline.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/large_square_thumb/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/square_thumb/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/c5484822-e93e-4744-bce7-bad25398db11/large/20161013_DL_4CabinInterior-0339-v1_20_281_29.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Wi-Fi at altitude",
+                      "upaDescription": "Catch up on social media or simply browse the web once you reach 10,000 ft and beyond, with on board Wi-Fi.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/4392e5b7-2c03-4e94-9ea0-9f3b31667839/small/Streaming_Fee_4x.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/4392e5b7-2c03-4e94-9ea0-9f3b31667839/large/Streaming_Fee_4x.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/gb/en/onboard/inflight-entertainment/onboard-wifi",
+                      "categories": ["WIFI"],
+                      "photo": [
+                        {
+                          "caption": "Catch up on social media or simply browse the web once you reach 10,000 ft and beyond, with on board Wi-Fi.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/large_square_thumb/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/square_thumb/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/6d8f5419-957b-4bc7-b1b7-a315ccac1692/large/delta-slc2209-w10bfin.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Building a more efficient fleet",
+                      "upaDescription": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/small/aircraft.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/bb0567dd-7e11-44d8-a96d-013a28bc7d7e/large/aircraft.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/about-delta/sustainability",
+                      "categories": ["AIRCRAFT"],
+                      "photo": [
+                        {
+                          "caption": "Delta is using newer aircraft that are 25% more fuel efficient per available seat mile.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large_square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/square_thumb/DL_A350.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/add82de2-f44a-48e0-9b27-6f4b2231e149/large/DL_A350.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Complimentary snacks",
+                      "upaDescription": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/small/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/60598454-ead5-4de9-8e93-d39147c8944e/large/meals-beverage-7.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/coronavirus-update-center/ways-we-are-keeping-you-safe/onboard-services",
+                      "categories": ["MEALS"],
+                      "photo": [
+                        {
+                          "caption": "Enjoy your favorite Delta snacks, on us. Sit back, snack and feel recharged.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large_square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/square_thumb/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/6ddd18dd-f89d-4ee5-9845-1ec1c7934588/large/22-07-mk724315-deltaffcomplimentarysnacks-0208.jpg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    },
+                    {
+                      "headline": "Refreshing beverages",
+                      "upaDescription": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                      "smallIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/small/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "largeIconUrl": "https://upamedia.atpco.net/icons/7b580fb4-a3e9-4799-bdf2-c2be5940c251/large/meals-beverage-3.png?channel_id=ys18ftmp",
+                      "externalDetailsUrl": "https://www.delta.com/us/en/onboard/onboard-experience/main-cabin-economy-class",
+                      "categories": ["BEVERAGES"],
+                      "photo": [
+                        {
+                          "caption": "Choose your favorite complimentary non-alcoholic beverage, including Coca-Cola beverages, juices, coffee or purchase beer, wine and spirits.",
+                          "images": [
+                            {
+                              "data": "",
+                              "dimensions": { "height": 350, "width": 350 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large_square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 150, "width": 150 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/square_thumb/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            },
+                            {
+                              "data": "",
+                              "dimensions": { "height": 400, "width": 400 },
+                              "url": "https://upamedia.atpco.net/photos/7d7f20ec-7486-4577-a2ea-fb51d32a76ce/large/20190926_DELTA_MA_03_0121_VS_R2_v8.jpeg?channel_id=ys18ftmp"
+                            }
+                          ]
+                        }
+                      ],
+                      "video": [],
+                      "tour": []
+                    }
+                  ],
+                  "duration": { "iso8601": "PT2H25M" }
+                },
+                "seats": [
+                  {
+                    "travelerId": "0",
+                    "ancillaryId": "0#2",
+                    "seatInfo": {
+                      "amount": {
+                        "amount": 0,
+                        "currencyCode": "",
+                        "convertedAmount": 0,
+                        "convertedCurrency": ""
+                      },
+                      "number": "14C",
+                      "flightSeatStatus": "CONFIRMED",
+                      "sourceFlightSeatStatus": "KK"
+                    }
+                  }
+                ]
+              }
+            ],
+            "brandName": "Main Cabin",
+            "utas": [
+              { "baggage": { "personalItems": [] } },
+              {
+                "cancellationPolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Non-refundable" },
+                  "assessmentType": "RESTRICTION",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "",
+                    "convertedAmount": 0,
+                    "convertedCurrency": ""
+                  },
+                  "value": { "seat": "UNKNOWN" }
+                }
+              },
+              {
+                "advanceChangePolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Change allowed for free" },
+                  "assessmentType": "BENEFIT",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "USD",
+                    "convertedAmount": 0,
+                    "convertedCurrency": "USD"
+                  },
+                  "value": { "seat": "UNKNOWN" }
+                }
+              },
+              {
+                "seatTypePolicy": {
+                  "summary": { "headline": "", "summaryDescription": "Standard seat" },
+                  "assessmentType": "NEUTRAL",
+                  "fee": {
+                    "amount": 0,
+                    "currencyCode": "",
+                    "convertedAmount": 0,
+                    "convertedCurrency": ""
+                  },
+                  "value": { "seat": "STANDARD" }
+                }
+              }
+            ],
+            "validatingAirline": "DL"
+          }
+        ]
+      },
+      "ticketInfos": [
+        {
+          "travelerId": "0",
+          "ticketNumber": "0067996791853",
+          "issuedDateTime": { "iso8601": "2023-09-19" },
+          "status": "ISSUED",
+          "amount": {
+            "base": {
+              "amount": 189.77,
+              "currencyCode": "USD",
+              "convertedAmount": 189.77,
+              "convertedCurrency": "USD"
+            },
+            "tax": {
+              "amount": 29.13,
+              "currencyCode": "USD",
+              "convertedAmount": 29.13,
+              "convertedCurrency": "USD"
+            }
+          },
+          "flightCoupons": [{ "flightId": "0", "legId": "0", "status": "NOT_FLOWN" }],
+          "ancillaries": [],
+          "validatingAirlineCode": "DL",
+          "ticketExchangeInfo": {
+            "originalTicketNumber": "",
+            "addCollect": {
+              "base": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              },
+              "tax": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              }
+            },
+            "penalty": {
+              "amount": 0,
+              "currencyCode": "",
+              "convertedAmount": 0,
+              "convertedCurrency": ""
+            },
+            "isExchangeable": false
+          },
+          "airTicketRefundInfo": {
+            "refundAmount": {
+              "base": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              },
+              "tax": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              }
+            },
+            "penalty": {
+              "amount": 0,
+              "currencyCode": "",
+              "convertedAmount": 0,
+              "convertedCurrency": ""
+            },
+            "isRefundable": false
+          }
+        },
+        {
+          "travelerId": "0",
+          "ticketNumber": "0067996791854",
+          "issuedDateTime": { "iso8601": "2023-09-19" },
+          "status": "ISSUED",
+          "amount": {
+            "base": {
+              "amount": 217.67,
+              "currencyCode": "USD",
+              "convertedAmount": 217.67,
+              "convertedCurrency": "USD"
+            },
+            "tax": {
+              "amount": 40.53,
+              "currencyCode": "USD",
+              "convertedAmount": 40.53,
+              "convertedCurrency": "USD"
+            }
+          },
+          "flightCoupons": [
+            { "flightId": "1", "legId": "1", "status": "NOT_FLOWN" },
+            { "flightId": "2", "legId": "1", "status": "NOT_FLOWN" }
+          ],
+          "ancillaries": [],
+          "validatingAirlineCode": "DL",
+          "ticketExchangeInfo": {
+            "originalTicketNumber": "",
+            "addCollect": {
+              "base": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              },
+              "tax": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              }
+            },
+            "penalty": {
+              "amount": 0,
+              "currencyCode": "USD",
+              "convertedAmount": 0,
+              "convertedCurrency": "USD"
+            },
+            "isExchangeable": true
+          },
+          "airTicketRefundInfo": {
+            "refundAmount": {
+              "base": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              },
+              "tax": {
+                "amount": 0,
+                "currencyCode": "",
+                "convertedAmount": 0,
+                "convertedCurrency": ""
+              }
+            },
+            "penalty": {
+              "amount": 0,
+              "currencyCode": "",
+              "convertedAmount": 0,
+              "convertedCurrency": ""
+            },
+            "isRefundable": false
+          }
+        }
+      ],
+      "paxInfos": [
+        {
+          "travelerType": "ADULT",
+          "numPax": 1,
+          "farePerPax": {
+            "base": {
+              "amount": 407.44,
+              "currencyCode": "USD",
+              "convertedAmount": 407.44,
+              "convertedCurrency": "USD"
+            },
+            "tax": {
+              "amount": 69.66,
+              "currencyCode": "USD",
+              "convertedAmount": 69.66,
+              "convertedCurrency": "USD"
+            }
+          }
+        }
+      ],
+      "totalFareInfo": {
+        "base": {
+          "amount": 407.44,
+          "currencyCode": "USD",
+          "convertedAmount": 407.44,
+          "convertedCurrency": "USD"
+        },
+        "tax": {
+          "amount": 69.66,
+          "currencyCode": "USD",
+          "convertedAmount": 69.66,
+          "convertedCurrency": "USD"
+        }
+      },
+      "fareStatistics": {
+        "statisticsItems": [
+          {
+            "statisticType": "MINIMUM",
+            "totalFare": {
+              "base": {
+                "amount": 213.02,
+                "currencyCode": "USD",
+                "convertedAmount": 213.02,
+                "convertedCurrency": "USD"
+              },
+              "tax": {
+                "amount": 62.88,
+                "currencyCode": "USD",
+                "convertedAmount": 62.88,
+                "convertedCurrency": "USD"
+              }
+            }
+          },
+          {
+            "statisticType": "MEDIAN",
+            "totalFare": {
+              "base": {
+                "amount": 273.68,
+                "currencyCode": "USD",
+                "convertedAmount": 273.68,
+                "convertedCurrency": "USD"
+              },
+              "tax": {
+                "amount": 68.92,
+                "currencyCode": "USD",
+                "convertedAmount": 68.92,
+                "convertedCurrency": "USD"
+              }
+            }
+          },
+          {
+            "statisticType": "MAXIMUM",
+            "totalFare": {
+              "base": {
+                "amount": 589.77,
+                "currencyCode": "USD",
+                "convertedAmount": 589.77,
+                "convertedCurrency": "USD"
+              },
+              "tax": {
+                "amount": 92.63,
+                "currencyCode": "USD",
+                "convertedAmount": 92.63,
+                "convertedCurrency": "USD"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pnrVersion": 11,
+  "owningPcc": "LA5K",
+  "createdAt": { "iso8601": "2023-09-19T17:31:50.264001Z" },
+  "updatedAt": { "iso8601": "2023-09-23T17:32:23.928237Z" },
+  "bookingStatus": "PENDING",
+  "basicTripInfo": { "tripId": "", "tripName": "", "tripDescription": "" },
+  "cost": { "payments": [] },
+  "iataNumber": "",
+  "serviceFee": {
+    "fare": {
+      "base": { "amount": 0, "currencyCode": "", "convertedAmount": 0, "convertedCurrency": "" },
+      "tax": { "amount": 0, "currencyCode": "", "convertedAmount": 0, "convertedCurrency": "" }
+    },
+    "ticketNumber": "",
+    "status": "UNKNOWN"
+  },
+  "travelerDetails": [
+    {
+      "travelerId": "0",
+      "travelerInfo": {
+        "travelerPersonalInfo": {
+          "loyaltyInfos": [
+            { "appliedTo": ["DL"], "id": "9322566499", "issuedBy": "DL", "type": "AIR" }
+          ],
+          "travelPref": {}
+        },
+        "user": {
+          "dob": { "iso8601": "1988-03-08" },
+          "email": "nate.dogg@regulators.com",
+          "gender": "MALE",
+          "identityDocs": [{ "ktn": { "number": "TT11TRVNB", "issueCountry": "US" } }],
+          "name": {
+            "family1": "Dogg",
+            "family2": "",
+            "given": "Nathan",
+            "middle": "",
+            "preferred": ""
+          },
+          "paymentInfos": [
+            {
+              "applicableTo": [],
+              "card": {
+                "id": "397eb0b9-0016-49f8-8e06-b0b8427553fa",
+                "type": "CREDIT",
+                "company": "MASTERCARD",
+                "name": "Nate Dogg",
+                "address": {
+                  "addressLines": ["SPOTNANA TECHNOLOGY INC\n115 BROADWAY\nNEW YORK, NY US\n10006"],
+                  "postalCode": "73034",
+                  "regionCode": "US"
+                },
+                "number": "5XXXXXXXXXXX8388",
+                "expiryMonth": 12,
+                "expiryYear": 2023,
+                "cvv": "",
+                "label": "Nate Centercard"
+              },
+              "accessType": "PERSONAL",
+              "access": {
+                "accessType": "PERSONAL",
+                "entityIds": [],
+                "entities": [
+                  {
+                    "entityId": "e18b478a-a4ae-4c4a-8199-cc156eb77fbc",
+                    "centralCardAccessLevel": "UNKNOWN"
+                  }
+                ]
+              }
+            }
+          ],
+          "phoneNumbers": [
+            {
+              "countryCode": 1,
+              "countryCodeSource": "UNSPECIFIED",
+              "extension": "",
+              "isoCountryCode": "US",
+              "italianLeadingZero": false,
+              "nationalNumber": 0,
+              "numberOfLeadingZeros": 0,
+              "preferredDomesticCarrierCode": "",
+              "rawInput": "4055555555",
+              "type": "MOBILE"
+            }
+          ],
+          "status": "NON_VERIFIED",
+          "title": "TITLE_UNKNOWN"
+        },
+        "userBusinessInfo": {
+          "designation": "",
+          "email": "nate.dogg@regulators.com",
+          "employeeId": "nate.dogg@regulators.com",
+          "legalEntityId": { "id": "c42b09a5-81c9-49b2-938c-490b0554d646" },
+          "managerBasicInfo": {
+            "userOrgId": {
+              "organizationAgencyId": { "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf" },
+              "organizationId": { "id": "c4800e76-fe7d-4dbd-b138-b9487b82fcba" },
+              "userId": { "id": "682ce396-6c47-4805-9552-e73048701bdf" }
+            },
+            "persona": "EMPLOYEE",
+            "email": "jill.katt@regulators.com",
+            "name": {
+              "family1": "Katt",
+              "family2": "",
+              "given": "Jill",
+              "middle": "",
+              "preferred": ""
+            },
+            "profilePicture": { "data": "", "dimensions": { "height": 0, "width": 0 }, "url": "" },
+            "tier": "BASIC"
+          },
+          "organizationId": { "id": "c4800e76-fe7d-4dbd-b138-b9487b82fcba" }
+        },
+        "userOrgId": {
+          "organizationAgencyId": { "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf" },
+          "organizationId": { "id": "c4800e76-fe7d-4dbd-b138-b9487b82fcba" },
+          "userId": { "id": "0a6d043c-259f-498b-af48-7c47e20af2e8" },
+          "tmcInfo": {
+            "id": { "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf" },
+            "primaryServiceProviderTmc": {
+              "tmcId": { "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf" }
+            },
+            "secondaryServiceProviderTmcs": [],
+            "partnerTmcId": { "id": "c4800e76-fe7d-4dbd-b138-b9487b82fcba" }
+          },
+          "tmcBasicInfo": {
+            "contractingTmc": { "id": { "id": "c4800e76-fe7d-4dbd-b138-b9487b82fcba" } },
+            "bookingTmc": { "id": { "id": "ecc5b835-8001-430c-98f8-fedeccebe4cf" } }
+          }
+        },
+        "persona": "EMPLOYEE",
+        "isActive": false,
+        "tier": "BASIC"
+      },
+      "dob": { "iso8601": "1988-03-08" },
+      "email": "nate.dogg@regulators.com",
+      "gender": "MALE",
+      "identityDocs": [{ "ktn": { "number": "TT11TRVVV", "issueCountry": "US" } }],
+      "name": {
+        "family1": "Dogg",
+        "family2": "",
+        "given": "Nathan",
+        "middle": "",
+        "preferred": ""
+      },
+      "phoneNumbers": [
+        {
+          "countryCode": 1,
+          "countryCodeSource": "UNSPECIFIED",
+          "extension": "",
+          "isoCountryCode": "US",
+          "italianLeadingZero": false,
+          "nationalNumber": 0,
+          "numberOfLeadingZeros": 0,
+          "preferredDomesticCarrierCode": "",
+          "rawInput": "4055555555",
+          "type": "MOBILE"
+        }
+      ],
+      "loyaltyInfos": [
+        { "appliedTo": ["DL"], "id": "9322677499", "issuedBy": "DL", "type": "AIR" }
+      ],
+      "persona": "EMPLOYEE",
+      "tier": "BASIC"
+    }
+  ],
+  "bookingHistory": [
+    {
+      "bookerInfo": {
+        "name": "Nate Dogg",
+        "email": "nate.dogg@regulators.com",
+        "role": "TRAVELER",
+        "tmcName": ""
+      },
+      "bookingInfo": {
+        "updatedDateTime": { "iso8601": "2023-09-19T17:31:50Z" },
+        "status": "BOOKED"
+      }
+    }
+  ],
+  "customFields": [],
+  "paymentInfos": [
+    {
+      "applicableTo": [],
+      "card": {
+        "id": "397eb0b9-0016-49f8-8e06-b0b8427553fa",
+        "type": "CREDIT",
+        "company": "MASTERCARD",
+        "name": "Nate Dogg",
+        "address": {
+          "addressLines": ["SPOTNANA TECHNOLOGY INC\n115 BROADWAY\nNEW YORK, NY US\n10006"],
+          "postalCode": "73034",
+          "regionCode": "US"
+        },
+        "number": "5XXXXXXXXXXX7142",
+        "expiryMonth": 12,
+        "expiryYear": 2023,
+        "cvv": "",
+        "label": "Nate Centercard"
+      },
+      "accessType": "PERSONAL",
+      "access": {
+        "accessType": "PERSONAL",
+        "entityIds": [],
+        "entities": [
+          {
+            "entityId": "e18b478a-a4ae-4c4a-8199-cc156eb77fbc",
+            "centralCardAccessLevel": "UNKNOWN"
+          }
+        ]
+      }
+    }
+  ],
+  "policyInfo": {
+    "policies": [{ "id": "fad3bf47-b2d8-4150-ad62-666a1b773d99", "version": "14" }],
+    "ruleResultInfos": []
+  }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="22px" height="14px" viewBox="0 0 22 14" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.1 (57501) - http://www.bohemiancoding.com/sketch -->
+    <defs></defs>
+    <g id="My-Card" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="square">
+        <g id="responsive" transform="translate(-15.000000, -90.000000)" stroke="#FFFFFF" stroke-width="2">
+            <g id="Hamburger-Left" transform="translate(16.000000, 90.000000)">
+                <path d="M0,1 L20,1" id="Line"></path>
+                <path d="M0,7 L20,7" id="Line-Copy"></path>
+                <path d="M0,13 L20,13" id="Line-Copy-2"></path>
+            </g>
+        </g>
+    </g>
+</svg>

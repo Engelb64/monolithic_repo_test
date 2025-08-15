@@ -1,0 +1,19 @@
+{
+  "extends": "@core/tsconfig/react-library.json",
+  "include": [
+    "src",
+    "tailwind.config.ts",
+    "setupTests.ts",
+    "types.d.ts",
+    "vite.config.ts",
+    "__mocks__"
+  ],
+  "compilerOptions": {
+    "useDefineForClassFields": true,
+    "allowJs": true,
+    /* Linting */
+    "noImplicitAny": false,
+    "allowSyntheticDefaultImports": true
+  },
+  "exclude": ["dist", "build", "node_modules"]
+}

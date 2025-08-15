@@ -1,0 +1,13 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+##if response is 204
+#set( $result = {
+    "tmc": $ctx.arguments.tmc,
+    "policyID": $ctx.arguments.policyID,
+    "operation": $ctx.arguments.operation
+} )
+$utils.toJson($result)
+#else
+#parse("handleRestErrors.vtl")
+
+#end

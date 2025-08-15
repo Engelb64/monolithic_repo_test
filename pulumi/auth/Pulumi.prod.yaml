@@ -1,0 +1,8 @@
+config:
+  aws:region: us-west-2
+  auth:accountId: 563373298995
+  auth:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  auth:env: prod
+  auth:devServiceAccountId: "066666635659"
+  auth:serviceName: auth
+  auth:slotsCount: 1

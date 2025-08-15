@@ -1,0 +1,32 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "entitlements"
+      }
+    ],
+    "name": "entitlements.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "entitlements"
+      }
+    ],
+    "name": "entitlements.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["entitlements.admin"]
+  }
+]

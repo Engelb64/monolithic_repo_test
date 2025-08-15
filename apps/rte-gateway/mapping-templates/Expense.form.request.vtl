@@ -1,0 +1,37 @@
+#if($util.isNull($ctx.source.form))
+    #parse("getSlotFromHeaders.vtl")
+
+    #set( $params = {
+        "delegateof": $ctx.info.variables.delegateOf,
+        "prioritizerole": $ctx.info.variables.prioritizeRole,
+        "sections": true
+    } )
+    #parse("buildQueryStringFromParams.vtl")
+
+    #if ($ctx.source.isASplit && $util.isNull($ctx.source.parentID))
+        #if($ctx.info.variables.expenseId)
+            #set( $ctx.source.parentID = "${ctx.info.variables.expenseId}" )
+        #else
+            #set( $ctx.source.parentID = "${ctx.info.variables.id}" )
+        #end
+    #end
+    {
+        "version": "2018-05-29",
+        "method": "POST",
+        "params": {
+            "headers": {
+                #parse("standardHeaders.vtl")
+            },
+            "body": $utils.toJson($ctx.source)
+        },
+        "resourcePath": "/${slot}forms/v3.0/expense/evaluation${queryString}"
+    }
+#else
+    {
+        "version": "2018-05-29",
+        "payload": {
+            "statusCode": 200,
+            "body": $utils.toJson($ctx.source.form)
+        }
+    }
+#end

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="123" height="164" viewBox="0 0 123 164">
+    <defs>
+        <path id="a" d="M0 40h67v103H0z"/>
+        <mask id="b" width="67" height="103" x="0" y="0" fill="#fff">
+            <use xlink:href="#a"/>
+        </mask>
+    </defs>
+    <g fill="none" fill-rule="evenodd">
+        <path stroke="#B9C4D3" stroke-linecap="square" stroke-width="4" d="M23.5 123.5V152"/>
+        <g transform="translate(23)">
+            <use stroke="#FFF" stroke-dasharray="2,2" stroke-width="4" mask="url(#b)" xlink:href="#a"/>
+            <path fill="#FFF" d="M33 0h67v103H33V0z"/>
+            <path stroke="#B9C4D3" stroke-linecap="square" d="M44.679 14.75H88.32M44.679 51.75H88.32M71.55 88.5h16.783M44.679 34.75H88.32"/>
+        </g>
+        <circle cx="23.5" cy="140.5" r="23.5" fill="#FFF"/>
+        <path stroke="#B9C4D3" stroke-linecap="square" stroke-width="1.5" d="M13.393 140.5h21.459M24 151.207v-21.661"/>
+    </g>
+</svg>

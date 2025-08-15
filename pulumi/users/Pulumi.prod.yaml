@@ -1,0 +1,12 @@
+config:
+  aws:region: us-west-2
+  users:accountId: 563373298995
+  users:baseDomain: api.centercard.com
+  users:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  users:devServiceAccountId: "066666635659"
+  users:env: prod
+  users:serviceName: users
+  users:sftpServerUrl: sftp.app-center.com
+  users:sftpRole: STAGE-SFTP-Role
+  users:slotDomain: <<slot>>-prod-api.centercard.com
+  users:slotsCount: 1

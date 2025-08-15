@@ -1,0 +1,765 @@
+import { Readable, Transform } from "stream";
+import type { bool } from "aws-sdk/clients/signer";
+import _ from "lodash";
+import { DateTime } from "luxon";
+
+import { type ICard } from "@core/cards-sdk";
+import {
+  APPROVED_STATUSES,
+  FieldUIType,
+  SUBMITTED_STATUSES,
+  UNSUBMITTED_OOP_STATUSES,
+  Users,
+  type ExpenseStatusType,
+  type ICostCenter,
+  type IExpense,
+  type IExpenseFields,
+  type IExpenseType,
+  type IGeneralLedgerAccount,
+  type IOrganization,
+  type TravelInsightsViewName,
+} from "@core/center-sdk";
+import { Time, Utils, type IContext, type IPaginatedResponse } from "@core/common";
+import { getEventStore } from "@core/dynamodb";
+
+import { ExportFields, type IExportFormField } from "./ExportFields";
+import { Utils as ReporterUtils } from "./reporters/utils";
+import { DateType, JobStatus, ScheduledJobType, type IExportJob } from "./validators";
+
+const getItemsLimit = 1000;
+// At 1,000 we were seeing max payload size errors
+// Bringing it down to 600 should alleviate that
+const getExpensesLimit = 600;
+
+type IExportUser = {
+  ID: string;
+  firstName: string;
+  lastName: string;
+  employeeID?: string;
+};
+
+export type IExportExpense = {
+  cardLast4: string;
+  employeeID: string;
+  lastExportDateTime: string;
+  fields?: {
+    travel?: { bookerName?: string; travelerName?: string } & IExpenseFields["travel"];
+  } & IExpenseFields;
+  glCode?: string;
+  glName?: string;
+} & IExpense;
+
+type GetReportBucketOutPathInput = {
+  jobID?: string;
+  orgID?: string;
+  type?: string;
+  year?: number;
+};
+
+type GetJobJSONFileStreamInput = {
+  fileName: string;
+  type: ScheduledJobType;
+  jobID?: string;
+};
+
+type PrepareSplitsInput = {
+  expenseFields: IExportFormField[];
+  expenses: IExpense[];
+  isInsightsExport?: boolean;
+};
+
+type GetExpensesInput = {
+  org: IOrganization;
+  orgID: string;
+  dateType?: DateType;
+  endDate?: string;
+  filter?: string;
+  isOOP?: boolean;
+  offset?: string;
+  project?: unknown;
+  sortOrder?: boolean;
+  startDate?: string;
+  statuses?: ExpenseStatusType[];
+  type?: ScheduledJobType;
+  viewName?: TravelInsightsViewName;
+};
+
+type CreateGetExpensesStreamInput = {
+  job: IExportJob;
+  org: IOrganization;
+  orgID: string;
+  sortOrder?: boolean;
+};
+
+type WriteEventInput = {
+  eventType: string;
+  orgID: string;
+  value: unknown;
+};
+
+export class Util {
+  static readonly BOM = "\uFEFF";
+
+  static getReportBucketTempPath(jobID?: string): string {
+    return `jobs/${jobID}`;
+  }
+
+  static getReportBucketOutPath({ orgID, jobID, year, type }: GetReportBucketOutPathInput): string {
+    return `private/${orgID}/${type}/${year}/${jobID}`;
+  }
+
+  static getCreditStatementFilePath(orgID: string, year: string): string {
+    return `private/${orgID}/statements/${year}`;
+  }
+
+  static getS3JobOutFolder(job: IExportJob): string {
+    return Util.getReportBucketOutPath({
+      orgID: job.orgID,
+      jobID: job.ID,
+      year: (Time.parseDate(job.yearAndMonth) ?? DateTime.now())?.year,
+      type: job.type,
+    });
+  }
+
+  static getJobJSONFileStream(ctx: IContext, { jobID, type, fileName }: GetJobJSONFileStreamInput) {
+    try {
+      const root: string = Util.getReportBucketTempPath(jobID);
+      let key: string;
+      if ([ScheduledJobType.exports, ScheduledJobType.insights].includes(type)) {
+        key = `${root}/${fileName}`;
+      } else if (type === ScheduledJobType.changeReports) {
+        key = `${root}/changes/${fileName}`;
+      } else {
+        const err = `Job type does not have a known json output path: ${type}`;
+        ctx.logger.error(err);
+        throw err;
+      }
+      ctx.logger.info(`Getting stream for ${fileName} at ${key}`, {
+        bucket: ctx.config?.buckets?.reports,
+        key,
+      });
+
+      if (!ctx.params?.s3UtilsV2 || !ctx.config?.buckets?.reports) {
+        throw new Error("Missing S3UtilsV2 or reports bucket");
+      }
+
+      return ctx.params.s3UtilsV2.readFileStream(ctx.config.buckets.reports, key);
+    } catch (err) {
+      ctx.logger.error("getJobJSONFileStream error: ", err);
+      throw err;
+    }
+  }
+
+  static makeFileName = (job: IExportJob, extension: string): string => {
+    const name = job.type === ScheduledJobType.changeReports ? job.timeStamp : job.requestID;
+
+    return `${name}.${extension}`;
+  };
+
+  static filterByStatus = (
+    items: IExpense[],
+    selectedStatuses: ExpenseStatusType[],
+    isInsightsExport = false,
+  ) => {
+    return items.filter((expense) => {
+      const { status, isOOP } = expense;
+      const includeStatuses = selectedStatuses.filter(
+        (item) =>
+          !isOOP || (isInsightsExport ? APPROVED_STATUSES : SUBMITTED_STATUSES).includes(item),
+      );
+      return includeStatuses.includes(status);
+    });
+  };
+
+  static prepareSplits = (
+    ctx: IContext,
+    { expenses, expenseFields, isInsightsExport = false }: PrepareSplitsInput,
+  ) => {
+    const exportableExpenses: IExpense[] = [];
+    let parentProperties: string[] = [];
+    const customExportFieldProperties: string[] = [];
+    if (ctx.user.hasToggle("expense.export.formDriven")) {
+      expenseFields.forEach((field) => {
+        if (field.checkParent) {
+          parentProperties.push(field.property);
+        } else if (field.decorations?.property) {
+          // Add a property for a custom export form field (not related to expense customFields)
+          customExportFieldProperties.push(field.decorations?.property);
+        }
+      });
+    } else {
+      parentProperties = ["status", "transactionID", "postedDateTime"];
+    }
+
+    expenses.forEach((expense) => {
+      const splitsTotalAmount = expense.splits?.reduce(
+        (sum, split) => sum + (split.amount ?? 0),
+        0,
+      );
+      // We need splits only after expense has been submitted and not parent expense itself
+      if (UNSUBMITTED_OOP_STATUSES.includes(expense.status)) {
+        // Before submission (top level expenses only)
+        exportableExpenses.push(expense);
+        return;
+      }
+
+      // Check for splits AND check to make sure that the splits add up to the expense amount
+      if (
+        (expense.splits?.length ?? 0) === 0 ||
+        // If this is an insights export, then an expense service will return only those splits that match the filter
+        (isInsightsExport ? expense.areSplitsInDraft : splitsTotalAmount !== expense.amount)
+      ) {
+        // We need top level submitted expenses without splits
+        exportableExpenses.push(expense);
+        return;
+      }
+
+      expense.splits.forEach((splitExpense) => {
+        // Generating a compound key for the split
+        splitExpense.ID = expense.ID + " : " + splitExpense.ID;
+        parentProperties.forEach((pr) => {
+          const parentValue = _.get(expense, pr);
+          if (!_.isNil(parentValue)) {
+            _.set(splitExpense, pr, parentValue);
+          }
+        });
+
+        customExportFieldProperties.forEach((pr) => {
+          const splitValue = _.get(splitExpense, pr);
+          if (_.isUndefined(splitValue)) {
+            const parentValue = _.get(expense, pr);
+            if (!_.isNil(parentValue)) {
+              _.set(splitExpense, pr, parentValue);
+            }
+          }
+        });
+
+        // The card property is needed to detect credit or debit
+        if (expense.card) {
+          splitExpense.card = expense.card;
+        }
+
+        // The report should output the expense creator, not the split creator
+        if (splitExpense.userID !== expense.userID) {
+          splitExpense.userFullName = expense.userFullName;
+          splitExpense.userID = expense.userID;
+        }
+
+        exportableExpenses.push(splitExpense);
+      });
+    });
+
+    return exportableExpenses;
+  };
+
+  static async getOrganizationByID(ctx: IContext, orgID: string): Promise<IOrganization> {
+    try {
+      const request = Utils.getLambdaServiceRequest(
+        "organizations",
+        3,
+        0,
+        "GET",
+        "/v3.0/{organizationID}/private",
+        ctx,
+      );
+
+      request.pathParams = {
+        organizationID: orgID,
+      };
+      const org = await request.send();
+      return org;
+    } catch (err) {
+      ctx.logger.error("Get Org failed", err);
+      throw err;
+    }
+  }
+
+  static async getExpenses(
+    ctx: IContext,
+    {
+      orgID,
+      org,
+      dateType,
+      endDate,
+      filter,
+      isOOP,
+      sortOrder,
+      startDate,
+      statuses,
+      type,
+      offset,
+      viewName,
+    }: GetExpensesInput,
+  ): Promise<IPaginatedResponse<IExpense>> {
+    try {
+      // Allow reporter to retry getting next page of expenses up to 3 times in case of timeout
+      // to account for cold starts, network hiccups and other temporary performance issues
+      // We are seeing overall performance degradation of expense search since ElasticSearch to MongoDB migration
+      return await Utils.retry(
+        async () => {
+          const request = Utils.getLambdaServiceRequest(
+            "expenses",
+            3,
+            0,
+            "GET",
+            "/v3.0/private",
+            ctx,
+          );
+          // Temporary increase timeout for requests to expenses service
+          // until underlying sources of slow performance are identified and resolved.
+          request.timeout = 25000;
+
+          const isInsightsExport = type === ScheduledJobType.insights;
+          const oopStatusesToInclude = isInsightsExport ? APPROVED_STATUSES : SUBMITTED_STATUSES;
+          const insightsFilter = filter || "";
+          const dateFilter = `${dateType}[range]:${startDate},${endDate};${insightsFilter}`;
+          const view = isInsightsExport ? "insights-report" : "report";
+          request.queryParams = {
+            orgid: orgID,
+            limit: getExpensesLimit,
+            filter: dateFilter,
+            view: viewName ?? view,
+            includeTransferStatus: !!org?.partnerFields?.dwolla,
+          };
+          if (offset) {
+            request.queryParams.offset = offset;
+          }
+          if (!_.isNil(isOOP)) {
+            request.queryParams.isoop = isOOP;
+          }
+          if (sortOrder) {
+            request.queryParams.sortorder = "desc";
+          }
+          if (statuses?.length) {
+            request.queryParams.status = statuses.join();
+            if (isOOP || _.isNil(isOOP)) {
+              request.queryParams.statusoop = statuses.filter((st) =>
+                oopStatusesToInclude.includes(st),
+              );
+            }
+          } else {
+            return { items: [], responseOffset: undefined };
+          }
+
+          if (dateType) {
+            request.queryParams.sortfield = dateType;
+          }
+
+          return await request.send();
+        },
+        (error) => {
+          ctx.logger.info("Inside retry function", {
+            error,
+            orgID,
+            typeOfError: typeof error,
+            message: error.message,
+          });
+          return error?.message?.startsWith("Connection timed out after ");
+        },
+        3,
+      );
+    } catch (err) {
+      ctx.logger.error("GetExpenses failed", { err, orgID, typeOfError: typeof err });
+      throw err;
+    }
+  }
+
+  static async getExpenseTypesMap(ctx: IContext): Promise<Record<string, IExpenseType>> {
+    try {
+      const request = Utils.getLambdaServiceRequest(
+        "expenses",
+        3,
+        0,
+        "GET",
+        "/v3.0/expensetypes",
+        ctx,
+      );
+
+      request.queryParams = { showdeleted: "true", showhidden: "true" };
+      const expenseTypes = await request.send();
+      return _.keyBy(expenseTypes, "ID");
+    } catch (err) {
+      ctx.logger.error("Failed to get expense types.", err);
+      throw err;
+    }
+  }
+
+  static async getGLCodesMap(ctx: IContext): Promise<Record<string, IGeneralLedgerAccount>> {
+    try {
+      const request = Utils.getLambdaServiceRequest("generalledger", 3, 0, "GET", "/v3.0", ctx);
+      request.queryParams = { limit: 5000 };
+      const glCodes = await request.send();
+      return _.keyBy(glCodes.items, "ID");
+    } catch (err) {
+      ctx.logger.error("Failed to get gl codes.", err);
+      throw err;
+    }
+  }
+
+  static async getCostCentersMap(ctx: IContext): Promise<Record<string, ICostCenter>> {
+    try {
+      const request = Utils.getLambdaServiceRequest(
+        "costcenters",
+        3,
+        0,
+        "GET",
+        "/v3.0/private",
+        ctx,
+      );
+
+      const costCenters = await request.send();
+      return _.keyBy(costCenters, "ID");
+    } catch (err) {
+      ctx.logger.error("Failed to get cost centers.", err);
+      throw err;
+    }
+  }
+
+  static async getAllUsersMap(ctx: IContext, orgID: string): Promise<Record<string, IExportUser>> {
+    try {
+      const request = Utils.getLambdaServiceRequest("users", 3, 0, "GET", "/v3.0/private", ctx, {
+        httpOptions: { timeout: 300000 },
+      });
+
+      // Supports up to 25k users. Update when private endpoint supports pagination
+      request.queryParams = { orgid: orgID, properties: "ID,firstName,lastName,employeeID" };
+
+      const usersList: IExportUser[] = await request.send();
+
+      return _.keyBy(usersList, "ID");
+    } catch (err) {
+      ctx.logger.error("Failed to get all users map: ", err);
+      throw err;
+    }
+  }
+
+  static async getCard(
+    ctx: IContext,
+    orgID: string,
+    offset?: string,
+  ): Promise<{ items: ICard[]; responseOffset: string }> {
+    const request = Utils.getLambdaServiceRequest("cards", 3, 0, "GET", "/v3.0/private", ctx, {
+      httpOptions: { timeout: 300000 },
+    });
+
+    request.queryParams = offset
+      ? { orgid: orgID, limit: getItemsLimit, offset }
+      : { orgid: orgID, limit: getItemsLimit };
+    const cards = await request.send();
+    return { items: cards.items, responseOffset: cards.pagination.offset };
+  }
+
+  static async getAllCards(ctx: IContext, orgID: string): Promise<ICard[]> {
+    try {
+      ctx.logger.info(`Attempting to get all cards for org ${orgID}`);
+      let cards: ICard[] = [];
+      let cardsOffset: string | undefined;
+      do {
+        const { items, responseOffset } = await Util.getCard(ctx, orgID, cardsOffset);
+        ctx.logger.info(`Retreived ${items.length} cards for org ${orgID}`);
+        cardsOffset = responseOffset;
+        if (items.length !== 0) {
+          cards = [...cards, ...items];
+        }
+      } while (cardsOffset !== null);
+      ctx.logger.info(`Retreived all ${cards.length} cards for org ${orgID}`);
+      return cards;
+    } catch (error) {
+      ctx.logger.error("Failed to get cards.", { error });
+
+      throw error;
+    }
+  }
+
+  static quoteValue = (value: string) => `"${String(value).replace(/"/g, '""') || value}"`;
+
+  static parseJobDatesForFile = (job: IExportJob) => ({
+    startDate: Time.parseDateTime(job.startDate)?.setZone(Time.Zone.ComData).toFormat("MM-dd-yyyy"),
+    endDate: Time.parseDateTime(job.endDate)?.setZone(Time.Zone.ComData).toFormat("MM-dd-yyyy"),
+  });
+
+  static createGetExpensesStream = (
+    ctx: IContext,
+    { job, orgID, org, sortOrder }: CreateGetExpensesStreamInput,
+  ) => {
+    const {
+      ID: jobID,
+      filterByDate = DateType.postedDateTime,
+      expenseStatuses,
+      isOOP,
+      filter,
+      type,
+      viewName,
+    } = job;
+    const startDate = Time.parseDateTime(job.startDate)?.toISO();
+    const endDate = Time.parseDateTime(job.endDate)?.toISO();
+    let offset: string | undefined;
+    let gatheredExpenses = 0;
+
+    ctx.logger.info("Getting expenses with the params:", {
+      dateType: filterByDate,
+      startDate,
+      endDate,
+      statuses: expenseStatuses,
+      isOOP,
+      sortOrder,
+      filter,
+      type,
+      viewName,
+    });
+    return new Readable({
+      objectMode: true,
+      async read() {
+        try {
+          const {
+            items,
+            pagination: { offset: responseOffset, totalItems },
+          } = await Util.getExpenses(ctx, {
+            orgID,
+            org,
+            dateType: filterByDate,
+            startDate,
+            endDate,
+            statuses: expenseStatuses,
+            isOOP,
+            sortOrder,
+            filter,
+            type,
+            offset,
+            viewName,
+          });
+          offset = responseOffset ?? undefined;
+
+          if (items?.length !== 0) {
+            gatheredExpenses += items.length;
+
+            await ReporterUtils.updateJobStatus(ctx, job, {
+              ID: jobID,
+              orgID,
+              status: JobStatus.pending,
+              progress: {
+                type: "expense_gathering",
+                total: totalItems,
+                gathered: gatheredExpenses,
+              },
+            });
+
+            this.push(items);
+          }
+
+          if (_.isNil(responseOffset)) {
+            this.push(null);
+          }
+        } catch (err) {
+          ctx.logger.error("failed to create stream", { error: err });
+          // @ts-expect-error TS2345
+          this.destroy(err);
+        }
+      },
+    });
+  };
+
+  static createTransformExpensesStream = (
+    ctx: IContext,
+    job: IExportJob,
+    additionalData: {
+      cards: ICard[];
+      costCentersMap: Record<string, ICostCenter>;
+      expenseTypesMap: Record<string, IExpenseType>;
+      exportFieldsMap: IExportFormField[];
+      glCodesMap: Record<string, IGeneralLedgerAccount>;
+      usersMap: Record<string, IExportUser>;
+    },
+  ) => {
+    const { usersMap, costCentersMap, glCodesMap, expenseTypesMap, cards, exportFieldsMap } =
+      additionalData;
+    const isInsightsExport = job.type === ScheduledJobType.insights;
+    return new Transform({
+      objectMode: true,
+      transform(expenses: IExportExpense[], encoding, callback) {
+        // chunk = 100 expenses
+        ctx.logger.info(`Transform expenses ${expenses.length}`);
+        try {
+          if (!job.expenseStatuses) {
+            throw new Error("Missing expense statuses");
+          }
+
+          // Filtering expenses by date
+          let expensesToProcess = Util.filterByStatus(
+            expenses,
+            job.expenseStatuses,
+            isInsightsExport,
+          );
+
+          // Exclude rejected readyToPost (archived) OOP expenses
+          expensesToProcess = expensesToProcess.filter(
+            (result) =>
+              !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
+          );
+
+          expensesToProcess = Util.prepareSplits(ctx, {
+            expenses: expensesToProcess,
+            expenseFields: exportFieldsMap,
+            isInsightsExport,
+          });
+
+          // transforms expenses
+          for (const expense of expensesToProcess as IExportExpense[]) {
+            const user = usersMap[expense.userID];
+            const travelerID = expense.fields?.travel?.travelerID;
+            const bookerUserID = expense.fields?.travel?.booking?.bookerUserID;
+            const traveler = travelerID && usersMap[travelerID];
+            const booker = bookerUserID && usersMap[bookerUserID];
+
+            if (traveler) {
+              expense.fields ??= {};
+              expense.fields.travel ??= {};
+              expense.fields.travel.travelerName = `${traveler.firstName} ${traveler.lastName}`;
+            }
+            if (booker) {
+              expense.fields ??= {};
+              expense.fields.travel ??= {};
+              expense.fields.travel.bookerName = `${booker.firstName} ${booker.lastName}`;
+            }
+
+            // Inverted condition here to reduce nesting and add warning that user is not found for expense
+            // Before this change such expenses were actually skipped from further processing!
+            if (!user) {
+              ctx.logger.warn(
+                `Missing user ${expense.userID} data in cache for expense ${expense.ID}.`,
+              );
+            }
+
+            const costCenter = costCentersMap[expense.costCenterID];
+            if (costCenter) {
+              expense.costCenterName = costCenter.name;
+            }
+
+            expense.userFullName = user ? `${user?.firstName} ${user?.lastName}` : "";
+            let expenseTypeName: string | undefined = "";
+            let expenseGLCode: string | undefined = "";
+            let expenseGLName: string | undefined = "";
+
+            if (expense.expenseTypeID && expenseTypesMap[expense.expenseTypeID]) {
+              expenseTypeName = expenseTypesMap[expense.expenseTypeID]?.name;
+              const glCodeID = _.has(expenseTypesMap[expense.expenseTypeID], "glCode")
+                ? expenseTypesMap[expense.expenseTypeID]?.glCode.ID
+                : expenseTypesMap[expense.expenseTypeID]?.glCodeID;
+
+              if (glCodeID) {
+                const glCode = glCodesMap[glCodeID];
+                if (glCode) {
+                  expenseGLCode = glCode.code;
+                  expenseGLName = glCode.name;
+                } else {
+                  ctx.logger.verbose(
+                    `Missing GL Code Mapping ${glCodeID} for expense ${expense.ID} with expenseType ${expense.expenseTypeID}`,
+                  );
+                  expenseGLCode = "Missing Mapping";
+                  expenseGLName = "Missing Mapping";
+                }
+              }
+            }
+            expense.glCode = expenseGLCode;
+            expense.glName = expenseGLName;
+            if (!expense.expenseTypeName) {
+              expense.expenseTypeName = expenseTypeName;
+            }
+
+            if (expense.card) {
+              // if the expense has the last4 and it's not the last 4 characters of 'undefined' then use it
+              if (expense.card.last4 && expense.card.last4 !== "ined") {
+                // Credit expenses include the last4
+                expense.cardLast4 = expense.card.last4;
+              } else {
+                // Debit expenses - find match from card referenceID's
+                const card = _.find(cards, (c) => expense.card?.referenceID === c.cardReferenceID);
+                expense.cardLast4 = card?.last4 ?? "N/A";
+              }
+            } else {
+              // OOP/Mileage expenses
+              expense.cardLast4 = "N/A";
+            }
+            // CV3-6628 Export Employee ID to csv export
+            expense.employeeID = user?.employeeID ?? "";
+
+            const isExportDateTimeFieldExist = exportFieldsMap.some(
+              (field) => !field.property && field.uiType === FieldUIType.dateField,
+            );
+            // Must save the last value of the Export Date/Time field for the change report (https://centerid.atlassian.net/browse/CV3-18356)
+            if (ctx.user.hasToggle("expense.export.formDriven") && isExportDateTimeFieldExist) {
+              expense.lastExportDateTime = expense.lastExportDateTime || Time.now();
+            }
+            this.push(expense);
+          }
+          callback();
+        } catch (err) {
+          // @ts-expect-error TS2345
+          callback(err);
+        }
+      },
+    });
+  };
+
+  static async prepareJSON(ctx: IContext, job: IExportJob, isDescOrder?: bool) {
+    try {
+      await ReporterUtils.updateJobStatus(ctx, job, {
+        ID: job.ID,
+        orgID: job.orgID,
+        status: JobStatus.pending,
+        progress: {
+          type: "additional_info_gathering",
+        },
+      });
+
+      // Removed promise all. AWS SDK does not handle parallel lambda calls nicely sometimes causing 2 minute timeouts before retrying.
+      // Not to mention that promise all (used like before) ruined all type annotations
+      const org = await Util.getOrganizationByID(ctx, job.orgID);
+      const usersMap = await Util.getAllUsersMap(ctx, job.orgID);
+      const cards = await Util.getAllCards(ctx, job.orgID);
+      const costCentersMap = await Util.getCostCentersMap(ctx);
+      const expenseTypesMap = await Util.getExpenseTypesMap(ctx);
+      const glCodesMap = await Util.getGLCodesMap(ctx);
+      const exportFieldsMap = await ExportFields.init(ctx, job.orgID, job.viewName);
+
+      if (job.requestedByUser) {
+        const caller = await Users.getByID_private(job.requestedByUser, ctx, job.orgID);
+        ctx.user = caller ?? ctx.user;
+      }
+
+      const dataStream = Util.createGetExpensesStream(ctx, {
+        job,
+        orgID: job.orgID,
+        org,
+        sortOrder: isDescOrder,
+      });
+
+      const transformStream = Util.createTransformExpensesStream(ctx, job, {
+        usersMap,
+        costCentersMap,
+        glCodesMap,
+        expenseTypesMap,
+        cards,
+        exportFieldsMap,
+      });
+
+      return { dataStream, transformStream };
+    } catch (err) {
+      ctx.logger.error("prepareJSON error: ", err);
+      throw err;
+    }
+  }
+
+  static async writeEvent(ctx: IContext, { eventType, orgID, value }: WriteEventInput) {
+    try {
+      const eventStore = getEventStore(ctx);
+      const event = eventStore.createEvent(eventType, orgID, value);
+      ctx.logger.info("Reporter event...", JSON.stringify(event));
+
+      await eventStore.writeEvent(event, ctx);
+    } catch (err) {
+      ctx.logger.error("Writing event to the event bus store...", err);
+      throw err;
+    }
+  }
+}

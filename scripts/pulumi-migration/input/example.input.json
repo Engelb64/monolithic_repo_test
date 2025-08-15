@@ -1,0 +1,18 @@
+{
+  "baseDir": "/Users/{user}/core/pulumi",
+  "pulumiPathTemplate": "{service}",
+  "outputFile": "stack-arn-references.csv",
+  "stackName": "mongo",
+  "backupPrefix": "core-prod-dev",
+  "deleteResources": false,
+  "services": [],
+  "excludedServices": [
+    "cards-sync",
+    "global-policy-run",
+    "importer",
+    "reporter",
+    "tools",
+    "credit-queue-consumer"
+  ],
+  "excludedArns": []
+}

@@ -1,0 +1,5 @@
+{
+  "env": "stage",
+  "fieldName": "cardFormat",
+  "defaultValue": "physical"
+}

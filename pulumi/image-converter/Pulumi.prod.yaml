@@ -1,0 +1,14 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  imageconverter:accountId: "563373298995"
+  imageconverter:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  imageconverter:baseDomain: "api.centercard.com"
+  imageconverter:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  imageconverter:env: "prod"
+  imageconverter:receiptsBucket: "cid-prod-receipts-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e"
+  imageconverter:screenshotsBucket: "cid-prod-map-screenshots-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e"
+  imageconverter:serviceName: "imageconverter"
+  imageconverter:slotDomain: "<<slot>>-prod-api.centercard.com"
+  imageconverter:slotsCount: 1

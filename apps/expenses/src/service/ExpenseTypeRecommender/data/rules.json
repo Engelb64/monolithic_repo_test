@@ -1,0 +1,181 @@
+[
+  {
+    "description": "Find customer expense for supplies",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 1520, "max": 1799 },
+      { "operator": "mccIs", "value": 2842 }
+    ],
+    "actions": [
+      { "action": "recommendExpenseTypeContainingAnyWord", "value": "supplies professional" }
+    ]
+  },
+  {
+    "description": "Find customer expense for airfare",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 3000, "max": 3300 },
+      { "operator": "mccIs", "value": 4511 }
+    ],
+    "actions": [
+      { "action": "recommendExpenseTypeContainingAnyWord", "value": "airfare flight flights" }
+    ]
+  },
+  {
+    "description": "Find customer expense for fees",
+    "if": "any",
+    "conditions": [{ "operator": "mccIs", "value": 4722 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAllWords", "value": "travel fees" }]
+  },
+  {
+    "description": "Find customer expense for car rentals or ground transportation",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 3351, "max": 3499 },
+      { "operator": "mccIs", "value": 4121 },
+      { "operator": "mccIs", "value": 4131 },
+      { "operator": "mccIs", "value": 4784 },
+      { "operator": "mccIs", "value": 4789 },
+      { "operator": "mccIs", "value": 7512 }
+    ],
+    "actions": [
+      { "action": "recommendExpenseTypeContainingAnyWord", "value": "ground auto rental" }
+    ]
+  },
+  {
+    "description": "Find customer expense for hotels and lodging",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 3501, "max": 3850 },
+      { "operator": "mccIsBetween", "min": 7011, "max": 7033 }
+    ],
+    "actions": [
+      { "action": "recommendExpenseTypeContainingAnyWord", "value": "hotel lodging resort" }
+    ]
+  },
+  {
+    "description": "Find customer expense for dining",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 5411, "max": 5499 },
+      { "operator": "mccIsBetween", "min": 5811, "max": 5814 }
+    ],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "food meal meals" }]
+  },
+  {
+    "description": "Find customer expense for rail and ferry",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 4011, "max": 4112 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "rail ferry" }]
+  },
+  {
+    "description": "Find customer expense for Automotive",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 5511, "max": 5533 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "auto" }]
+  },
+  {
+    "description": "Find customer expense for Clothing and Apparel",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 5611, "max": 5699 }],
+    "actions": [
+      {
+        "action": "recommendExpenseTypeContainingAnyWord",
+        "value": "clothes clothing apparel uniform uniforms"
+      }
+    ]
+  },
+  {
+    "description": "Find customer expense for Direct Marketing",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 5960, "max": 5969 }],
+    "actions": [
+      {
+        "action": "recommendExpenseTypeContainingAnyWord",
+        "value": "marketing sales telemarketing"
+      }
+    ]
+  },
+
+  {
+    "description": "Find customer expense for Government Fees",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 9399, "max": 9499 }],
+    "actions": [
+      { "action": "recommendExpenseTypeContainingAnyWord", "value": "government visa immigration" }
+    ]
+  },
+
+  {
+    "description": "Find customer expense for Parking",
+    "if": "all",
+    "conditions": [{ "operator": "mccIs", "value": 7523 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "parking" }]
+  },
+  {
+    "description": "Find customer expense for networking and telecom",
+    "if": "all",
+    "conditions": [{ "operator": "mccIs", "value": 4816 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "network internet" }]
+  },
+  {
+    "description": "Find customer expense for Office Supplies",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIsBetween", "min": 5000, "max": 5099 },
+      { "operator": "mccIs", "value": 5111 }
+    ],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "office" }]
+  },
+  {
+    "description": "Find customer expense for Professional Fees",
+    "if": "any",
+    "conditions": [
+      { "operator": "mccIs", "value": 5192 },
+      { "operator": "mccIs", "value": 5943 },
+      { "operator": "mccIsBetween", "min": 8111, "max": 8299 },
+      { "operator": "mccIs", "value": 8699 }
+    ],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "professional" }]
+  },
+  {
+    "description": "Find customer expense for Taxes",
+    "if": "any",
+    "conditions": [{ "operator": "mccIs", "value": 9311 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "tax taxes" }]
+  },
+  {
+    "description": "Find customer expense for Postage, Stationery and Delivery",
+    "if": "any",
+    "conditions": [{ "operator": "mccIs", "value": 4215 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "postage delivery" }]
+  },
+  {
+    "description": "Find customer expense for Telephony",
+    "if": "any",
+    "conditions": [{ "operator": "mccIsBetween", "min": 4812, "max": 4814 }],
+    "actions": [
+      {
+        "action": "recommendExpenseTypeContainingAnyWord",
+        "value": "internet phone software subscription subscriptions"
+      }
+    ]
+  },
+  {
+    "description": "Find customer expense for Internet",
+    "if": "any",
+    "conditions": [{ "operator": "mccIs", "value": 4899 }],
+    "actions": [{ "action": "recommendExpenseTypeContainingAnyWord", "value": "internet" }]
+  },
+  {
+    "description": "Find expense type for uncategorized expenses'",
+    "if": "all",
+    "conditions": [{ "operator": "mccIsBetween", "min": 0, "max": 9999 }],
+    "actions": [
+      {
+        "action": "recommendExpenseTypeContainingAnyWord",
+        "value": "misc miscellaneous other uncategorized"
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "delegateof": $ctx.args.delegateOf,
+  "userid": $ctx.args.userID,
+  "returnobjects": $ctx.args.returnObjects
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}expenses/v3.0/purposes${queryString}"
+}

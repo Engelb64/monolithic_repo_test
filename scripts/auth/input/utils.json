@@ -1,0 +1,168 @@
+[
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_suppressed_emails",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/emails/suppressed/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_toggles",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/toggles/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_targetingGroup_by_key",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/targetingGroups/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_targeting_group_by_key",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/targeting-groups/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_toggle_by_id",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/toggles/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_toggles_and_countries",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/countries", "v3.0/toggles"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "patch_targetingGroup_by_key",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/targetingGroups/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "patch_targeting_group_by_key",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/targeting-groups/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "patch_toggle_by_id",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/toggles/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "toggle_smart_reciepts",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/toggle-smart-receipts"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_synthetic",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/synthetic/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "process_expenses",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/expenses",
+      "v3.0/expenses/reverse/*",
+      "v3.0/expenses/settle/*",
+      "v3.0/validation/expenses/*"
+    ],
+    "service": "utils"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "send_logs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/log/*"],
+    "service": "utils"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["read_toggles_and_countries", "send_logs"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["read_toggles_and_countries", "send_logs"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_synthetic",
+      "patch_targeting_group_by_key",
+      "read_targeting_group_by_key",
+      "read_toggle_by_id",
+      "read_toggles_and_countries",
+      "send_logs",
+      "toggle_smart_reciepts"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "delete_toggles",
+      "patch_toggle_by_id",
+      "process_expenses",
+      "read_toggle_by_id",
+      "read_toggles_and_countries",
+      "send_logs"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["read_toggles_and_countries", "send_logs"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": ["delete_suppressed_emails"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": ["delete_suppressed_emails"]
+  }
+]

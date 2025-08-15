@@ -1,0 +1,7 @@
+
+> @core/emails@0.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/apps/emails
+> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+[warn] src/service/EmailToUser.ts
+[warn] Code style issues fixed in the above file.

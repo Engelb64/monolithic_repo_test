@@ -1,0 +1,10 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $body.isMe = true )
+    $util.toJson($body)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

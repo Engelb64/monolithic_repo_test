@@ -1,0 +1,17 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "ID": $body.ID, 
+        "nickname": $ctx.arguments.input.nickname, 
+        "accountNumber": $ctx.arguments.input.accountNumber,
+        "type": $ctx.arguments.input.type,
+        "routingNumber": $ctx.arguments.input.routingNumber,
+        "verification": "microTransfersVerificationInProgress",
+        "autoDepositEnabled": false } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

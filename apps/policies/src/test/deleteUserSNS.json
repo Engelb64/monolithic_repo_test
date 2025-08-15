@@ -1,0 +1,12 @@
+{
+  "TopicArn": "arn:aws:sns:us-west-2:555555555555:eventbus-user-delete-dev",
+  "Message": {
+    "data": {
+      "ID": ""
+    },
+    "entityType": "user",
+    "eventType": "delete",
+    "key": "MOCK_ORG",
+    "orgID": "MOCK_ORG"
+  }
+}

@@ -1,0 +1,10 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "number_of_bookings_endpoint_read_6293" READ
+
+NODE number_of_bookings_0
+SQL >
+
+    SELECT count(ID) as total FROM apply_param_filters
+
+

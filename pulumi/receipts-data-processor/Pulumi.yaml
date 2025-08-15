@@ -1,0 +1,3 @@
+name: receipts-data-processor
+runtime: nodejs
+description: Pulumi stacks for receipts data processor

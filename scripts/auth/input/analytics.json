@@ -1,0 +1,22 @@
+[
+  {
+    "entityType": "permission",
+    "method": "*",
+    "name": "analytics.admin",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/", "v3.0/*"],
+    "service": "analytics"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["analytics.admin"]
+  },
+  {
+    "entityType": "role",
+    "name": "insightsViewer",
+    "orgID": "SYSTEM",
+    "permissions": ["analytics.admin"]
+  }
+]

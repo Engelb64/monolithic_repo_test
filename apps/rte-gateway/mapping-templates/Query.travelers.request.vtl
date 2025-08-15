@@ -1,0 +1,18 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "offset": $ctx.args.offset,
+  "prefix": $ctx.args.prefix
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}users/v3.0/travelers${queryString}"
+}

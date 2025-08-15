@@ -1,0 +1,8 @@
+## return the body
+#if($ctx.result.statusCode == 204)
+    ##if response is 204
+    $utils.toJson($ctx.arguments.notificationsEmails)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

@@ -1,0 +1,15 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = { 
+        "ID": $body.ID, 
+        "name": $ctx.stash.costCenter.name, 
+        "externalID": $ctx.stash.costCenter.externalID,
+        "parentID": $ctx.stash.costCenter.parentCostCenterID,
+        "spenders": $ctx.stash.costCenter.spenders } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

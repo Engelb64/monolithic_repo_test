@@ -1,0 +1,17 @@
+{
+  "name": "flag-resolvers",
+  "version": "1.0.0",
+  "description": "GraphQL resolvers for Flag type with fallback logic",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@types/aws-lambda": "^8.10.119"
+  },
+  "devDependencies": {
+    "typescript": "^4.9.5"
+  }
+}
+

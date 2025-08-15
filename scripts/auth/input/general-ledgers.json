@@ -1,0 +1,110 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "generalledger"
+      }
+    ],
+    "name": "generalledger.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "generalledger"
+      }
+    ],
+    "name": "generalledger.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_general_ledger",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "generalledger"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_general_ledger",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*", "v3.0/private"],
+    "service": "generalledger"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_general_ledger",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/bulkcreate"],
+    "service": "generalledger"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_general_ledger",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "generalledger"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_general_ledger"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["get_general_ledger"]
+  },
+  {
+    "entityType": "role",
+    "name": "CS",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_general_ledger",
+      "delete_general_ledger",
+      "get_general_ledger",
+      "update_general_ledger"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_general_ledger",
+      "delete_general_ledger",
+      "generalledger.admin",
+      "get_general_ledger",
+      "update_general_ledger"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_general_ledger",
+      "delete_general_ledger",
+      "get_general_ledger",
+      "update_general_ledger"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_general_ledger"]
+  }
+]

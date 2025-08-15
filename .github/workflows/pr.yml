@@ -1,0 +1,265 @@
+name: Pull Request
+
+on:
+  pull_request:
+    branches:
+      - main
+
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  TURBO_API: ${{ vars.TURBO_API }}
+
+jobs:
+  install:
+    name: Install Dependencies
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        id: git-checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - id: set-cache-paths
+        run: |
+          # Prepare an output variable with the paths we want to include in the cache.
+          # This allows us to keep everything consistent and avoid typos breaking the build.
+
+          # Yes, this mess is the proper way to get a multi-line output variable
+          cat <<SCRIPT_EOF >>$GITHUB_OUTPUT
+          module_cache_paths<<EOF
+
+          node_modules
+          stacks/node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+          pulumi/*/node_modules
+          scripts/*/node_modules
+
+          EOF
+          SCRIPT_EOF
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+          key: ${{ runner.os }}-node_modules-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: pnpm install
+      - name: Save modules cache
+        id: cache-modules-save
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+          key: ${{ steps.cache-modules-restore.outputs.cache-primary-key }}
+    outputs:
+      commit_ref: ${{ steps.git-checkout.outputs.commit }}
+      cache_key: ${{ steps.cache-modules-restore.outputs.cache-primary-key }}
+      cache_paths: ${{ steps.set-cache-paths.outputs.module_cache_paths }}
+  lint:
+    needs: [install]
+    name: Lint Check
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Fetch the base branch, so we can use `git diff`
+        run: git fetch origin ${{ github.event.pull_request.base.ref }}:${{ github.event.pull_request.base.ref }}
+      - name: Run linter on diff
+        env:
+          ESLINT_PLUGIN_DIFF_COMMIT: ${{ github.event.pull_request.base.ref }}
+        run: pnpm lint:ci
+        continue-on-error: true
+      - name: Annotate ESlint Results
+        uses: ataylorme/eslint-annotate-action@v2
+        with:
+          report-json: "eslint-combined-report.json"
+      - name: Lint styles
+        run: pnpm lint:styles
+  package-version-check:
+    needs: [install]
+    name: Check Package Version Matches and Lint Monorepo
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Install sherif with version from package.json
+        run: |
+          SHERIF_VERSION=$(node -p "require('./package.json').devDependencies['sherif']")
+          pnpm add -g "sherif@$SHERIF_VERSION"
+      - name: Run package version sync
+        run: pnpm package-sync:ci
+  format:
+    needs: [install]
+    name: Format Check
+    runs-on:
+      group: core
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Run format checks
+        run: pnpm format:ci
+  test:
+    needs: [install]
+    name: Run Tests
+    runs-on:
+      group: core-lg
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Start MongoDB
+        uses: supercharge/mongodb-github-action@1.10.0
+        with:
+          mongodb-version: 6.0.16
+          mongodb-port: 27017
+      - name: Configure sysctl limits for elastic search
+        run: |
+          sudo swapoff -a
+          sudo sysctl -w vm.swappiness=1
+          sudo sysctl -w fs.file-max=262144
+          sudo sysctl -w vm.max_map_count=262144
+      - name: Start Elasticsearch
+        uses: elastic/elastic-github-actions/elasticsearch@master
+        with:
+          stack-version: 7.9.0
+      - name: Setup DynamoDB Local
+        uses: rrainn/dynamodb-action@v4.0.0
+        with:
+          port: 8000
+      - name: Run tests
+        run: pnpm run test:ci
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v3
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+  type-check:
+    needs: [install]
+    name: Run Type Check
+    runs-on:
+      group: core-lg
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Run type check
+        run: pnpm typecheck
+  build:
+    needs: [install]
+    name: Run ESBuild
+    runs-on:
+      group: core-lg
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ needs.install.outputs.commit_ref }}
+      - uses: pnpm/action-setup@v2.4.1
+        with:
+          version: 8.9.0
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19
+      - name: Restore modules cache
+        id: cache-modules-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ needs.install.outputs.cache_paths }}
+          key: ${{ needs.install.outputs.cache_key }}
+      - name: Run build
+        run: pnpm build

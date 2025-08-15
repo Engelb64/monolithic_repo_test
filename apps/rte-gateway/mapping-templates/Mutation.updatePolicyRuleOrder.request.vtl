@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": {
+        "ruleIDs": $utils.toJson($ctx.args.ruleIDs)
+      }
+    },
+    "resourcePath": "/${slot}policies/v3.0/order/rules/${ctx.args.type}"
+}

@@ -1,0 +1,15 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "spent_by_month_endpoint_read_1809" READ
+
+NODE spent_by_month_0
+SQL >
+
+    SELECT 
+    sum(amount) as total,
+    toYYYYMM(postedDateTime) as date
+    FROM apply_param_filters
+    GROUP BY date
+    ORDER BY date DESC
+
+

@@ -1,0 +1,22 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"
+  travel:accountId: "563373298995"
+  travel:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  travel:baseDomain: "api.centercard.com"
+  travel:bookingMetricsBucket: "metrics-analytics-bucket"
+  travel:bookingMetricsRuleEnabled: true
+  travel:bookingMetricsRuleRate: "cron(3 11 ? * * *)"
+  travel:bookingRematchRuleEnabled: true
+  travel:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  travel:devServiceAccountId: "066666635659"
+  travel:env: "prod"
+  travel:serviceName: "travel"
+  travel:slotDomain: "<<slot>>-prod-api.centercard.com"
+  travel:slotsCount: 1
+  travel:spotnanaBookingRematchRuleRate: "rate(10 minutes)"
+  travel:travelPoliciesSyncRuleEnabled: true
+  travel:travelPoliciesSyncRuleRate: "rate(1 hour)"
+  travel:tripSyncRuleEnabled: true
+  travel:tripSyncRuleRate: "rate(5 minutes)"

@@ -1,0 +1,17 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+       "body": {
+        "userID": $utils.toJson($ctx.arguments.input.userID),
+        "reasonCode": $utils.toJson($ctx.arguments.input.reasonCode),
+        "shippingMethod": $utils.toJson($ctx.arguments.input.shippingMethod)
+      }
+    },
+    "resourcePath": "/${slot}cards/v3.0/${ctx.arguments.input.replacedCardID}/replacement"
+}

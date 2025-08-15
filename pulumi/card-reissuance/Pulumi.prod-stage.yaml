@@ -1,0 +1,12 @@
+config:
+  aws:region: us-west-2
+  cardreissuance:accountId: 563373298995
+  cardreissuance:csEmailsBucket: cid-stage-cs-emails-a7078089-c4d3-4d38-94e2-47abf58cac24
+  cardreissuance:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  cardreissuance:baseDomain: stage2-api.centercard.com
+  cardreissuance:slotDomain: <<slot>>-stage-api.centercard.com
+  cardreissuance:env: stage
+  cardreissuance:devServiceAccountId: 461017507871
+  cardreissuance:serviceName: card-reissuance
+  cardreissuance:slotsCount: 24
+  cardreissuance:triggerOrgEvaluationRuleRate: "rate(1 day)"

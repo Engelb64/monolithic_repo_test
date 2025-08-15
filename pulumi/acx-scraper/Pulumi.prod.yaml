@@ -1,0 +1,12 @@
+config:
+  acxscraper:accountId: "563373298995"
+  acxscraper:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  acxscraper:baseDomain: "api.centercard.com"
+  acxscraper:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  acxscraper:env: "prod"
+  acxscraper:serviceName: "acxscraper"
+  acxscraper:slotDomain: "<<slot>>-prod-api.centercard.com"
+  acxscraper:slotsCount: 1
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:region: "us-west-2"

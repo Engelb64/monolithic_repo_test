@@ -1,0 +1,64 @@
+[
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_flags",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "flags"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_flags",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*"],
+    "service": "flags"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_flags",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "flags"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_flags",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "flags"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_flags"]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["get_flags"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["create_flags", "delete_flags", "get_flags", "update_flags"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["create_flags", "delete_flags", "get_flags", "update_flags"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_flags"]
+  }
+]

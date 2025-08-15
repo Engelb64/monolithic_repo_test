@@ -1,0 +1,6 @@
+{
+  "subject": "CenterCard Decline Notification",
+  "plainText": "Hello {{fname}},\n\nWe noticed your ${{amount}} {{merchant}} transaction on your card ending in {{cardLastFour}} was declined. This is because the amount exceeds its single transaction limit.\n\nIf you would like to complete this transaction, please reach out to your account admin to raise your cards single transaction limit.\n\nIf you need help with anything, please feel free to reach out to us at {{fromEmailAddress}}\n\nSincerely,\nThe CenterCard Team",
+  "sendCopy": true,
+  "notifySupport": true
+}

@@ -1,0 +1,159 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "dwolla"
+      },
+      {
+        "method": "*",
+        "paths": ["v3.0/emails"],
+        "service": "notifications"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      }
+    ],
+    "name": "reimbursements.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "dwolla"
+      }
+    ],
+    "name": "reimbursements.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_funding_source",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/funding-sources/*"],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_transfer",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/transfers"],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_customer_additional_info",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/customers/*/balance",
+      "v3.0/customers/*/transfers",
+      "v3.0/transfer/*",
+      "v3.0/transfers"
+    ],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_customer_info",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/business-classifications",
+      "v3.0/customers/*",
+      "v3.0/customers/*/funding-sources",
+      "v3.0/funding-sources-token/*",
+      "v3.0/funding-sources/*",
+      "v3.0/funding-sources/*/micro-deposits",
+      "v3.0/iav-token/*"
+    ],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_customers",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/client-token",
+      "v3.0/customers",
+      "v3.0/customers/*/funding-sources",
+      "v3.0/funding-sources/*/micro-deposits"
+    ],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_transfers",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/transfer/finalize-retry/*",
+      "v3.0/transfer/initiate-retry/*",
+      "v3.0/transfer/payment/*",
+      "v3.0/transfers",
+      "v3.0/transfers/direct-to-indirect",
+      "v3.0/transfers/findOrCreate",
+      "v3.0/transfers/prepare/*",
+      "v3.0/transfers/process",
+      "v3.0/transfers/summary-notification/*"
+    ],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_customers",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/customers/*",
+      "v3.0/funding-sources/*",
+      "v3.0/funding-sources/*/micro-deposits"
+    ],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "update_transfers",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/transfer/*"],
+    "service": "dwolla"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_customers",
+      "create_transfers",
+      "delete_funding_source",
+      "delete_transfer",
+      "read_customer_additional_info",
+      "read_customer_info",
+      "reimbursements.admin",
+      "update_customers",
+      "update_transfers"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_customers",
+      "delete_funding_source",
+      "read_customer_info",
+      "update_customers"
+    ]
+  }
+]

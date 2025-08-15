@@ -1,0 +1,3 @@
+name: eventbustrigger
+runtime: nodejs
+description: Pulumi stacks for Event-Bus-Trigger service

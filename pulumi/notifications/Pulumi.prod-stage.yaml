@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  notifications:accountId: 563373298995
+  notifications:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  notifications:baseDomain: stage2-api.centercard.com
+  notifications:slotDomain: <<slot>>-stage-api.centercard.com
+  notifications:env: stage
+  notifications:devServiceAccountId: 461017507871
+  notifications:serviceName: notifications
+  notifications:slotsCount: 24
+  notifications:slackErrorsWebHook: https://hooks.slack.com/services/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

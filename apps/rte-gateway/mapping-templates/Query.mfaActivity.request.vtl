@@ -1,0 +1,22 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "limit": $ctx.args.limit,
+  "offset": $ctx.args.offset,
+  "status": $ctx.args.status,
+  "showpendingfirst": $ctx.args.showpendingfirst,
+  "from": $ctx.args.from,
+  "to": $ctx.args.to
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}masterfundingaccount/v3.0/$util.urlEncode(${ctx.args.id})/activity${queryString}"
+}

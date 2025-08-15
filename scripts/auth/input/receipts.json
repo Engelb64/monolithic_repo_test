@@ -1,0 +1,52 @@
+[
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_receipts",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/deletereceipts"],
+    "service": "receipts"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_receipts",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/deletionuri", "v3.0/imageuris", "v3.0/uploaduri"],
+    "service": "receipts"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "get_thumbnail_uris",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/thumbnails"],
+    "service": "receipts"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "swap_receipts",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/swap"],
+    "service": "receipts"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_receipts", "get_thumbnail_uris", "swap_receipts"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["get_receipts", "get_thumbnail_uris", "swap_receipts"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["get_receipts", "get_thumbnail_uris", "swap_receipts"]
+  }
+]

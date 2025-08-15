@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  receipts-data-processor:accountId: 563373298995
+  receipts-data-processor:baseDomain: api.centercard.com
+  receipts-data-processor:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  receipts-data-processor:devServiceAccountId: "066666635659"
+  receipts-data-processor:env: prod
+  receipts-data-processor:receipts-data-processorBucketName: cid-prod-receipts-data-processor-9915f5a4-f0c7-4fc6-885d-d6f48db6bb1e
+  receipts-data-processor:serviceName: receipts-data-processor
+  receipts-data-processor:slotDomain: <<slot>>-prod-api.centercard.com
+  receipts-data-processor:slotsCount: 1

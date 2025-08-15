@@ -1,0 +1,51 @@
+{
+  "name": "@scripts/forms",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild src/*.ts --bundle --minify --sourcemap --platform=node --outdir=dist --entry-names=[name]/index",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "backup": "ts-node ./src/backup-form",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc",
+    "sync-travel-forms": "node --trace-warnings ./dist/batch-form-migration/index > sync_forms.txt",
+    "migrate-refresh-list-fields": "node --trace-warnings ./dist/migrate-refresh-list-fields/index > refresh-list-fields.txt"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "@types/lodash": "^4.14.195",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "aws-sdk": "2.1502.0",
+    "lodash": "^4.17.21",
+    "vitest": "^2.1.9"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "esbuild": "^0.19.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

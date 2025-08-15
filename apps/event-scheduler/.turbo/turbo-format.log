@@ -1,0 +1,6 @@
+
+> @core/event-scheduler@0.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/apps/event-scheduler
+> prettier --check "**/*.{ts,json}" --write --ignore-path ../../.gitignore "--write"
+
+Checking formatting...
+All matched files use Prettier code style!

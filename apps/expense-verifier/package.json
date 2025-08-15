@@ -1,0 +1,54 @@
+{
+  "name": "@core/expense-verifier",
+  "version": "0.0.0",
+  "description": "Service to verify expenses",
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/mongo": "workspace:*",
+    "@core/service": "workspace:*",
+    "@opensearch-project/opensearch": "2.12.0",
+    "bodybuilder": "~2.4",
+    "luxon": "^3.4.4",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/test-utils": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/lodash": "^4.14.195",
+    "@types/luxon": "^2.3.2",
+    "@types/node": "^20.17.47",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "aws-sdk": "2.1502.0",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

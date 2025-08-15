@@ -1,0 +1,11 @@
+{
+  "cardholderID": "59792727497425796a8136a3",
+  "cardProgramInstanceID": "b67683ee-1e47-47bb-8475-ba6eebbea9f7",
+  "key": "110511853817",
+  "ID": "8faf8762-fedc-4582-110511853817",
+  "last4": "1234",
+  "orgID": "CenterID",
+  "timeStamp": "2017-07-27T19:58:02.137Z",
+  "type": "debit",
+  "statusCode": "B"
+}

@@ -1,0 +1,5 @@
+config:
+  aws:region: us-west-2
+  tools:region: us-west-2
+  tools:env: prod
+  tools:domainName: api.centercard.com

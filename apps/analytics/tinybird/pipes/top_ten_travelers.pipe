@@ -1,0 +1,20 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "top_ten_travelers_endpoint_read_0556" READ
+
+NODE top_ten_travelers_0
+SQL >
+
+    SELECT sum(amount) as total,
+    ifNull(travelerID, 'Unspecified Traveler') AS travelerID,
+    CASE WHEN bookingPlatform = 'External' THEN 'offPlatform' ELSE 'onPlatform' END AS bookingPlatform
+    FROM apply_param_filters
+    WHERE (travelerID) IN (
+        SELECT travelerID FROM (
+            SELECT ifNull(travelerID, 'Unspecified Traveler') AS travelerID, sum(amount) as total
+            FROM apply_param_filters
+            GROUP BY travelerID ORDER BY total DESC LIMIT 10)
+        )
+    GROUP BY travelerID, bookingPlatform ORDER BY total DESC
+
+

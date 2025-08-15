@@ -1,0 +1,2768 @@
+import { MockedProvider } from "@apollo/react-testing";
+import { InMemoryCache } from "apollo-cache-inmemory";
+import gql from "graphql-tag";
+import { createMemoryHistory } from "history";
+import { get } from "lodash";
+import moment from "moment-timezone";
+import { MemoryRouter, Route, Router } from "react-router-dom";
+
+import { RoleCode } from "@core/access-checker";
+import { Notifier } from "@core/ui-legacy";
+import Colors from "@core/ui-legacy/themes/colors";
+
+import ExpenseDetailsPage from "..";
+import AuthUserContext from "../../../common/contexts/AuthUserContext";
+import ExpenseBulkActionProvider from "../../../common/ExpenseBulkActionContext";
+import ReceiptsBinPanel from "../../../components/ReceiptsBinPanel";
+import { UPDATE_DWOLLA_TRANSFER, UPDATE_EXPENSE_STATUS } from "../../../services/graphql/mutations";
+import {
+  DWOLLA_INITIATE_RETRY_TRANSFER,
+  GET_EXPENSE,
+  GET_EXPENSE_EVENTS,
+  GET_EXPENSE_TYPES,
+  GET_MERCHANTS,
+  GET_MY_COST_CENTERS,
+  GET_ORG_DWOLLA_CUSTOMER_INFO,
+  GET_RECEIPTS,
+  GET_RECEIPTS_BIN,
+  GET_TRANSFER_BY_EXPENSE,
+  GET_TRANSFER_FOR_PAYMENT,
+  GET_USER_DWOLLA_CUSTOMER_INFO,
+  getNextExpenseIdsQuery,
+} from "../../../services/graphql/queries";
+import localResolvers from "../../../services/graphql/resolvers";
+import { BookingPlatform, FIELD_UI_TYPES, MIME_TYPES } from "../../../utils/constants";
+import { constructRoute, MYCARD_EXPENSE_DETAILS } from "../../../utils/routes";
+
+export const mockCache = new InMemoryCache();
+
+export const delegateOfMock = [
+  {
+    ID: "5e1faf99ffa32f0ea474ed89",
+    firstName: "Bernie",
+    lastName: "Sanders",
+    fullName: "Bernie Sanders",
+    avatarBackgroundColor: "#001c3d",
+    avatarURI: null,
+    __typename: "Delegate",
+  },
+  {
+    ID: "42",
+    firstName: "John",
+    lastName: "Lennon",
+    fullName: "John Lennon",
+    avatarBackgroundColor: "#631D1D",
+    avatarURI: null,
+    __typename: "Delegate",
+  },
+];
+
+export const authUserMock = {
+  ID: "808",
+  fullName: "Israel Kaʻanoʻi Kamakawiwoʻole",
+  avatarBackgroundColor: "#631D1D",
+  reimbursementPolicy: "indirect",
+  archived: false,
+  delegateOf: [],
+  costCenters: ["456"],
+  toggles: [],
+  organization: { ID: "1dde52a2-2c26-49a0-bf81-09d6aa541f12" },
+  roles: [RoleCode.SP, RoleCode.FM],
+  __typename: "User",
+};
+
+export const authUserSpenderMock = {
+  ID: "808",
+  fullName: "Israel Kaʻanoʻi Kamakawiwoʻole",
+  avatarBackgroundColor: "#631D1D",
+  reimbursementPolicy: "indirect",
+  archived: false,
+  delegateOf: [],
+  costCenters: ["456"],
+  toggles: [],
+  organization: { ID: "1dde52a2-2c26-49a0-bf81-09d6aa541f12" },
+  roles: [RoleCode.SP],
+  __typename: "User",
+};
+
+export const expenseTypes = [
+  {
+    ID: "cc738657-bdb7-4d5f-9e22-45c8a1bbd779",
+    name: "Advertising Services",
+    isDeleted: false,
+    __typename: "ExpenseType",
+  },
+  {
+    ID: "b27b45f8-c15e-457e-b511-15ebd80f72ed",
+    name: "Airfare",
+    isDeleted: false,
+    __typename: "ExpenseType",
+  },
+  {
+    ID: "6b4a5dcb-ea59-4600-a998-bbbd4a58319c",
+    name: "Equipment",
+    isDeleted: false,
+    __typename: "ExpenseType",
+  },
+];
+
+export const costCenters = [
+  {
+    __typename: "CostCenter",
+    name: "Company 1",
+    approvers: [],
+    archived: false,
+    externalID: "100",
+    ID: "123",
+    spenders: [delegateOfMock[0].ID],
+    parentID: null,
+  },
+  {
+    __typename: "CostCenter",
+    name: "Company 2",
+    approvers: [],
+    archived: false,
+    externalID: "200",
+    ID: "456",
+    spenders: [authUserMock.ID],
+    parentID: null,
+  },
+];
+
+export const receiptsMock = [
+  {
+    fileID: "1",
+    URI: "http://foo.net/bar.png",
+    hdResThumbURI: "foox2.png",
+    type: "image/png",
+    uploadDate: moment().subtract(1, "days").toISOString(),
+    __typename: "Receipt",
+  },
+  {
+    fileID: "2",
+    URI: "http://bar.net/baz.png",
+    hdResThumbURI: "barx2.png",
+    type: "image/png",
+    uploadDate: moment().toISOString(),
+    __typename: "Receipt",
+  },
+];
+
+export const expense = {
+  ID: "1",
+  amount: 1917,
+  lockInfo: {
+    originatorId: "foo",
+    isLocked: false,
+    __typename: "LockInfo",
+  },
+  approvedDateTime: null,
+  attendees: [],
+  card: {
+    last4: "1234",
+    cardFormat: "virtual",
+    cardBehavior: "standard",
+    fullName: "John Lennon",
+    __typename: "ExpenseCardInfo",
+  },
+  costCenterID: costCenters[1].ID,
+  costCenterName: costCenters[1].name,
+  currencyCode: "USD",
+  customFields: "{}",
+  _customFields: {},
+  dateTime: "2019-11-19T23:08:23.000Z",
+  events: [],
+  expenseTypeID: expenseTypes[2].ID,
+  expenseTypeName: expenseTypes[2].name,
+  flags: [],
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Unpaid",
+      items: [
+        {
+          text: "Payment is pending approval.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: null,
+  hasAutogeneratedReceipt: false,
+  hasReceipts: true,
+  hasSplits: false,
+  isOOP: true,
+  isMileage: false,
+  isPersonal: false,
+  _merchant: {
+    ID: "358a6982-7e22-4f55-80b3-dbffd6703c2b",
+    name: "Comrade's",
+    rawName: "Comrade's",
+    categoryCode: "1234",
+    __typename: "Merchant",
+  },
+  exportInfo: null,
+  notes: "🌹",
+  parent: null,
+  form: {
+    notReadyToSubmitReasons: null,
+    areSplitsReadyToSubmit: null,
+    fields: [
+      {
+        ID: null,
+        referenceID: null,
+        definitionParams: [],
+        calculatedProperties: null,
+        isEnabled: true,
+        isRequired: true,
+        isUserDefined: null,
+        isVisible: true,
+        offset: null,
+        totalValuesSize: null,
+        valueType: null,
+        visibilityRuleIDs: null,
+        property: null,
+        type: "Section",
+        isInteractive: false,
+        data: null,
+        fields: [
+          {
+            ID: "amount-field",
+            referenceID: "amount-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: null,
+            valueType: "number",
+            visibilityRuleIDs: null,
+            property: "amount",
+            type: "Field",
+            _name: "Amount",
+            _uiType: FIELD_UI_TYPES.inputCurrency,
+            _values: null,
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+          {
+            ID: "expenseTypeID-field",
+            referenceID: "expenseTypeID-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: expenseTypes.length,
+            valueType: "string",
+            visibilityRuleIDs: null,
+            property: "expenseTypeID",
+            type: "Field",
+            _name: "Expense Type",
+            _uiType: FIELD_UI_TYPES.dropdown,
+            _values: JSON.stringify(expenseTypes),
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+          {
+            ID: "costCenterID-field",
+            referenceID: "costCenterID-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID))
+              .length,
+            valueType: "string",
+            visibilityRuleIDs: null,
+            property: "costCenterID",
+            type: "Field",
+            _name: "Cost Center",
+            _uiType: FIELD_UI_TYPES.dropdown,
+            _values: JSON.stringify(
+              costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+            ),
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+        ],
+        _uiType: null,
+        _values: null,
+        _defaultValue: null,
+        _name: "Expense Details",
+        __typename: "EvaluatedExpenseFormField",
+      },
+    ],
+    __typename: "EvaluatedExpenseForm",
+  },
+  policyID: "3a0673e1-3039-471c-91c3-07a24606530e",
+  postedDateTime: "2019-11-19T15:08:23-08:00",
+  purpose: "Social Services",
+  receiptAffidavit: {
+    receiptAffidavitAvailable: false,
+    __typename: "ReceiptAffidavit",
+  },
+  rejectedDateTime: null,
+  requiresAttention: false,
+  sentBack: null,
+  sentBackDateTime: null,
+  splits: [],
+  status: "readyToSubmit",
+  isTransactionSettled: true,
+  userID: delegateOfMock[0].ID,
+  currentApprover: null,
+  approvers: null,
+  typesOfReceipts: [MIME_TYPES.png],
+  rejectedBy: null,
+  approvedBy: null,
+  transactionData: {
+    cardPresence: "cardPresence",
+    __typename: "TransactionData",
+  },
+  merchantData: {
+    name: "name",
+    location: "location",
+    code: "code",
+    addressLine1: "address",
+    city: "city",
+    state: "state",
+    zip: "zip",
+    __typename: "MerchantData",
+  },
+  user: {
+    ID: "5fcf9c7a8fccbe0069e3581b",
+    archived: false,
+    avatarBackgroundColor: null,
+    fullName: "Test User",
+    reimbursementPolicy: null,
+    __typename: "User",
+  },
+  __typename: "Expense",
+};
+
+export const expenseWithMarkAsNonReimbursableCheckbox = {
+  ID: "1",
+  amount: 1917,
+  lockInfo: {
+    originatorId: "foo",
+    isLocked: false,
+    __typename: "LockInfo",
+  },
+  approvedDateTime: null,
+  attendees: [],
+  card: {
+    last4: "1234",
+    cardBehavior: "standard",
+    cardFormat: "virtual",
+    fullName: "John Lennon",
+    __typename: "ExpenseCardInfo",
+  },
+  costCenterID: costCenters[1].ID,
+  costCenterName: costCenters[1].name,
+  currencyCode: "USD",
+  customFields: "{}",
+  dateTime: "2019-11-19T23:08:23.000Z",
+  events: [],
+  expenseTypeID: expenseTypes[2].ID,
+  expenseTypeName: expenseTypes[2].name,
+  flags: [],
+  bubbles: [],
+  fields: null,
+  hasAutogeneratedReceipt: false,
+  hasReceipts: true,
+  hasSplits: false,
+  isOOP: true,
+  isMileage: false,
+  isPersonal: false,
+  _merchant: {
+    ID: "358a6982-7e22-4f55-80b3-dbffd6703c2b",
+    name: "Comrade's",
+    rawName: "Comrade's",
+    categoryCode: "1234",
+    __typename: "Merchant",
+  },
+  exportInfo: null,
+  notes: "🌹",
+  parent: null,
+  form: {
+    notReadyToSubmitReasons: null,
+    areSplitsReadyToSubmit: null,
+    fields: [
+      {
+        ID: null,
+        referenceID: null,
+        definitionParams: [],
+        calculatedProperties: null,
+        isEnabled: true,
+        isRequired: true,
+        isUserDefined: null,
+        isVisible: true,
+        offset: null,
+        totalValuesSize: null,
+        valueType: null,
+        visibilityRuleIDs: null,
+        property: null,
+        type: "Section",
+        fields: [
+          {
+            ID: "amount-field",
+            referenceID: "amount-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: null,
+            valueType: "number",
+            visibilityRuleIDs: null,
+            property: "amount",
+            type: "Field",
+            _name: "Amount",
+            _uiType: FIELD_UI_TYPES.inputCurrency,
+            _values: null,
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+          {
+            ID: "expenseTypeID-field",
+            referenceID: "expenseTypeID-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: expenseTypes.length,
+            valueType: "string",
+            visibilityRuleIDs: null,
+            property: "expenseTypeID",
+            type: "Field",
+            _name: "Expense Type",
+            _uiType: FIELD_UI_TYPES.dropdown,
+            _values: JSON.stringify(expenseTypes),
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+          {
+            ID: "markAsNonReimbursableCheckbox-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: null,
+            isEnabled: true,
+            isRequired: false,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            property: "fields.reimbursement.isReimbursable",
+            referenceID: null,
+            totalValuesSize: null,
+            type: "Field",
+            valueType: null,
+            visibilityRuleIDs: null,
+            __typename: "EvaluatedExpenseFormField",
+            _name: "Mark as a non-reimbursable expense",
+            _uiType: "input-toggle",
+            _values: null,
+            _defaultValue: null,
+            isInteractive: false,
+            data: null,
+          },
+          {
+            ID: "costCenterID-field",
+            referenceID: "costCenterID-field",
+            definitionParams: [],
+            calculatedProperties: null,
+            fields: [],
+            isEnabled: true,
+            isRequired: true,
+            isUserDefined: false,
+            isVisible: true,
+            offset: null,
+            totalValuesSize: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID))
+              .length,
+            valueType: "string",
+            visibilityRuleIDs: null,
+            property: "costCenterID",
+            type: "Field",
+            _name: "Cost Center",
+            _uiType: FIELD_UI_TYPES.dropdown,
+            _values: JSON.stringify(
+              costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+            ),
+            _defaultValue: null,
+            __typename: "EvaluatedExpenseFormField",
+            isInteractive: false,
+            data: null,
+          },
+        ],
+        _uiType: null,
+        _values: null,
+        _defaultValue: null,
+        _name: "Expense Details",
+        __typename: "EvaluatedExpenseFormField",
+        isInteractive: false,
+        data: null,
+      },
+    ],
+    __typename: "EvaluatedExpenseForm",
+  },
+  policyID: "3a0673e1-3039-471c-91c3-07a24606530e",
+  postedDateTime: "2019-11-19T15:08:23-08:00",
+  purpose: "Social Services",
+  receiptAffidavit: {
+    receiptAffidavitAvailable: false,
+    __typename: "ReceiptAffidavit",
+  },
+  rejectedDateTime: null,
+  requiresAttention: false,
+  sentBack: null,
+  sentBackDateTime: null,
+  splits: [],
+  status: "readyToSubmit",
+  isTransactionSettled: true,
+  userID: delegateOfMock[0].ID,
+  currentApprover: null,
+  approvers: null,
+  typesOfReceipts: [MIME_TYPES.png],
+  rejectedBy: null,
+  approvedBy: null,
+  transactionData: {
+    cardPresence: "cardPresence",
+    __typename: "TransactionData",
+  },
+  merchantData: {
+    name: "name",
+    location: "location",
+    code: "code",
+    addressLine1: "address",
+    city: "city",
+    state: "state",
+    zip: "zip",
+    __typename: "MerchantData",
+  },
+  user: {
+    ID: "5fcf9c7a8fccbe0069e3581b",
+    archived: false,
+    avatarBackgroundColor: null,
+    fullName: "Test User",
+    reimbursementPolicy: "direct",
+    __typename: "User",
+  },
+  __typename: "Expense",
+};
+
+export const deniedExpense = {
+  ...expense,
+  status: "rejected",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Denied Payment",
+      items: [
+        {
+          text: "The expense will not be reimbursed.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "unpaid",
+      transferID: null,
+      errorMessage: null,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: null,
+      __typename: null,
+    },
+  },
+};
+
+const date = new Date("2022-09-14T19:29:16.213Z").toDateString();
+
+export const submittedReimbursableExpense = {
+  ...expense,
+  status: "submitted",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Unpaid",
+      items: [
+        {
+          text: `Payment is pending approval."`,
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "Unpaid",
+      transferID: null,
+      errorMessage: null,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: null,
+      __typename: "ReimbursableField",
+    },
+  },
+};
+
+export const paidReimbursableExpense = {
+  ...expense,
+  status: "approved",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Paid - Direct",
+      items: [
+        {
+          text: `Paid on ${date.slice(3, 10)}, ${date.slice(11)}.`,
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "Paid - Direct",
+      transferID: null,
+      errorMessage: null,
+      paymentDateTime: "2022-09-14T19:29:16.213Z",
+      scheduledPaymentDateTime: "2022-09-15T00:00:00.000Z",
+      __typename: null,
+    },
+  },
+};
+
+export const pendingTransferReimbursableExpense = {
+  ...expense,
+  status: "approved",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Pending Transfer",
+      items: [
+        {
+          text: `Payment is pending ACH transfer on ${date.slice(3, 10)}, ${date.slice(11)}`,
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "Pending Transfer",
+      transferID: null,
+      errorMessage: null,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: "2022-09-15T00:00:00.000Z",
+      __typename: null,
+    },
+  },
+};
+
+export const pendingReimbursableExpense = {
+  ...expense,
+  status: "approved",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Pending Payment",
+      items: [
+        {
+          text: "Payment is pending settlement.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#849099",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "Pending Payment",
+      transferID: null,
+      errorMessage: null,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: "2022-09-15T00:00:00.000Z",
+      __typename: null,
+    },
+  },
+};
+
+export const errorReimbursableExpense = {
+  ...expense,
+  status: "approved",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Payment Error",
+      items: [
+        {
+          text: "An error occurred processing this payment.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: Colors.danger_red,
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      isOrgDirectPolicy: true,
+      status: "Payment Error",
+      transferID: "ee1cb365-ec7d-4253-97ce-8166c9b227d0",
+      errorMessage:
+        "R01:Insufficient Funds:Available balance is not sufficient to cover the dollar amount of the debit entry.",
+      paymentDateTime: null,
+      scheduledPaymentDateTime: "2022-09-15T00:00:00.000Z",
+      __typename: "ReimbursableField",
+    },
+  },
+  user: {
+    ID: "5fcf9c7a8fccbe0069e3581b",
+    archived: false,
+    avatarBackgroundColor: null,
+    fullName: "Test User",
+    reimbursementPolicy: "indirect",
+    __typename: "User",
+  },
+};
+
+export const paidIndirectReimbursableExpense = {
+  ...expense,
+  status: "approved",
+  bubbles: [
+    {
+      groupType: "reimbursementGroup",
+      title: "Paid - Indirect",
+      items: [
+        {
+          text: "An error occurred processing this payment.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: Colors.danger_red,
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    __typename: null,
+    reimbursement: {
+      isReimbursable: true,
+      status: "Paid - Indirect",
+      isOrgDirectPolicy: true,
+      transferID: null,
+      errorMessage:
+        "R01:Insufficient Funds:Available balance is not sufficient to cover the dollar amount of the debit entry.",
+      paymentDateTime: "2022-09-15T00:00:00.000Z",
+      scheduledPaymentDateTime: "2022-09-15T00:00:00.000Z",
+      __typename: null,
+    },
+  },
+};
+
+export const nonReimbursableExpense = {
+  ...expenseWithMarkAsNonReimbursableCheckbox,
+  bubbles: [
+    {
+      groupType: "outOfPocketGroup",
+      title: "Non-Reimbursable",
+      items: [
+        {
+          text: "The expense is not reimbursable.",
+          flagType: "reimbursementGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#001c3d",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    reimbursement: {
+      errorMessage: null,
+      isReimbursable: false,
+      isOrgDirectPolicy: true,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: null,
+      status: "Unpaid",
+      transferID: null,
+      __typename: "ReimbursableField",
+    },
+    __typename: "Fields",
+  },
+};
+
+export const reimbursableExpense = {
+  ...expenseWithMarkAsNonReimbursableCheckbox,
+  bubbles: [
+    {
+      groupType: "outOfPocketGroup",
+      title: "Reimbursable",
+      items: [
+        {
+          text: "The expense is reimbursable.",
+          flagType: "outOfPocketGroup",
+          flagID: null,
+          title: null,
+          __typename: "BubbleItem",
+        },
+      ],
+      bgColor: "#001c3d",
+      titleColor: "#fff",
+      __typename: "Bubble",
+    },
+  ],
+  fields: {
+    forex: null,
+    mileage: null,
+    travel: null,
+    reimbursement: {
+      errorMessage: null,
+      isReimbursable: true,
+      paymentDateTime: null,
+      scheduledPaymentDateTime: null,
+      status: "Unpaid",
+      transferID: null,
+      isOrgDirectPolicy: true,
+      __typename: "ReimbursableField",
+    },
+    __typename: "Fields",
+  },
+  user: {
+    ID: "5e1faf99ffa32f0ea474ed89",
+    archived: false,
+    avatarBackgroundColor: null,
+    fullName: "Test User",
+    reimbursementPolicy: "direct",
+    __typename: "User",
+  },
+};
+
+export const getReimbursableExpenseSuccessMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: reimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const orgDirectReimbursmentDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_ORG_DWOLLA_CUSTOMER_INFO,
+      variables: { orgID: "1dde52a2-2c26-49a0-bf81-09d6aa541f12" },
+    },
+    result: {
+      data: {
+        orgDwollaCustomerInfo: {
+          customerID: "77b490e1-1a0d-47e7-a8ca-0e38df320361",
+          isDirectReimbursable: true,
+          fundingSources: [
+            {
+              id: "8c429858-b069-495d-97a8-8708b0a86ae7",
+              __typename: "DwollaFundingSource",
+            },
+          ],
+          paymentSchedule: null,
+          isDailyScheduleAllowed: false,
+          maxExpenseAmount: 1000000,
+          wasDirectPolicyEverSelected: true,
+          __typename: "DwollaCustomerOrgInfo",
+        },
+      },
+    },
+  },
+];
+
+export const orgDirectReimbursmentNoFundingSourceDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_ORG_DWOLLA_CUSTOMER_INFO,
+      variables: { orgID: "1dde52a2-2c26-49a0-bf81-09d6aa541f12" },
+    },
+    result: {
+      data: {
+        orgDwollaCustomerInfo: {
+          customerID: "77b490e1-1a0d-47e7-a8ca-0e38df320361",
+          isDirectReimbursable: true,
+          fundingSources: [],
+          paymentSchedule: null,
+          isDailyScheduleAllowed: false,
+          maxExpenseAmount: 1000000,
+          wasDirectPolicyEverSelected: true,
+          __typename: "DwollaCustomerOrgInfo",
+        },
+      },
+    },
+  },
+];
+
+export const userDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_USER_DWOLLA_CUSTOMER_INFO,
+      variables: { userID: "5e1faf99ffa32f0ea474ed89" },
+    },
+    result: {
+      data: {
+        userDwollaCustomerInfo: {
+          customerID: "026d56e9-b856-4407-8dad-d9cbd679fb94",
+          fundingSources: [
+            {
+              id: "12465599-ad9a-4fab-9d2c-0339159c36bc",
+              __typename: "DwollaFundingSource",
+            },
+          ],
+          paymentSchedule: null,
+          isDailyScheduleAllowed: false,
+          __typename: "DwollaCustomerUserInfo",
+        },
+      },
+    },
+  },
+];
+
+export const authUserDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_USER_DWOLLA_CUSTOMER_INFO,
+      variables: { userID: "808" },
+    },
+    result: {
+      data: {
+        userDwollaCustomerInfo: {
+          customerID: "026d56e9-b856-4407-8dad-d9cbd679fb94",
+          fundingSources: [
+            {
+              id: "12465599-ad9a-4fab-9d2c-0339159c36bc",
+              __typename: "DwollaFundingSource",
+            },
+          ],
+          paymentSchedule: null,
+          isDailyScheduleAllowed: false,
+          __typename: "DwollaCustomerUserInfo",
+        },
+      },
+    },
+  },
+];
+
+export const userNoFundingSourceDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_USER_DWOLLA_CUSTOMER_INFO,
+      variables: { userID: "5e1faf99ffa32f0ea474ed89" },
+    },
+    result: {
+      data: {
+        userDwollaCustomerInfo: {
+          customerID: "026d56e9-b856-4407-8dad-d9cbd679fb94",
+          fundingSources: [],
+          __typename: "DwollaCustomerUserInfo",
+        },
+      },
+    },
+  },
+];
+
+export const orgIndirectReimbursmentDwollaCustomerMock = [
+  {
+    request: {
+      query: GET_ORG_DWOLLA_CUSTOMER_INFO,
+      variables: { orgID: "1dde52a2-2c26-49a0-bf81-09d6aa541f12" },
+    },
+    result: {
+      data: {
+        orgDwollaCustomerInfo: {
+          customerID: "77b490e1-1a0d-47e7-a8ca-0e38df320361",
+          isDirectReimbursable: false,
+          fundingSources: [],
+          maxExpenseAmount: 1000000,
+          wasDirectPolicyEverSelected: false,
+          __typename: "DwollaCustomerOrgInfo",
+        },
+      },
+    },
+  },
+];
+
+export const getExpenseSuccessMock = (overwrittenExpense) => {
+  const newExpense = { ...expense, ...overwrittenExpense };
+  return [
+    {
+      request: {
+        query: GET_EXPENSE,
+        variables: { id: newExpense.ID, prioritizeRole: RoleCode.SP },
+      },
+      result: {
+        data: { expense: null },
+      },
+    },
+    {
+      // ?delegateOf before submit
+      request: {
+        query: GET_EXPENSE,
+        variables: {
+          id: expense.ID,
+          delegateOf: delegateOfMock[0].ID,
+          prioritizeRole: RoleCode.SP,
+        },
+      },
+      result: {
+        data: { expense: newExpense },
+      },
+    },
+    {
+      request: {
+        query: GET_EXPENSE_EVENTS,
+        variables: {
+          id: newExpense.ID,
+          delegateOf: delegateOfMock[0].ID,
+        },
+      },
+      result: {
+        data: {
+          expense: {
+            ID: newExpense.ID,
+            events: newExpense.events,
+            __typename: "Expense",
+          },
+        },
+      },
+    },
+    {
+      request: {
+        query: GET_MY_COST_CENTERS,
+        variables: {
+          delegateOf: delegateOfMock[0].ID,
+          archived: false,
+        },
+      },
+      result: {
+        data: {
+          myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+        },
+      },
+    },
+    {
+      request: {
+        query: GET_EXPENSE_TYPES,
+        variables: { showDeleted: false },
+      },
+      result: {
+        data: {
+          expenseTypes,
+        },
+      },
+    },
+    {
+      request: {
+        query: GET_MERCHANTS,
+        variables: {},
+      },
+      result: {
+        data: {
+          merchants: [],
+        },
+      },
+    },
+    {
+      request: {
+        query: GET_RECEIPTS,
+        variables: {
+          expenseId: newExpense.ID,
+          delegateOf: delegateOfMock[0].ID,
+        },
+      },
+      result: {
+        data: {
+          receipts: [receiptsMock[0]],
+          __typename: "Receipts",
+        },
+      },
+    },
+    {
+      request: {
+        query: GET_RECEIPTS_BIN,
+        variables: { delegateOf: delegateOfMock[0].ID },
+      },
+      result: {
+        data: {
+          receipts: [receiptsMock[1]],
+          __typename: "Receipts",
+        },
+      },
+    },
+  ];
+};
+
+export const getDeniedExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: deniedExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getPaidReimbursableExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: paidReimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getPendingReimbursableExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: pendingReimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getErrorReimbursableExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: errorReimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getNonReimbursableExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: nonReimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getReimbursableExpenseMock = [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.SP },
+    },
+    result: {
+      data: { expense: null },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: { expense: reimbursableExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const expenseSuccessAndGetNextExpenseIDsQueryMocks = [
+  ...getExpenseSuccessMock(),
+  {
+    request: {
+      query: UPDATE_EXPENSE_STATUS,
+      variables: {
+        id: expense.ID,
+        status: "submitted",
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: {
+        updateExpenseStatus: {
+          ID: expense.ID,
+          status: "submitted",
+          approvers: null,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: getNextExpenseIdsQuery(
+        `
+          isOOP
+          isMileage
+        `,
+      ),
+      variables: {
+        searchParams: {
+          expenseID: expense.ID,
+          limit: 1,
+          pageName: "myexpenses",
+          searchParams: {
+            status: "unsubmitted,readyToSubmit,pendingSettlement",
+            delegateOf: delegateOfMock[0].ID,
+          },
+        },
+      },
+    },
+    result: {
+      data: {
+        nextExpenseIDs: [
+          {
+            ID: "2",
+            isOOP: false,
+            isMileage: true,
+            __typename: "NextExpenseIDData",
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const reimbursableExpenseSuccessAndGetNextExpenseIDsQueryMocks = [
+  ...getReimbursableExpenseSuccessMock,
+  {
+    request: {
+      query: UPDATE_EXPENSE_STATUS,
+      variables: {
+        id: expense.ID,
+        status: "submitted",
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: {
+        updateExpenseStatus: {
+          ID: expense.ID,
+          status: "submitted",
+          approvers: null,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: getNextExpenseIdsQuery(
+        `
+          isOOP
+          isMileage
+        `,
+      ),
+      variables: {
+        searchParams: {
+          expenseID: expense.ID,
+          limit: 1,
+          pageName: "myexpenses",
+          searchParams: {
+            status: "unsubmitted,readyToSubmit,pendingSettlement",
+            delegateOf: delegateOfMock[0].ID,
+          },
+        },
+      },
+    },
+    result: {
+      data: {
+        nextExpenseIDs: [
+          {
+            ID: "2",
+            isOOP: false,
+            isMileage: true,
+            __typename: "NextExpenseIDData",
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const nonReimbursableExpenseSuccessAndGetNextExpenseIDsQueryMocks = [
+  ...getNonReimbursableExpenseMock,
+  {
+    request: {
+      query: UPDATE_EXPENSE_STATUS,
+      variables: {
+        id: expense.ID,
+        status: "submitted",
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.SP,
+      },
+    },
+    result: {
+      data: {
+        updateExpenseStatus: {
+          ID: expense.ID,
+          status: "submitted",
+          approvers: null,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: getNextExpenseIdsQuery(
+        `
+          isOOP
+          isMileage
+        `,
+      ),
+      variables: {
+        searchParams: {
+          expenseID: expense.ID,
+          limit: 1,
+          pageName: "myexpenses",
+          searchParams: {
+            status: "unsubmitted,readyToSubmit,pendingSettlement",
+            delegateOf: delegateOfMock[0].ID,
+          },
+        },
+      },
+    },
+    result: {
+      data: {
+        nextExpenseIDs: [
+          {
+            ID: "2",
+            isOOP: false,
+            isMileage: true,
+            __typename: "NextExpenseIDData",
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const getLoadNextExpenseIDsEmptyMock = {
+  request: {
+    query: getNextExpenseIdsQuery(
+      `
+              isOOP
+              isMileage
+            `,
+    ),
+    variables: {
+      searchParams: {
+        expenseID: expense.ID,
+        limit: 1,
+        pageName: "myexpenses",
+        searchParams: {
+          status: "unsubmitted,readyToSubmit,pendingSettlement",
+          delegateOf: delegateOfMock[0].ID,
+        },
+      },
+    },
+  },
+  result: {
+    data: {
+      nextExpenseIDs: [],
+    },
+  },
+};
+
+const approvedUnpaidReimbursableExpense = {
+  ...reimbursableExpense,
+  status: "approved",
+};
+
+const createReimbursableExpenseAsAdminMock = (newExpense) => [
+  {
+    request: {
+      query: GET_EXPENSE,
+      variables: { id: expense.ID, prioritizeRole: RoleCode.FM },
+    },
+    result: {
+      data: { expense: newExpense },
+    },
+  },
+  {
+    // ?delegateOf before submit
+    request: {
+      query: GET_EXPENSE,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+        prioritizeRole: RoleCode.FM,
+      },
+    },
+    result: {
+      data: { expense: newExpense },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_EVENTS,
+      variables: {
+        id: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        expense: {
+          ID: expense.ID,
+          events: expense.events,
+          __typename: "Expense",
+        },
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MY_COST_CENTERS,
+      variables: {
+        delegateOf: delegateOfMock[0].ID,
+        archived: false,
+      },
+    },
+    result: {
+      data: {
+        myCostCenters: costCenters.filter((x) => x.spenders.includes(delegateOfMock[0].ID)),
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_EXPENSE_TYPES,
+      variables: { showDeleted: false },
+    },
+    result: {
+      data: {
+        expenseTypes,
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_MERCHANTS,
+      variables: {},
+    },
+    result: {
+      data: {
+        merchants: [],
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS,
+      variables: {
+        expenseId: expense.ID,
+        delegateOf: delegateOfMock[0].ID,
+      },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[0]],
+        __typename: "Receipts",
+      },
+    },
+  },
+  {
+    request: {
+      query: GET_RECEIPTS_BIN,
+      variables: { delegateOf: delegateOfMock[0].ID },
+    },
+    result: {
+      data: {
+        receipts: [receiptsMock[1]],
+        __typename: "Receipts",
+      },
+    },
+  },
+];
+
+export const getTransferByExpenseMock = [
+  {
+    request: {
+      query: GET_TRANSFER_BY_EXPENSE,
+      variables: {
+        expenseID: "1",
+      },
+    },
+    result: {
+      data: {
+        dwollaTransferByExpense: [
+          {
+            ID: "c08b5c28-7e12-4b74-ac4f-6dac09bc58dd",
+            retryOf: {
+              transferID: "d08b5c28-7e12-4b74-ac4f-6dac09bc58dd",
+              createdDateTime: "2023-03-04T04:27:43.134Z",
+              retryCount: 1,
+              __typename: "RetryOf",
+            },
+            __typename: "DwollaTransfer",
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const getTransferByExpenseExpiredRetriesMock = [
+  {
+    request: {
+      query: GET_TRANSFER_BY_EXPENSE,
+      variables: {
+        expenseID: "1",
+      },
+    },
+    result: {
+      data: {
+        dwollaTransferByExpense: [
+          {
+            ID: "c08b5c28-7e12-4b74-ac4f-6dac09bc58dd",
+            retryOf: {
+              transferID: "d08b5c28-7e12-4b74-ac4f-6dac09bc58dd",
+              createdDateTime: moment().subtract(29, "days").toISOString(), // Required a date less than 30 days from now.
+              retryCount: 2,
+              __typename: "RetryOf",
+            },
+            __typename: "DwollaTransfer",
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const getTransferForPaymentMock = [
+  {
+    request: {
+      query: GET_TRANSFER_FOR_PAYMENT,
+      variables: { transferID: "ee1cb365-ec7d-4253-97ce-8166c9b227d0" },
+    },
+    result: {
+      data: {
+        dwollaTransferForPayment: {
+          ID: "ee1cb365-ec7d-4253-97ce-8166c9b227d0",
+          totalAmount: 5085,
+          expenses: [
+            { ID: "1", amount: 302, __typename: "TransferExpense" },
+            {
+              ID: "19441c85-2caa-422e-98b2-1d15123192c2",
+              amount: 333,
+              __typename: "TransferExpense",
+            },
+            {
+              ID: "512cb0f3-0abd-4c68-9eb5-f18b44073f6c",
+              amount: 1150,
+              __typename: "TransferExpense",
+            },
+            {
+              ID: "bb39c37d-406e-4ffa-b384-858b182cdd84",
+              amount: 3300,
+              __typename: "TransferExpense",
+            },
+          ],
+          __typename: "DwollaTransfer",
+        },
+      },
+    },
+  },
+];
+
+export const initiateRetryTransferMock = [
+  {
+    request: {
+      query: DWOLLA_INITIATE_RETRY_TRANSFER,
+      variables: { transferID: "ee1cb365-ec7d-4253-97ce-8166c9b227d0" },
+    },
+    result: {
+      data: {
+        dwollaInitiateRetryTransfer: {
+          ID: "fe1cb365-ec7d-4253-97ce-8166c9b227d0",
+          totalAmount: 5085,
+          expiresOn: "2023-02-27T18:40:52.442+00:00",
+          expenses: [
+            { ID: "1", amount: 302, __typename: "TransferExpense" },
+            {
+              ID: "19441c85-2caa-422e-98b2-1d15123192c2",
+              amount: 333,
+              __typename: "TransferExpense",
+            },
+            {
+              ID: "512cb0f3-0abd-4c68-9eb5-f18b44073f6c",
+              amount: 1150,
+              __typename: "TransferExpense",
+            },
+            {
+              ID: "bb39c37d-406e-4ffa-b384-858b182cdd84",
+              amount: 3300,
+              __typename: "TransferExpense",
+            },
+          ],
+          __typename: "DwollaTransfer",
+        },
+      },
+    },
+  },
+];
+
+export const updateDwollaTransferMock = [
+  {
+    request: {
+      query: UPDATE_DWOLLA_TRANSFER,
+      variables: {
+        transferID: "ee1cb365-ec7d-4253-97ce-8166c9b227d0",
+        transferStatus: "Paid - Indirect",
+      },
+    },
+    result: jest.fn(() => ({
+      data: {
+        updateDwollaTransfer: {
+          response: "200",
+          __typename: "SuccessResponse",
+        },
+      },
+    })),
+  },
+];
+
+export const getDeniedReimbursableExpenseAdminMock =
+  createReimbursableExpenseAsAdminMock(deniedExpense);
+
+export const getSubmittedUnpaidReimburseableExpenseAdminMock = createReimbursableExpenseAsAdminMock(
+  submittedReimbursableExpense,
+);
+
+export const getApprovedUnpaidReimbursableExpenseAsAdminMock = createReimbursableExpenseAsAdminMock(
+  approvedUnpaidReimbursableExpense,
+);
+
+export const getApprovedPendingTransferReimburseableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock(pendingTransferReimbursableExpense);
+
+export const getApprovedPendingReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock(pendingReimbursableExpense);
+
+export const getApprovedErrorReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock(errorReimbursableExpense);
+
+export const getArchivedPendingPaymentReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock({
+    ...pendingReimbursableExpense,
+    status: "readyToPost",
+  });
+
+export const getArchivedPaidDirectReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock({
+    ...paidReimbursableExpense,
+    status: "readyToPost",
+  });
+
+export const getApprovedPaidIndirectReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock(paidIndirectReimbursableExpense);
+
+export const getArchivedUnpaidReimbursableExpenseAdminMock = createReimbursableExpenseAsAdminMock({
+  ...reimbursableExpense,
+  status: "readyToPost",
+});
+
+export const getArchivedPaidIndirectReimbursableExpenseAsAdminMock =
+  createReimbursableExpenseAsAdminMock({
+    ...paidIndirectReimbursableExpense,
+    status: "readyToPost",
+  });
+
+export const getArchivedDeniedReimbursableExpenseAdminMock = createReimbursableExpenseAsAdminMock({
+  ...deniedExpense,
+  status: "readyToPost",
+});
+
+const archivedErrorReimbursableExpense = {
+  ...errorReimbursableExpense,
+  status: "readyToPost",
+};
+
+export const getArchivedErrorReimbursableExpenseAsAdminMock = createReimbursableExpenseAsAdminMock(
+  archivedErrorReimbursableExpense,
+);
+
+jest.mock("../../../common/useDelegateUser", () => () => [
+  {
+    ID: "5e1faf99ffa32f0ea474ed89",
+    firstName: "Bernie",
+    lastName: "Sanders",
+    fullName: "Bernie Sanders",
+    avatarBackgroundColor: "#001c3d",
+    avatarURI: null,
+    __typename: "Delegate",
+  },
+  jest.fn(),
+]);
+
+export const initialRoute = constructRoute(MYCARD_EXPENSE_DETAILS, {
+  id: 1,
+});
+
+export const TestComponent = ({
+  authUser = authUserMock,
+  history,
+  mocks,
+  mockLink,
+  path = MYCARD_EXPENSE_DETAILS,
+  ...rest
+}) => {
+  if (!history) {
+    history = createMemoryHistory({
+      initialEntries: [initialRoute],
+      initialIndex: 0,
+    });
+    jest.spyOn(history, "push");
+  }
+  const RouteComponent = history ? Router : MemoryRouter;
+  return (
+    <RouteComponent history={history} initialEntries={[initialRoute]}>
+      <MockedProvider
+        cache={mockCache}
+        link={mockLink}
+        mocks={mocks}
+        addTypename
+        resolvers={localResolvers.resolvers}
+      >
+        <Route path={path}>
+          <AuthUserContext.Provider value={authUser}>
+            <ExpenseBulkActionProvider>
+              <ExpenseDetailsPage
+                match={{
+                  params: { id: "1" },
+                  path,
+                  url: `http://localhost:3000/${path}`,
+                }}
+                history={history}
+                {...rest}
+              />
+              <div id="affix-receipt-bin-panel" />
+              <ReceiptsBinPanel />
+            </ExpenseBulkActionProvider>
+          </AuthUserContext.Provider>
+        </Route>
+      </MockedProvider>
+      <Notifier />
+    </RouteComponent>
+  );
+};
+
+export const beforeEach = async () => {
+  await mockCache.reset();
+  mockCache.writeData({ data: localResolvers.data });
+  costCenters.forEach((x) =>
+    mockCache.writeFragment({
+      id: `CostCenter:${x.ID}`,
+      fragment: gql`
+        fragment costCenter on CostCenter {
+          ID
+          name
+        }
+      `,
+      data: x,
+    }),
+  );
+  expenseTypes.forEach((x) =>
+    mockCache.writeFragment({
+      id: `ExpenseType:${x.ID}`,
+      fragment: gql`
+        fragment expenseType on ExpenseType {
+          ID
+          name
+          isDeleted
+        }
+      `,
+      data: x,
+    }),
+  );
+};
+
+export const afterEach = () => {
+  jest.clearAllMocks();
+};
+
+export const travelForm = ({ isTrip }) => ({
+  notReadyToSubmitReasons: null,
+  areSplitsReadyToSubmit: null,
+  fields: [
+    {
+      ID: "TripDetailsID",
+      referenceID: null,
+      definitionParams: [],
+      calculatedProperties: null,
+      isEnabled: true,
+      isRequired: true,
+      isUserDefined: null,
+      isVisible: true,
+      offset: null,
+      totalValuesSize: null,
+      valueType: null,
+      visibilityRuleIDs: null,
+      property: null,
+      type: "Section",
+      fields: [
+        {
+          ID: "5b58ebc6-7952-4a94-84c2-b71e0564d7fc",
+          referenceID: "390041ed-dad5-48c1-8815-f0b8eabc750d",
+          definitionParams: [],
+          isEnabled: false,
+          isRequired: true,
+          isVisible: true,
+          isUserDefined: false,
+          _name: "Traveler",
+          property: "fields.travel.travelerID",
+          valueType: "string",
+          _uiType: "input-dropdown-list",
+          visibilityRuleIDs: [],
+          _values: null,
+          offset: null,
+          type: "Field",
+          totalValuesSize: null,
+          calculatedProperties: null,
+          _defaultValue: '"6360538f9185c29ada9d1cfc"',
+          __typename: "EvaluatedExpenseFormField",
+          isInteractive: false,
+          data: null,
+          fields: null,
+        },
+        {
+          ID: "81c55764-30b5-4b11-9bee-42b0ea022d43",
+          referenceID: "fc87aaa5-6931-4a6b-ad06-c8a95ca79aea",
+          definitionParams: [],
+          isEnabled: true,
+          isRequired: true,
+          isVisible: true,
+          isUserDefined: false,
+          _name: "Trip",
+          property: "fields.travel.tripID",
+          valueType: "string",
+          _uiType: "input-dropdown-list",
+          visibilityRuleIDs: [],
+          _values: null,
+          offset: null,
+          type: "Field",
+          totalValuesSize: null,
+          calculatedProperties: null,
+          _defaultValue: null,
+          __typename: "EvaluatedExpenseFormField",
+          isInteractive: false,
+          data: null,
+          fields: null,
+        },
+        {
+          ID: "b849f2ff-754c-4f93-b5d9-6e00b87ac3f5",
+          referenceID: "81b0c9fe-dfed-478a-8d9f-b51f122c92d8",
+          definitionParams: [],
+          isEnabled: true,
+          isRequired: false,
+          isVisible: true,
+          isUserDefined: false,
+          _name: isTrip ? "This is not a trip expense" : "Add to trip",
+          property: "fields.travel.isTrip",
+          valueType: null,
+          _uiType: "input-toggle",
+          visibilityRuleIDs: null,
+          _values: null,
+          offset: null,
+          type: "Field",
+          totalValuesSize: null,
+          calculatedProperties: null,
+          _defaultValue: null,
+          __typename: "EvaluatedExpenseFormField",
+          isInteractive: false,
+          data: null,
+          fields: null,
+        },
+      ],
+      _uiType: null,
+      _values: null,
+      _defaultValue: null,
+      _name: "Trip Details",
+      __typename: "EvaluatedExpenseFormField",
+      isInteractive: false,
+      data: null,
+    },
+    {
+      ID: null,
+      referenceID: null,
+      definitionParams: [],
+      calculatedProperties: null,
+      isEnabled: true,
+      isRequired: true,
+      isUserDefined: null,
+      isVisible: true,
+      offset: null,
+      totalValuesSize: null,
+      valueType: null,
+      visibilityRuleIDs: null,
+      property: null,
+      type: "Section",
+      fields: [
+        {
+          ID: "amount-field",
+          referenceID: "amount-field",
+          definitionParams: [],
+          calculatedProperties: null,
+          fields: [],
+          isEnabled: true,
+          isRequired: true,
+          isUserDefined: false,
+          isVisible: true,
+          offset: null,
+          totalValuesSize: null,
+          valueType: "number",
+          visibilityRuleIDs: null,
+          property: "amount",
+          type: "Field",
+          _name: "Amount",
+          _uiType: FIELD_UI_TYPES.inputCurrency,
+          _values: null,
+          _defaultValue: null,
+          __typename: "EvaluatedExpenseFormField",
+          isInteractive: false,
+          data: null,
+        },
+      ],
+      _uiType: null,
+      _values: null,
+      _defaultValue: null,
+      _name: "Expense Details",
+      __typename: "EvaluatedExpenseFormField",
+      isInteractive: false,
+      data: null,
+    },
+  ],
+  __typename: "EvaluatedExpenseForm",
+});
+
+export const travelFields = (newVals) => {
+  const isTrip = get(newVals, "isTrip", false);
+  return {
+    booking: {
+      ID: "123",
+      type: "airfare",
+      isUnmanaged: false,
+      expenseID: "9653439d-e5e3-4fbc-8ad5-33e34d756033",
+      platform: BookingPlatform.external,
+      sourceIDs: [],
+      transaction: {
+        hasLevel2: false,
+        isSettled: false,
+        __typename: "BookingTransactionField",
+      },
+      tmc: {
+        hasTMC: false,
+        tmcName: null,
+        __typename: "BookingTMCField",
+      },
+      __typename: "BookingField",
+      airfare: [
+        {
+          flightLegs: [],
+          issueDate: null,
+          issuingCarrierName: "Delta Air Lines, Inc.",
+          passengerName: null,
+          ticketNumber: null,
+          travelAgencyName: null,
+          __typename: "AirfareField",
+        },
+      ],
+      vehicleRental: null,
+      hotel: null,
+    },
+    isTravelRelated: true,
+    travelerID: "5c79d4196309a82ea0e01adf",
+    travelerName: "Test Name",
+    tripID: "tripId",
+    isTrip,
+    __typename: "TravelField",
+  };
+};

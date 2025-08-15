@@ -1,0 +1,5 @@
+{
+  "subject": "Your CenterCard will unlock on {{unlockDate}}",
+  "sendCopy": false,
+  "notifySupport": false
+}

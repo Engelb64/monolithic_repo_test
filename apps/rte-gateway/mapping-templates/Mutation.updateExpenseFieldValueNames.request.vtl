@@ -1,0 +1,13 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "PUT",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson($ctx.args.input)
+    },
+    "resourcePath": "/${slot}forms/v3.0/fields/${ctx.args.fieldID}/values"
+}

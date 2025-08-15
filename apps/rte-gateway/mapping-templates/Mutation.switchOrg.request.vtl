@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "orgID": $ctx.args.orgID
+      })
+    },
+    "resourcePath": "/${slot}oauth/v3.0/switch-org"
+}

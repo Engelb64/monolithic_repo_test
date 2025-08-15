@@ -1,0 +1,1406 @@
+{
+  "ID": "20180202",
+  "template": "statement_en-US-v1.0",
+  "period": "2018-M1",
+  "startDate": "20180101",
+  "endDate": "20180131",
+  "org": {
+    "orgName": "Docker",
+    "orgAddress": {
+      "address": "855 106th Ave NE, #100",
+      "address2": "",
+      "city": "Bellevue",
+      "state": "WA",
+      "postCode": "98004"
+    },
+    "orgAdmin": {
+      "firstName": "Rahim",
+      "lastName": "Shakoor"
+    }
+  },
+  "statementData": {
+    "coBrand": "Central Bank of Kansas City",
+    "currencyCode": "USD",
+    "mfa": {
+      "ID": "CenterCard",
+      "accountNumber": "*0000",
+      "name": "CenterCard Debit",
+      "summary": {
+        "startingBalance": 8825000,
+        "endingBalance": 5677805,
+        "debits": -4249000,
+        "credits": 1101805,
+        "fees": 0
+      },
+      "activity": [
+        {
+          "ID": 0,
+          "timestamp": "20180102",
+          "merchant": "",
+          "description": "Funds transfer from STEVE SINGH (*0798)",
+          "amount": 990470,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 1,
+          "timestamp": "20180102",
+          "merchant": "",
+          "description": "Funds transfer from BRIAN CAMPOSANO (*0855)",
+          "amount": 1257,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 2,
+          "timestamp": "20180103",
+          "merchant": "",
+          "description": "Funds transfer from CHRIS BORKENHAGEN (*0970)",
+          "amount": 4000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 3,
+          "timestamp": "20180105",
+          "merchant": "",
+          "description": "Funds transfer to CASEY WATSON (*0921)",
+          "amount": -500000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 4,
+          "timestamp": "20180108",
+          "merchant": "",
+          "description": "Funds transfer to BRIAN CAMPOSANO (*0855)",
+          "amount": -200000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 5,
+          "timestamp": "20180109",
+          "merchant": "",
+          "description": "Funds transfer to CHRIS BORKENHAGEN (*0970)",
+          "amount": -75000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 6,
+          "timestamp": "20180111",
+          "merchant": "",
+          "description": "Funds Return - Funds transfer from SANDRA PARKER (*0780)",
+          "amount": 2723,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 7,
+          "timestamp": "20180111",
+          "merchant": "",
+          "description": "Funds transfer from BRIAN CAMPOSANO (*0855)",
+          "amount": 38581,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 8,
+          "timestamp": "20180111",
+          "merchant": "",
+          "description": "Funds transfer from CHRIS BORKENHAGEN (*0970)",
+          "amount": 64774,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 9,
+          "timestamp": "20180118",
+          "merchant": "",
+          "description": "Funds transfer to IAIN GRAY (*0889)",
+          "amount": -495000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 10,
+          "timestamp": "20180118",
+          "merchant": "",
+          "description": "Funds transfer to ROGER EGAN (*0871)",
+          "amount": -499900,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 11,
+          "timestamp": "20180122",
+          "merchant": "",
+          "description": "Funds transfer to APOSTOLOS MAVRIS (*0954)",
+          "amount": -65000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 12,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to STEVE SINGH (*0798)",
+          "amount": -650000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 13,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to BRIAN CAMPOSANO (*0855)",
+          "amount": -140000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 14,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to IAIN GRAY (*0889)",
+          "amount": -470000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 15,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to CASEY WATSON (*0921)",
+          "amount": -39100,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 16,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to CASEY WATSON (*0921)",
+          "amount": -39100,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 17,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to APOSTOLOS MAVRIS (*0954)",
+          "amount": -65000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 18,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to ROGER EGAN (*0871)",
+          "amount": -350000,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 19,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to CHRIS BORKENHAGEN (*0970)",
+          "amount": -10900,
+          "messageType": "0200",
+          "transactionType": "40"
+        },
+        {
+          "ID": 20,
+          "timestamp": "20180131",
+          "merchant": "",
+          "description": "Funds transfer to STEVE SINGH (*0798)",
+          "amount": -650000,
+          "messageType": "0200",
+          "transactionType": "40"
+        }
+      ]
+    },
+    "cards": {
+      "summary": {
+        "startingBalance": 1101805,
+        "endingBalance": 3576911,
+        "debits": -1774395,
+        "credits": 4249000,
+        "fees": 0
+      },
+      "users": [
+        {
+          "ID": "49941",
+          "cardNumber": "*4238",
+          "lastName": "Abbey",
+          "firstName": "Joseph",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "50318",
+          "cardNumber": "*0970",
+          "lastName": "Borkenhagen",
+          "firstName": "Chris",
+          "startingBalance": 68774,
+          "endingBalance": 22756,
+          "activity": [
+            {
+              "ID": "142055",
+              "timestamp": "20180103",
+              "merchant": "",
+              "description": "Funds transfer to  (*0330)",
+              "amount": -4000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "149844",
+              "timestamp": "20180109",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 75000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "152660",
+              "timestamp": "20180111",
+              "merchant": "",
+              "description": "Funds transfer to  (*0330)",
+              "amount": -64774,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "154007",
+              "timestamp": "20180116",
+              "merchant": "UBER   TRIP ZYSJT",
+              "description": "POS Signature Purchase",
+              "amount": -2946,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154528",
+              "timestamp": "20180117",
+              "merchant": "LA BRICIOLA RESTAURANT",
+              "description": "POS Signature Purchase",
+              "amount": -6696,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154567",
+              "timestamp": "20180117",
+              "merchant": "UBER   TRIP QL27Y",
+              "description": "POS Signature Purchase",
+              "amount": -981,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154568",
+              "timestamp": "20180117",
+              "merchant": "UBER   TRIP 6RQJQ",
+              "description": "POS Signature Purchase",
+              "amount": -832,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155255",
+              "timestamp": "20180118",
+              "merchant": "UBER TRIP OU4JV HELP.UBER",
+              "description": "POS Signature Purchase",
+              "amount": -2621,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155571",
+              "timestamp": "20180119",
+              "merchant": "UBER   TRIP RJT77",
+              "description": "POS Signature Purchase",
+              "amount": -3517,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155580",
+              "timestamp": "20180119",
+              "merchant": "HOUSE OF SHIELDS",
+              "description": "POS Signature Purchase",
+              "amount": -31731,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157321",
+              "timestamp": "20180124",
+              "merchant": "BARON'S XI'S AN KITCHEN",
+              "description": "POS Signature Purchase",
+              "amount": -13820,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160941",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 10900,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "37772",
+          "cardNumber": "*0848",
+          "lastName": "Brown",
+          "firstName": "Andrew",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "49945",
+          "cardNumber": "*0855",
+          "lastName": "Camposano",
+          "firstName": "Brian",
+          "startingBalance": 39838,
+          "endingBalance": 274063,
+          "activity": [
+            {
+              "ID": "140410",
+              "timestamp": "20180102",
+              "merchant": "",
+              "description": "Funds transfer to  (*0330)",
+              "amount": -1257,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "144486",
+              "timestamp": "20180108",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 200000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "144936",
+              "timestamp": "20180109",
+              "merchant": "SKY PARKING",
+              "description": "POS Signature Purchase",
+              "amount": -1300,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "144937",
+              "timestamp": "20180109",
+              "merchant": "UBER   TRIP TYFOU",
+              "description": "POS Signature Purchase",
+              "amount": -3194,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "148490",
+              "timestamp": "20180109",
+              "merchant": "UNITED      0162928669160",
+              "description": "POS Signature Purchase",
+              "amount": -599,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "148763",
+              "timestamp": "20180109",
+              "merchant": "TAPHOUSE GRILL SEATTLE",
+              "description": "POS Signature Purchase",
+              "amount": -3473,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "150928",
+              "timestamp": "20180109",
+              "merchant": "UBER   TRIP NSX2S",
+              "description": "POS Signature Purchase",
+              "amount": -647,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "150981",
+              "timestamp": "20180110",
+              "merchant": "UBER   TRIP UCEWS",
+              "description": "POS Signature Purchase",
+              "amount": -4911,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151535",
+              "timestamp": "20180110",
+              "merchant": "60776 - SFO PARKINGCENTRA",
+              "description": "POS Signature Purchase",
+              "amount": -7200,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151796",
+              "timestamp": "20180110",
+              "merchant": "STARBUCKS STORE 20165",
+              "description": "POS Signature Purchase",
+              "amount": -809,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151913",
+              "timestamp": "20180110",
+              "merchant": "AFRICA LOUNGE",
+              "description": "POS Signature Purchase",
+              "amount": -2642,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "152658",
+              "timestamp": "20180111",
+              "merchant": "",
+              "description": "Funds transfer to  (*0330)",
+              "amount": -38581,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "154498",
+              "timestamp": "20180117",
+              "merchant": "SUTTER STOCKTON GARAGE",
+              "description": "POS Signature Purchase",
+              "amount": -3200,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154614",
+              "timestamp": "20180117",
+              "merchant": "SUTTER STOCKTON GARAGE",
+              "description": "POS Signature Purchase",
+              "amount": -3150,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155254",
+              "timestamp": "20180118",
+              "merchant": "UBER   TRIP HM2C7",
+              "description": "POS Signature Purchase",
+              "amount": -3564,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155570",
+              "timestamp": "20180119",
+              "merchant": "MARRIOTT UNION SQ F&B",
+              "description": "POS Signature Purchase",
+              "amount": -17076,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155583",
+              "timestamp": "20180120",
+              "merchant": "UBER   TRIP 2XVH4",
+              "description": "POS Signature Purchase",
+              "amount": -3140,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155597",
+              "timestamp": "20180120",
+              "merchant": "UBER   TRIP 5G3NO",
+              "description": "POS Signature Purchase",
+              "amount": -3514,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155598",
+              "timestamp": "20180120",
+              "merchant": "UBER   TRIP 5RJRF",
+              "description": "POS Signature Purchase",
+              "amount": -3018,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157446",
+              "timestamp": "20180124",
+              "merchant": "PETES TAVERN",
+              "description": "POS Signature Purchase",
+              "amount": -1700,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157475",
+              "timestamp": "20180124",
+              "merchant": "ACE PARKING 4112",
+              "description": "POS Signature Purchase",
+              "amount": -1400,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158774",
+              "timestamp": "20180126",
+              "merchant": "ACE PARKING 4112",
+              "description": "POS Signature Purchase",
+              "amount": -1400,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160871",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 140000,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "135",
+          "cardNumber": "*0863",
+          "lastName": "Cyrus",
+          "firstName": "Christopher",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "51",
+          "cardNumber": "*0871",
+          "lastName": "Egan",
+          "firstName": "Roger",
+          "startingBalance": 0,
+          "endingBalance": 749923,
+          "activity": [
+            {
+              "ID": "155113",
+              "timestamp": "20180118",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 499900,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "155569",
+              "timestamp": "20180119",
+              "merchant": "MARRIOTT UNION SQ F&B",
+              "description": "POS Signature Purchase",
+              "amount": -8236,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155589",
+              "timestamp": "20180120",
+              "merchant": "EPIC STEAK",
+              "description": "POS Signature Purchase",
+              "amount": -34507,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "156355",
+              "timestamp": "20180123",
+              "merchant": "LORIS DINER #3",
+              "description": "POS Signature Purchase",
+              "amount": -4542,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157357",
+              "timestamp": "20180124",
+              "merchant": "PIZZERIA DUE #762",
+              "description": "POS Signature Purchase",
+              "amount": -11245,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157455",
+              "timestamp": "20180124",
+              "merchant": "AC HOTEL CHICAGO",
+              "description": "POS Signature Purchase",
+              "amount": -2096,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158583",
+              "timestamp": "20180125",
+              "merchant": "Rosebud Prime",
+              "description": "POS Signature Purchase",
+              "amount": -11924,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160346",
+              "timestamp": "20180130",
+              "merchant": "CHARLOTTE 2075D",
+              "description": "POS Signature Purchase",
+              "amount": -749,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160631",
+              "timestamp": "20180131",
+              "merchant": "FB-HAYWIRE LLC",
+              "description": "POS Signature Purchase",
+              "amount": -26678,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160925",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 350000,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "74",
+          "cardNumber": "*0905",
+          "lastName": "Fall",
+          "firstName": "Jamie",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "24792",
+          "cardNumber": "*0913",
+          "lastName": "Frey",
+          "firstName": "James",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "94",
+          "cardNumber": "*0897",
+          "lastName": "Geary",
+          "firstName": "Alan",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "105",
+          "cardNumber": "*0889",
+          "lastName": "Gray",
+          "firstName": "Iain",
+          "startingBalance": 0,
+          "endingBalance": 938708,
+          "activity": [
+            {
+              "ID": "155111",
+              "timestamp": "20180118",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 495000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "158129",
+              "timestamp": "20180124",
+              "merchant": "SUSHI BLUES CAFE",
+              "description": "POS Signature Purchase",
+              "amount": -3415,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "159218",
+              "timestamp": "20180128",
+              "merchant": "PLATES",
+              "description": "POS Signature Purchase",
+              "amount": -2774,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160340",
+              "timestamp": "20180130",
+              "merchant": "FRESCA CAFE & GELATO",
+              "description": "POS Signature Purchase",
+              "amount": -893,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160880",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 470000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "160954",
+              "timestamp": "20180131",
+              "merchant": "GREENS RESTAURANT",
+              "description": "POS Signature Purchase",
+              "amount": -19210,
+              "messageType": "0220",
+              "transactionType": "00"
+            }
+          ]
+        },
+        {
+          "ID": "3914",
+          "cardNumber": "*0814",
+          "lastName": "Gupta",
+          "firstName": "Mike",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "53",
+          "cardNumber": "*0806",
+          "lastName": "Hykes",
+          "firstName": "Solomon",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "19",
+          "cardNumber": "*0962",
+          "lastName": "Johnston",
+          "firstName": "Scott",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "34808",
+          "cardNumber": "*0954",
+          "lastName": "Mavris",
+          "firstName": "Apostolos",
+          "startingBalance": 0,
+          "endingBalance": 129602,
+          "activity": [
+            {
+              "ID": "156310",
+              "timestamp": "20180122",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 65000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "158199",
+              "timestamp": "20180125",
+              "merchant": "STARBUCKS STORE 07703",
+              "description": "POS Signature Purchase",
+              "amount": -398,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160908",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 65000,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "83",
+          "cardNumber": "*0822",
+          "lastName": "Messina",
+          "firstName": "David",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "21",
+          "cardNumber": "*0947",
+          "lastName": "Metcalf",
+          "firstName": "Chad",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "26608",
+          "cardNumber": "*0780",
+          "lastName": "Parker",
+          "firstName": "Sandra",
+          "startingBalance": 2723,
+          "endingBalance": 0,
+          "activity": [
+            {
+              "ID": "152571",
+              "timestamp": "20180111",
+              "merchant": "",
+              "description": "Funds Return - Funds transfer to  (*0330)",
+              "amount": -2723,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "40645",
+          "cardNumber": "*0939",
+          "lastName": "Shakoor",
+          "firstName": "Rahim",
+          "startingBalance": 0,
+          "endingBalance": 0
+        },
+        {
+          "ID": "46891",
+          "cardNumber": "*0798",
+          "lastName": "Singh",
+          "firstName": "Steve",
+          "startingBalance": 990470,
+          "endingBalance": 1300000,
+          "activity": [
+            {
+              "ID": "140408",
+              "timestamp": "20180102",
+              "merchant": "",
+              "description": "Funds transfer to  (*0330)",
+              "amount": -990470,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "160592",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 650000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "160952",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 650000,
+              "messageType": "0200",
+              "transactionType": "40"
+            }
+          ]
+        },
+        {
+          "ID": "87",
+          "cardNumber": "*0921",
+          "lastName": "Watson",
+          "firstName": "Casey",
+          "startingBalance": 0,
+          "endingBalance": 161859,
+          "activity": [
+            {
+              "ID": "144411",
+              "timestamp": "20180105",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 500000,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "144930",
+              "timestamp": "20180108",
+              "merchant": "HTTP://WWW.GOGOAIR.COM",
+              "description": "Payment to other Party",
+              "amount": -4995,
+              "messageType": "0220",
+              "transactionType": "50"
+            },
+            {
+              "ID": "144935",
+              "timestamp": "20180109",
+              "merchant": "UBER   TRIP 4ARRL",
+              "description": "POS Signature Purchase",
+              "amount": -5047,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "150930",
+              "timestamp": "20180109",
+              "merchant": "MARRIOTT HOUS/WSTCHAS F&B",
+              "description": "POS Signature Purchase",
+              "amount": -13150,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151491",
+              "timestamp": "20180110",
+              "merchant": "BRICK HOUSE TAVERN & TAP",
+              "description": "POS Signature Purchase",
+              "amount": -6021,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151492",
+              "timestamp": "20180110",
+              "merchant": "LIBERTY KITCHEN",
+              "description": "POS Signature Purchase",
+              "amount": -29032,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151974",
+              "timestamp": "20180111",
+              "merchant": "CYCLONE ANAYA 06",
+              "description": "POS Signature Purchase",
+              "amount": -6042,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "151975",
+              "timestamp": "20180111",
+              "merchant": "UBER   TRIP RH473",
+              "description": "POS Signature Purchase",
+              "amount": -3783,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "152528",
+              "timestamp": "20180111",
+              "merchant": "CAFE PATACHOU CLAY",
+              "description": "POS Signature Purchase",
+              "amount": -4083,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "152656",
+              "timestamp": "20180111",
+              "merchant": "BEST BUY      00004903",
+              "description": "POS Signature Purchase",
+              "amount": -5563,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154008",
+              "timestamp": "20180116",
+              "merchant": "UBER   TRIP INGMO",
+              "description": "POS Signature Purchase",
+              "amount": -3835,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154017",
+              "timestamp": "20180116",
+              "merchant": "WOLFGANG PUCK B IND",
+              "description": "POS Signature Purchase",
+              "amount": -3967,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154018",
+              "timestamp": "20180116",
+              "merchant": "LORENA GARCIA CO A DFW",
+              "description": "POS Signature Purchase",
+              "amount": -4293,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154481",
+              "timestamp": "20180116",
+              "merchant": "UBER   TRIP ZQ76P",
+              "description": "POS Signature Purchase",
+              "amount": -2458,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154482",
+              "timestamp": "20180116",
+              "merchant": "UBER   TIP ZQ76P",
+              "description": "POS Signature Purchase",
+              "amount": -300,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "154565",
+              "timestamp": "20180117",
+              "merchant": "7-ELEVEN 34977",
+              "description": "POS Signature Purchase",
+              "amount": -1183,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155256",
+              "timestamp": "20180118",
+              "merchant": "UBER   *TRIP OD4XL",
+              "description": "POS Signature Purchase",
+              "amount": -1164,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155270",
+              "timestamp": "20180119",
+              "merchant": "UBER   TRIP CLFMK",
+              "description": "POS Signature Purchase",
+              "amount": -1008,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155581",
+              "timestamp": "20180120",
+              "merchant": "UBER   TRIP C5772",
+              "description": "POS Signature Purchase",
+              "amount": -3228,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155595",
+              "timestamp": "20180120",
+              "merchant": "MARRIOTT UNION SQUARE",
+              "description": "POS Signature Purchase",
+              "amount": -1085,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "155596",
+              "timestamp": "20180120",
+              "merchant": "MARRIOTT UNION SQ F&B",
+              "description": "POS Signature Purchase",
+              "amount": -12850,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157104",
+              "timestamp": "20180123",
+              "merchant": "First Watch Restaurants 1",
+              "description": "POS Signature Purchase",
+              "amount": -2784,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157313",
+              "timestamp": "20180124",
+              "merchant": "UBER   TRIP D53QI",
+              "description": "POS Signature Purchase",
+              "amount": -3082,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157314",
+              "timestamp": "20180124",
+              "merchant": "UBER   TRIP 57IGB",
+              "description": "POS Signature Purchase",
+              "amount": -3880,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157358",
+              "timestamp": "20180124",
+              "merchant": "WOLFGANG PUCK B IND",
+              "description": "POS Signature Purchase",
+              "amount": -2678,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157393",
+              "timestamp": "20180124",
+              "merchant": "UBER   *TRIP WUOLG",
+              "description": "POS Signature Purchase",
+              "amount": -940,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "157454",
+              "timestamp": "20180124",
+              "merchant": "AC HOTEL CHICAGO",
+              "description": "POS Signature Purchase",
+              "amount": -2591,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158094",
+              "timestamp": "20180124",
+              "merchant": "CAFFE BACI - S LASALLE",
+              "description": "POS Signature Purchase",
+              "amount": -1927,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158102",
+              "timestamp": "20180124",
+              "merchant": "UBER   TRIP 7QZJN",
+              "description": "POS Signature Purchase",
+              "amount": -3321,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158247",
+              "timestamp": "20180125",
+              "merchant": "CHICK FIL A",
+              "description": "POS Signature Purchase",
+              "amount": -1022,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158250",
+              "timestamp": "20180125",
+              "merchant": "AC HOTEL CHICAGO",
+              "description": "POS Signature Purchase",
+              "amount": -30405,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158578",
+              "timestamp": "20180125",
+              "merchant": "SPEEDWAY 8574",
+              "description": "POS Signature Purchase",
+              "amount": -2922,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158745",
+              "timestamp": "20180126",
+              "merchant": "97833 - NATIONWIDE/STANDA",
+              "description": "POS Signature Purchase",
+              "amount": -1800,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158751",
+              "timestamp": "20180126",
+              "merchant": "BOSTONS PIZZA COLUMBUS",
+              "description": "POS Signature Purchase",
+              "amount": -4342,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "158999",
+              "timestamp": "20180127",
+              "merchant": "MARATHON PETRO203596",
+              "description": "POS Signature Purchase",
+              "amount": -2126,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "159075",
+              "timestamp": "20180128",
+              "merchant": "BUDGET RENT-A-CAR",
+              "description": "POS Signature Purchase",
+              "amount": -28144,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "159110",
+              "timestamp": "20180128",
+              "merchant": "SUN/MOON GARAGE",
+              "description": "POS Signature Purchase",
+              "amount": -600,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160075",
+              "timestamp": "20180129",
+              "merchant": "UBER   K4WIQ",
+              "description": "POS Signature Purchase",
+              "amount": -500,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160076",
+              "timestamp": "20180129",
+              "merchant": "UBER   TRIP SW7OP",
+              "description": "POS Signature Purchase",
+              "amount": -753,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160077",
+              "timestamp": "20180129",
+              "merchant": "UBER   TRIP K4WIQ",
+              "description": "POS Signature Purchase",
+              "amount": -3634,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160097",
+              "timestamp": "20180129",
+              "merchant": "COPPER MOON I",
+              "description": "POS Signature Purchase",
+              "amount": -206,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160130",
+              "timestamp": "20180130",
+              "merchant": "TACO DINER LG",
+              "description": "POS Signature Purchase",
+              "amount": -4597,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160280",
+              "timestamp": "20180130",
+              "merchant": "DEL FRISCOS GRILLE 8721",
+              "description": "POS Signature Purchase",
+              "amount": -6846,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160281",
+              "timestamp": "20180130",
+              "merchant": "DEL FRISCOS GRILLE 8721",
+              "description": "POS Signature Purchase",
+              "amount": -145028,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160476",
+              "timestamp": "20180130",
+              "merchant": "PANERA BREAD #601328",
+              "description": "POS Signature Purchase",
+              "amount": -14692,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160637",
+              "timestamp": "20180131",
+              "merchant": "COURTYARD BY MARRIOTT",
+              "description": "POS Signature Purchase",
+              "amount": -576,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160704",
+              "timestamp": "20180131",
+              "merchant": "HENRYS PLANO",
+              "description": "Pre-Auth Transaction-POS Signature Purchase",
+              "amount": -501,
+              "messageType": "0100",
+              "transactionType": "00",
+              "budget": "Meals"
+            },
+            {
+              "ID": "160793",
+              "timestamp": "20180131",
+              "merchant": "HARD EIGHT BBQ GRANDSAPE",
+              "description": "POS Signature Purchase",
+              "amount": -29588,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160886",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 39100,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "160889",
+              "timestamp": "20180131",
+              "merchant": "",
+              "description": "Funds transfer from  (*0330)",
+              "amount": 39100,
+              "messageType": "0200",
+              "transactionType": "40"
+            },
+            {
+              "ID": "160972",
+              "timestamp": "20180131",
+              "merchant": "UBER   SW7OP",
+              "description": "POS Signature Purchase",
+              "amount": -300,
+              "messageType": "0220",
+              "transactionType": "00"
+            },
+            {
+              "ID": "160973",
+              "timestamp": "20180131",
+              "merchant": "UBER   TRIP A464A",
+              "description": "POS Signature Purchase",
+              "amount": -3970,
+              "messageType": "0220",
+              "transactionType": "00"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

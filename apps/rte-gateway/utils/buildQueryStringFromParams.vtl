@@ -1,0 +1,10 @@
+#set( $queryString = "" )
+#foreach($key in $params.keySet() )
+  #if( !$util.isNull($params.get($key)) )
+    #set( $value = $util.urlEncode($util.urlEncode($params.get($key))) )
+    #set( $queryString = $queryString + "&${key}=${value}" )
+  #end
+#end
+#if( $queryString != "" )
+  #set( $queryString = "?${queryString.substring(1)}" )
+#end

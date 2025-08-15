@@ -1,0 +1,128 @@
+{
+  "name": "System-Wide Default Expense Policy",
+  "effectiveDateTime": "2018-01-01T00:00:00",
+  "form": {
+    "fields": [
+      {
+        "property": "expenseTypeID",
+        "description": "Expense Type",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "costCenterID",
+        "description": "Cost Center",
+        "type": "string",
+        "hidden": false,
+        "required": true,
+        "custom": false
+      },
+      {
+        "property": "purpose",
+        "description": "Business Purpose",
+        "type": "string",
+        "required": {
+          "if": "all",
+          "conditions": [{ "property": "hasSplits", "operator": "eq", "value": false }]
+        }
+      },
+      {
+        "property": "receipt",
+        "description": "Receipt",
+        "type": "object",
+        "required": {
+          "if": "all",
+          "conditions": [
+            { "property": "amount", "operator": "gt", "value": 7500 },
+            { "property": "hasReceiptAffidavit", "operator": "eq", "value": false },
+            { "property": "isASplit", "operator": "eq", "value": false },
+            { "property": "isMileage", "value": false, "operator": "eq" }
+          ]
+        }
+      },
+      {
+        "property": "notes",
+        "description": "Additional Notes",
+        "type": "string",
+        "required": false
+      },
+      {
+        "property": "fields.mileage.distanceUnits",
+        "description": "Distance units",
+        "valueType": "String",
+        "type": "string",
+        "custom": true,
+        "hidden": {
+          "conditions": [
+            {
+              "property": "isMileage",
+              "value": false,
+              "operator": "eq"
+            }
+          ],
+          "if": "all"
+        },
+        "required": {
+          "conditions": [
+            {
+              "property": "isMileage",
+              "value": true,
+              "operator": "eq"
+            }
+          ],
+          "if": "all"
+        },
+        "defaultValue": "mi"
+      },
+      {
+        "property": "fields.mileage.distance",
+        "description": "Distance",
+        "valueType": "Int",
+        "type": "string",
+        "custom": true,
+        "hidden": {
+          "conditions": [
+            {
+              "property": "isMileage",
+              "value": false,
+              "operator": "eq"
+            }
+          ],
+          "if": "all"
+        },
+        "required": {
+          "conditions": [
+            {
+              "property": "isMileage",
+              "value": true,
+              "operator": "eq"
+            }
+          ],
+          "if": "all"
+        },
+        "limit": 10000000,
+        "defaultValue": 0,
+        "rules": {
+          "description": "Calculate and set value for field",
+          "if": "all",
+          "conditions": [{ "operator": "eq", "property": "isMileage", "value": true }],
+          "actions": [{ "operator": "multiplyAndSet", "property": "amount", "value": "rate" }]
+        },
+        "calculatedProperties": [{ "property": "amount", "value": 0, "rate": 57.5 }]
+      }
+    ]
+  },
+  "rules": [
+    {
+      "description": "Auto Approve",
+      "if": "all",
+      "conditions": [
+        { "operator": "eq", "property": "status", "value": "submitted" },
+        { "operator": "lte", "property": "amount", "value": 7500 }
+      ],
+      "actions": [{ "operator": "autoApprove" }]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+name: Metrics Implementation Check
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check_changes:
+    runs-on: ubuntu-latest
+    name: Check Changes
+    outputs:
+      any_changed: ${{ steps.metric-events-changes.outputs.any_changed }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Get metric-events changes
+        id: metric-events-changes
+        uses: tj-actions/changed-files@v44
+        with:
+          files: packages/metric-events/**
+  verify_implementation:
+    runs-on: ubuntu-latest
+    container:
+      image: amplitudeinc/ampli
+    name: Verify Implementation
+    needs: check_changes
+    if: ${{ needs.check_changes.outputs.any_changed == 'true' }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Verify Browser Implementation
+        working-directory: packages/metric-events/src/browser
+        run: ampli status -t ${{ secrets.AMPLI_TOKEN }} -b main --is-merged --is-latest --sourceDirs $GITHUB_WORKSPACE
+      - name: Verify Server Implementation
+        working-directory: packages/metric-events/src/server
+        run: ampli status -t ${{ secrets.AMPLI_TOKEN }} -b main --is-merged --is-latest --sourceDirs $GITHUB_WORKSPACE

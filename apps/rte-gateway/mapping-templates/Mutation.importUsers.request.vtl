@@ -1,0 +1,16 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+        "headers": {
+            #parse("standardHeaders.vtl")
+        },
+        "body": {
+            "fileName": $utils.toJson($ctx.args.fileName),
+            "type": "importUsers"
+        }
+    },
+    "resourcePath": "/${slot}jobs/v3.0/users/import"
+}

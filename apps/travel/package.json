@@ -1,0 +1,77 @@
+{
+  "name": "@core/travel",
+  "version": "0.0.0",
+  "description": "Travel service for Center ID Cloud",
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "build": "node ./build.mjs",
+    "typecheck": "tsc",
+    "measure:spender-identification": "ts-node src/scripts/MeasureSpenderIdentification.ts",
+    "print-schema": "ts-node src/schema.ts"
+  },
+  "dependencies": {
+    "@core/auth-provider": "workspace:*",
+    "@core/cache-injector": "workspace:*",
+    "@core/cards-sdk": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/elastic": "workspace:*",
+    "@core/feature-flags": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/merchants-sdk": "workspace:*",
+    "@core/mongo": "workspace:*",
+    "@core/rule-builder": "workspace:*",
+    "@core/service": "workspace:*",
+    "@core/sqs": "workspace:*",
+    "@core/tmcs": "workspace:*",
+    "amadeus": "~9.1",
+    "fast-json-patch": "~3.1",
+    "lodash": "^4.17.21",
+    "luxon": "^3.4.4",
+    "moment": "^2.29.4",
+    "mongodb": "~6.9.0",
+    "sift": "^17.1.3",
+    "string-similarity": "~4.0.4"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/fake-data": "workspace:*",
+    "@core/test-utils": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@types/string-similarity": "^4.0.2",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "aws-sdk": "2.1502.0",
+    "dd-trace": "^5.24.0",
+    "esbuild": "^0.19.9",
+    "mongodb-atlas-api-client": "^4.6.0",
+    "serialize-error": "^11.0.3",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

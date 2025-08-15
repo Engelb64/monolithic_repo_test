@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "POST",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson($ctx.args.input)
+    },
+    "resourcePath": "/${slot}forms/v3.0/actions/${ctx.args.actionID}"
+}

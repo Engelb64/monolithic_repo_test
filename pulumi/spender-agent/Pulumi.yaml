@@ -1,0 +1,3 @@
+name: spender-agent
+runtime: nodejs
+description: Pulumi stacks for Spender-Agent service

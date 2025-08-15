@@ -1,0 +1,62 @@
+[
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 100],
+    "merchantName": "Target"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 200],
+    "merchantName": "APPLE.COM BILL"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 1000],
+    "merchantName": "Best Buy"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 500],
+    "merchantName": "WALMART"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 5000],
+    "merchantName": "HOME DEPOT"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 100],
+    "merchantName": "SHELL"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 5000],
+    "merchantName": "AMERICAN AIRLINES"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 100],
+    "merchantName": "La Carreta"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [1, 200],
+    "merchantName": "AMAZON DIGITAL SERVICE"
+  },
+  {
+    "number": 10,
+    "type": "POST",
+    "amount": [10, 300],
+    "merchantName": "INSTACART"
+  }
+]

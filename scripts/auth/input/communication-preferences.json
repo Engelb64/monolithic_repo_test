@@ -1,0 +1,28 @@
+[
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_all_card_program",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0", "v3.0/*"],
+    "service": "communicationpreferences"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["read_all_card_program"]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["read_all_card_program"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["read_all_card_program"]
+  }
+]

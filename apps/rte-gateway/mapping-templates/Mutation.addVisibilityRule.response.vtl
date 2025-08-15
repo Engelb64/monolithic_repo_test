@@ -1,0 +1,15 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+  ##if response is 200
+  #if($ctx.args.injectusers == true)
+    $ctx.result.body
+  #else
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $result = $ctx.args.input )
+    #set( $result.ID = $body.ID )
+    $utils.toJson($result)
+  #end
+#else
+  #parse("handleRestErrors.vtl")
+
+#end

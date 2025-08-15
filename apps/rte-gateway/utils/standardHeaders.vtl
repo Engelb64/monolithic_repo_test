@@ -1,0 +1,19 @@
+#foreach($ddHeader in ["x-datadog-origin", "x-datadog-parent-id", "x-datadog-sampling-priority", "x-datadog-trace-id", "x-datadog-tags"] )
+    #if( !$util.isNull($ctx.request.headers.get($ddHeader)) )
+        "$ddHeader": $util.toJson($ctx.request.headers.get($ddHeader)),
+    #end
+#end
+
+#if( !$util.isNull($ctx.request.headers.get("X-LogLevel")) )
+    "X-LogLevel": $util.toJson($ctx.request.headers.get("X-LogLevel")),
+#end
+
+#if( !$util.isNull($ctx.request.headers.get("user-agent")) )
+    "x-center-user-agent": $util.toJson($ctx.request.headers.get("user-agent")),
+#end
+#if( !$util.isNull($ctx.request.headers.get("x-amz-user-agent")) )
+    "x-amz-user-agent": $util.toJson($ctx.request.headers.get("x-amz-user-agent")),
+#end
+
+"Authorization": $utils.toJson($ctx.request.headers.authorization),
+"Content-Type": "application/json"

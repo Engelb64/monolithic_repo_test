@@ -1,0 +1,27 @@
+#if ($ctx.error)
+    $util.error($ctx.error.message, $ctx.error.type)
+#elseif ($ctx.result)
+    #set( $body = $util.parseJson($ctx.result.body) )
+    #set( $statusCode = $body.statusCode )
+    #if (!$statusCode)
+        #set( $statusCode = $ctx.result.statusCode )
+        #if (!$statusCode)
+            ## if status code can not be determined, return custom error type
+            #set( $statusCode = "NO STATUS CODE" )
+        #end
+    #end
+    #if ( !$util.isString($statusCode) )
+        #set( $statusCode = $util.toJson($statusCode) )
+    #end
+    #if ($body.errorMessage)
+        $util.error($body.errorMessage, $statusCode)
+    #elseif ($body.message)
+        $util.error($body.message, $statusCode)
+    #elseif ($body)
+        $util.error($ctx.result.body, $statusCode)
+    #else
+        $util.error($util.toJson($ctx.result), "NO BODY")
+    #end
+#else
+    $util.error($util.toJson($ctx), "NO RESULT")
+#end

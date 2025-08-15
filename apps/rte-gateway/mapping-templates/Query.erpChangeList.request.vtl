@@ -1,0 +1,19 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "fromdate": $ctx.args.from,
+  "todate": $ctx.args.to,
+  "postingdate": $ctx.args.postingDate
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}erpconnectors/v3.0/changelist${queryString}"
+}

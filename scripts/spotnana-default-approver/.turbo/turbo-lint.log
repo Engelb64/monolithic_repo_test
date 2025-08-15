@@ -1,0 +1,4 @@
+
+> @scripts/spotnana-default-approver@1.0.0 lint /Users/fernandodesantiago/dev/fork-fernando/core/scripts/spotnana-default-approver
+> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
+

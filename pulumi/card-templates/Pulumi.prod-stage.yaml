@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  cardtemplates:accountId: 563373298995
+  cardtemplates:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  cardtemplates:baseDomain: stage2-api.centercard.com
+  cardtemplates:slotDomain: <<slot>>-stage-api.centercard.com
+  cardtemplates:env: stage
+  cardtemplates:devServiceAccountId: 461017507871
+  cardtemplates:serviceName: card-templates
+  cardtemplates:slotsCount: 24

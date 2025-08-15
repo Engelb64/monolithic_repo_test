@@ -1,0 +1,12 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "rentals_endpoint_read_3503" READ
+
+NODE rentals_0
+SQL >
+
+    %
+        {% set bookingType = 'vehicleRental' %}
+        SELECT sum(amount) as total FROM apply_param_filters
+
+

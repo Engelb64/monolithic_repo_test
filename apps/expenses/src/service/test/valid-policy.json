@@ -1,0 +1,84 @@
+{
+  "rules": [
+    {
+      "description": "Approval - Send Jack Lee's submitted expenses to James Arajj",
+      "conditions": [
+        {
+          "property": "userID",
+          "value": "valid-user-id-1",
+          "operator": "eq"
+        },
+        {
+          "property": "currentApprover.user.ID",
+          "value": "valid-user-id-2",
+          "operator": "neq"
+        },
+        {
+          "property": "status",
+          "value": "submitted",
+          "operator": "eq"
+        }
+      ],
+      "actions": [
+        {
+          "approver": {
+            "firstName": "James",
+            "lastName": "Arajj",
+            "ID": "valid-user-id-1"
+          },
+          "operator": "setApproverToSpecificUser"
+        }
+      ],
+      "if": "all"
+    },
+    {
+      "description": "Flag Overdue Expense",
+      "conditions": [
+        {
+          "property": "postedDateTime",
+          "value": 3,
+          "operator": "daysAfter"
+        }
+      ],
+      "if": "all",
+      "actions": [
+        {
+          "operator": "flagExpense",
+          "flag": {
+            "description": "UnFlagging Overdue",
+            "ID": "unit-test-flag-id-4",
+            "title": "Submission overdue",
+            "type": "delinquentSubmission",
+            "group": {
+              "name": "overdue",
+              "type": "overdue"
+            }
+          },
+          "text": "Flag expense"
+        }
+      ]
+    },
+    {
+      "description": "Unflag Overdue",
+      "conditions": [
+        {
+          "property": "postedDateTime",
+          "value": 3,
+          "operator": "daysWithin"
+        }
+      ],
+      "if": "all",
+      "actions": [
+        {
+          "operator": "unFlagExpense",
+          "flag": {
+            "ID": "unit-test-flag-id-4"
+          },
+          "text": "Flag expense"
+        }
+      ]
+    }
+  ],
+  "name": "Dining And Meals Policy",
+  "ID": "Valid-policy"
+}

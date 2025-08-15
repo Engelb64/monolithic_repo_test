@@ -1,0 +1,40 @@
+{
+  "name": "@scripts/pulumi-migration",
+  "version": "1.0.0",
+  "scripts": {
+    "build:check-arns": "esbuild cross-stack-arn-check.ts --bundle --minify --sourcemap --platform=node --outfile=dist/check-arns.js",
+    "build:cleanup": "esbuild pulumi-stack-cleanup.ts --bundle --minify --sourcemap --platform=node --outfile=dist/cleanup.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "start:check-arns": "node --trace-warnings ./dist/check-arns",
+    "start:cleanup": "node --trace-warnings ./dist/cleanup",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.19.9",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

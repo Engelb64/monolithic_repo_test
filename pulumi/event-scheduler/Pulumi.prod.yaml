@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  event-scheduler:accountId: 563373298995
+  event-scheduler:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  event-scheduler:baseDomain: api.centercard.com
+  event-scheduler:slotDomain: <<slot>>-prod-api.centercard.com
+  event-scheduler:env: prod
+  event-scheduler:devServiceAccountId: "066666635659"
+  event-scheduler:serviceName: event-scheduler
+  event-scheduler:slotsCount: 1

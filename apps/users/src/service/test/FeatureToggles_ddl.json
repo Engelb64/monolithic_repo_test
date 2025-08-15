@@ -1,0 +1,19 @@
+{
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "entityID",
+      "AttributeType": "S"
+    }
+  ],
+  "TableName": "FeatureToggles_${env}",
+  "KeySchema": [
+    {
+      "AttributeName": "entityID",
+      "KeyType": "HASH"
+    }
+  ],
+  "ProvisionedThroughput": {
+    "ReadCapacityUnits": 5,
+    "WriteCapacityUnits": 5
+  }
+}

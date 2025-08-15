@@ -1,0 +1,11 @@
+config:
+  aws:region: us-west-2
+  cards:serviceName: "cards"
+  cards:env: "stage"
+  cards:accountId: "563373298995"
+  cards:baseDomain: stage2-api.centercard.com
+  cards:devServiceAccountId: "461017507871"
+  cards:configBucket: cid-stage-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  cards:cardSchedulesBucket: card-schedules
+  cards:slotDomain: <<slot>>-stage-api.centercard.com
+  cards:slotsCount: 24

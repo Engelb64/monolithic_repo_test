@@ -1,0 +1,14 @@
+config:
+  aws:allowedAccountIds:
+    - "563373298995"
+  aws:profile: "prod-admin"
+  aws:region: "us-west-2"
+  expense-verifier:accountId: "563373298995"
+  expense-verifier:assetsBucket: "cid-prod-deploy-lambda-bucket-6285d5c3-9949-4502-a3e5-78a70bd1"
+  expense-verifier:baseDomain: "api.centercard.com"
+  expense-verifier:configBucket: "tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4"
+  expense-verifier:env: "prod"
+  expense-verifier:sentryCloudDSN: "https://59fff37b5c6a48108128d808559375c7@o1129606.ingest.sentry.io/6565914"
+  expense-verifier:serviceName: "expense-verifier"
+  expense-verifier:slotDomain: "<<slot>>-prod-api.centercard.com"
+  expense-verifier:slotsCount: 1

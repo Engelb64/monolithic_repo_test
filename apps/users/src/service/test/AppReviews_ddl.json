@@ -1,0 +1,66 @@
+{
+  "Type": "AWS::DynamoDB::Table",
+  "Condition": "DoCreateTables",
+  "DependsOn": "Lambda",
+  "Properties": {
+    "TableName": "AppReviews_${env}",
+    "AttributeDefinitions": [
+      {
+        "AttributeName": "ID",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "userID",
+        "AttributeType": "S"
+      },
+      {
+        "AttributeName": "orgID",
+        "AttributeType": "S"
+      }
+    ],
+    "KeySchema": [
+      {
+        "AttributeName": "ID",
+        "KeyType": "HASH"
+      }
+    ],
+    "ProvisionedThroughput": {
+      "ReadCapacityUnits": 5,
+      "WriteCapacityUnits": 5
+    },
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "userID-index",
+        "KeySchema": [
+          {
+            "AttributeName": "userID",
+            "KeyType": "HASH"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        },
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 5,
+          "WriteCapacityUnits": 5
+        }
+      },
+      {
+        "IndexName": "orgID-index",
+        "KeySchema": [
+          {
+            "AttributeName": "orgID",
+            "KeyType": "HASH"
+          }
+        ],
+        "Projection": {
+          "ProjectionType": "ALL"
+        },
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 5,
+          "WriteCapacityUnits": 5
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+name: imageconverter
+runtime: nodejs
+description: Pulumi stacks for Image-Converter service

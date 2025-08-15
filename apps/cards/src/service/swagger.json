@@ -1,0 +1,3440 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Cards",
+    "version": "3.0",
+    "description": "The API for the cards service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/cards",
+  "tags": [
+    { "name": "CORS", "description": "CORS Support" },
+    { "name": "cards", "description": "APIs for cards" }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              { "Ref": "AWS::Region" },
+              ":lambda:path/2015-03-31/functions/",
+              { "Fn::GetAtt": ["Lambda", "Arn"] },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": { "Fn::GetAtt": ["APIRole", "Arn"] },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{ "Authorizer": [] }],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": { "type": "string" },
+              "Access-Control-Allow-Methods": { "type": "string" },
+              "Access-Control-Allow-Headers": { "type": "string" }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Request Payment Card",
+        "description": "Request a new payment card for a user. This endpoint requires the calling user to have the finance manager role.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NewCardRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/NewCardResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Cards in the org",
+        "description": "By default returns all the cards in the org, you can add a filter (card IDs) to get subset of items",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "cardids",
+            "description": "IDs of the Card",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "userids",
+            "description": "IDs of the User",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "referenceids",
+            "description": "Card reference IDs provided by Corpay",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includemfa",
+            "in": "query",
+            "description": "Default is false, pass true if you want MFA card to be included into response",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "List of card statuses separated by commas for filtering",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "description": "Object ID returned by a previous call to this API",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of items to return from this call. Smaller count will be returned if collection is exhausted.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sort",
+            "description": "The field to sort by",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "search",
+            "description": "Search string to filter cards by (card first name, card last name, cardholder first name, cardholder last name, last 4 of the card)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "format",
+            "description": "List of card formats separated by commas for filtering",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includeguestcards",
+            "description": "Include guest cards in the response (defaults to true if not specified)",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "excludeclosedbefore",
+            "description": "When returning cards with Closed status, exclude any that were closed before the specified datetime.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "templateids",
+            "description": "Filter response to include only cards with the provided card template IDs. Use a null value to filter cards with no template selected.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "injecttemplate",
+            "description": "Include full template info in response for every card.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedCardList"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/spent": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card Spent",
+        "description": "Get the current spent amount against the monthly spending limit for this card.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardSpentResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/limit": {
+      "put": {
+        "tags": ["cards"],
+        "summary": "Update Card Limit",
+        "description": "Change the monthly spending limit for this card.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "New card limit",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CardLimitUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/billingaddress": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get billing address",
+        "description": "Get billing address for a user and his cards",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "userid",
+            "description": "userid of a user",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BillingAddressResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/syncbillingaddress": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get billing address",
+        "description": "Get billing address for a user and his cards",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "userid",
+            "description": "userid of a user",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SyncBillingAddressResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/search": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Search cards via POST request",
+        "description": "Same as GET cards, but allows userids to be passed in the body of the request instead of the query string. This is useful when the number of userids is large and exceeds the maximum length of a query string.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "includemfa",
+            "in": "query",
+            "description": "Default is false, pass true if you want MFA card to be included into response",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "List of card statuses separated by commas for filtering",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "description": "Object ID returned by a previous call to this API",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of items to return from this call. Smaller count will be returned if collection is exhausted.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sort",
+            "description": "The field to sort by",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "search",
+            "description": "Search string to filter cards by (card first name, card last name, cardholder first name, cardholder last name, last 4 of the card)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "format",
+            "description": "List of card formats separated by commas for filtering",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includeguestcards",
+            "description": "Include guest cards in the response (defaults to true if not specified)",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "New card limit",
+            "required": false,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cardids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/bulk": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Bulk Request Payment Cards",
+        "description": "Request a new payment card for users import. This endpoint requires the calling user to have the finance manager role.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "includecardsobj",
+            "description": "Return user data object with cards",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "skipevent",
+            "description": "Save the event but do not process it in other services",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkCardRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "mainResult": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/NewCardResponse"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/me": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Cards of current user",
+        "description": "Returns all the cards of current user",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/status" },
+          { "$ref": "#/parameters/search" },
+          { "$ref": "#/parameters/sort" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedCardList"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/provisioning": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Cards that are stuck in provisioning status",
+        "description": "Returns all the cards that are stuck in provisioning status",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "timestamp",
+            "description": "Search for cards created before this date",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedProvisioningCardList"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card by id",
+        "description": "Returns the card",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Card"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/activity": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card Activity",
+        "description": "Returns the transaction activity for the given card",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "offset",
+            "description": "Object ID returned by a previous call to this API",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of items to return from this call. Smaller count will be returned if collection is exhausted.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "filter transaction by status, currently supported statuses are pending,posted,reversal and transactionfee",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "showpendingfirst",
+            "description": "group pending transaction to front of response",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PaginatedCardActivity"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "502": { "$ref": "#/responses/502" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/replacement": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Order Replacement Payment Card",
+        "description": "Orders a payment card to replace an existing card that has been lost, stolen, damaged, etc.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card to be replaced",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReplacementCardRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ReplacementCardResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/status": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card status by id",
+        "description": "Returns the card status",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardStatusResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["cards"],
+        "summary": "Set Payment Card status",
+        "description": "Set the status of a payment card.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "new status",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetCardStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/securityinfo": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card security info by card ID",
+        "description": "Returns the card security info",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardSecurityInfo"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/profile": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Card Profile by id",
+        "description": "Returns the card profile from issuer-processor",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "cardID",
+            "description": "ID of the Card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardProfileResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["cards"],
+        "summary": "Set Profile on Payment Card",
+        "description": "Set the user profile for a payment card.",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "skipaddress",
+            "description": "skipping assigning of canonical address",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Profile data",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CardProfile"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/pin": {
+      "put": {
+        "tags": ["cards"],
+        "summary": "Set PIN on Payment Card",
+        "description": "Set the PIN for a payment card. This endpoint can be called by the cardholder or an administrator.",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetPinRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/activation": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Activate Payment Card",
+        "description": "Activates a payment card. This endpoint can be called by the cardholder or an administrator.",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "last4": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}"
+                },
+                "pin": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}"
+                },
+                "userID": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}",
+                  "description": "User ID of the cardholder. Specify this when the endpoint is called by an administrator."
+                }
+              },
+              "required": ["last4", "pin"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/schedule": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get all scheduled events for a card.",
+        "description": "Get all scheduled events for a card.",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/cardID" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CardScheduleObject"
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["cards"],
+        "summary": "Create scheduled card event",
+        "description": "Create scheduled card event.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/cardID" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about th scheduled card event",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCardScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": { "$ref": "#/definitions/CardScheduleObject" },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/schedule/bulk": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Create scheduled card events for multiple cards",
+        "description": "Create scheduled card events for multiple cards.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCardScheduleBulkRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/schedule/{eventId}": {
+      "delete": {
+        "tags": ["requests"],
+        "summary": "Delete Scheduled Event",
+        "description": "Delete a scheduled event on a card",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/cardID" },
+          { "$ref": "#/parameters/eventID" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Created",
+            "schema": { "$ref": "#/definitions/CardScheduleObject" },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get all scheduled events for a card.",
+        "description": "Get all scheduled events for a card.",
+        "security": [{ "Authorizer": [] }],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/cardID" },
+          { "$ref": "#/parameters/eventID" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardScheduleObject"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["cards"],
+        "summary": "Create or Update a scheduled card event",
+        "description": "Create or Update a scheduled card event.",
+        "security": [{ "Authorizer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          { "$ref": "#/parameters/cardID" },
+          { "$ref": "#/parameters/eventID" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about th scheduled card event",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutCardScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardScheduleObject"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/vehiclenumber": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Get Vehicle Number",
+        "description": "Get Vehicle Number for a user and his cards",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "referenceID": {
+                  "type": "string"
+                },
+                "customerID": {
+                  "type": "string"
+                },
+                "accountCode": {
+                  "type": "string"
+                }
+              },
+              "required": ["referenceID", "customerID", "accountCode"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/VehicleNumberResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/customerexpiration": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Get Customer Expiration",
+        "description": "Get Customer Expiration for a user and his cards",
+        "consumes": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "customerID": {
+                  "type": "string"
+                },
+                "accountCode": {
+                  "type": "string"
+                }
+              },
+              "required": ["customerID", "accountCode"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CustomerExpirationResponse"
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/balance": {
+      "get": {
+        "tags": ["cards"],
+        "summary": "Get Cards balance",
+        "description": "Get Cards balance for organization",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [{ "$ref": "#/parameters/authorization" }, { "$ref": "#/parameters/orgID" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardBalanceResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/requests/{cardRequestID}": {
+      "get": {
+        "tags": ["requests"],
+        "summary": "Get Card Request",
+        "description": "Get Card Request",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "cardRequestID",
+            "description": "ID of the Card Request",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardRequestResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "put": {
+        "tags": ["requests"],
+        "summary": "Update Card Request",
+        "description": "Update Card Request",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "cardRequestID",
+            "description": "ID of the Card Request",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": { "$ref": "#/definitions/CreateCardApprovalRequest" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardRequestResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "delete": {
+        "tags": ["requests"],
+        "summary": "Delete Card Request",
+        "description": "Delete Card Request",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "cardRequestID",
+            "description": "ID of the Card Request",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": { "$ref": "#/responses/204" },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/requests/{cardRequestID}/approve": {
+      "put": {
+        "tags": ["requests"],
+        "summary": "Approve Card Request",
+        "description": "Approve Card Request",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Body containing optional limit update",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/ApproveCardRequestModel"
+            }
+          },
+          {
+            "name": "cardRequestID",
+            "description": "ID of the Card Request",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardRequestResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/requests/{cardRequestID}/deny": {
+      "put": {
+        "tags": ["requests"],
+        "summary": "Deny Card Request",
+        "description": "Deny Card Request",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "cardRequestID",
+            "description": "ID of the Card Request",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CardRequestResponse"
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/requests": {
+      "get": {
+        "tags": ["requests"],
+        "summary": "Get Card Requests",
+        "description": "Get Card Requests",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "$ref": "#/parameters/cardRequestStatuses"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CardRequestResponse"
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      },
+      "post": {
+        "tags": ["cardApprovalRequest"],
+        "summary": "Card Approval Request",
+        "description": "Request for approval card. This endpoint requires the calling user to have the travel arranger role.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          { "$ref": "#/parameters/orgID" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": { "$ref": "#/definitions/CreateCardApprovalRequest" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "string",
+                  "description": "Instance ID of the new card approval request"
+                }
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/requests/search": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "Search Card Requests",
+        "description": "Search Card Requests using cardholder IDs and statuses",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Information about the card request",
+            "required": true,
+            "schema": { "$ref": "#/definitions/SearchCardRequestsModel" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CardRequestResponse"
+              }
+            },
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/template/bulk": {
+      "post": {
+        "tags": ["cards"],
+        "summary": "Bulk Update Card Templates",
+        "description": "Apply a card template to multiple payment cards.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Details of the bulk card template update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkCardTemplate"
+            }
+          },
+          { "$ref": "#/parameters/authorization" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "updatedCards": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "List of card IDs successfully updated"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "cardID": { "type": "string" },
+                      "reason": { "type": "string" }
+                    }
+                  },
+                  "description": "List of errors encountered for specific card updates"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{cardID}/template": {
+      "put": {
+        "tags": ["cards"],
+        "summary": "Set Card Template",
+        "description": "Set the card template id of a payment card.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "new template id",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetCardTemplateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    },
+    "/v3.0/{cardID}/behavior": {
+      "put": {
+        "tags": ["cards"],
+        "summary": "Set Card Behavior",
+        "description": "Set the behavior of a payment card.",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "cardID",
+            "description": "ID of the card",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          { "$ref": "#/parameters/authorization" },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "new behavior",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetCardBehaviorRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "500": { "$ref": "#/responses/500" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": { "type": "automatic via compile-cf.js" }
+      }
+    }
+  },
+  "parameters": {
+    "authorization": {
+      "name": "Authorization",
+      "description": "Bearer {token}",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "orgID": {
+      "name": "orgid",
+      "in": "query",
+      "description": "The ID of the organization",
+      "required": false,
+      "type": "string"
+    },
+    "eventID": {
+      "description": "Card schedule event id",
+      "in": "path",
+      "name": "eventId",
+      "required": true,
+      "type": "string"
+    },
+    "cardID": {
+      "description": "ID of the Card",
+      "in": "path",
+      "name": "cardID",
+      "required": true,
+      "type": "string"
+    },
+    "status": {
+      "name": "status",
+      "in": "query",
+      "description": "Returns cards with provided statuses.",
+      "required": false,
+      "type": "string"
+    },
+    "search": {
+      "name": "search",
+      "in": "query",
+      "description": "Search by Card holder name and alternative name",
+      "required": false,
+      "type": "string"
+    },
+    "sort": {
+      "name": "sort",
+      "in": "query",
+      "description": "Sort by limit",
+      "required": false,
+      "type": "string"
+    },
+    "cardRequestStatuses": {
+      "name": "statuses",
+      "description": "Comma separated list of statuses to filter by (e.g., 'inReview,approved,denied'). Defaults to 'inReview' if not provided.",
+      "in": "query",
+      "required": false,
+      "type": "array",
+      "collectionFormat": "csv",
+      "minLength": 1,
+      "items": {
+        "$ref": "#/definitions/CardRequestStatus"
+      }
+    }
+  },
+  "definitions": {
+    "ResourceURI": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        }
+      }
+    },
+    "BillingAddressResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "address1": "string",
+          "city": "string",
+          "country": "string",
+          "postalCode": "string",
+          "state": "string",
+          "address": "string",
+          "address2": "string",
+          "phone": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "mailAddress1": "string",
+            "mailAddress2": "string",
+            "mailAttentionTo": "string",
+            "mailCity": "string",
+            "mailCountry": "string",
+            "mailMethod": "string",
+            "mailName": "string",
+            "mailState": "string",
+            "mailZip": "string"
+          }
+        }
+      }
+    },
+    "SyncBillingAddressResponse": {
+      "type": "object",
+      "properties": {
+        "skipped": {
+          "type": "number"
+        },
+        "updated": {
+          "type": "number"
+        },
+        "virtual": {
+          "type": "number"
+        }
+      }
+    },
+    "PaginatedCardList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Card" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "number" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination"]
+    },
+    "PaginatedProvisioningCardList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ProvisioningCard" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "number" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination"]
+    },
+    "StatusCode": {
+      "type": "string",
+      "enum": [
+        "IssuedInactive",
+        "Open",
+        "Lost",
+        "Stolen",
+        "NoWithdrawals",
+        "Closed",
+        "LostCardNotCaptured",
+        "StolenCardNotCaptured",
+        "Inactive",
+        "Reissued",
+        "FraudBlocked"
+      ]
+    },
+    "SetPinRequest": {
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        }
+      },
+      "required": ["pin"]
+    },
+    "Cadence": {
+      "type": ["string", "null"],
+      "enum": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "daily",
+        "never"
+      ]
+    },
+    "CardBehavior": {
+      "description": "Card behavior",
+      "type": ["string", "null"],
+      "enum": ["customCycle", "neverReset", "singleTransaction", "standard"]
+    },
+    "CardProfile": {
+      "type": "object",
+      "properties": {
+        "emailAddress": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "phone": { "type": "string" },
+        "billingAddress": {
+          "$ref": "#/definitions/CardProfileAddress"
+        }
+      }
+    },
+    "CreateCardApprovalRequest": {
+      "type": "object",
+      "properties": {
+        "requestor": {
+          "type": "string",
+          "description": "ID of the travel arranger who is requesting the card approval request"
+        },
+        "purpose": {
+          "type": ["string", "null"],
+          "description": "Card request justification text"
+        },
+        "cardInfo": {
+          "type": "object",
+          "description": "Card Info for request the card",
+          "properties": {
+            "billingCity": {
+              "type": "string"
+            },
+            "billingState": {
+              "type": "string"
+            },
+            "billingCountry": {
+              "type": "string"
+            },
+            "billingZipOrPostalCode": {
+              "type": "string"
+            },
+            "userID": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "shippingMethod": {
+              "type": "string",
+              "enum": ["standard", "priority"]
+            },
+            "cardProgramInstanceID": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": ["string", "null"]
+            },
+            "lastName": {
+              "type": ["string", "null"]
+            },
+            "cardBehavior": {
+              "$ref": "#/definitions/CardBehavior"
+            },
+            "cardFormat": {
+              "type": ["string", "null"],
+              "enum": ["physical", "virtual"]
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "address2": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "postalCode": {
+                  "type": "string"
+                }
+              },
+              "required": ["address", "city", "state", "country", "postalCode"]
+            }
+          },
+          "required": [
+            "billingCity",
+            "billingState",
+            "billingCountry",
+            "billingZipOrPostalCode",
+            "userID",
+            "limit",
+            "address"
+          ]
+        }
+      },
+      "required": ["requestor", "cardInfo"]
+    },
+    "Card": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "cardholderID": {
+          "type": "string"
+        },
+        "cardProgramInstanceID": {
+          "type": "string"
+        },
+        "cardReferenceID": {
+          "type": "string",
+          "description": "i2c CardReferenceID"
+        },
+        "last4": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        },
+        "firstName": {
+          "type": ["string", "null"]
+        },
+        "lastName": {
+          "type": ["string", "null"]
+        },
+        "expirationYYMM": {
+          "type": ["string", "null"]
+        },
+        "cadence": {
+          "$ref": "#/definitions/Cadence"
+        },
+        "cardBehavior": {
+          "$ref": "#/definitions/CardBehavior"
+        },
+        "cardControls": {
+          "type": ["object", "null"],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Total limit for a mcc"
+            },
+            "amountBalance": {
+              "type": "number",
+              "description": "Total remaining balance for a mcc"
+            },
+            "amountHold": {
+              "type": "number",
+              "description": "Current hold balance for a mcc"
+            },
+            "amountUsed": {
+              "type": "number",
+              "description": "Total used amount for a mcc"
+            },
+            "dailyAmountLimit": {
+              "type": "number",
+              "description": "Daily limit for a mcc"
+            },
+            "dailyAmountLimitBalance": {
+              "type": "number",
+              "description": "Remaining daily balance for a mcc"
+            },
+            "dailyAmountLimitHold": {
+              "type": "number",
+              "description": "Daily hold balance for a mcc"
+            },
+            "dailyAmountLimitUsed": {
+              "type": "number",
+              "description": "Daily used amount for a mcc"
+            },
+            "transactionAmountLimit": {
+              "type": "number",
+              "description": "Limit for any individual transaction for a mcc"
+            }
+          }
+        },
+        "cardFormat": {
+          "type": ["string", "null"],
+          "enum": ["physical", "virtual"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["debit", "credit", "mfa"]
+        },
+        "limit": { "type": "number" },
+        "limitProfile": { "type": "string" },
+        "isLimitProfileLocked": { "type": "boolean" },
+        "balance": { "type": "number" },
+        "replacementFor": { "type": "string" },
+        "reissued": {
+          "$ref": "#/definitions/Reissued"
+        },
+        "isProvisioning": { "type": "boolean" },
+        "scheduledEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["admin-lock", "admin-unlock", "close", "limit-change"]
+              },
+              "effectiveDate": { "type": "string" },
+              "endDate": { "type": ["string", "null"] },
+              "id": { "type": "string" },
+              "limit": { "type": ["number", "null"] },
+              "originalLimit": { "type": ["number", "null"] },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "canceled",
+                  "completed",
+                  "creating",
+                  "deleting",
+                  "failed",
+                  "pending",
+                  "updating"
+                ]
+              }
+            },
+            "required": ["effectiveDate", "type", "id"]
+          }
+        },
+        "profileLimits": {
+          "type": ["object", "null"],
+          "properties": {
+            "cycleDay": { "type": "string" },
+            "cycleDollarLimit": { "type": "string" },
+            "cycleQuantityLimit": { "type": "number" },
+            "cycleTransactionLimit": { "type": "number" },
+            "cycleType": { "type": "string", "enum": ["M", "W", "T"] },
+            "dailyDollarLimit": { "type": "string" },
+            "dailyQuantityLimit": { "type": "number" },
+            "dailyTransactionLimit": { "type": "number" },
+            "openCloseFlag": { "type": "string" },
+            "productAvailableFlag": { "type": "string" },
+            "transactionDollarLimit": { "type": "string" },
+            "transactionQuantityLimit": { "type": "number" }
+          }
+        },
+        "cardLimits": {
+          "type": ["object", "null"],
+          "properties": {
+            "cycleAmountLimit": {
+              "type": "number",
+              "description": "Total card limit. Also available at ICard.limit"
+            },
+            "cycleAmountLimitAvailable": {
+              "type": "number",
+              "description": "Amount of limit available to be spent. Also available at ICard.balance"
+            },
+            "cycleAmountLimitHold": {
+              "type": "number",
+              "description": "Amount of the limit that is auth'd but not yet settled"
+            },
+            "cycleTxnLimit": {
+              "type": "number",
+              "description": "Maximum number of settled transactions allowed in this cycle"
+            },
+            "cycleTxnLimitAvailable": {
+              "type": "number",
+              "description": "Number of allowed transactions remaining to be used"
+            },
+            "cycleTxnLimitHold": {
+              "type": "number",
+              "description": "Number of transactions that are auth'd but have not yet settled"
+            }
+          }
+        },
+        "mccControls": {
+          "type": ["array", "null"],
+          "items": {
+            "type": ["object", "null"],
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "mcc code"
+              },
+              "amount": {
+                "type": "number",
+                "description": "Total limit for a mcc"
+              },
+              "amountBalance": {
+                "type": "number",
+                "description": "Total remaining balance for a mcc"
+              },
+              "amountHold": {
+                "type": "number",
+                "description": "Current hold balance for a mcc"
+              },
+              "amountUsed": {
+                "type": "number",
+                "description": "Total used amount for a mcc"
+              },
+              "dailyAmountLimit": {
+                "type": "number",
+                "description": "Daily limit for a mcc"
+              },
+              "dailyAmountLimitBalance": {
+                "type": "number",
+                "description": "Remaining daily balance for a mcc"
+              },
+              "dailyAmountLimitHold": {
+                "type": "number",
+                "description": "Daily hold balance for a mcc"
+              },
+              "dailyAmountLimitUsed": {
+                "type": "number",
+                "description": "Daily used amount for a mcc"
+              },
+              "transactionAmountLimit": {
+                "type": "number",
+                "description": "Limit for any individual transaction for a mcc"
+              }
+            }
+          }
+        },
+        "mccGroupControls": {
+          "type": ["array", "null"],
+          "items": {
+            "type": ["object", "null"],
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "mcc group code"
+              },
+              "amount": {
+                "type": "number",
+                "description": "Total limit for a mcc group"
+              },
+              "amountBalance": {
+                "type": "number",
+                "description": "Total remaining balance for a mcc group"
+              },
+              "amountHold": {
+                "type": "number",
+                "description": "Current hold balance for a mcc group"
+              },
+              "amountUsed": {
+                "type": "number",
+                "description": "Total used amount for a mcc group"
+              },
+              "dailyAmountLimit": {
+                "type": "number",
+                "description": "Daily limit for a mcc group"
+              },
+              "dailyAmountLimitBalance": {
+                "type": "number",
+                "description": "Remaining daily balance for a mcc group"
+              },
+              "dailyAmountLimitHold": {
+                "type": "number",
+                "description": "Daily hold balance for a mcc group"
+              },
+              "dailyAmountLimitUsed": {
+                "type": "number",
+                "description": "Daily used amount for a mcc group"
+              },
+              "transactionAmountLimit": {
+                "type": "number",
+                "description": "Limit for any individual transaction for a mcc group"
+              }
+            }
+          }
+        },
+        "template": {
+          "$ref": "#/definitions/Template"
+        },
+        "templateID": {
+          "type": ["string", "null"]
+        },
+        "templateName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ID",
+        "cardholderID",
+        "cardProgramInstanceID",
+        "cardReferenceID",
+        "last4",
+        "orgID",
+        "statusCode",
+        "type",
+        "limit"
+      ]
+    },
+    "ProvisioningCard": {
+      "type": "object",
+      "properties": {
+        "cardReferenceID": {
+          "type": "string",
+          "description": "Comdata CardReferenceID"
+        },
+        "timeStamp": { "type": "string" },
+        "isProvisioning": { "type": "string" }
+      },
+      "required": [
+        "ID",
+        "cardholderID",
+        "cardProgramInstanceID",
+        "cardReferenceID",
+        "last4",
+        "orgID",
+        "statusCode",
+        "type",
+        "limit"
+      ]
+    },
+    "Reissued": {
+      "type": ["object", "null"],
+      "properties": {
+        "reasonCode": {
+          "type": "string",
+          "enum": ["damaged", "expired", "lost", "stolen"]
+        }
+      }
+    },
+    "BulkCardTemplate": {
+      "type": "object",
+      "properties": {
+        "templateID": {
+          "type": "string",
+          "description": "The ID of the template to be applied to the cards"
+        },
+        "cardIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of card IDs to which the template will be applied"
+        }
+      },
+      "required": ["templateID", "cardIds"]
+    },
+    "SetCardBehaviorRequest": {
+      "type": "object",
+      "properties": {
+        "cardBehavior": {
+          "$ref": "#/definitions/CardBehavior"
+        }
+      }
+    },
+    "SetCardTemplateRequest": {
+      "type": "object",
+      "properties": {
+        "templateID": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "SetCardStatusRequest": {
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        },
+        "isAdminLocked": {
+          "type": "boolean",
+          "required": false,
+          "description": "Identify which lock action must be applied, spender or admin"
+        }
+      }
+    },
+    "CardStatusResponse": {
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        }
+      }
+    },
+    "CardBalanceResponse": {
+      "type": "array",
+      "properties": {
+        "$ref": "#/definitions/CardBalanceObject"
+      }
+    },
+    "CardScheduleObject": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["admin-lock", "admin-unlock", "close", "limit-change"]
+        },
+        "effectiveDate": { "type": "string" },
+        "endDate": { "type": ["string", "null"] },
+        "id": { "type": "string" },
+        "limit": { "type": ["number", "null"] },
+        "originalLimit": { "type": ["number", "null"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "canceled",
+            "completed",
+            "creating",
+            "deleting",
+            "failed",
+            "pending",
+            "updating"
+          ]
+        }
+      }
+    },
+    "VehicleNumberResponse": {
+      "type": "object",
+      "properties": {
+        "vehicleNumber": {
+          "type": "string"
+        }
+      }
+    },
+    "CustomerExpirationResponse": {
+      "type": "object",
+      "properties": {
+        "expirationYYMM": {
+          "type": "string"
+        }
+      }
+    },
+    "CardRequestResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/CardRequestStatus"
+        },
+        "processedAt": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string"
+        },
+        "requestedDateTime": {
+          "type": "string"
+        },
+        "requestor": {
+          "$ref": "#/definitions/CardRequestUser"
+        },
+        "requestedFor": {
+          "$ref": "#/definitions/CardRequestUser"
+        },
+        "isGuest": {
+          "type": "boolean"
+        },
+        "shippingMethod": {
+          "type": "string",
+          "enum": ["standard", "priority"]
+        },
+        "shippingAddress": {
+          "$ref": "#/definitions/Address"
+        },
+        "purpose": {
+          "type": ["string", "null"]
+        },
+        "cardFormat": {
+          "type": "string",
+          "enum": ["physical", "virtual"]
+        },
+        "firstName": {
+          "type": ["string", "null"]
+        },
+        "lastName": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "CardRequestStatus": {
+      "type": "string",
+      "enum": ["inReview", "approved", "denied"]
+    },
+    "CardRequestUser": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "avatarBackgroundColor": {
+          "type": "string"
+        }
+      }
+    },
+    "CardSecurityInfo": {
+      "type": "object",
+      "properties": {
+        "unmaskedCardNumber": {
+          "type": "string"
+        },
+        "securityCode": {
+          "type": "string"
+        }
+      }
+    },
+    "ApproveCardRequestModel": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": ["number", "null"],
+          "description": "Card limit in cents. 100 = $1.00, 10000 = $100.00, etc. Also, limit must not contain cents, e.g, 10055 = $100.55 is not allowed.",
+          "minimum": 1,
+          "maximum": 999999900
+        },
+        "cardBehavior": {
+          "$ref": "#/definitions/CardBehavior"
+        },
+        "cardFormat": {
+          "type": ["string", "null"]
+        },
+        "shippingMethod": {
+          "type": ["string", "null"]
+        },
+        "firstName": {
+          "type": ["string", "null"]
+        },
+        "lastName": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "SearchCardRequestsModel": {
+      "type": "object",
+      "properties": {
+        "requestedForIDs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["inReview", "approved", "denied"]
+          }
+        }
+      },
+      "required": ["requestedForIDs", "statuses"]
+    },
+    "CardBalanceObject": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "cardholderID": {
+          "type": "string"
+        },
+        "cardLimit": {
+          "type": "number"
+        },
+        "statusCode": {
+          "type": "string"
+        },
+        "cardBalance": {
+          "type": "string"
+        }
+      }
+    },
+    "CardSpentResponse": {
+      "type": "object",
+      "properties": {
+        "spent": { "type": "number" },
+        "limit": { "type": "number" }
+      }
+    },
+    "CardProfileAddress": {
+      "type": "object",
+      "properties": {
+        "address1": { "type": "string" },
+        "address2": { "type": "string" },
+        "address3": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "country": { "type": "string" },
+        "postalCode": { "type": "string" }
+      }
+    },
+    "CardProfileResponse": {
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        },
+        "cardNumber": { "type": "string" },
+        "firstName": { "type": "string" },
+        "middleName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "cardProgramID": { "type": "string" },
+        "cardType": { "type": "string" },
+        "email": { "type": "string" },
+        "cellNumber": { "type": "string" },
+        "DOB": { "type": "string" },
+        "shippingAddress": {
+          "$ref": "#/definitions/CardProfileAddress"
+        },
+        "billingAddress": {
+          "$ref": "#/definitions/CardProfileAddress"
+        }
+      }
+    },
+    "NewCardResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Instance ID of the new card"
+        },
+        "cardReferenceID": {
+          "type": "string",
+          "description": "i2c ID of the new card"
+        },
+        "description": { "type": "string" },
+        "last4": { "type": "string" },
+        "limit": { "type": "number" },
+        "programID": { "type": "string" },
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        },
+        "type": { "type": "string", "enum": ["debit", "credit"] }
+      }
+    },
+    "PostCardScheduleRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["admin-lock", "admin-unlock", "close", "limit-change"],
+          "required": true
+        },
+        "effectiveDate": { "type": "string", "required": true },
+        "endDate": { "type": "string", "required": false },
+        "limit": { "type": "integer", "minimum": 1, "required": false }
+      }
+    },
+    "PutCardScheduleRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["admin-lock", "admin-unlock", "close", "limit-change"]
+        },
+        "effectiveDate": { "type": "string" },
+        "endDate": { "type": ["string", "null"] },
+        "limit": { "type": ["number", "null"] }
+      },
+      "required": ["effectiveDate"]
+    },
+    "PostCardScheduleBulkRequest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cardID": { "type": "string", "required": true },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["admin-lock", "admin-unlock", "close", "limit-change"],
+                  "required": true
+                },
+                "effectiveDate": { "type": "string", "required": true },
+                "endDate": { "type": "string", "required": false },
+                "limit": { "type": "integer", "minimum": 1, "required": false }
+              }
+            }
+          }
+        }
+      }
+    },
+    "NewCardRequest": {
+      "type": "object",
+      "properties": {
+        "billingAddress1": { "type": "string" },
+        "billingCity": { "type": "string" },
+        "billingState": { "type": "string" },
+        "billingCountry": { "type": "string" },
+        "billingZipOrPostalCode": { "type": "string" },
+        "cadence": {
+          "$ref": "#/definitions/Cadence"
+        },
+        "cardBehavior": {
+          "$ref": "#/definitions/CardBehavior"
+        },
+        "cardFormat": {
+          "type": ["string", "null"],
+          "description": "Card format",
+          "enum": ["physical", "virtual"]
+        },
+        "cardProgramInstanceID": {
+          "type": "string",
+          "description": "Instance ID of the card program"
+        },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "limit": { "type": "number", "minimum": 1 },
+        "isAdminLocked": {
+          "type": "boolean"
+        },
+        "templateID": {
+          "type": "string"
+        },
+        "userID": {
+          "type": "string",
+          "description": "ID of the user"
+        }
+      },
+      "required": ["cardProgramInstanceID", "userID"]
+    },
+    "ReplacementCardRequest": {
+      "type": "object",
+      "properties": {
+        "reasonCode": { "type": "string", "enum": ["damaged", "expired", "lost", "stolen"] },
+        "userID": {
+          "type": "string",
+          "description": "ID of the user"
+        }
+      },
+      "required": ["reasonCode", "userID"]
+    },
+    "ReplacementCardResponse": {
+      "type": "object",
+      "properties": {
+        "cardID": {
+          "type": "string",
+          "description": "ID of the replaced card"
+        },
+        "statusCode": {
+          "$ref": "#/definitions/StatusCode"
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      }
+    },
+    "CardProfileUpdate": {
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "cellNumber": {
+          "type": "string"
+        },
+        "DOB": {
+          "type": "string"
+        },
+        "billingAddress": {
+          "$ref": "#/definitions/Address"
+        }
+      }
+    },
+    "CardTransaction": {
+      "type": "object",
+      "properties": {
+        "ID": { "type": "string" },
+        "transID": { "type": "string" },
+        "amount": { "type": "number" },
+        "balance": { "type": "number" },
+        "ledgerBalance": { "type": "number" },
+        "transactionDate": { "type": "string", "format": "date-time" },
+        "postedDate": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "merchantCategoryCode": { "type": "string" },
+        "merchantName": { "type": "string" },
+        "location": { "type": "string" },
+        "messageType": {
+          "type": "string",
+          "enum": ["0100", "0120", "0200", "0220", "0400", "0420", "0722"]
+        },
+        "merchantCode": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "retrievalReferenceNo": { "type": "string" },
+        "transactionType": { "type": "string", "minLength": 2, "maxLength": 2 }
+      },
+      "required": ["ID", "transID", "messageType", "transactionType", "transactionDate"]
+    },
+    "PaginatedCardActivity": {
+      "type": "object",
+      "properties": {
+        "balance": { "type": "number", "description": "Current balance" },
+        "limit": { "type": "number", "description": "Card monthly limit" },
+        "spent": { "type": "number" },
+        "statementBalance": { "type": "number", "description": "Balance at statement end date" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CardTransaction" }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "first": { "type": "string" },
+            "last": { "type": "string" },
+            "limit": { "type": "number" },
+            "next": { "type": ["string", "null"] },
+            "offset": { "type": ["string", "null"] },
+            "pages": { "type": "null" },
+            "previous": { "type": ["string", "null"] },
+            "totalItems": { "type": "number" }
+          },
+          "required": ["next", "limit"]
+        }
+      },
+      "required": ["items", "pagination", "balance", "limit", "spent"]
+    },
+    "CardLimitUpdate": {
+      "type": "object",
+      "properties": {
+        "limit": { "type": "integer", "minimum": 0 },
+        "changeMethod": { "type": ["string", "null"] }
+      },
+      "required": ["limit"]
+    },
+    "CardsByUserLoginID": {
+      "type": "object",
+      "properties": {
+        "loginID": {
+          "type": "string",
+          "description": "loginID of the user"
+        }
+      },
+      "required": ["loginID"]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "Template": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "cadence": {
+          "$ref": "#/definitions/Cadence"
+        },
+        "cardBehavior": {
+          "$ref": "#/definitions/CardBehavior"
+        },
+        "cardLimit": {
+          "type": "number"
+        },
+        "dailyLimit": {
+          "type": "number"
+        },
+        "transactionLimit": {
+          "type": "number"
+        },
+        "rules": {
+          "$ref": "#/definitions/Rules"
+        },
+        "ID": {
+          "type": "string"
+        },
+        "orgID": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "modifiedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "Rules": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "restrict": {
+          "$ref": "#/definitions/Restrict"
+        },
+        "limit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Limit"
+          }
+        }
+      },
+      "required": ["enabled"]
+    },
+    "Restrict": {
+      "type": "object",
+      "properties": {
+        "controlType": {
+          "type": "string",
+          "enum": ["allow", "deny"]
+        },
+        "mccs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mccGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MccGroup"
+          }
+        }
+      },
+      "required": ["controlType"]
+    },
+    "Limit": {
+      "type": "object",
+      "properties": {
+        "controlType": {
+          "type": "string",
+          "enum": ["spendingLimit"]
+        },
+        "cardLimit": {
+          "type": "number"
+        },
+        "dailyLimit": {
+          "type": "number"
+        },
+        "transactionLimit": {
+          "type": "number"
+        },
+        "mccs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mccGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MccGroup"
+          }
+        }
+      },
+      "required": ["controlType"]
+    },
+    "MccGroup": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      }
+    },
+    "BulkCardRequest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "ID of the user"
+          },
+          "cardLock": {
+            "type": "string",
+            "description": "Card lock value"
+          },
+          "limitFrequency": {
+            "type": "string",
+            "description": "Set card limit frequency for card"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "emailAddress": {
+            "type": "string"
+          },
+          "orgID": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Roles of the user"
+          },
+          "templateID": {
+            "type": "string"
+          },
+          "billingAddress": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "address2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "postalCode": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": ["ID", "billingAddress", "firstName", "lastName", "emailAddress", "orgID"]
+      }
+    }
+  },
+  "responses": {
+    "204": { "description": "No content." },
+    "400": { "description": "Invalid request.", "schema": { "$ref": "#/definitions/Error" } },
+    "401": { "description": "Unauthorized.", "schema": { "$ref": "#/definitions/Error" } },
+    "403": { "description": "Forbidden.", "schema": { "$ref": "#/definitions/Error" } },
+    "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
+    "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "502": { "description": "Bad Gateway.", "schema": { "$ref": "#/definitions/Error" } },
+    "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
+  }
+}

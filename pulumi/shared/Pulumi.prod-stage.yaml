@@ -1,0 +1,33 @@
+config:
+  aws:region: us-west-2
+
+  mongodbatlas:privateKey:
+    secure: AAABAKkGmLgJJc+0KGsX4KmoDuk9MhPEM/HSoynxJThRhOG+aFalGiNCiq4Cqob/r8iLOftL2xJdkZ7HP803duHRtoU=
+  mongodbatlas:publicKey:
+    secure: AAABAAHiXmgP5kes16H9bj2btNL0zp67sFQXbFqB8AWlUEB+2guDog==
+
+  shared:accountId: 563373298995
+  shared:env: stage
+  shared:mongodb:
+    orgId: 611c5cf5c57384128914f999
+    projectName: Center
+    clusterName: StageCluster
+    majorVersion: "7.0"
+    clusterType: REPLICASET
+    providerInstanceSizeName: M20
+    numShards: 1
+    diskSizeGb: 33
+    advancedConfiguration:
+      javascriptEnabled: true
+      minimumEnabledTlsProtocol: "TLS1_2"
+    replicationSpecs:
+      - id: "61eefdd0856c0973944d0159"
+        numShards: 1
+        regionsConfigs:
+          - electableNodes: 3
+            priority: 7
+            regionName: "US_WEST_2"
+        zoneName: "Zone 1"
+    federatedBucketName: cid-mongodb-federated-data-stage
+  shared:s3:
+    cdcDataBucketName: cid-cdc-data-stage-5be44eb1-f71c-4b32-8cdb-160ed8988f81

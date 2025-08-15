@@ -1,0 +1,15 @@
+#parse("getSlotFromHeaders.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "DELETE",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      },
+      "body": $utils.toJson({
+        "listItemIDs": $ctx.args.listItemIDs
+      })
+    },
+    "resourcePath": "/${slot}forms/v3.0/fields/${ctx.args.fieldID}/visibilityRules"
+}

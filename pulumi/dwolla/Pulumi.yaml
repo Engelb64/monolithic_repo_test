@@ -1,0 +1,3 @@
+name: dwolla
+runtime: nodejs
+description: Pulumi stacks for Dwolla service

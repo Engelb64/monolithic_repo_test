@@ -1,0 +1,9 @@
+config:
+  aws:region: us-west-2
+  reporter:region: us-west-2
+  reporter:env: prod
+  reporter:cpuMax: 900m
+  reporter:cpuRequest: 300m
+  reporter:memMax: 2Gi
+  reporter:memRequest: 800Mi
+  reporter:loggingLevel: info

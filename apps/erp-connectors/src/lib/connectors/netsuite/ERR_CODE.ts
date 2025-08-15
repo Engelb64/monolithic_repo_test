@@ -1,0 +1,5 @@
+export enum ERR_CODE {
+  AUTH_ERROR = 401,
+
+  PERMISSION_ERROR = 400,
+}

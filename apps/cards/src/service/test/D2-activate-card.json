@@ -1,0 +1,51 @@
+{
+  "Header": {
+    "Id": "CenterID",
+    "UserId": "CenterID",
+    "Password": "#I2CpU$hN0t1fy#",
+    "MessageCreationDateTime": "2018-05-03 16:46:20"
+  },
+  "Transaction": {
+    "NotificationEventId": "193351",
+    "TransactionId": "205502",
+    "MessageType": "0200",
+    "Date": "2018-05-03",
+    "Time": "16:45:29",
+    "CardAcceptor": {
+      "MCC": "0",
+      "DeviceType": "H",
+      "LocalDateTime": "2018-05-03 16:45:29.0"
+    },
+    "TransactionType": "D2",
+    "Service": "Activate Card",
+    "RequestedAmount": 0,
+    "RequestedAmountCurrency": "USD",
+    "TransactionAmount": 0,
+    "TransactionCurrency": "USD",
+    "TransactionResponseCode": "00",
+    "RetrievalReferenceNo": "103194094f2c11e8a0dd",
+    "NetworkId": "I2C",
+    "BankAccountNumber": "0",
+    "TransactionDescription": "Activate Card",
+    "ARN": "103194094f2c11e8a0dd"
+  },
+  "Card": {
+    "CardProgramID": "CenterCard",
+    "CardReferenceID": "316000052626",
+    "PrimaryCardReferenceID": "316000052626",
+    "CustomerId": "316000000000000526",
+    "MemberId": "5aeb9e10c80c576b56d02e14",
+    "AvailableBalance": 0,
+    "LedgerBalance": 0,
+    "CardStatus": "B",
+    "FirstName": "TETIANA",
+    "LastName": "HOROBETS",
+    "AddressLine1": "QA Only",
+    "AddressLine2": "855 106th Ave NE, #100",
+    "City": "Bellevue",
+    "State": "WA",
+    "PostalCode": "98004",
+    "CountryCode": "USA",
+    "Email": "horobets85@gmail.com"
+  }
+}

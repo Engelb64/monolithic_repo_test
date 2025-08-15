@@ -1,0 +1,43 @@
+{
+  "TopicArn": "arn:aws:sns:us-west-2:555555555555:eventbus-user-create-dev",
+  "Message": {
+    "timeStamp": "",
+    "loginID": "carson.robinson@centerid.com",
+    "data": {
+      "lastName": "Robinson",
+      "cards": [],
+      "loginID": "carson.robinson@centerid.com",
+      "roles": ["SP"],
+      "delegateOf": null,
+      "defaultCostCenter": {
+        "name": "DBT",
+        "ID": "DBT-id"
+      },
+      "orgID": "MOCK_ORG",
+      "insightsViewerOf": {
+        "costCenters": []
+      },
+      "emailVerified": false,
+      "firstName": "Carson",
+      "emailAddress": "carson.robinson@centerid.com",
+      "ID": "",
+      "billingAddress": {
+        "country": "USA",
+        "address": "855 106th Ave NE, Suite 200",
+        "city": "Bellevue",
+        "postalCode": "98004",
+        "state": "WA"
+      },
+      "costCenters": [
+        {
+          "name": "DBT",
+          "ID": "DBT-id"
+        }
+      ]
+    },
+    "entityType": "user",
+    "eventType": "create",
+    "key": "MOCK_ORG",
+    "orgID": "MOCK_ORG"
+  }
+}

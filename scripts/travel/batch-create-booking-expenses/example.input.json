@@ -1,0 +1,18 @@
+{
+  "env": "stage",
+  "region": "us-west-2",
+  "orgID": "9136c7f0-180f-46ea-9047-d239ae953de6",
+  "user": {
+    "ID": "CREATE_BOOKING_EXPENSES_SCRIPT",
+    "orgID": "0000",
+    "roles": ["CR"]
+  },
+  "inclusions": {
+    "bookingTypes": ["airfare", "vehicleRental", "hotel"],
+    "isOOPincluded": true,
+    "isExternalBookingsIncluded": true,
+    "isManagedBookingsIncluded": true,
+    "managedBookingScenarios": ["perfect", "good", "manyGoodBookings", "manyGoodExpenses"],
+    "externalBookingScenarios": [["expense"], ["expense", "level2"]]
+  }
+}

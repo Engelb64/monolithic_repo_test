@@ -1,0 +1,7 @@
+{
+  "env": "stage",
+  "region": "us-west-2",
+  "loggerFileName": "backup",
+  "orgIDs": ["0000"],
+  "dryRun": true
+}

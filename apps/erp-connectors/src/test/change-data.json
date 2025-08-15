@@ -1,0 +1,159 @@
+[
+  {
+    "amount": 4567,
+    "businessPurpose": "here is why",
+    "costCenter": {
+      "ID": "cost-center-id",
+      "externalID": "external-cost-center-id",
+      "name": "Cost Center Name"
+    },
+    "customFields": {},
+    "dueDate": "2022-05-10T19:23:49Z",
+    "expenseAccount": {
+      "externalID": "external-expense-account-id",
+      "name": "Expense Account Name",
+      "code": "11000"
+    },
+    "expenseID": "expense-id",
+    "isOOP": false,
+    "isPersonal": false,
+    "merchantName": "Merchant Name",
+    "paymentAccount": {
+      "externalID": "external-payment-account-id",
+      "name": "Payment Account Name",
+      "code": "12000"
+    },
+    "postingDate": "2022-05-10T19:23:49Z",
+    "spender": {
+      "ID": "spender-id",
+      "name": "Jeffrey Spender",
+      "firstName": "Jeffrey",
+      "lastName": "Spender"
+    },
+    "transactionDate": "2022-05-10T19:23:49Z"
+  },
+  {
+    "amount": 5679,
+    "businessPurpose": "here is another purpose",
+    "costCenter": {
+      "ID": "another-cost-center-id",
+      "externalID": "another-external-cost-center-id",
+      "name": "Another Cost Center Name"
+    },
+    "customFields": {},
+    "dueDate": "2022-05-20T19:23:49Z",
+    "expenseAccount": {
+      "externalID": "another-external-expense-account-id",
+      "name": "Another Expense Account Name"
+    },
+    "expenseID": "another-expense-id",
+    "isOOP": false,
+    "isPersonal": false,
+    "merchantName": "Another Merchant Name",
+    "paymentAccount": {
+      "externalID": "another-external-payment-account-id",
+      "name": "Another Payment Account Name"
+    },
+    "postingDate": "2022-05-20T19:23:49Z",
+    "spender": {
+      "ID": "another-spender-id",
+      "name": "C.G.B. Spender",
+      "firstName": "C.G.B.",
+      "lastName": "Spender"
+    },
+    "transactionDate": "2022-05-20T19:23:49Z"
+  },
+  {
+    "amount": 9304,
+    "businessPurpose": "reimbursable purpose",
+    "costCenter": {
+      "ID": "yet-another-cost-center-id",
+      "externalID": "yet-another-external-cost-center-id",
+      "name": "Yet Another Cost Center Name"
+    },
+    "customFields": {},
+    "dueDate": "2022-05-20T19:23:49Z",
+    "expenseAccount": {
+      "externalID": "yet-another-external-expense-account-id",
+      "name": "Yet Another Expense Account Name"
+    },
+    "expenseID": "yet-another-expense-id",
+    "isOOP": true,
+    "isPersonal": false,
+    "merchantName": "Yet Another Merchant Name",
+    "paymentAccount": {
+      "externalID": "yet-another-external-payment-account-id",
+      "name": "Yet Another Payment Account Name"
+    },
+    "postingDate": "2022-05-20T19:23:49Z",
+    "spender": {
+      "ID": "yet-another-spender-id",
+      "name": "C.G.B. Spender",
+      "firstName": "C.G.B.",
+      "lastName": "Spender"
+    },
+    "transactionDate": "2022-05-20T19:23:49Z"
+  },
+  {
+    "amount": 10345,
+    "businessPurpose": "another reimbursable purpose",
+    "costCenter": {
+      "ID": "fourth-cost-center-id",
+      "externalID": "fourth-external-cost-center-id",
+      "name": "Fourth Cost Center Name"
+    },
+    "customFields": {},
+    "dueDate": "2022-05-20T19:23:49Z",
+    "expenseAccount": {
+      "externalID": "fourth-external-expense-account-id",
+      "name": "Fourth Expense Account Name"
+    },
+    "expenseID": "fourth-expense-id",
+    "isOOP": true,
+    "isPersonal": false,
+    "merchantName": "Fourth Merchant Name",
+    "paymentAccount": {
+      "externalID": "fourth-external-payment-account-id",
+      "name": "Fourth Payment Account Name"
+    },
+    "postingDate": "2022-05-20T19:23:49Z",
+    "spender": {
+      "ID": "yet-another-spender-id",
+      "name": "C.G.B. Spender",
+      "firstName": "C.G.B.",
+      "lastName": "Spender"
+    },
+    "transactionDate": "2022-05-20T19:23:49Z"
+  },
+  {
+    "amount": 8730,
+    "businessPurpose": "fifth reimbursable purpose",
+    "costCenter": {
+      "ID": "fifth-cost-center-id",
+      "externalID": "fifth-external-cost-center-id",
+      "name": "Fifth Cost Center Name"
+    },
+    "customFields": {},
+    "dueDate": "2022-05-20T19:23:49Z",
+    "expenseAccount": {
+      "externalID": "fifth-external-expense-account-id",
+      "name": "Fifth Expense Account Name"
+    },
+    "expenseID": "fifth-expense-id",
+    "isOOP": true,
+    "isPersonal": false,
+    "merchantName": "Fifth Merchant Name",
+    "paymentAccount": {
+      "externalID": "fifth-external-payment-account-id",
+      "name": "Fifth Payment Account Name"
+    },
+    "postingDate": "2022-05-20T19:23:49Z",
+    "spender": {
+      "ID": "yet-another-spender-id",
+      "name": "Jeffrey Spender",
+      "firstName": "Jeffrey",
+      "lastName": "Spender"
+    },
+    "transactionDate": "2022-05-20T19:23:49Z"
+  }
+]

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="12px" height="16px" viewBox="0 0 12 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.2 (57519) - http://www.bohemiancoding.com/sketch -->
+    <defs></defs>
+    <g id="Transactions" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Pagination---Load-more--MyCard" transform="translate(-1287.000000, -903.000000)" stroke="#004FE0" stroke-width="1.2879999">
+            <g id="Group-2" transform="translate(1179.000000, 900.062500)">
+                <g id="BlueUpArrow" transform="translate(113.890625, 10.601562) rotate(-90.000000) translate(-113.890625, -10.601562) translate(106.390625, 5.101562)">
+                    <path d="M0.1015625,5.72222222 L13.6090909,5.72222222" id="Path-3"></path>
+                    <polyline id="Path-4" transform="translate(9.305207, 5.714045) rotate(-315.000000) translate(-9.305207, -5.714045) " points="5.86884297 2.38071187 12.7415702 2.38071187 12.7415702 9.04737854"></polyline>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

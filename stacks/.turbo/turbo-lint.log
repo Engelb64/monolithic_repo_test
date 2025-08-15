@@ -1,0 +1,13 @@
+
+> @core/stacks@ lint /Users/fernandodesantiago/dev/fork-fernando/core/stacks
+> eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
+
+
+/Users/fernandodesantiago/dev/fork-fernando/core/stacks/packages/macros/policies/transfer.ts
+  13:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/fernandodesantiago/dev/fork-fernando/core/stacks/rte-gateway/resolvers.ts
+  30:77  warning  Unsafe argument of type `any` assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+
+✖ 2 problems (0 errors, 2 warnings)
+

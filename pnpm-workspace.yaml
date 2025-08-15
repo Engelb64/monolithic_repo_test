@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - scripts/*
+  - packages/*
+  - pulumi/*
+  - stacks

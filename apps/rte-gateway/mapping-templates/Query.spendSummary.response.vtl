@@ -1,0 +1,10 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    #set( $body = $utils.parseJson($ctx.result.body) )
+    #set( $body.ID = $ctx.args.drillDownPath + ":" + $ctx.args.itemID )
+    $utils.toJson($body)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

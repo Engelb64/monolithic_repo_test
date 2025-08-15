@@ -1,0 +1,27 @@
+{
+  "logTime": "2023-09-01T15:38:51.907Z",
+  "requestid": "29a9d720-74a4-45a4-95ea-7c95230082e3",
+  "logLevel": "INFO",
+  "logBody": "Receipt image parsed successfully.",
+  "meta": {
+    "numpages": 6,
+    "numrender": 6,
+    "info": {
+      "PDFFormatVersion": "1.4",
+      "IsAcroFormPresent": false,
+      "IsXFAPresent": false,
+      "Creator": "Chromium",
+      "Producer": "Skia/PDF m92",
+      "CreationDate": "D:20230901153753+00'00'",
+      "ModDate": "D:20230901153753+00'00'"
+    },
+    "metadata": null,
+    "text": "\n\n\n\n\n\n- bruce \nBruce MacKenzie\nDirector Engineering\nm: +1 425-890-5126 | e: bruce@getcenter.com\n\nFrom: Pulumi <billing@pulumi.com>\nSent: Friday, September 1, 2023 6:07:41 AM\nTo: Bruce MacKenzie <bruce@getcenter.com>\nSubject: Your Pulumi Receipt\n \n\nWe received your payment!\nWe wanted to let you know that your Pulumi payment has gone through.\nThanks for building with Pulumi!\nIf you need, you can download this invoice. You can also see your payment\nhistory from your Subscription Settings.\nPayment Details\nOrganizationcenter\nEditionTeam Growth Edition\nTotal Billable Pulumi\nCredits\n3,787,469 at $0.00025 per\ncredit\nPaymentXXXX-XXXX-XXXX-0963\nTotal$1042.51\nIf you have any questions, we're happy to help. Contact us at\nsupport@pulumi.com\nPulumi Corporation\n1525 4th Ave #800 • Seattle WA • 98101\n\n",
+    "version": "1.10.100"
+  },
+  "alias": "stable",
+  "env": "prod",
+  "userid": "spender-agent@centerid.com",
+  "service": "spender-agent",
+  "serviceVersion": "3.0.140"
+}

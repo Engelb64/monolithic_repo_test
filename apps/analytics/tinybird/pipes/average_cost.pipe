@@ -1,0 +1,10 @@
+TOKEN "expenses stage token" READ
+
+TOKEN "average_cost_endpoint_read_0593" READ
+
+NODE average_cost_0
+SQL >
+
+    SELECT round(avg(amount), 0) as total FROM apply_param_filters
+
+

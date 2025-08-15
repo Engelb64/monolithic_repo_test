@@ -1,0 +1,74 @@
+{
+  "field-list-values": {
+    "settings": {
+      "index": {
+        "sort.field": ["name.keyword", "ID"],
+        "sort.order": ["asc", "asc"]
+      },
+      "analysis": {
+        "analyzer": {
+          "character_analyzer": {
+            "type": "pattern",
+            "pattern": ""
+          }
+        },
+        "normalizer": {
+          "lowercase_normalizer": {
+            "type": "custom",
+            "char_filter": [],
+            "filter": ["lowercase"]
+          }
+        }
+      }
+    },
+    "mappings": {
+      "properties": {
+        "externalID": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "fieldID": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "ID": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "orgID": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "ruleIDs": {
+          "type": "keyword",
+          "ignore_above": 256
+        },
+        "createdDateTime": {
+          "type": "date",
+          "format": "strict_date_time"
+        },
+        "updatedDateTime": {
+          "type": "date",
+          "format": "strict_date_time"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "normalizer": "lowercase_normalizer",
+              "ignore_above": 256
+            },
+            "spelling": {
+              "type": "text",
+              "analyzer": "character_analyzer"
+            }
+          }
+        }
+      }
+    }
+  }
+}

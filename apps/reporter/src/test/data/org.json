@@ -1,0 +1,35 @@
+{
+  "fiscalYearStartDate": "2017-01-01T00:00:00Z",
+  "name": "Center ID",
+  "ID": "RTlBQUE0NjVEMzgwNDNGQjhBMEQxRTQyMzJGQjg1NDJCRjk5MzM0QjY5NUM0Nzk4QTgwODE3NDg4RkUwMUIyMDBFQUVCMkU2MUIxREIFLFqUiqhOJSH8YNxs75bhQWgmRIN.335K3Bms576l20vmMla9wbmIKydYvmnSroB6t8E-",
+  "currencyCode": "USD",
+  "orgID": "RTlBQUE0NjVEMzgwNDNGQjhBMEQxRTQyMzJGQjg1NDJCRjk5MzM0QjY5NUM0Nzk4QTgwODE3NDg4RkUwMUIyMDBFQUVCMkU2MUIxREIFLFqUiqhOJSH8YNxs75bhQWgmRIN.335K3Bms576l20vmMla9wbmIKydYvmnSroB6t8E-",
+  "programID": null,
+  "stakeholderID": null,
+  "kycAMLComplete": true,
+  "cardPrograms": [
+    {
+      "bankSetup": {
+        "name": "CID-US-Bank",
+        "error": null,
+        "infoEntered": true,
+        "pennyTransfersVerified": true
+      },
+      "name": "CenterCard Debit",
+      "active": true,
+      "ID": "RTlBQUE0NjVEMzgwNDNGQjhBMEQxRTQyMzJGQjg1NDJCRjk5MzM0QjY5NUM0Nzk4QTgwODE3NDg4RkUwMUIyMDBFQUVCMkU2MUIxRBBsyboY_8HhcficvzJHjhG0RDsmE9Z9g35N2kyt576k0hnmMQG4lbnSKXcJuD.D_oB955Q-",
+      "issueCards": true,
+      "programID": "CenterCard",
+      "stakeholderID": "centefce4d",
+      "bankAccountReferenceID": "RTlBQUE0NjVEMzgwNDNGQjhBMEQxRTQyMzJGQjg1NDJCRjk5MzM0QjY5NUM0Nzk4QTgwODE3NDg4RkUwMUIyMDBFQUVCMkU2MUIxRPR5fZ12uAP2k7IBl7V8xqPl",
+      "masterFundingAccountReferenceID": "RTlBQUE0NjVEMzgwNDNGQjhBMEQxRTQyMzJGQjg1NDJCRjk5MzM0QjY5NUM0Nzk4QTgwODE3NDg4RkUwMUIyMDBFQUVCMkU2MUIxRHBzMLYZTp6onTdYB8vt3HLjQjxyRdF512sc3kk-",
+      "shippingAddress": {
+        "country": "USA",
+        "address": "855 106th Ave NE, #100",
+        "state": "WA",
+        "city": "Bellevue",
+        "postalCode": "98004"
+      }
+    }
+  ]
+}

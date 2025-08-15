@@ -1,0 +1,6 @@
+listItem,conditionRule,Cost Center,Cost Center:Operator,Amount,Amount:Operator,AmountTwo,AmountTwo:operator
+item4,,,,,,,
+item1,all,Company,is,$10,is,$5,greater than
+item1,all,Engineering,is not,$10,is,$5,greater than
+item2,all,Company,is,$10,is,$5,greater than
+item5,,,,,,,

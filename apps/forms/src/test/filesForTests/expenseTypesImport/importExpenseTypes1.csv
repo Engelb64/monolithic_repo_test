@@ -1,0 +1,4 @@
+expenseType,accountCode,accountName,externalId
+expense type2,12,account,111
+expense type3,13,account2,222
+expense type4,14,account3,333

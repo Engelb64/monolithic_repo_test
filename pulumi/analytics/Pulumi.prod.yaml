@@ -1,0 +1,10 @@
+config:
+  aws:region: us-west-2
+  analytics:accountId: 563373298995
+  analytics:configBucket: tsid-prod-config-bucket-cd665cef-e301-4cad-92df-ad1468cb3ec4
+  analytics:baseDomain: api.centercard.com
+  analytics:slotDomain: <<slot>>-prod-api.centercard.com
+  analytics:env: prod
+  analytics:devServiceAccountId: "066666635659"
+  analytics:serviceName: analytics
+  analytics:slotsCount: 1

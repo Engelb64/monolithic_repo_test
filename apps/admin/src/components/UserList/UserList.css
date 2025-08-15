@@ -1,0 +1,40 @@
+div.users-list-table {
+  margin-top: 15px;
+  font-family: monospace;
+  font-size: 16px;
+}
+
+div.uesrs-head {
+  margin-top: 15px;
+  margin-bottom: 15px;
+  width: 100%;
+  height: 30px;
+  clear: both;
+}
+
+div.user-rows {
+  width: 100%;
+  overflow: hidden;
+}
+
+div.user-table-row {
+  float: left;
+}
+
+div.user-loginid, div.user-name {
+  width: 35%;
+}
+
+div.user-role, div.user-control {
+  width: 15%;
+}
+
+div.users-list-table div.row-odd {
+  width: 100%;
+  background-color: #dcdcdc;
+}
+
+div.pagination {
+  margin-top: 25px;
+  clear: both;
+}

@@ -1,0 +1,113 @@
+.dwolla-owner-header h2 {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 20px;
+}
+
+.dwolla-owner-header p {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.dwolla-input-container .dwolla-button-label-container label{
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.dwolla-owners-summary-container {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.dwolla-button-label-container-nb label {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.dwolla-input-container label {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px !important;
+    line-height: 20px;
+}
+
+.dwolla-customer-input, .dwolla-customer-country, .dwolla-customer-state {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 16px !important;
+    line-height: 20px;
+}
+
+.dwolla-add-owners-button input[type="submit"]{
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    background: #E6E6E6 !important;
+    border-radius: 0px 0px 4px 4px;
+}
+
+.dwolla-half-button input {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    background: #001C3D;
+    border-radius: 4px;
+}
+
+.dwolla-half-button-secondary input {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    background: #E6E6E6;
+    border-radius: 4px;
+}
+
+.dwolla-width-1 {
+    width: 100%;
+}
+
+.dwolla-document-type {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+}
+
+.dwolla-document-type select {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+}
+
+.dwolla-document-type label {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 21px;
+    text-align: left;
+    color: #001c3d;
+}
+
+.dwolla-owner-name p,
+.dwolla-owner-incomplete,
+.dwolla-owner-delete,
+.dwolla-document-label, 
+.dwolla-document-chooser, 
+.dwolla-document-name-display, 
+.dwolla-document-description,
+.dwolla-half-button input[type="submit"],
+.dwolla-half-button-secondary input[type="submit"],
+.dwolla-bo-submit input[type="submit"] {
+    font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
+}

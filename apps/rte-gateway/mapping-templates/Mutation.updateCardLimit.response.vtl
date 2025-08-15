@@ -1,0 +1,9 @@
+## return the body
+#if($ctx.result.statusCode >= 200 && $ctx.result.statusCode < 300)
+    ##if response is success
+    #set( $result = { "ID": $ctx.arguments.id, "limit": $ctx.arguments.limit } )
+    $utils.toJson($result)
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

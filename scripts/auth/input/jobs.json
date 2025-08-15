@@ -1,0 +1,159 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0/expenses/exports", "v3.0/expenses/exports/*"],
+        "service": "jobs"
+      }
+    ],
+    "name": "expensehubreports.action.export",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_jobs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*", "v3.0/expenses/exports/*"],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_expenses_export_jobs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expenses/exports", "v3.0/expenses/exports/*"],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_jobs",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0",
+      "v3.0/*",
+      "v3.0/expenses/bulkstatuschange/*",
+      "v3.0/policies/ruleitems/export",
+      "v3.0/users/export"
+    ],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "PATCH",
+    "name": "update_jobs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_bulk_jobs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/bulk"],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_expense_export_jobs",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/expenses/exports", "v3.0/expenses/exports/*/changes"],
+    "service": "jobs"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_jobs",
+    "orgID": "SYSTEM",
+    "paths": [
+      "v3.0/costcenters/import",
+      "v3.0/expenses/cloudsnap",
+      "v3.0/forms/values/import",
+      "v3.0/policies/import",
+      "v3.0/test",
+      "v3.0/users/import",
+      "v3.0/virtualcards/export"
+    ],
+    "service": "jobs"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bulk_jobs",
+      "create_expense_export_jobs",
+      "create_jobs",
+      "delete_jobs",
+      "get_expense_export_jobs",
+      "get_jobs",
+      "update_jobs"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bulk_jobs",
+      "create_expense_export_jobs",
+      "create_jobs",
+      "delete_jobs",
+      "get_expense_export_jobs",
+      "get_jobs",
+      "update_jobs"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bulk_jobs",
+      "create_expense_export_jobs",
+      "create_jobs",
+      "delete_jobs",
+      "expensehubreports.action.export",
+      "get_expense_export_jobs",
+      "get_jobs",
+      "update_jobs"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "create_bulk_jobs",
+      "create_expense_export_jobs",
+      "create_jobs",
+      "delete_jobs",
+      "get_expense_export_jobs",
+      "get_jobs",
+      "update_jobs"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "insightsViewer",
+    "orgID": "SYSTEM",
+    "permissions": ["create_expense_export_jobs", "get_expense_export_jobs", "get_jobs"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": ["create_bulk_jobs", "get_expense_export_jobs", "get_jobs"]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": ["create_bulk_jobs", "get_expense_export_jobs", "get_jobs"]
+  }
+]

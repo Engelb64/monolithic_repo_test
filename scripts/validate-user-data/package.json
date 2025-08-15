@@ -1,0 +1,44 @@
+{
+  "name": "@scripts/validate-user-data",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild collect-user-data-changes.ts enrich-user-data-changes.ts sync-user-data-addresses.ts --format=esm --bundle --minify --sourcemap --platform=node --outdir=dist  --banner:js=\"import { createRequire } from 'module';const require = createRequire(import.meta.url);\"",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "collect-user-data": "node --trace-warnings ./dist/collect-user-data-changes.js",
+    "enrich-user-data-changes": "node --trace-warnings ./dist/enrich-user-data-changes.js",
+    "sync-user-data-addresses": "node --trace-warnings ./dist/sync-user-data-addresses.js",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "moment": "^2.29.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "esbuild": "^0.19.9",
+    "typescript": "^5.2.2"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

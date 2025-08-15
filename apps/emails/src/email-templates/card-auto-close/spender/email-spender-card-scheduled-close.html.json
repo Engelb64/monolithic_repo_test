@@ -1,0 +1,5 @@
+{
+  "subject": "Your CenterCard is scheduled to close on {{scheduledCloseDate}}",
+  "sendCopy": false,
+  "notifySupport": false
+}

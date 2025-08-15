@@ -1,0 +1,8 @@
+## return the body
+#if($ctx.result.statusCode == 200)
+    ##if response is 200
+    $utils.toJson({ "ID": $ctx.arguments.id })
+#else
+    #parse("handleRestErrors.vtl")
+
+#end

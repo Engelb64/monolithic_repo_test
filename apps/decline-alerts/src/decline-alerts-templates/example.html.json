@@ -1,0 +1,7 @@
+{
+  "subject": "string, Email's subject",
+  "plainText": "string, plain text message in addition to html template, automatically replaces {{fname}}, {{lname}}, {{loginid}}, {{chfirstname}}, {{chlastname}}, {{cardLastFour}}, {{chemail}}, {{amount}}, {{code}}, {{orgname}}, {{accountcode}}, {{merchant}}, {{spender}} and {{manager}} in text",
+  "sendCopy": "boolean, defines if we want to add cc to this template",
+  "sendToManager": "boolean, if true, the message will be delivered to manager and not the original recipient",
+  "notifySupport": "boolean, defines if we want to send a copy to {{fromEmailAddress}}"
+}

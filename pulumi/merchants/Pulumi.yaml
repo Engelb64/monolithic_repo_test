@@ -1,0 +1,3 @@
+name: merchants
+runtime: nodejs
+description: Pulumi stacks for merchants service

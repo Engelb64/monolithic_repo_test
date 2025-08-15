@@ -1,0 +1,17 @@
+#parse("getSlotFromHeaders.vtl")
+
+#set( $params = {
+  "includegooglemapsapikey": $ctx.info.selectionSetList.contains("googleApiKey")
+} )
+#parse("buildQueryStringFromParams.vtl")
+
+{
+    "version": "2018-05-29",
+    "method": "GET",
+    "params": {
+      "headers": {
+        #parse("standardHeaders.vtl")
+      }
+    },
+    "resourcePath": "/${slot}organizations/v3.0/${ctx.source.orgID}${queryString}"
+}

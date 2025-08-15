@@ -1,0 +1,1482 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "CostCenters",
+    "version": "2.0",
+    "description": "The API for the CostCenters service."
+  },
+  "schemes": ["https"],
+  "host": "dev-api.centercard.com",
+  "basePath": "/costcenters",
+  "tags": [
+    {
+      "name": "CORS",
+      "description": "CORS Support"
+    },
+    {
+      "name": "costcenters",
+      "description": "APIs to Manage Cost Centers"
+    }
+  ],
+  "securityDefinitions": {
+    "Authorizer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "x-amazon-apigateway-authtype": "custom",
+      "x-amazon-apigateway-authorizer": {
+        "authorizerResultTtlInSeconds": 60,
+        "authorizerUri": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:apigateway:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":lambda:path/2015-03-31/functions/",
+              {
+                "Fn::GetAtt": ["Lambda", "Arn"]
+              },
+              ":${stageVariables.lambdaAlias}",
+              "/invocations"
+            ]
+          ]
+        },
+        "authorizerCredentials": {
+          "Fn::GetAtt": ["APIRole", "Arn"]
+        },
+        "type": "token"
+      }
+    }
+  },
+  "paths": {
+    "/{proxy+}": {
+      "options": {
+        "tags": ["CORS"],
+        "summary": "CORS support",
+        "description": "CORS support",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Default 404 response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0": {
+      "get": {
+        "tags": ["costcenters"],
+        "summary": "Get cost centers",
+        "description": "Gets the cost centers for the organizations",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Inlcude archived cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "applyconstraints",
+            "in": "query",
+            "description": "Show only costcenters allowed by constraints",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costcenterid",
+            "in": "query",
+            "description": "One or more cost center IDs to return. If requesting multiple, spearate the IDs with a comma.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "spenderid",
+            "in": "query",
+            "description": "The ID of a spender",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Return only count",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "includeSpenders",
+            "in": "query",
+            "description": "Inlcude spenders cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "includeIntegrationInfo",
+            "in": "query",
+            "description": "Inlcude integrationInfo cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CostCenterList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["costcenters"],
+        "summary": "Add cost center",
+        "description": "Adds a cost center to the organization",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The cost center body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCostCenterRequest"
+            }
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ResourceID"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/batch/get": {
+      "post": {
+        "tags": ["costcenters"],
+        "summary": "Get batch of cost centers",
+        "description": "Returns a batch of specified cost centers",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "An array of cost center IDs",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Inlcude archived cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization. Pass this only if you have Center Root access.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "spenderid",
+            "in": "query",
+            "description": "The ID of a spender",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Return only count",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CostCenterList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/me": {
+      "get": {
+        "tags": ["costcenters"],
+        "summary": "Get my cost centers",
+        "description": "Gets the cost centers I have access to",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Inlcude archived cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "filter to apply to response",
+            "required": false,
+            "type": "string",
+            "enum": ["me"]
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "description": "role filter to apply to response",
+            "required": false,
+            "type": "string",
+            "enum": ["SP"]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Provide order, `ascending` or `descending`. If no key is provided, `ascending` order is applied",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CostCenterList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/export": {
+      "get": {
+        "tags": ["costcenters"],
+        "summary": "Export cost centers",
+        "description": "Export cost centers for the organizations",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Inlcude archived cost centers in results",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/spenders/{userID}": {
+      "put": {
+        "tags": ["costcenters"],
+        "summary": "Add spender to multiple cost centers",
+        "description": "Adds a spender to multiple cost centers",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "ID of user to remove",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Request body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutCostCenterUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{costCenterID}": {
+      "get": {
+        "tags": ["costcenters"],
+        "summary": "Get cost center by ID",
+        "description": "Gets a cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID to query for",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/CostCenter"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["costcenters"],
+        "summary": "Update cost center",
+        "description": "Update the cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID of cost center",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The updated cost center body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutCostCenterRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ResourceID"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "patch": {
+        "tags": ["costcenters"],
+        "summary": "Update cost center",
+        "description": "Update the cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID of cost center",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The updated cost center body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchCostCenterRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "delete": {
+        "tags": ["costcenters"],
+        "summary": "Delete cost center by ID",
+        "description": "Delete a cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID to query for",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{costCenterID}/spenders": {
+      "post": {
+        "tags": ["costcenters"],
+        "summary": "Add spender to cost center",
+        "description": "Adds a spender to a cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID of the cost center",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "Request body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostCostCenterUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      },
+      "put": {
+        "tags": ["costcenters"],
+        "summary": "Update spenders in cost center",
+        "description": "Updates the spenders in a cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID of cost center",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "description": "The updated cost center body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PutCostCenterUsersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/{costCenterID}/spenders/{userID}": {
+      "delete": {
+        "tags": ["costcenters"],
+        "summary": "Remove spender from cost center",
+        "description": "Removes a spender from a cost center",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "orgid",
+            "in": "query",
+            "description": "The ID of the organization",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "costCenterID",
+            "in": "path",
+            "description": "ID of cost center",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "userID",
+            "in": "path",
+            "description": "ID of user to remove",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/uploaduri": {
+      "get": {
+        "tags": ["costcenters"],
+        "summary": "Get cost centers list item file URI",
+        "description": "Gets URI for file with Cost Centers",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "description": "Bearer {token}",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "contenttype",
+            "in": "query",
+            "description": "The MIME type of upload file",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/UploadURIResponse"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/verifyfile/{filename}": {
+      "get": {
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "tags": ["costcenters"],
+        "summary": "Check cost centers file for errors",
+        "description": "Gets a status after checking cost centers file for errors",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "$ref": "#/parameters/orgID"
+          },
+          {
+            "$ref": "#/parameters/authorization"
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "description": "The file name for s3",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/import": {
+      "put": {
+        "tags": ["costcenters"],
+        "summary": "Import cost centers from file",
+        "description": "The file from S3 with cost centers will be imported",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Import cost centers from file",
+            "in": "body",
+            "description": "Import cost centers from file",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportCostCentersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
+    "/v3.0/bulk": {
+      "put": {
+        "tags": ["costcenters"],
+        "summary": "Cost centers bulk update",
+        "description": "Cost centers bulk update",
+        "security": [
+          {
+            "Authorizer": []
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "Cost centers bulk update body",
+            "in": "body",
+            "description": "The body contains an object in which the key is the user ID and the value is an array of cost centers",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ID": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "skipevent",
+            "description": "Save the event but do not process it in other services",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/responses/204"
+          },
+          "400": {
+            "$ref": "#/responses/400"
+          },
+          "401": {
+            "$ref": "#/responses/401"
+          },
+          "403": {
+            "$ref": "#/responses/403"
+          },
+          "404": {
+            "$ref": "#/responses/404"
+          },
+          "500": {
+            "$ref": "#/responses/500"
+          },
+          "503": {
+            "$ref": "#/responses/503"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "CostCenter": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentID": {
+          "type": "string"
+        },
+        "spenders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CostCenterList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CostCenter"
+      }
+    },
+    "PostCostCenterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "externalID": {
+          "type": ["string", "null"]
+        },
+        "parentCostCenterID": {
+          "type": ["string", "null"]
+        },
+        "parentID": {
+          "type": ["string", "null"]
+        },
+        "integrationInfo": {
+          "type": "object"
+        }
+      },
+      "required": ["name"]
+    },
+    "PostCostCenterResponse": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        }
+      }
+    },
+    "PostCostCenterUserRequest": {
+      "type": "object",
+      "properties": {
+        "userID": {
+          "type": "string"
+        }
+      },
+      "required": ["userID"]
+    },
+    "PutCostCenterUserRequest": {
+      "type": "object",
+      "properties": {
+        "costCenters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["costCenters"]
+    },
+    "PutCostCenterUsersRequest": {
+      "type": "object",
+      "properties": {
+        "spenders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["spenders"]
+    },
+    "PutCostCenterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "externalID": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "PatchCostCenterRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "externalID": {
+          "type": ["string", "null"]
+        },
+        "parentCostCenterID": {
+          "type": ["string", "null"]
+        },
+        "archived": {
+          "type": ["boolean", "null"]
+        },
+        "integrationInfo": {
+          "type": "object"
+        }
+      }
+    },
+    "UploadURIResponse": {
+      "type": "object",
+      "properties": {
+        "URI": {
+          "type": "string"
+        },
+        "fileID": {
+          "type": "string"
+        }
+      }
+    },
+    "ImportCostCentersRequest": {
+      "type": "object",
+      "properties": {
+        "deactivateExistingItems": {
+          "type": "boolean",
+          "description": "Deactivate existing cost centers"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name from s3"
+        },
+        "bucket": {
+          "type": "string",
+          "description": "External bucket"
+        }
+      },
+      "required": ["fileName"]
+    }
+  },
+  "responses": {
+    "204": {
+      "description": "No content."
+    },
+    "400": {
+      "description": "Invalid request.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "401": {
+      "description": "Unauthorized.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "403": {
+      "description": "Forbidden.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "404": {
+      "description": "Not found.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "500": {
+      "description": "Server error.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    },
+    "503": {
+      "description": "Service unavailable.",
+      "schema": {
+        "$ref": "#/definitions/Error"
+      }
+    }
+  }
+}

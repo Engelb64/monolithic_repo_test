@@ -1,0 +1,22 @@
+[
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "metrics",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/events"],
+    "service": "metrics"
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": ["metrics"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": ["metrics"]
+  }
+]

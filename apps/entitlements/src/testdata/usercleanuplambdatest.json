@@ -1,0 +1,20 @@
+{
+  "Records": [
+    {
+      "messageId": "09a0f625-2b40-5034-9e79-96005210365d",
+      "receiptHandle": "AQEBwJnKyrHig...",
+      "body": "{\n  \"Type\": \"Notification\",\n  \"MessageId\": \"09a0f625-2b40-5034-9e79-96005210365d\",\n  \"SequenceNumber\": \"10000000000000007000\",\n  \"TopicArn\": \"arn:aws:sns:us-west-2:563373298995:cdc-entitlementsmodified-stage.fifo\",\n  \"Message\": \"{\\\"sourceType\\\":\\\"dynamodb\\\",\\\"tableName\\\":\\\"entitlements-db_stage\\\",\\\"eventID\\\":\\\"695fccef079b9009d8f1c14669236925\\\",\\\"sequenceNumber\\\":\\\"97915300000000063277875167\\\",\\\"eventName\\\":\\\"MODIFY\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-west-2:563373298995:table/entitlements-db_stage/stream/2025-02-11T15:54:36.572\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"data\\\":{\\\"record\\\":{\\\"entityType\\\":\\\"ENTITLEMENT\\\",\\\"modifiedAt\\\":\\\"2025-02-04T19:53:01.507Z\\\",\\\"roleID\\\":\\\"12345678\\\",\\\"GSI1-SK\\\":\\\"ORG#46282301-3c94-497d-b1fb-d91a2fa8fdee\\\",\\\"GSI1-PK\\\":\\\"ROLE#12345678\\\",\\\"constraints\\\":{\\\"cards\\\":{\\\"action\\\":\\\"admin\\\",\\\"list\\\":[{\\\"name\\\":\\\"New-name-new\\\",\\\"ID\\\":\\\"3b54ef23-a818-42e1-a551-c421ae594346\\\"}],\\\"type\\\":\\\"CC\\\"}},\\\"orgID\\\":\\\"46282301-3c94-497d-b1fb-d91a2fa8fdee\\\",\\\"createdAt\\\":\\\"Wed Jan 22 2025 06:32:31 GMT+0000 (Coordinated Universal Time)\\\",\\\"deletedAt\\\":\\\"2025-02-07T19:55:01.507Z\\\",\\\"userCount\\\":1,\\\"permissions\\\":[\\\"cards.admin\\\"],\\\"SK\\\":\\\"ROLE#12345678\\\",\\\"isCustom\\\":true,\\\"name\\\":\\\"New-name-new Card Admin\\\",\\\"PK\\\":\\\"ORG#46282301-3c94-497d-b1fb-d91a2fa8fdee\\\",\\\"userPreviews\\\":[{\\\"firstName\\\":\\\"Zachory\\\",\\\"lastName\\\":\\\"Strike\\\",\\\"userID\\\":\\\"679295139de5c4e3a9dc3e85\\\",\\\"avatarBackgroundColor\\\":null}]}},\\\"changedFields\\\":[\\\"deletedAt\\\"],\\\"timestamp\\\":\\\"2025-02-11T16:13:00.000Z\\\",\\\"featureFlags\\\":[\\\"release-entitlements\\\"]}\",\n  \"Timestamp\": \"2025-02-11T16:13:04.531Z\",\n  \"UnsubscribeURL\": \"https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-west-2:563373298995:cdc-entitlementsmodified-stage.fifo:f13a41d0-c7f6-4701-8bbf-92e0174594a6\",\n  \"MessageAttributes\": {\n    \"changedFields\": {\n      \"Type\": \"String.Array\",\n      \"Value\": \"[\\\"deletedAt\\\"]\"\n    },\n    \"slot\": {\n      \"Type\": \"String\",\n      \"Value\": \"stable\"\n    },\n    \"featureFlags\": {\n      \"Type\": \"String.Array\",\n      \"Value\": \"[\\\"release-entitlements\\\"]\"\n    }\n  }\n}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1707670384531",
+        "SenderId": "AIDAIHMRNME5XNFXH34A4",
+        "ApproximateFirstReceiveTimestamp": "1707670385531"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "9e107d9d372bb6826bd81d3542a419d6",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-west-2:563373298995:cdc-entitlementsmodified-stage.fifo",
+      "awsRegion": "us-west-2"
+    }
+  ]
+}

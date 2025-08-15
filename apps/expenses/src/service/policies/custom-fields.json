@@ -1,0 +1,98 @@
+{
+  "name": "Custom Fields and Field Set Example Policy",
+  "effectiveDateTime": "2018-01-01T00:00:00",
+  "form": {
+    "fields": [
+      {
+        "hidden": false,
+        "property": "customFields.simpleDropdown",
+        "description": "Just a dropdown",
+        "custom": true,
+        "type": "dropdown-list",
+        "required": {
+          "if": "any",
+          "conditions": [
+            { "property": "isASplit", "operator": "eq", "value": true },
+            { "property": "hasSplits", "operator": "eq", "value": false }
+          ]
+        },
+        "defaultValue": "none",
+        "valueType": "string",
+        "values": [
+          {
+            "name": "Value 1"
+          },
+          {
+            "name": "Value 2"
+          },
+          {
+            "name": "none"
+          }
+        ]
+      },
+      {
+        "hidden": false,
+        "property": "customFields.searchableDropdown",
+        "description": "Only a searchable dropdown",
+        "custom": true,
+        "type": "dropdown-list-search",
+        "required": {
+          "if": "any",
+          "conditions": [
+            {
+              "property": "isASplit",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "property": "hasSplits",
+              "operator": "eq",
+              "value": false
+            }
+          ]
+        },
+        "defaultValue": "none",
+        "valueType": "string",
+        "values": [
+          {
+            "name": "Searchable Value 1"
+          },
+          {
+            "name": "Searchable Value 2"
+          },
+          {
+            "name": "none"
+          }
+        ]
+      },
+      {
+        "custom": true,
+        "property": "customFields.project",
+        "type": "string",
+        "hidden": true,
+        "required": false
+      },
+      {
+        "custom": true,
+        "description": "Just a toggle",
+        "property": "customFields.toggleTest",
+        "type": "toggle",
+        "defaultValue": true,
+        "hidden": false,
+        "required": false
+      }
+    ]
+  },
+  "rules": [
+    {
+      "description": "Set Field",
+      "if": "all",
+      "conditions": [
+        { "operator": "eq", "property": "customFields.simpleDropdown", "value": "Value 2" }
+      ],
+      "actions": [
+        { "operator": "set", "property": "customFields.project", "value": "SG: Atlantis" }
+      ]
+    }
+  ]
+}

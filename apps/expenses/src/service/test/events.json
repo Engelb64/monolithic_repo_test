@@ -1,0 +1,51 @@
+[
+  {
+    "data": {
+      "amount": 368,
+      "approvals": [],
+      "costCenterID": "84b3b9e6-3dd2-48e8-be2d-7b8de409d88e",
+      "currencyCode": "USD",
+      "dateTime": "2019-01-26T00:06:29.000Z",
+      "events": [],
+      "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+      "hasReceipts": false,
+      "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6624",
+      "isPersonal": false,
+      "isTransactionSettled": false,
+      "merchant": {
+        "categoryCode": "7523",
+        "name": "UBER",
+        "rawName": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA",
+        "ID": "UBERID"
+      },
+      "requiresAttention": true,
+      "splits": [],
+      "status": "pendingSettlement",
+      "transactionID": "929677",
+      "userFullName": "Naveen Singh",
+      "userID": "59823d0131a8ee3c6b8b8df8"
+    },
+    "entityType": "expense",
+    "eventType": "create",
+    "key": "12bd1b78-c3fc-4b9c-a416-b1547f7a2cd4",
+    "timeStamp": "2019-01-26T00:07:21.871Z"
+  },
+  {
+    "data": {
+      "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6624",
+      "postedDateTime": "2019-01-26T19:40:48.000Z",
+      "merchantName": "UBER",
+      "merchantRawName": "UBER                     HELP.UBER.COMCA",
+      "transactionInfo": {
+        "id": "transid?",
+        "type": "3",
+        "responseCode": "00",
+        "amount": 368
+      }
+    },
+    "entityType": "expense",
+    "eventType": "settle",
+    "key": "12bd1b78-c3fc-4b9c-a416-b1547f7a2cd4",
+    "timeStamp": "2019-01-26T19:41:36.695Z"
+  }
+]

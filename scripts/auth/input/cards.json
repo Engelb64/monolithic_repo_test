@@ -1,0 +1,408 @@
+[
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "cards"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      }
+    ],
+    "name": "cards.admin",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "*",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "cards"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      }
+    ],
+    "name": "cards.edit",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0", "v3.0/*"],
+        "service": "cards"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/requests/search", "v3.0/search"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.read",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      },
+      {
+        "method": "PUT",
+        "paths": ["v3.0/*/limit"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.action.limits",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      },
+      {
+        "method": "PUT",
+        "paths": ["v3.0/*/status"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.action.close",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/*"],
+        "service": "jobs"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0/bulk"],
+        "service": "jobs"
+      },
+      {
+        "method": "PUT",
+        "paths": ["v3.0/*/status"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.action.lock",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "GET",
+        "paths": ["v3.0/simplelist"],
+        "service": "users"
+      },
+      {
+        "method": "POST",
+        "paths": ["v3.0"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.action.issue",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "mappings": [
+      {
+        "method": "POST",
+        "paths": ["v3.0/*/replacement"],
+        "service": "cards"
+      }
+    ],
+    "name": "cards.action.replace",
+    "orgID": "SYSTEM"
+  },
+  {
+    "entityType": "permission",
+    "method": "DELETE",
+    "name": "delete_card_request",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/requests/*"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "get_security_info",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/securityinfo"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_all_cards",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_card_additional_info",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/profile", "v3.0/*/status"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_card_requests",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/requests", "v3.0/requests/*"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_cards_by_id",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "read_spent_activity",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/activity", "v3.0/*/spent"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "GET",
+    "name": "sync_billingaddress",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/syncbillingaddress"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "card_activation_replacement",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/activation", "v3.0/*/replacement"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_card",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/", "v3.0/bulk"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "create_card_request",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/requests"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "search_card_request",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/requests/search"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "POST",
+    "name": "search_cards",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/search"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "card_set_limit",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/limit"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "card_set_pin",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/pin"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "card_set_profile",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/profile"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "card_set_status",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/*/status"],
+    "service": "cards"
+  },
+  {
+    "entityType": "permission",
+    "method": "PUT",
+    "name": "modify_card_request",
+    "orgID": "SYSTEM",
+    "paths": ["v3.0/requests/*"],
+    "service": "cards"
+  },
+  {
+    "entityType": "role",
+    "name": "BM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "card_activation_replacement",
+      "card_set_pin",
+      "card_set_status",
+      "read_all_cards",
+      "read_cards_by_id",
+      "read_spent_activity"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "BV",
+    "orgID": "SYSTEM",
+    "permissions": ["read_all_cards", "read_cards_by_id", "read_spent_activity"]
+  },
+  {
+    "entityType": "role",
+    "name": "CR",
+    "orgID": "SYSTEM",
+    "permissions": ["search_cards"]
+  },
+  {
+    "entityType": "role",
+    "name": "FM",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "card_activation_replacement",
+      "card_set_limit",
+      "card_set_pin",
+      "card_set_profile",
+      "card_set_status",
+      "cards.admin",
+      "create_card",
+      "modify_card_request",
+      "read_all_cards",
+      "read_card_additional_info",
+      "read_card_requests",
+      "read_cards_by_id",
+      "read_spent_activity",
+      "search_card_request",
+      "search_cards"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "OA",
+    "orgID": "SYSTEM",
+    "permissions": ["read_all_cards", "read_cards_by_id"]
+  },
+  {
+    "entityType": "role",
+    "name": "SP",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "card_activation_replacement",
+      "card_set_pin",
+      "card_set_profile",
+      "card_set_status",
+      "get_security_info",
+      "read_all_cards",
+      "read_cards_by_id",
+      "read_spent_activity"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelArranger",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "card_set_status",
+      "create_card_request",
+      "delete_card_request",
+      "modify_card_request",
+      "read_all_cards",
+      "search_card_request",
+      "search_cards"
+    ]
+  },
+  {
+    "entityType": "role",
+    "name": "travelManager",
+    "orgID": "SYSTEM",
+    "permissions": [
+      "card_set_status",
+      "create_card_request",
+      "delete_card_request",
+      "modify_card_request",
+      "read_all_cards",
+      "search_card_request",
+      "search_cards"
+    ]
+  }
+]

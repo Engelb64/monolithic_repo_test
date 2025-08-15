@@ -1,0 +1,19 @@
+<svg width="108" height="87" viewBox="0 0 108 87" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="li:clipboard-check">
+<rect id="Rectangle 348" x="8.43469" y="7.59277" width="91.1305" height="71.5763" rx="6" fill="#F8F8F8" stroke="#E4E7ED" stroke-width="4"/>
+<rect id="Rectangle 349" x="9.90723" y="8.75415" width="88.1854" height="12.9284" fill="#E4E7ED"/>
+<circle id="Ellipse 20" cx="15.6406" cy="13.852" r="2.46184" fill="#B9C4D3"/>
+<circle id="Ellipse 21" cx="22.037" cy="13.852" r="2.46184" fill="#CBE3F5"/>
+<!-- <circle id="Ellipse 22" cx="28.4323" cy="13.852" r="2.46184" fill="#F0F0F0"/> -->
+<g id="li:alert-triangle" >
+  <path id="Vector" fill-rule="evenodd" clip-rule="evenodd" d="M54.1468 41.8602C54.7944 41.8602 55.3193 42.3852 55.3193 43.0327V47.7226C55.3193 48.3702 54.7944 48.8951 54.1468 48.8951C53.4993 48.8951 52.9744 48.3702 52.9744 47.7226V43.0327C52.9744 42.3852 53.4993 41.8602 54.1468 41.8602Z" fill="#FDB913"/>
+  <path id="Vector_2" fill-rule="evenodd" clip-rule="evenodd" d="M52.9683 52.413C52.9683 51.7654 53.4932 51.2405 54.1407 51.2405H54.1525C54.8 51.2405 55.3249 51.7654 55.3249 52.413C55.3249 53.0605 54.8 53.5854 54.1525 53.5854H54.1407C53.4932 53.5854 52.9683 53.0605 52.9683 52.413Z" fill="#FDB913"/>
+  <path id="Polygon 2" d="M52.4147 37.1321C53.1845 35.7988 55.109 35.7987 55.8788 37.1321L65.6545 54.0641C66.4243 55.3974 65.4621 57.0641 63.9224 57.0641H44.3711C42.8315 57.0641 41.8692 55.3974 42.639 54.0641L52.4147 37.1321Z" stroke="#FDB913" stroke-width="3" fill-opacity="0.0"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_34_3476">
+<rect width="27" height="27" fill="white" transform="translate(40.5 33.3633)"/>
+</clipPath>
+</defs>
+</svg>

@@ -265,14 +265,12 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
   static getDocNumber(change: IChange): string {
     assert(change, "Missing change.");
+
     const baseDocNumber = change.data?.postingDate?.replace(/[-+:TZ.]/g, "");
-    
-    // If it's a split expense, include the splitID to make it unique
     if (change.data?.splitID) {
       const splitSuffix = change.data.splitID.replace(/-/g, "").slice(0, 8);
       return `${baseDocNumber}_${splitSuffix}`;
     }
-    
     return baseDocNumber;
   }
 
@@ -691,8 +689,6 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     return response.data;
   }
 
-
-
   async upsertEmployee(user: IUser, companyID: string, ctx: IContext) {
     //Check if an employee with the specified info exists.
     //If it does, then we're done. We could update the customer in QBO, but won't for now.
@@ -734,11 +730,10 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
             Line1: address.address || address.address1 || "",
             Line2: address.address2 || "",
           },
-        };
-
-        //If PayrollFeature is enabled, a Vendor, Customer, or Employee can not have the same DisplayName as the
+        }; //If PayrollFeature is enabled, a Vendor, Customer, or Employee can not have the same DisplayName as the
         // Employee we are about to create/update. Make sure there are no Vendors or Customers with the same
         // DisplayName.
+
         const displayName = `${employee.GivenName} ${employee.FamilyName}`.replace(
           QBO_INVALID_CHARACTERS_REGEX,
           EMPTY_CHAR,
@@ -806,8 +801,9 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
       if (response?.status !== 200) {
         if (response?.data?.Fault?.Error?.[0]?.Detail?.includes("already exists")) {
-          ctx.logger.warn(`User ${user.firstName} ${user.lastName} already exists, retrying to get...`);
-          // Retry the entire operation when employee already exists
+          ctx.logger.warn(
+            `User ${user.firstName} ${user.lastName} already exists, retrying to get...`,
+          ); // Retry the entire operation when employee already exists
           throw new Error("Employee already exists, retrying...");
         }
         throw new Error(response?.data.Fault.Error[0].Detail);
@@ -820,7 +816,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       return await CIDUtils.retry(
         createEmployee,
         (error) => error.message === "Employee already exists, retrying...",
-        3
+        3,
       );
     } catch (error) {
       throw new Error(`Failed to upsert employee after 3 retries: ${error.message}`);
@@ -1018,26 +1014,27 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     // Validate that the amount is correct for split expenses
     if (change.data?.splitID) {
       // Check that the total amount is not being duplicated
-      const existingDebitLines = journalEntry.Line?.filter(line => 
-        line.JournalEntryLineDetail?.PostingType === "Debit" &&
-        line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID
-      ) || [];
-      
-      const totalDebitAmount = existingDebitLines.reduce((sum, line) => sum + (line.Amount || 0), 0);
-      const newAmount = amount < 0 ? amount * -1 : amount;
-      
-      // Consolidate split information in a single log entry for easier correlation
+      const existingDebitLines =
+        journalEntry.Line?.filter(
+          (line) =>
+            line.JournalEntryLineDetail?.PostingType === "Debit" &&
+            line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+        ) || [];
+      const totalDebitAmount = existingDebitLines.reduce(
+        (sum, line) => sum + (line.Amount || 0),
+        0,
+      );
+      const newAmount = amount < 0 ? amount * -1 : amount; // Consolidate split information in a single log entry for easier correlation
       const splitInfo = {
         splitID: change.data.splitID,
         splitAmount: change.data.amount / 100,
         totalExistingDebitAmount: totalDebitAmount,
-        newAmount: newAmount,
-        hasPotentialDuplicate: existingDebitLines.some(line => Math.abs(line.Amount - newAmount) < 0.01)
+        newAmount,
+        hasPotentialDuplicate: existingDebitLines.some(
+          (line) => Math.abs(line.Amount - newAmount) < 0.01,
+        ),
       };
-      
-      ctx.logger.info('Processing split expense:', splitInfo);
-      
-      // If a line with the same amount already exists, it could be a duplicate
+      ctx.logger.info("Processing split expense:", splitInfo); // If a line with the same amount already exists, it could be a duplicate
       if (splitInfo.hasPotentialDuplicate) {
         ctx.logger.warn(`Potential duplicate amount detected for split ${change.data.splitID}`);
       }

@@ -906,6 +906,16 @@ export class Expenses {
       }
     }
 
+    
+
+    // Check if expense has status "readyToPost" (archived) and calling user is not an FM
+    // Only Finance Managers can edit archived expenses
+    if (expense.status === "readyToPost") {
+      if (!ctx.user.hasRole(RoleCode.FM)) {
+        throw ApiResponse.invalidRequest("Cannot edit archived expenses. Only Finance Managers can modify archived expenses.");
+      }
+    }
+
     try {
       const updates = await getUpdatesFunc({ expense, splitID, body });
       // Handling splits on expenses when both originatingCurrency and billingCurrency are the same

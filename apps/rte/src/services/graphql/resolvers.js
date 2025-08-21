@@ -614,21 +614,21 @@ const arrangerUserReferenceResolverBase = {
   fullName: (user) => `${user.firstName} ${user.lastName}`,
 };
 
-// Resolver para el tipo Flag que maneja el fallback del título
 const flagResolverBase = {
+  title: (flag) => {
+    // Si el campo title no existe o es null, usar description como fallback
+    if (!flag.title) {
+      return flag.description || "Flag sin título";
+    }
+    return flag.title;
+  },
+  
   displayTitle: (flag) => {
-    // Si el flag tiene un título válido, usarlo
     if (flag.title && flag.title.trim()) {
       return flag.title;
     }
     
-    // Si no hay título, usar la descripción como fallback
-    if (flag.description && flag.description.trim()) {
-      return flag.description;
-    }
-    
-    // Si no hay ni título ni descripción, usar un mensaje genérico
-    return "Flag sin título";
+    return "Flag without title";
   },
 };
 

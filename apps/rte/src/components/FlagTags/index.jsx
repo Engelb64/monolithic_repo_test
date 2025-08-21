@@ -7,7 +7,7 @@ import { Tag, Tooltip } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
 import { generateRandomString } from "@core/ui-legacy/utils";
 import { sansProps } from "@core/ui-legacy/utils/styledSansProps";
-import { getFlagDisplayTitle } from "../../utils/flagUtils";
+
 
 const TagStyled = sansProps(styled, {
   textcolor: true,
@@ -147,7 +147,6 @@ const useOverflowData = (widthData) =>
 const Bubble = forwardRef(({ bubble, visible }, ref) => {
   const bgcolor = bubble.bgColor || Colors.center_yellow;
   const textcolor = bubble.titleColor || Colors.midnight;
-  const displayTitle = getFlagDisplayTitle(bubble);
 
   return (
     <span
@@ -156,7 +155,7 @@ const Bubble = forwardRef(({ bubble, visible }, ref) => {
       style={{ display: visible ? "initial" : "none" }}
     >
       <TagStyled color={bgcolor} textcolor={textcolor}>
-        {displayTitle}
+        {bubble.title}
       </TagStyled>
     </span>
   );
@@ -206,7 +205,7 @@ const ToolTipContent = ({ flags }) => (
           color={bubble.bgColor || Colors.center_yellow}
           textcolor={bubble.titleColor || Colors.midnight}
         >
-          {getFlagDisplayTitle(bubble)}
+          {bubble.title}
         </TagStyled>
         {bubble.items.map((item) => (
           <Fragment key={item.ID || generateRandomString("bubble-item-tag")}>

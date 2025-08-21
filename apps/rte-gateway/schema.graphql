@@ -1999,7 +1999,7 @@ type Flag {
   description: String!
   group: FlagGroup!
   name: String
-  title: String!
+  title: String
   type: String!
 }
 

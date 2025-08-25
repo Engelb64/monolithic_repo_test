@@ -75,6 +75,17 @@ export default class DeleteUser {
       });
 
       await UserUtilities.addDeleteEvent(ctx, orgID, userID);
+
+      // Handle user cards on deactivation (only if feature flag enabled)
+      try {
+        await DeleteUser.handleUserCardsOnDeactivation(userID, ctx);
+      } catch (cardError) {
+        ctx.logger.warn(`Card handling failed for user ${userID}`, { 
+          error: cardError,
+          userID,
+          orgID 
+        });
+      }
     } catch (err) {
       ctx.logger.error("Failed to delete user.", { error: err });
       // @ts-expect-error TS18046
@@ -83,5 +94,157 @@ export default class DeleteUser {
     }
 
     return ApiResponse.noContent();
+  }
+
+  /**
+   * Handle user cards when deactivating - only runs if feature flag enabled
+   */
+  private static async handleUserCardsOnDeactivation(userID: string, ctx: IContext): Promise<void> {
+    const isAutoCloseCardsEnabled = await ctx.params?.featureFlags?.getFlagValue(
+      {
+        organization: { key: ctx.user.orgID },
+        user: { key: ctx.user.ID, email: ctx.user.emailAddress },
+      },
+      "auto-close-cards-on-deactivation"
+    );
+
+    if (!isAutoCloseCardsEnabled) {
+      ctx.logger.verbose(`Auto-close cards feature flag disabled for user: ${userID}`);
+      return;
+    }
+
+    ctx.logger.info(`Starting card handling for deactivated user: ${userID}`);
+
+    try {
+      const userCards = await DeleteUser.getUserActiveCards(userID, ctx);
+      
+      if (userCards.length === 0) {
+        ctx.logger.verbose(`No active cards found for user: ${userID}`);
+        return;
+      }
+
+      ctx.logger.info(`Found ${userCards.length} active cards for deactivated user: ${userID}`);
+
+      for (const card of userCards) {
+        await DeleteUser.processCardForDeactivatedUser(card, ctx);
+      }
+
+      ctx.logger.info(`Successfully processed ${userCards.length} cards for deactivated user: ${userID}`);
+    } catch (error) {
+      ctx.logger.error(`Failed to handle cards for deactivated user: ${userID}`, { error });
+      throw error;
+    }
+  }
+
+  /**
+   * Process individual card for deactivated user
+   */
+  private static async processCardForDeactivatedUser(card: any, ctx: IContext): Promise<void> {
+    const cardRef = card.cardReferenceID;
+    
+    try {
+      ctx.logger.verbose(`Attempting to close card: ${cardRef} for deactivated user`);
+      
+      await DeleteUser.closeCard(card, ctx);
+      
+      ctx.logger.info(`Successfully closed card: ${cardRef} for deactivated user`);
+    } catch (error) {
+      if (DeleteUser.isPendingAuthorizationError(error)) {
+        ctx.logger.warn(`Card ${cardRef} has pending authorization, setting admin lock`, { error });
+        
+        await DeleteUser.setAdminLock(card, ctx);
+        
+        ctx.logger.info(`Card ${cardRef} set to admin locked due to pending authorization`);
+      } else {
+        ctx.logger.error(`Unexpected error closing card: ${cardRef}`, { error });
+        throw error;
+      }
+    }
+  }
+
+  /**
+   * Attempt to close card using existing service
+   */
+  private static async closeCard(card: any, ctx: IContext): Promise<void> {
+    // Dynamic import to avoid circular dependencies
+    const { Service: CardService } = await import("../../cards/src/service/service");
+    const { CardStatus } = await import("@core/common");
+    
+    await CardService.setCardStatus(card, CardStatus.Closed, ctx);
+  }
+
+  /**
+   * Mark card as Inactive and Admin Locked
+   */
+  private static async setAdminLock(card: any, ctx: IContext): Promise<void> {
+    const { Service: CardService } = await import("../../cards/src/service/service");
+    const { CardStatus } = await import("@core/common");
+    
+    card.statusCode = CardStatus.Inactive;
+    card.lockInfo = { isAdminLocked: true };
+    
+    await CardService.persistCardStatus(card, ctx);
+    
+    // Write audit event
+    try {
+      const { writeCardEvent } = await import("../../cards/src/service/eventStore");
+      await writeCardEvent(ctx, {
+        eventType: "updateCardStatus",
+        orgID: card.orgID,
+        data: {
+          ...card,
+          previousStatus: card.statusCode,
+          reason: "User deactivation with pending authorization",
+        },
+      });
+    } catch (eventError) {
+      ctx.logger.warn('Failed to write card event for admin lock', { eventError });
+    }
+  }
+
+  /**
+   * Check if error is due to pending authorization
+   */
+  private static isPendingAuthorizationError(error: any): boolean {
+    const errorMessage = error?.message || error?.toString() || "";
+    
+    const pendingAuthPatterns = [
+      /outstanding auth cannot stop/i,
+      /card has an outstanding auth cannot stop/i,
+      /pending authorization/i,
+      /authorization pending/i,
+      /01215/i, // Corpay specific error code
+    ];
+    
+    return pendingAuthPatterns.some(pattern => pattern.test(errorMessage));
+  }
+
+  /**
+   * Get active cards for a user
+   */
+  private static async getUserActiveCards(userID: string, ctx: IContext): Promise<any[]> {
+    const { getDBClient } = await import("../../cards/src/service/db");
+    const { CARDS_TABLE_NAME } = await import("../../cards/src/service/constants");
+    const { CardStatus } = await import("@core/common");
+    
+    const dbClient = getDBClient(ctx);
+    
+    try {
+      const cards = await dbClient.read(CARDS_TABLE_NAME, {
+        indexName: "cardholderID-index",
+        key: { cardholderID: userID },
+        filter: {
+          "in": [
+            { attr: "statusCode" },
+            [CardStatus.Open, CardStatus.Inactive, CardStatus.IssuedInactive, CardStatus.FraudBlocked]
+          ]
+        }
+      });
+      
+      return cards;
+    } catch (error) {
+      ctx.logger.error(`Failed to retrieve cards for user: ${userID}`, { error });
+      throw error;
+    }
   }
 }

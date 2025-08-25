@@ -206,9 +206,6 @@ export class ChangeList {
             continue;
           }
 
-          const splitTimestamp =
-            new Date(expense.dateTime).getTime() + expense.splits.indexOf(split);
-
           //NOTE: We may need to addChange data from the parent to the split to make processing easier.
           // @ts-expect-error TS2345
           workList.push({
@@ -224,7 +221,6 @@ export class ChangeList {
             isSplit: true,
             merchant: expense.merchant,
             splitID: split.ID,
-            splitTimestamp,
             status: expense.status,
             userID: expense.userID,
             userFullName: expense.userFullName,

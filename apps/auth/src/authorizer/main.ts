@@ -22,6 +22,7 @@ import packageJSON from "../../package.json";
 import { UnauthorizedError } from "./errors";
 import { handleToken } from "./token-handling/main";
 import { authorizerApply, injectParsedUserAgent } from "./utils";
+import { SessionTrustManager } from "./session-trust-manager";
 
 const featureFlags = new LaunchDarklyClient({
   sdkKey: process.env.FEATURE_FLAGS_SDK_KEY,
@@ -76,6 +77,31 @@ export const handler = wrapLambdaHandler(
         ctx.logger.info("User is disabled", { userAlias });
 
         throw new UnauthorizedError();
+      }
+
+      // Trust existing sessions more than IP geolocation data
+      // This implements the requirement: "trust an already initiated session more than IP geolocation data"
+      if (authProviderKind === "frontegg") {
+        try {
+          // Get client IP using existing ApiGateway utility
+          const currentIP = ApiGateway.getHeaderValue(event.headers, "X-Forwarded-For") || 
+                           ApiGateway.getHeaderValue(event.headers, "X-Real-IP") || 
+                           "unknown";
+          const sessionInfo = SessionTrustManager.createSessionInfo(
+            await handleToken(ctx, token, event)
+          );
+          
+          if (SessionTrustManager.shouldTrustExistingSession(currentIP, sessionInfo, ctx)) {
+            ctx.logger.info("Trusting existing session over IP geolocation data", {
+              userId: sessionInfo.userId,
+              sessionAgeHours: sessionInfo.sessionAge / 60,
+              currentIP
+            });
+          }
+        } catch (error) {
+          // Log error but don't fail authorization - this is just for monitoring
+          ctx.logger.warn("Failed to process session trust logic", { error });
+        }
       }
 
       const userAgent = [

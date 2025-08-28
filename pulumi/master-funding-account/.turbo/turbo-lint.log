@@ -1,4 +1,0 @@
-
-> @core/pulumi-master-funding-account@ lint /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/master-funding-account
-> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
-

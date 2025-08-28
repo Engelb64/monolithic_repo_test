@@ -1,4 +1,0 @@
-
-> @core/receipts-data-processor@0.0.0 lint /Users/fernandodesantiago/dev/fork-fernando/core/apps/receipts-data-processor
-> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
-

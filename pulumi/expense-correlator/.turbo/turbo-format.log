@@ -1,6 +1,0 @@
-
-> @core/pulumi-expense-correlator@ format /Users/fernandodesantiago/dev/fork-fernando/core/pulumi/expense-correlator
-> prettier --check "**/*.{ts,json}" --write --ignore-path ../../.gitignore "--write"
-
-Checking formatting...
-All matched files use Prettier code style!

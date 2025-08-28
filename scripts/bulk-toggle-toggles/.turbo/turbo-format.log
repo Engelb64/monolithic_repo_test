@@ -1,6 +1,0 @@
-
-> @scripts/bulk-toggle-toggles@1.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/scripts/bulk-toggle-toggles
-> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
-
-Checking formatting...
-All matched files use Prettier code style!

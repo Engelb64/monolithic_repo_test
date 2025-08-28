@@ -1,6 +1,0 @@
-
-> @core/image-converter@0.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/apps/image-converter
-> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
-
-Checking formatting...
-All matched files use Prettier code style!

@@ -1,6 +1,0 @@
-
-> @core/rte@0.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/apps/rte
-> prettier --check "**/*.{js,cjs,mjs,jsx,ts,tsx,md,json}" "!**/*.d.ts" --ignore-path ../../.gitignore "--write"
-
-Checking formatting...
-All matched files use Prettier code style!

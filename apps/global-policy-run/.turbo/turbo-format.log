@@ -1,6 +1,0 @@
-
-> @core/global-policy-run@0.0.0 format /Users/fernandodesantiago/dev/fork-fernando/core/apps/global-policy-run
-> prettier --check "**/*.{ts,json}" --ignore-path ../../.gitignore "--write"
-
-Checking formatting...
-All matched files use Prettier code style!

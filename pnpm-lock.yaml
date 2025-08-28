@@ -6555,6 +6555,8 @@ importers:
         specifier: ^5.2.2
         version: 5.2.2
 
+  packages/eslint-config: {}
+
   packages/event-bridge:
     dependencies:
       '@core/mongo':
@@ -7076,6 +7078,8 @@ importers:
         specifier: ^5.2.2
         version: 5.2.2
 
+  packages/prettier-config: {}
+
   packages/processor-client:
     dependencies:
       '@core/cards-sdk':
@@ -7457,6 +7461,8 @@ importers:
       stylelint-config-tailwindcss:
         specifier: ^0.0.7
         version: 0.0.7(stylelint@16.0.2)(tailwindcss@3.4.17)
+
+  packages/stylelint-config: {}
 
   packages/tailwind-config:
     devDependencies:

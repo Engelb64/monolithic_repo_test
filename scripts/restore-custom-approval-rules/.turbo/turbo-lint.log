@@ -1,4 +1,0 @@
-
-> @scripts/restore-custom-approval-rules@1.0.0 lint /Users/fernandodesantiago/dev/fork-fernando/core/scripts/restore-custom-approval-rules
-> CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'
-

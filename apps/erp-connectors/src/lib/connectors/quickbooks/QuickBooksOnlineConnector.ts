@@ -24,7 +24,11 @@ import Utils from "../../Utils";
 import type { IDimensionValues } from "../base/CenterDataFormat";
 import { Connector } from "../base/Connector";
 import type { IAccessToken, IAccessTokenQBO } from "../base/IAccessToken";
-import type { IConnectorInfo, IConnectorInstanceConfig } from "../base/IConnectorInfo";
+import type {
+  IConnectorConfig,
+  IConnectorInfo,
+  IConnectorInstanceConfig,
+} from "../base/IConnectorInfo";
 import type { ISourceType } from "../base/ISourceType";
 import { OAuthConnector } from "../base/OAuthConnector";
 import { State } from "../base/State";
@@ -33,6 +37,139 @@ const csrf = new Tokens();
 
 const QBO_INVALID_CHARACTERS_REGEX = /[^a-z^A-Z^0-9[^\[\](),.?@&!#'~*_\-;+ ]+/gi;
 const EMPTY_CHAR = "";
+
+// QuickBooks Online specific interfaces
+type IQBOCompanyInfo = {
+  CompanyInfo: {
+    NameValue: {
+      Name: string;
+      Value: string;
+    }[];
+  };
+};
+
+type IQBOBill = {
+  CurrencyRef: { value: string };
+  DocNumber: string;
+  Line: {
+    AccountBasedExpenseLineDetail: {
+      AccountRef: { value: string };
+      ClassRef?: { value: string };
+    };
+    Amount: number;
+    Description: string;
+    DetailType: string;
+  }[];
+  TxnDate: string;
+  VendorRef: { name: string; value: string };
+  DueDate?: string;
+  Id?: string;
+};
+
+type IQBOJournalEntryLine = {
+  Description: string;
+  DetailType: string;
+  JournalEntryLineDetail: {
+    AccountRef: { value: string };
+    PostingType: string;
+    ClassRef?: { value: string };
+    Entity?: { EntityRef: { value: string } };
+  };
+  Amount?: number;
+};
+
+type IQBOAccountBasedExpenseLine = {
+  AccountBasedExpenseLineDetail: {
+    AccountRef: { value: string };
+    ClassRef?: { value: string };
+  };
+  Amount: number;
+  Description: string;
+  DetailType: "AccountBasedExpenseLineDetail";
+};
+
+type IQBOJournalEntry = {
+  CurrencyRef: { value: string };
+  DocNumber: string;
+  Line: IQBOJournalEntryLine[];
+  TxnDate: string;
+  Id?: string;
+};
+
+type IQBOVendor = {
+  Active: boolean;
+  CompanyName: string;
+  DisplayName: string;
+  BillAddr?: { Line1: string };
+  Id?: string;
+  PrimaryEmailAddr?: { Address: string };
+};
+
+type IQBOPurchase = {
+  AccountRef: { value: string };
+  Credit: boolean;
+  CurrencyRef: { value: string };
+  DocNumber: string;
+  EntityRef: { value: string };
+  Line: IQBOAccountBasedExpenseLine[];
+  PaymentType: string;
+  TxnDate: string;
+  Id?: string;
+};
+
+type IQBOEmployee = {
+  Active: boolean;
+  FamilyName: string;
+  GivenName: string;
+  PrimaryEmailAddr: { Address: string };
+  Id?: string;
+  PrimaryAddr?: {
+    City: string;
+    CountrySubDivisionCode: string;
+    Line1: string;
+    PostalCode: string;
+    Line2?: string;
+  };
+};
+
+type IQBOCustomer = {
+  Active: boolean;
+  CompanyName: string;
+  DisplayName: string;
+  PrimaryEmailAddr: { Address: string };
+  Id?: string;
+};
+
+type IQBOAccount = {
+  AccountType: string;
+  AcctNum: string;
+  Id: string;
+  Name: string;
+};
+
+type IQBOClass = {
+  Id: string;
+  Name: string;
+  ParentRef?: { value: string };
+};
+
+type IQBODepartment = {
+  Active: boolean;
+  Id: string;
+  Name: string;
+};
+
+type IRefreshTokenRequest = {
+  [key: string]: unknown;
+  access_token?: string;
+  expires_in?: number;
+  refresh_token?: string;
+  token_type?: string;
+};
+
+type IQBOConnectorConfig = {
+  exportSettings?: Record<string, unknown>;
+} & IConnectorConfig;
 
 type UpsertVendorInput = {
   companyID: string;
@@ -55,9 +192,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     assert(connectorInfo.authorizationURI, "authorizationURI missing from connector info.");
     assert(connectorInfo.clientID, "clientID missing from connector info.");
     assert(connectorInfo.redirectURI, "redirectURI missing from connector info.");
-    assert(connectorInfo.scopes, "scopes missing from connector info.");
-
-    //Company ID is specific to QBO for now. If other ERPs require this from us,
+    assert(connectorInfo.scopes, "scopes missing from connector info."); //Company ID is specific to QBO for now. If other ERPs require this from us,
     //then we can move this logic to the base class.
     const companyID = connectorInfo?.config?.companyID;
     if (companyID) _.set(this, "connectorInfo.config.companyID", companyID);
@@ -73,9 +208,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
     let response = await client.callAPI(ctx, { params, token, suppressLogging });
     if (response?.status === 401) {
-      ctx.logger.verbose("Access token is expired.");
-
-      //Get the current token from Secrets Manager before trying to refresh it, in case another process
+      ctx.logger.verbose("Access token is expired."); //Get the current token from Secrets Manager before trying to refresh it, in case another process
       //already refreshed it for us. If it's the same as the token we started with, then it may not have been
       //refreshed. There's still a bit of a chance of a race condition, assuming another process is in the
       //middle of making an API call to refresh the token, however.
@@ -115,12 +248,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
   }
 
   async getAccounts(ctx: IContext) {
-    const allActiveAccounts = await this.queryAll<{
-      AccountType: string;
-      AcctNum: string;
-      Id: string;
-      Name: string;
-    }>("Account", ctx);
+    const allActiveAccounts = await this.queryAll<IQBOAccount>("Account", ctx);
 
     return (
       allActiveAccounts?.map((item) => ({
@@ -146,9 +274,8 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
     const bills = response?.data?.QueryResponse?.Bill ?? [];
     return bills.length === 0 ? null : bills[0];
-  }
+  } // TODO: Implement this when we are ready to import custom dimensions from QBO.
 
-  // TODO: Implement this when we are ready to import custom dimensions from QBO.
   getDimensionValuesFromERP(): Promise<IDimensionValues> {
     throw new Error("Not implemented.");
   }
@@ -160,9 +287,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     const auth = super.getOAuthClient(config);
 
     const secret = csrf.secretSync();
-    const antiForgeryToken = csrf.create(secret);
-
-    //Set the state to the include QuickBooks and the anti-CSRF token.
+    const antiForgeryToken = csrf.create(secret); //Set the state to the include QuickBooks and the anti-CSRF token.
     //QuickBooks will return it when issues an auth code.
     //We then need to verify the anti-CSRF token, and if valid,
     //use the type to get the proper connector.
@@ -171,20 +296,13 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       erpType: this.getType(),
       antiForgeryToken,
       landingPageURL,
-    });
+    }); //Build the full authorization URL, with all its components.
 
-    //Build the full authorization URL, with all its components.
     return auth.code.getUri({ state });
   }
 
   async getClasses(ctx: IContext) {
-    const allActiveClasses = await this.queryAll<{
-      Id: string;
-      Name: string;
-      ParentRef?: { value: string };
-    }>("Class", ctx);
-
-    //Transform the data from QBO to Center format.
+    const allActiveClasses = await this.queryAll<IQBOClass>("Class", ctx); //Transform the data from QBO to Center format.
     //Refer to https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/class
     //for the structure of QBO Class entity.
     return allActiveClasses.map((item) => ({
@@ -198,7 +316,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     return this.getConfig().companyID;
   }
 
-  async getCompanyConfig(companyID: string, ctx: IContext) {
+  async getCompanyConfig(companyID: string, ctx: IContext): Promise<IQBOCompanyInfo> {
     const response = await this.callAPI(
       {
         method: "GET",
@@ -251,12 +369,10 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     const response = await this.query("select * from Department", ctx);
     if (response?.status !== 200) throw new Error("InvalidRequest");
 
-    let items = response?.data?.QueryResponse?.Department ?? [];
+    let items: IQBODepartment[] = response?.data?.QueryResponse?.Department ?? []; //Remove the inactive accounts.
 
-    //Remove the inactive accounts.
-    items = items.filter((item) => item.Active);
+    items = items.filter((item) => item.Active); //Transform the data from QBO to Center format.
 
-    //Transform the data from QBO to Center format.
     return items.map((item) => ({
       ID: item.Id,
       name: item.Name,
@@ -362,15 +478,10 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
   async getVendor(displayName: string, ctx: IContext) {
     //NOTE: QBO doesn't find vendors where display name contains a bunch of spaces,
-    //such as "GETCENTER.COM          +1".
+    //such as "GETCENTER.COM+1".
     //We can work around it by getting all vendors, and finding it here, since the display name is an exact match.
-    const allActiveVendors = await this.queryAll<{
-      Active: boolean;
-      CompanyName: string;
-      DisplayName: string;
-    }>("Vendor", ctx);
+    const allActiveVendors = await this.queryAll<IQBOVendor>("Vendor", ctx); //Canonicalize display name
 
-    //Canonicalize display name
     const cDisplayName = displayName.trim().toLowerCase();
     const cDisplayNameAlt = QuickBooksOnlineClient.getVendorName(displayName).trim().toLowerCase();
 
@@ -394,23 +505,18 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     assert(request.queryParams?.code, "Missing code query parameter.");
     assert(request.queryParams.realmId, "Missing realmId query parameter.");
     assert(request.queryParams.state, "Missing state query parameter.");
-    assert(request.requestURI, "Missing request URI.");
+    assert(request.requestURI, "Missing request URI."); //Exchange the auth code for an access token...
 
-    //Exchange the auth code for an access token...
     const auth = this.getOAuthClient(this.connectorInfo);
 
-    const token = await auth.code.getToken(request.requestURI);
+    const token = await auth.code.getToken(request.requestURI); //Parse the "state" query param so we can get the org ID and anti-forgery token.
 
-    //Parse the "state" query param so we can get the org ID and anti-forgery token.
-    const state = State.parse(request.queryParams.state);
-
-    //TODO: Verify the anti-forgery token to prevent CSRF
+    const state = State.parse(request.queryParams.state); //TODO: Verify the anti-forgery token to prevent CSRF
     //return csrf.verify(secret, token);
     //
-    // if(!tools.verifyAntiForgery(req.session, req.query.state)) {
-    // 	return res.send("Error - invalid anti-forgery CSRF response!")
-    // }
-
+    //if(!tools.verifyAntiForgery(req.session, req.query.state)) {
+    // return res.send("Error - invalid anti-forgery CSRF response!")
+    //}
     //Save the access token to the database and mark the ERP system as connected.
     const key = OAuthConnector.getKeyForUserOAuthToken(ctx, this.getType(), state.orgID);
     await Secrets.saveAccessToken(ctx, {
@@ -429,7 +535,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     ctx.logger.verbose("Connector instance saved successfully.");
   }
 
-  static isModuleEnabled(companyInfo: any, moduleName: string): boolean {
+  static isModuleEnabled(companyInfo: IQBOCompanyInfo, moduleName: string): boolean {
     const feature = _.find(companyInfo.CompanyInfo.NameValue, (o) => {
       return o.Name.trim().toLowerCase() === moduleName.trim().toLowerCase();
     });
@@ -478,7 +584,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
   static async refreshToken(
     connectorInfo: IConnectorInfo,
-    token: any,
+    token: IRefreshTokenRequest,
     ctx: IContext,
   ): Promise<IAccessTokenQBO> {
     //Mask the passed string array parameters
@@ -528,10 +634,9 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     } else {
       throw new Error("Unexpected error refreshing access token.");
     }
-  }
+  } // TODO: QBO should be refactored to once again rely on the base connector's implementation of this function.
 
-  // TODO: QBO should be refactored to once again rely on the base connector's implementation of this function.
-  async saveConnectorInstanceConfig(orgID: string, config: any, ctx: IContext) {
+  async saveConnectorInstanceConfig(orgID: string, config: IQBOConnectorConfig, ctx: IContext) {
     try {
       //Look for an existing instance before creating a new one.
       const records = await getDBClient(ctx).read<IConnectorInstanceConfig>("ConnectorInstances", {
@@ -590,12 +695,12 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     const userID = change?.data?.spender?.ID;
     const user = await Users.get(userID, ctx);
     const vendor = await this.upsertVendorForUser(user, companyID, ctx);
-    const vendorDisplayName = vendor.displayName?.replace(QBO_INVALID_CHARACTERS_REGEX, EMPTY_CHAR);
+    const vendorDisplayName = vendor.DisplayName.replace(QBO_INVALID_CHARACTERS_REGEX, EMPTY_CHAR);
 
     ctx.logger.info(
       `Looking for existing bill for vendor ${vendorDisplayName} in ${this.getName()}...`,
     );
-    let bill = await this.getBill(docNumber, vendor.Id, ctx);
+    let bill: IQBOBill = await this.getBill(docNumber, vendor.Id, ctx);
     if (bill) {
       ctx.logger.verbose("Found.");
     } else {
@@ -612,10 +717,10 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
           value: vendor.Id,
           name: vendorDisplayName,
         },
-      };
+      } as IQBOBill;
     }
 
-    const line = {
+    const line: IQBOAccountBasedExpenseLine = {
       DetailType: "AccountBasedExpenseLineDetail",
       Amount: change?.data?.amount / 100,
       AccountBasedExpenseLineDetail: {
@@ -656,7 +761,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       QBO_INVALID_CHARACTERS_REGEX,
       EMPTY_CHAR,
     );
-    let customer = await this.getCustomer(displayName, ctx);
+    let customer: IQBOCustomer = await this.getCustomer(displayName, ctx);
     if (customer) {
       ctx.logger.verbose(`${user.firstName} ${user.lastName} is already set up as a customer.`);
       return customer;
@@ -670,7 +775,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
         Address: user.emailAddress,
       },
       CompanyName: displayName,
-    };
+    } as IQBOCustomer;
 
     const response = await this.callAPI(
       {
@@ -696,8 +801,8 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     //
     //NOTE: The API request body is different if the Payroll module is enabled or not.
 
-    const createEmployee = async (): Promise<unknown> => {
-      let employee = await this.getEmployee(user, ctx);
+    const createEmployee = async (): Promise<IQBOEmployee> => {
+      let employee: IQBOEmployee = await this.getEmployee(user, ctx);
       if (employee) {
         ctx.logger.info(`${user.firstName} ${user.lastName} is already set up as an employee.`);
         return employee;
@@ -730,10 +835,9 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
             Line1: address.address || address.address1 || "",
             Line2: address.address2 || "",
           },
-        }; //If PayrollFeature is enabled, a Vendor, Customer, or Employee can not have the same DisplayName as the
+        } as IQBOEmployee; //If PayrollFeature is enabled, a Vendor, Customer, or Employee can not have the same DisplayName as the
         // Employee we are about to create/update. Make sure there are no Vendors or Customers with the same
         // DisplayName.
-
         const displayName = `${employee.GivenName} ${employee.FamilyName}`.replace(
           QBO_INVALID_CHARACTERS_REGEX,
           EMPTY_CHAR,
@@ -783,7 +887,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
           FamilyName: user.lastName.trim(),
           GivenName: user.firstName.trim(),
           PrimaryEmailAddr: { Address: user.emailAddress },
-        };
+        } as IQBOEmployee;
       }
 
       ctx.logger.info(
@@ -842,7 +946,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
     const postingDate = Time.normalizeDate(change?.data?.postingDate);
 
-    let purchase = await this.getPurchase(docNumber, ctx);
+    let purchase: IQBOPurchase = await this.getPurchase(docNumber, ctx);
     if (purchase) {
       ctx.logger.verbose("Updating existing purchase...");
     } else {
@@ -862,10 +966,10 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
         Line: [],
         TxnDate: postingDate,
         Credit: amount < 0 ? true : false,
-      };
+      } as IQBOPurchase;
     }
 
-    const line = {
+    const line: IQBOAccountBasedExpenseLine = {
       DetailType: "AccountBasedExpenseLineDetail",
       Amount: amount < 0 ? amount * -1 : amount,
       AccountBasedExpenseLineDetail: {
@@ -914,13 +1018,11 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     const userID = change?.data?.spender?.ID;
     const postingDate = Time.normalizeDate(change?.data?.postingDate);
     const centerCard = await this.upsertVendorForCenterCard(companyID, ctx);
-    const user = await Users.get(userID, ctx);
-
-    //Depending on the nature of the expense, the spender's role in the transaction will be one of the following:
+    const user = await Users.get(userID, ctx); //Depending on the nature of the expense, the spender's role in the transaction will be one of the following:
     //
-    //  * an employee when the spender uses CenterCard for a normal business expense
-    //  * a customer when the spender owes money to the company
-    //  * a vendor when the company owes the spender money
+    //* an employee when the spender uses CenterCard for a normal business expense
+    //* a customer when the spender owes money to the company
+    //* a vendor when the company owes the spender money
     //
     //This is then set on the Entity field of the journal entry debit line.
     let entity: { Id: string } | null = null;
@@ -933,7 +1035,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     }
 
     ctx.logger.info("Looking for existing journal entry...");
-    let journalEntry = await this.getJournalEntry(docNumber, ctx);
+    let journalEntry: IQBOJournalEntry = await this.getJournalEntry(docNumber, ctx);
     if (journalEntry) {
       ctx.logger.verbose("Updating existing journal entry...");
     } else {
@@ -943,28 +1045,17 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
           value: "USD",
         },
         DocNumber: docNumber,
-        Line: [],
-
-        //NOTE: The QBO docs say to use an object with a property named "date" of type string.
+        Line: [], //NOTE: The QBO docs say to use an object with a property named "date" of type string.
         //It doesn't work, and will return a meaningless error message that won't tell you what's
         //actually wrong. So I'm telling you here. Use the property below as a string and the API
         //call will succeed. Follow the docs, and you'll feel the pain I did.
         //And with COVID-19 and the George Floyd riots, I've had enough pain for 2020.
         TxnDate: postingDate,
-      };
-    }
-
-    //For reimbursable (out of pocket) expenses, we want one credit line per spender.
+      } as IQBOJournalEntry;
+    } //For reimbursable (out of pocket) expenses, we want one credit line per spender.
     //For business and personal expenses, there is one combined credit line.
     ctx.logger.info("Looking for existing credit line on journal entry...");
-    let creditLine:
-      | {
-          Description: string;
-          DetailType: string;
-          JournalEntryLineDetail: Record<string, unknown>;
-          Amount?: number;
-        }
-      | undefined;
+    let creditLine: IQBOJournalEntryLine | undefined;
     if (change?.data?.isOOP) {
       creditDescription = "Total Reimburseable Expenses";
       creditLine = journalEntry.Line?.find((line) => {
@@ -1006,12 +1097,11 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
             },
           },
         },
-      };
+      } as IQBOJournalEntryLine;
 
       journalEntry.Line.push(creditLine);
-    }
+    } // Validate that the amount is correct for split expenses
 
-    // Validate that the amount is correct for split expenses
     if (change.data?.splitID) {
       // Check that the total amount is not being duplicated
       const existingDebitLines =
@@ -1040,7 +1130,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       }
     }
 
-    const debitLine = {
+    const debitLine: IQBOJournalEntryLine = {
       DetailType: "JournalEntryLineDetail",
       Amount: amount,
       Description: merchantName,
@@ -1055,15 +1145,12 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
           },
         },
       },
-    };
-
-    //Cost centers are optional, depending on if the company uses cost center accounting in their ERP.
+    }; //Cost centers are optional, depending on if the company uses cost center accounting in their ERP.
     //So if we have a cost center ID, we know it came from the ERP, and we can set the reference
     //on the debit line.
     if (costCenterExternalID)
-      _.set(debitLine, "JournalEntryLineDetail.ClassRef.value", costCenterExternalID);
+      _.set(debitLine, "JournalEntryLineDetail.ClassRef.value", costCenterExternalID); //Finally, add the debit line to the journal entry. We're ready to send it to QuickBooks.
 
-    //Finally, add the debit line to the journal entry. We're ready to send it to QuickBooks.
     journalEntry.Line.push(debitLine);
 
     ctx.logger.verbose("Saving journal entry...");
@@ -1086,7 +1173,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     //Check if a vendor with the specified name already exists.
     //If it does, then we're done. We could update the vendor in QBO, but won't for now.
     //If it doesn't exist, then we'll create one.
-    let vendor = await this.getVendor(displayName, ctx);
+    let vendor: IQBOVendor = await this.getVendor(displayName, ctx);
     if (vendor) {
       ctx.logger.info(`${displayName} is already set up as a vendor.`, { vendor });
       return vendor;
@@ -1097,7 +1184,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       Active: true,
       DisplayName: displayName,
       CompanyName: displayName,
-    };
+    } as IQBOVendor;
 
     if (emailAddress) {
       _.set(vendor, "BillAddr.Line1", emailAddress);

@@ -67,6 +67,18 @@ const NotificationsForm = ({ form, onUpdate, orgConfig }) => {
     e.preventDefault();
     form.validateFields(async (err, values) => {
       if (!err) {
+        //Additional validation for reimbursements notifications
+        const reimbursementsEnabled = !!values["REIMBURSEMENTS-isEnabled"];
+        const reimbursementsRecipients = values["REIMBURSEMENTS-recipientsWithFullName"] || [];
+        
+        if (reimbursementsEnabled && reimbursementsRecipients.length === 0) {
+          Notifier.notification({
+            type: "error",
+            message: "Invalid request",
+            description: "Recipients cannot be empty for Reimbursements notifications.",
+          });
+          return;
+        }
         const res = Object.values(NOTIFICATION_TYPES).map((type) => {
           const isEnabled = !!values[`${type}-isEnabled`];
           const recipients = (values[`${type}-recipientsWithFullName`] || []).map(
@@ -312,6 +324,17 @@ export default Form.create({
         value: configurations,
       });
     }
+
+    //Clean up invalid reimbursements configuration
+    const reimbursementsEnabled = formData["REIMBURSEMENTS-isEnabled"]?.value;
+    const reimbursementsRecipients = formData["REIMBURSEMENTS-recipientsWithFullName"]?.value;
+    
+    if (reimbursementsEnabled && (!reimbursementsRecipients || reimbursementsRecipients.length === 0)) {
+      formData["REIMBURSEMENTS-isEnabled"] = Form.createFormField({
+        value: false,
+      });
+    }
+
     return formData;
   },
 })(NotificationsForm);

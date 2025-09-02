@@ -46,9 +46,27 @@ export const Reimbursements = ({ form, onChangeForm, disabled }) => {
     isDirectPolicySelected &&
     !form.getFieldValue("REIMBURSEMENTS-isEnabled")
   ) {
-    form.setFieldsValue({
-      "REIMBURSEMENTS-isEnabled": true,
-    });
+    //Only auto-enable if there are recipients configured
+    const currentRecipients = form.getFieldValue("REIMBURSEMENTS-recipientsWithFullName");
+    if (currentRecipients && currentRecipients.length > 0) {
+      form.setFieldsValue({
+        "REIMBURSEMENTS-isEnabled": true,
+      });
+    }
+  }
+
+  //Auto-disable if enabled but no recipients configured
+  if (
+    isBusinessVerified &&
+    isDirectPolicySelected &&
+    form.getFieldValue("REIMBURSEMENTS-isEnabled")
+  ) {
+    const currentRecipients = form.getFieldValue("REIMBURSEMENTS-recipientsWithFullName");
+    if (!currentRecipients || currentRecipients.length === 0) {
+      form.setFieldsValue({
+        "REIMBURSEMENTS-isEnabled": false,
+      });
+    }
   }
 
   return (

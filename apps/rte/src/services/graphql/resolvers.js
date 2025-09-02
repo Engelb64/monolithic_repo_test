@@ -614,24 +614,6 @@ const arrangerUserReferenceResolverBase = {
   fullName: (user) => `${user.firstName} ${user.lastName}`,
 };
 
-const flagResolverBase = {
-  title: (flag) => {
-    // Si el campo title no existe o es null, usar description como fallback
-    if (!flag.title) {
-      return flag.description || "Flag sin título";
-    }
-    return flag.title;
-  },
-  
-  displayTitle: (flag) => {
-    if (flag.title && flag.title.trim()) {
-      return flag.title;
-    }
-    
-    return "Flag without title";
-  },
-};
-
 export const userResolverBase = {
   defaultApprover: (user) => {
     const approver = user?.defaultApprover;
@@ -677,7 +659,6 @@ export default {
     UpdateBooking: updateBookingResolver,
     ArrangerUserReference: arrangerUserReferenceResolverBase,
     User: userResolverBase,
-    Flag: flagResolverBase,
     Mutation: {
       setAuth: (_, { isAuthenticated }, { cache }) => {
         const data = {

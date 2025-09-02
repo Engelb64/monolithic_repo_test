@@ -438,6 +438,4 @@ export const resolvers = generateResolvers([
   },
   { type: "Mutation", field: "sendCardNotReceivedMail", dataSource: "restApi" },
   { type: "Mutation", field: "verifyAddress", dataSource: "restApi" },
-  { type: "Flag", field: "title", dataSource: "gqlLambda" },
-  { type: "Flag", field: "description", dataSource: "gqlLambda" },
 ]);

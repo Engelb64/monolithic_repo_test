@@ -1,20 +1,9 @@
 import type { ICard } from "@core/cards-sdk";
 import { ApiResponse, RoleCode, type Api, type IContext } from "@core/common";
-
 import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
 import { UserUtilities } from "./utils";
 
 type IRequest = Api.IRequest;
-
-// Extended feature flags client type that allows custom flag names
-type ExtendedFeatureFlagsClient = {
-  getFlagValue: (
-    params: { organization: { key: string }; user: { key: string; email: string } },
-    flagName: string
-  ) => Promise<unknown>;
-};
-
-
 
 export default class DeleteUser {
   /*
@@ -89,7 +78,9 @@ export default class DeleteUser {
         orgUserID: userID,
       });
 
-      await UserUtilities.addDeleteEvent(ctx, orgID, userID); // Handle user cards on deactivation (only if feature flag enabled)
+      await UserUtilities.addDeleteEvent(ctx, orgID, userID);
+
+      // Handle user cards on deactivation (only if feature flag enabled)
 
       try {
         await DeleteUser.handleUserCardsOnDeactivation(userID, ctx);
@@ -101,7 +92,9 @@ export default class DeleteUser {
         });
       }
     } catch (err) {
-      ctx.logger.error("Failed to delete user.", { error: err }); // Check if error has statusCode property
+      ctx.logger.error("Failed to delete user.", { error: err });
+      
+      // Check if error has statusCode property
       if (err && typeof err === "object" && "statusCode" in err) {
         throw err;
       }
@@ -109,7 +102,9 @@ export default class DeleteUser {
     }
 
     return ApiResponse.noContent();
-  } /**
+  }
+
+  /**
    * Handle user cards when deactivating - only runs if feature flag enabled
    */
 
@@ -121,19 +116,19 @@ export default class DeleteUser {
       return;
     }
 
-    // Try to get the feature flag value using the extended type
+    // Feature flag for auto-closing cards on user deactivation
     let isAutoCloseCardsEnabled = false;
     try {
-      const flagValue = await (featureFlags as ExtendedFeatureFlagsClient).getFlagValue(
+      const flagValue = await featureFlags.getFlagValue(
         {
           organization: { key: ctx.user.orgID || "" },
           user: { key: ctx.user.ID || "", email: ctx.user.emailAddress || "" },
         },
-        "auto-close-cards-on-deactivation"
+        "release-scheduled-card-closure"
       );
       isAutoCloseCardsEnabled = Boolean(flagValue);
     } catch (error) {
-      ctx.logger.warn(`Failed to get feature flag value for auto-close-cards-on-deactivation: ${error}`);
+      ctx.logger.warn(`Failed to get feature flag value for release-scheduled-card-closure: ${String(error)}`);
       isAutoCloseCardsEnabled = false;
     }
 
@@ -164,7 +159,9 @@ export default class DeleteUser {
       ctx.logger.error(`Failed to handle cards for deactivated user: ${userID}`, { error });
       throw error;
     }
-  } /**
+  }
+
+  /**
    * Process individual card for deactivated user
    */
 
@@ -184,7 +181,9 @@ export default class DeleteUser {
         throw error;
       }
     }
-  } /**
+  }
+
+  /**
    * Attempt to close card using existing service
    */
 
@@ -193,7 +192,9 @@ export default class DeleteUser {
     const { Service: CardService } = await import("../../../cards/src/service/service");
     const { CardStatus } = await import("@core/cards-sdk");
     await CardService.setCardStatus(card, CardStatus.Closed, ctx);
-  } /**
+  }
+
+  /**
    * Mark card as Inactive and Admin Locked
    */
 
@@ -224,7 +225,9 @@ export default class DeleteUser {
     } catch (eventError) {
       ctx.logger.warn("Failed to write card event for admin lock", { eventError });
     }
-  } /**
+  }
+
+  /**
    * Check if error is due to pending authorization
    */
 
@@ -241,7 +244,9 @@ export default class DeleteUser {
       /01215/i, // Corpay specific error code
     ];
     return pendingAuthPatterns.some((pattern) => pattern.test(errorMessage));
-  } /**
+  }
+
+  /**
    * Get active cards for a user
    */
 

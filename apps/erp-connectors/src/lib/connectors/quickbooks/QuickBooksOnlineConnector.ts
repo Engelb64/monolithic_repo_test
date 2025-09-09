@@ -1,5 +1,4 @@
 import assert from "assert";
-import type { AxiosRequestConfig } from "axios";
 import Tokens from "csrf";
 import _ from "lodash";
 
@@ -20,6 +19,7 @@ import QuicksBooksOnlineDataConverters from "../../clients/QuickBooksOnlineDataC
 import QuickBooksOnlineRequests from "../../clients/QuickBooksOnlineRequests";
 import Secrets from "../../clients/Secrets";
 import { Users } from "../../clients/Users";
+import type { IHTTPRequest } from "../../clients/IHTTPRequest";
 import Utils from "../../Utils";
 import type { IDimensionValues } from "../base/CenterDataFormat";
 import { Connector } from "../base/Connector";
@@ -212,7 +212,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     if (companyID) _.set(this, "connectorInfo.config.companyID", companyID);
   }
 
-  protected async callAPI(params: AxiosRequestConfig, ctx: IContext, suppressLogging = false) {
+  protected async callAPI(params: IHTTPRequest, ctx: IContext, suppressLogging = false) {
     let token = await this.getToken(ctx);
 
     const client = new QuickBooksOnlineClient(
@@ -623,15 +623,15 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     const rawAuthString = `${connectorInfo.clientID}:${connectorInfo.clientSecret}`;
     const encodedAuthString = Buffer.from(rawAuthString).toString("base64");
 
-    const params: AxiosRequestConfig = {
+    const params: IHTTPRequest = {
       method: "POST",
-      url: connectorInfo.accessTokenURI,
+      url: connectorInfo.accessTokenURI!,
       headers: {
         Authorization: `Basic ${encodedAuthString}`,
         Accept: "application/json",
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      data: {
+      body: {
         grant_type: "refresh_token",
         refresh_token: token.refresh_token,
       },
@@ -779,7 +779,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       {
         method: "POST",
         url: `${companyID}/bill`,
-        data: bill,
+        body: bill,
       },
       ctx,
     );
@@ -818,7 +818,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       {
         method: "POST",
         url: `${companyID}/customer`,
-        data: customer,
+        body: customer,
       },
       ctx,
     );
@@ -892,7 +892,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
             {
               method: "POST",
               url: `${companyID}/vendor`,
-              data: vendor,
+              body: vendor,
             },
             ctx,
           );
@@ -911,7 +911,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
             {
               method: "POST",
               url: `${companyID}/customer`,
-              data: customer,
+              body: customer,
             },
             ctx,
           );
@@ -939,7 +939,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
         {
           method: "POST",
           url: `${companyID}/employee`,
-          data: employee,
+          body: employee,
         },
         ctx,
       );
@@ -1037,7 +1037,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       {
         method: "POST",
         url: `${companyID}/purchase`,
-        data: purchase,
+        body: purchase,
       },
       ctx,
     );
@@ -1213,7 +1213,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       {
         method: "POST",
         url: `${companyID}/journalentry`,
-        data: journalEntry,
+        body: journalEntry,
       },
       ctx,
     );
@@ -1253,7 +1253,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       {
         method: "POST",
         url: `${companyID}/vendor`,
-        data: vendor,
+        body: vendor,
       },
       ctx,
     );

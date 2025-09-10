@@ -1,5 +1,5 @@
 import type { ICard } from "@core/cards-sdk";
-import { ApiResponse, RoleCode, type Api, type IContext } from "@core/common";
+import { ApiResponse, RoleCode, CIDError, type Api, type IContext } from "@core/common";
 import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
 import { UserUtilities } from "./utils";
 
@@ -86,13 +86,13 @@ export default class DeleteUser {
         await DeleteUser.handleUserCardsOnDeactivation(userID, ctx);
       } catch (cardError) {
         ctx.logger.warn(`Card handling failed for user ${userID}`, {
-          error: cardError,
+          error: CIDError.exposeErrorProperties(cardError),
           userID,
           orgID,
         });
       }
     } catch (err) {
-      ctx.logger.error("Failed to delete user.", { error: err });
+      ctx.logger.error("Failed to delete user.", { error: CIDError.exposeErrorProperties(err) });
       
       // Check if error has statusCode property
       if (err && typeof err === "object" && "statusCode" in err) {
@@ -128,7 +128,7 @@ export default class DeleteUser {
       );
       isAutoCloseCardsEnabled = Boolean(flagValue);
     } catch (error) {
-      ctx.logger.warn(`Failed to get feature flag value for release-scheduled-card-closure: ${String(error)}`);
+      ctx.logger.warn(`Failed to get feature flag value for release-scheduled-card-closure`, { error: CIDError.exposeErrorProperties(error) });
       isAutoCloseCardsEnabled = false;
     }
 
@@ -156,7 +156,7 @@ export default class DeleteUser {
         `Successfully processed ${userCards.length} cards for deactivated user: ${userID}`,
       );
     } catch (error) {
-      ctx.logger.error(`Failed to handle cards for deactivated user: ${userID}`, { error });
+      ctx.logger.error(`Failed to handle cards for deactivated user: ${userID}`, { error: CIDError.exposeErrorProperties(error) });
       throw error;
     }
   }
@@ -173,11 +173,11 @@ export default class DeleteUser {
       ctx.logger.info(`Successfully closed card: ${cardRef} for deactivated user`);
     } catch (error) {
       if (DeleteUser.isPendingAuthorizationError(error)) {
-        ctx.logger.warn(`Card ${cardRef} has pending authorization, setting admin lock`, { error });
+        ctx.logger.warn(`Card ${cardRef} has pending authorization, setting admin lock`, { error: CIDError.exposeErrorProperties(error) });
         await DeleteUser.setAdminLock(card, ctx);
         ctx.logger.info(`Card ${cardRef} set to admin locked due to pending authorization`);
       } else {
-        ctx.logger.error(`Unexpected error closing card: ${cardRef}`, { error });
+        ctx.logger.error(`Unexpected error closing card: ${cardRef}`, { error: CIDError.exposeErrorProperties(error) });
         throw error;
       }
     }
@@ -188,10 +188,15 @@ export default class DeleteUser {
    */
 
   private static async closeCard(card: ICard, ctx: IContext): Promise<void> {
-    // Dynamic import to avoid circular dependencies
-    const { Service: CardService } = await import("../../../cards/src/service/service");
-    const { CardStatus } = await import("@core/cards-sdk");
-    await CardService.setCardStatus(card, CardStatus.Closed, ctx);
+    try {
+      // Dynamic import to avoid circular dependencies
+      const { Service: CardService } = await import("../../../cards/src/service/service");
+      const { CardStatus } = await import("@core/cards-sdk");
+      await CardService.setCardStatus(card, CardStatus.Closed, ctx);
+    } catch (error) {
+      ctx.logger.warn(`Failed to close card ${card.cardReferenceID}`, { error: CIDError.exposeErrorProperties(error) });
+      throw error;
+    }
   }
 
   /**
@@ -199,31 +204,36 @@ export default class DeleteUser {
    */
 
   private static async setAdminLock(card: ICard, ctx: IContext): Promise<void> {
-    const { Service: CardService } = await import("../../../cards/src/service/service");
-    const { CardStatus } = await import("@core/cards-sdk");
-    
-    // Create a copy to avoid mutating the original card object
-    const cardCopy = { ...card };
-    cardCopy.statusCode = CardStatus.Inactive;
-    cardCopy.lockInfo = { isAdminLocked: true };
-    
-    await CardService.persistCardStatus(cardCopy, ctx);
-    
-    // Write audit event
     try {
-      const { writeCardEvent } = await import("../../../cards/src/service/EventStore");
-      await writeCardEvent(ctx, {
-        eventType: "updateCardStatus",
-        orgID: card.orgID,
-        data: {
-          ...cardCopy,
-          ID: card.ID || card.cardReferenceID,
-          previousStatus: card.statusCode,
-          reason: "User deactivation with pending authorization",
-        },
-      });
-    } catch (eventError) {
-      ctx.logger.warn("Failed to write card event for admin lock", { eventError });
+      const { Service: CardService } = await import("../../../cards/src/service/service");
+      const { CardStatus } = await import("@core/cards-sdk");
+      
+      // Create a copy to avoid mutating the original card object
+      const cardCopy = { ...card };
+      cardCopy.statusCode = CardStatus.Inactive;
+      cardCopy.lockInfo = { isAdminLocked: true };
+      
+      await CardService.persistCardStatus(cardCopy, ctx);
+      
+      // Write audit event
+      try {
+        const { writeCardEvent } = await import("../../../cards/src/service/EventStore");
+        await writeCardEvent(ctx, {
+          eventType: "updateCardStatus",
+          orgID: card.orgID,
+          data: {
+            ...cardCopy,
+            ID: card.ID || card.cardReferenceID,
+            previousStatus: card.statusCode,
+            reason: "User deactivation with pending authorization",
+          },
+        });
+      } catch (eventError) {
+        ctx.logger.warn("Failed to write card event for admin lock", { eventError: CIDError.exposeErrorProperties(eventError) });
+      }
+    } catch (error) {
+      ctx.logger.warn(`Failed to set admin lock for card ${card.cardReferenceID}`, { error: CIDError.exposeErrorProperties(error) });
+      throw error;
     }
   }
 
@@ -275,7 +285,7 @@ export default class DeleteUser {
       // Ensure we return an array of ICard objects
       return Array.isArray(cards) ? cards as ICard[] : [];
     } catch (error) {
-      ctx.logger.error(`Failed to retrieve cards for user: ${userID}`, { error });
+      ctx.logger.error(`Failed to retrieve cards for user: ${userID}`, { error: CIDError.exposeErrorProperties(error) });
       throw error;
     }
   }

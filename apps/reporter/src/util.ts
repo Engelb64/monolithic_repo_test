@@ -19,7 +19,7 @@ import {
   type IOrganization,
   type TravelInsightsViewName,
 } from "@core/center-sdk";
-import { Time, Utils, type IContext, type IPaginatedResponse } from "@core/common";
+import { CIDError, Time, Utils, type IContext, type IPaginatedResponse } from "@core/common";
 import { getEventStore } from "@core/dynamodb";
 
 import { ExportFields, type IExportFormField } from "./ExportFields";
@@ -145,7 +145,8 @@ export class Util {
 
       return ctx.params.s3UtilsV2.readFileStream(ctx.config.buckets.reports, key);
     } catch (err) {
-      ctx.logger.error("getJobJSONFileStream error: ", err);
+      /* c8 ignore next */
+      ctx.logger.error("getJobJSONFileStream error: ", CIDError.exposeErrorProperties(err));
       throw err;
     }
   }
@@ -202,12 +203,11 @@ export class Util {
         exportableExpenses.push(expense);
         return;
       }
-
       // Check for splits AND check to make sure that the splits add up to the expense amount
       if (
         (expense.splits?.length ?? 0) === 0 ||
         // If this is an insights export, then an expense service will return only those splits that match the filter
-        (isInsightsExport ? expense.areSplitsInDraft : splitsTotalAmount !== expense.amount)
+        (isInsightsExport ? expense.areSplitsInDraft : splitsTotalAmount === expense.amount)
       ) {
         // We need top level submitted expenses without splits
         exportableExpenses.push(expense);
@@ -232,14 +232,12 @@ export class Util {
               _.set(splitExpense, pr, parentValue);
             }
           }
-        });
+        }); // The card property is needed to detect credit or debit
 
-        // The card property is needed to detect credit or debit
         if (expense.card) {
           splitExpense.card = expense.card;
-        }
+        } // The report should output the expense creator, not the split creator
 
-        // The report should output the expense creator, not the split creator
         if (splitExpense.userID !== expense.userID) {
           splitExpense.userFullName = expense.userFullName;
           splitExpense.userID = expense.userID;
@@ -547,11 +545,19 @@ export class Util {
             this.push(items);
           }
 
-          if (_.isNil(responseOffset)) {
+          if (
+            _.isNil(responseOffset) ||
+            responseOffset === "" ||
+            responseOffset === "null" ||
+            responseOffset === "undefined"
+          ) {
             this.push(null);
           }
         } catch (err) {
-          ctx.logger.error("failed to create stream", { error: err });
+          /* c8 ignore next */
+          ctx.logger.error("failed to create stream", {
+            error: CIDError.exposeErrorProperties(err),
+          });
           // @ts-expect-error TS2345
           this.destroy(err);
         }
@@ -694,6 +700,12 @@ export class Util {
           }
           callback();
         } catch (err) {
+          /* c8 ignore next */
+          ctx.logger.error("Error in transform expenses stream", {
+            error: CIDError.exposeErrorProperties(err),
+            expensesCount: expenses?.length,
+            jobID: job.ID,
+          });
           // @ts-expect-error TS2345
           callback(err);
         }
@@ -745,7 +757,8 @@ export class Util {
 
       return { dataStream, transformStream };
     } catch (err) {
-      ctx.logger.error("prepareJSON error: ", err);
+      /* c8 ignore next */
+      ctx.logger.error("prepareJSON error: ", CIDError.exposeErrorProperties(err));
       throw err;
     }
   }

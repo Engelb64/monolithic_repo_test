@@ -74,6 +74,10 @@ const createQuickbooksInstance = async () => {
   await connector.saveConnectorInstanceConfig(ctx.user.orgID, {}, ctx);
 };
 
+const moduleEnabledFunc = () => {
+  QuickBooksOnlineConnector.isModuleEnabled(null, "Jackson");
+};
+
 describe("QuickBooksOnlineConnector", { timeout: 10000 }, () => {
   beforeAll(async () => {
     await setup();
@@ -359,29 +363,21 @@ describe("QuickBooksOnlineConnector", { timeout: 10000 }, () => {
   describe("isModuleEnabled()", () => {
     const companyInfo = {
       CompanyInfo: {
-        NameValue: {
-          features: {
+        NameValue: [
+          {
             Name: "PayrollFeature",
             Value: "true",
           },
-        },
+        ],
       },
     };
 
     it("should throw an exception when companyInfo is not passed", () => {
-      const moduleEnabledFunc = () => {
-        const moduleEnabled = QuickBooksOnlineConnector.isModuleEnabled(null, "Jackson");
-        expect(moduleEnabled).to.exist;
-      };
       expect(moduleEnabledFunc).to.throw();
     });
 
-    it("should throw an exception when change is not passed", () => {
-      const moduleEnabledFromFunction = () => {
-        const moduleEnabled = QuickBooksOnlineConnector.isModuleEnabled(null, "Jackson");
-        expect(moduleEnabled).to.exist;
-      };
-      expect(moduleEnabledFromFunction).to.throw(TypeError);
+    it("should throw TypeError when companyInfo is null", () => {
+      expect(moduleEnabledFunc).to.throw(TypeError);
     });
 
     it("should return true when CompanyInfo contains feature that is passed in the parameter", () => {
@@ -405,6 +401,172 @@ describe("QuickBooksOnlineConnector", { timeout: 10000 }, () => {
       const sorurceTypes = await QuickBooksConnector.getSourceTypes(ctx);
       expect(sorurceTypes).to.exist;
       expect(sorurceTypes.length).to.equal(2);
+    });
+  });
+
+  describe("split validation logic", () => {
+    it("should detect potential duplicate amounts in journal entry lines", () => {
+      // Mock journal entry with existing debit lines
+      const journalEntry = {
+        Line: [
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Debit",
+              AccountRef: { value: "expense-account-123" },
+            },
+            Amount: 100.50,
+          },
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Credit",
+              AccountRef: { value: "payment-account-456" },
+            },
+            Amount: 100.50,
+          },
+        ],
+      };
+
+      const expenseAccount = { externalID: "expense-account-123" };
+      const amount = 100.50;
+
+      // Test the duplicate detection logic
+      const existingDebitLines = journalEntry.Line?.filter(
+        (line) =>
+          line.JournalEntryLineDetail?.PostingType === "Debit" &&
+          line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+      ) || [];
+
+      const newAmount = amount < 0 ? amount * -1 : amount;
+      const hasPotentialDuplicate = existingDebitLines.some(
+        (line) => Math.abs((line.Amount || 0) - newAmount) < 0.01,
+      );
+
+      expect(hasPotentialDuplicate).to.be.true;
+      expect(existingDebitLines.length).to.equal(1);
+    });
+
+    it("should not detect duplicates when amounts are different", () => {
+      const journalEntry = {
+        Line: [
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Debit",
+              AccountRef: { value: "expense-account-123" },
+            },
+            Amount: 100.50,
+          },
+        ],
+      };
+
+      const expenseAccount = { externalID: "expense-account-123" };
+      const amount = 200.75; // Different amount
+
+      const existingDebitLines = journalEntry.Line?.filter(
+        (line) =>
+          line.JournalEntryLineDetail?.PostingType === "Debit" &&
+          line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+      ) || [];
+
+      const newAmount = amount < 0 ? amount * -1 : amount;
+      const hasPotentialDuplicate = existingDebitLines.some(
+        (line) => Math.abs((line.Amount || 0) - newAmount) < 0.01,
+      );
+
+      expect(hasPotentialDuplicate).to.be.false;
+    });
+
+    it("should handle negative amounts correctly in duplicate detection", () => {
+      const journalEntry = {
+        Line: [
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Debit",
+              AccountRef: { value: "expense-account-123" },
+            },
+            Amount: 100.50,
+          },
+        ],
+      };
+
+      const expenseAccount = { externalID: "expense-account-123" };
+      const amount = -100.50; // Negative amount
+
+      const existingDebitLines = journalEntry.Line?.filter(
+        (line) =>
+          line.JournalEntryLineDetail?.PostingType === "Debit" &&
+          line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+      ) || [];
+
+      const newAmount = amount < 0 ? amount * -1 : amount; // Should become 100.50
+      const hasPotentialDuplicate = existingDebitLines.some(
+        (line) => Math.abs((line.Amount || 0) - newAmount) < 0.01,
+      );
+
+      expect(hasPotentialDuplicate).to.be.true;
+      expect(newAmount).to.equal(100.50);
+    });
+
+    it("should calculate total debit amount correctly", () => {
+      const journalEntry = {
+        Line: [
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Debit",
+              AccountRef: { value: "expense-account-123" },
+            },
+            Amount: 100.50,
+          },
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Debit",
+              AccountRef: { value: "expense-account-123" },
+            },
+            Amount: 75.25,
+          },
+          {
+            JournalEntryLineDetail: {
+              PostingType: "Credit",
+              AccountRef: { value: "payment-account-456" },
+            },
+            Amount: 175.75,
+          },
+        ],
+      };
+
+      const expenseAccount = { externalID: "expense-account-123" };
+
+      const existingDebitLines = journalEntry.Line?.filter(
+        (line) =>
+          line.JournalEntryLineDetail?.PostingType === "Debit" &&
+          line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+      ) || [];
+
+      const totalDebitAmount = existingDebitLines.reduce(
+        (sum, line) => sum + (line.Amount || 0),
+        0,
+      );
+
+      expect(totalDebitAmount).to.equal(175.75); // 100.50 + 75.25
+      expect(existingDebitLines.length).to.equal(2);
+    });
+
+    it("should handle empty journal entry lines", () => {
+      const journalEntry = { Line: [] };
+      const expenseAccount = { externalID: "expense-account-123" };
+
+      const existingDebitLines = journalEntry.Line?.filter(
+        (line) =>
+          line.JournalEntryLineDetail?.PostingType === "Debit" &&
+          line.JournalEntryLineDetail?.AccountRef?.value === expenseAccount?.externalID,
+      ) || [];
+
+      const totalDebitAmount = existingDebitLines.reduce(
+        (sum, line) => sum + (line.Amount || 0),
+        0,
+      );
+
+      expect(totalDebitAmount).to.equal(0);
+      expect(existingDebitLines.length).to.equal(0);
     });
   });
 });

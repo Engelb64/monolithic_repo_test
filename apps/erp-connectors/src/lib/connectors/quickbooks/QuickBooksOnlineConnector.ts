@@ -43,11 +43,9 @@ const EMPTY_CHAR = "";
 type IQBOCompanyInfo = {
   CompanyInfo: {
     NameValue: {
-      features: {
-        Name: string;
-        Value: string;
-      };
-    };
+      Name: string;
+      Value: string;
+    }[];
   };
 };
 
@@ -553,12 +551,14 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
   }
 
   static isModuleEnabled(companyInfo: IQBOCompanyInfo | null, moduleName: string): boolean {
-    if (!companyInfo) return false;
-    const feature = companyInfo.CompanyInfo.NameValue.features;
-    return (
-      feature.Name.trim().toLowerCase() === moduleName.trim().toLowerCase() &&
-      feature.Value === "true"
-    );
+    if (!companyInfo) {
+      throw new TypeError("companyInfo cannot be null");
+    }
+    const feature = _.find(companyInfo.CompanyInfo.NameValue, (o) => {
+      return o.Name.trim().toLowerCase() === moduleName.trim().toLowerCase();
+    });
+
+    return feature?.Value === "true";
   }
 
   async query(query: string, ctx: IContext) {

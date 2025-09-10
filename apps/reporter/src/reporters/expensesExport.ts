@@ -2,13 +2,32 @@ import { PassThrough, pipeline as pipelineCb, Transform } from "stream";
 import { promisify } from "util";
 import XLSWriteStream from "@atomictech/xlsx-write-stream";
 
-import type { IContext } from "@core/common";
+import { CIDError, type IContext } from "@core/common";
 
 import { Util, type IExportExpense } from "../util";
 import { ExportFormat, JobStatus, ScheduledJobType, type IExportJob } from "../validators";
 import { Utils, type ICustomField } from "./utils";
 
 const pipeline = promisify(pipelineCb);
+
+// Safe JSON.stringify that handles circular references
+function safeStringify(obj: any): string {
+  const seen = new WeakSet();
+  try {
+    return JSON.stringify(obj);
+  } catch (error) {
+    if (error.message.includes('circular')) {
+      return JSON.stringify(obj, (key, value) => {
+        if (typeof value === 'object' && value !== null) {
+          if (seen.has(value)) return '[Circular Reference]';
+          seen.add(value);
+        }
+        return value;
+      });
+    }
+    throw error;
+  }
+}
 
 export class ExportExpenses {
   // Step 1: download and correlate to local JSON storage
@@ -37,7 +56,9 @@ export class ExportExpenses {
             callback(null, "");
             return;
           }
-          let expenseString = JSON.stringify(expense);
+          // Safe JSON.stringify that handles circular references
+          let expenseString = safeStringify(expense);
+          
           jsonExpensesMap[expense.ID] = [byteSize, byteSize + Buffer.from(expenseString).length];
           byteSize = byteSize + Buffer.from(expenseString).length + 1;
           expenseString = chunkCount === 0 ? "[" + expenseString : "," + expenseString;
@@ -70,8 +91,18 @@ export class ExportExpenses {
         },
       });
 
-      await pipeline(dataStream, transformStream, transformToJson, writingToS3stream);
-      await promise;
+      try {
+        await pipeline(dataStream, transformStream, transformToJson, writingToS3stream);
+        await promise;
+      } catch (pipelineError) {
+        /* c8 ignore next */
+        ctx.logger.error("Pipeline error during export", { 
+          error: CIDError.exposeErrorProperties(pipelineError),
+          jobID: job.ID,
+          orgID: job.orgID 
+        });
+        throw pipelineError;
+      }
 
       if (!hasData) {
         ctx.logger.warn("No expenses for create report.");

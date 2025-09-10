@@ -1,6 +1,5 @@
 import Card from "./card";
 import Expense from "./expense";
-import Flag from "./flag";
 import Notification from "./notification";
 import Policy from "./policy";
 import Receipts from "./receipts";
@@ -14,7 +13,6 @@ export default {
   Transaction,
   Statement,
   Expense,
-  Flag,
   Notification,
   Receipts,
   Policy,

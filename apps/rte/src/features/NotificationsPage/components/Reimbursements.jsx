@@ -55,19 +55,29 @@ export const Reimbursements = ({ form, onChangeForm, disabled }) => {
     }
   }
 
+  // Get current recipients for logic
+  const currentRecipients = form.getFieldValue("REIMBURSEMENTS-recipientsWithFullName");
+  const hasRecipients = currentRecipients && currentRecipients.length > 0;
+
   //Auto-disable if enabled but no recipients configured
   if (
     isBusinessVerified &&
     isDirectPolicySelected &&
     form.getFieldValue("REIMBURSEMENTS-isEnabled")
   ) {
-    const currentRecipients = form.getFieldValue("REIMBURSEMENTS-recipientsWithFullName");
-    if (!currentRecipients || currentRecipients.length === 0) {
+    if (!hasRecipients) {
       form.setFieldsValue({
         "REIMBURSEMENTS-isEnabled": false,
       });
     }
   }
+
+  // Determine if checkbox should be disabled
+  // When isDirectPolicySelected is true, only disable if there are no recipients
+  // This allows the user to uncheck the checkbox when there are recipients
+  const shouldDisableCheckbox = !isBusinessVerified || 
+    (isDirectPolicySelected && !hasRecipients) || 
+    disabled;
 
   return (
     <Body>
@@ -91,7 +101,7 @@ export const Reimbursements = ({ form, onChangeForm, disabled }) => {
         element={{
           children: "Reimbursements",
           onChange: onChangeForm,
-          disabled: !isBusinessVerified || isDirectPolicySelected || disabled,
+          disabled: shouldDisableCheckbox,
         }}
       />
       <RowStyled disabled={!isBusinessVerified || disabled}>

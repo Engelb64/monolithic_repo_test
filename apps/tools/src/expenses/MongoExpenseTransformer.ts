@@ -1,6 +1,7 @@
 import _ from "lodash";
 
 import { DefaultTransformer, fromDate, fromMongoUUID, revertToStringID } from "@core/mongo";
+import { processFlagsWithFilter } from "../../../expenses/src/service/utils/flagTitleFix";
 
 export enum PaymentType {
   Card = "Card",
@@ -80,12 +81,9 @@ export default class MongoExpenseTransformer extends DefaultTransformer {
       currentApprover: null,
     };
     if (etl?.flags) {
-      const flags: any[] = [];
-      for (const flag of etl.flags) {
-        if (flag.group.type === "overdue") {
-          flags.push(flag);
-        }
-      }
+      const flags = processFlagsWithFilter(etl.flags, (flag) => 
+        flag.group.type === "overdue"
+      );
       if (flags.length > 0) {
         expense.flags = flags;
       }
@@ -342,11 +340,9 @@ export default class MongoExpenseTransformer extends DefaultTransformer {
     }
     if (split?.flags) {
       const flags: any[] = [];
-      for (const flag of split.flags) {
-        if (flag.group.type === "policyViolation") {
-          flags.push(flag);
-        }
-      }
+      flags.push(...processFlagsWithFilter(split.flags, (flag) => 
+        flag.group.type === "policyViolation"
+      ));
       if (flags.length > 0) {
         expense.flags = expense?.flags?.length ? [...expense.flags, ...flags] : flags;
       }

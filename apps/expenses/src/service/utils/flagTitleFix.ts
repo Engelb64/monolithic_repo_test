@@ -28,7 +28,5 @@ export function processFlagsWithFilter(
   flags: IFlag[], 
   filterFn: (flag: IFlag) => boolean
 ): IFlag[] {
-  return flags
-    .filter(filterFn)
-    .map(flag => ensureFlagHasTitle(flag));
+  return ensureFlagsHaveTitles(flags.filter(filterFn));
 }

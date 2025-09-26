@@ -616,19 +616,11 @@ const arrangerUserReferenceResolverBase = {
 
 const flagResolverBase = {
   title: (flag) => {
-    //If title field doesn't exist, is null, undefined or empty, use description as fallback
-    if (!flag.title?.trim()) {
-      return flag.description || "Flag without title";
-    }
-    return flag.title;
+    return flag?.title?.trim() || flag?.description || "Policy Flag";
   },
   
   displayTitle: (flag) => {
-    if (flag.title && flag.title.trim()) {
-      return flag.title;
-    }
-    
-    return "Flag without title";
+    return flag?.title?.trim() || flag?.description || "Policy Flag";
   },
 };
 

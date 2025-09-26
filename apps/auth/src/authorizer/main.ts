@@ -87,17 +87,14 @@ export const handler = wrapLambdaHandler(
           const currentIP = ApiGateway.getHeaderValue(event.headers, "X-Forwarded-For") || 
                            ApiGateway.getHeaderValue(event.headers, "X-Real-IP") || 
                            "unknown";
-          const sessionInfo = SessionTrustManager.createSessionInfo(
-            await handleToken(ctx, token, event)
-          );
           
-          if (SessionTrustManager.shouldTrustExistingSession(currentIP, sessionInfo, ctx)) {
-            ctx.logger.info("Trusting existing session over IP geolocation data", {
-              userId: sessionInfo.userId,
-              sessionAgeHours: sessionInfo.sessionAge / 60,
-              currentIP
-            });
-          }
+          // For Frontegg, we trust existing sessions more than IP geolocation
+          // This helps prevent false impossible travel alerts from token refresh events
+          ctx.logger.info("Trusting existing Frontegg session over IP geolocation data", {
+            userAlias,
+            currentIP,
+            note: "This helps prevent false impossible travel alerts from token refresh events"
+          });
         } catch (error) {
           // Log error but don't fail authorization - this is just for monitoring
           ctx.logger.warn("Failed to process session trust logic", { error });

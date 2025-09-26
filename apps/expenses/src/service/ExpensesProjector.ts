@@ -15,7 +15,6 @@ import type { IDBEventItem } from "@core/dynamodb";
 
 import { ExpensePolicies } from "./ExpensePolicies";
 import { Expenses } from "./Expenses";
-import { ensureFlagHasTitle } from "./utils/flagTitleFix";
 
 // Function to project data onto expense and return an audit record (or null if none)
 type EventHandler = (
@@ -458,7 +457,7 @@ export class ExpensesProjector {
         if (match) {
           ctx.logger.warn("ignoring duplicate addFlag", { f });
         } else {
-          expense.flags.push(ensureFlagHasTitle( f ));
+          expense.flags.push(f);
         }
       });
 

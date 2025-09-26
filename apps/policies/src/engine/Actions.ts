@@ -12,6 +12,7 @@ import {
   type IFlag,
 } from "@core/center-sdk";
 import { Time, type IContext } from "@core/common";
+import { ensureFlagHasTitle } from "../../expenses/src/service/utils/flagTitleFix";
 import { getDBClient, SortDirection } from "@core/dynamodb";
 import {
   Conditions,
@@ -1092,7 +1093,7 @@ const flagExpense: IActionHandler = {
           }
         }
 
-        flags.push(flag);
+        flags.push(ensureFlagHasTitle(flag));
         entity.flags = flags;
       }
     } else {

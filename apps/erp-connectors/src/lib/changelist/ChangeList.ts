@@ -300,6 +300,18 @@ export class ChangeList {
           item,
         );
       } catch (err) {
+        // Enhanced logging for split expense type mapping errors
+        if (item.splitID) {
+          ctx.logger.error("Split expense type mapping error", {
+            splitID: item.splitID,
+            expenseID: item.expenseID,
+            expenseTypeID: item.expenseTypeID,
+            userID: item.userID,
+            error: (err as Error).message,
+            availableExpenseTypes: this.allExpenseTypes?.map(et => ({ID: et.ID, name: et.name}))
+          });
+        }
+        
         this.addError(changeSet, item.splitID, (err as Error).message);
         continue;
       }

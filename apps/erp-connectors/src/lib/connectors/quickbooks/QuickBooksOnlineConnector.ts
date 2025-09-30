@@ -1013,6 +1013,30 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     if (costCenterExternalID)
       _.set(debitLine, "JournalEntryLineDetail.ClassRef.value", costCenterExternalID);
 
+    // Validate split expenses - Following reviewer recommendations
+    if (change.data?.splitID) {
+      // Validate expense account exists for splits
+      if (!expenseAccount?.externalID) {
+        ctx.logger.error("Split expense missing expense account mapping", {
+          splitID: change.data.splitID,
+          expenseAccount,
+          userID: userID,
+          expenseID: change.data?.expenseID
+        });
+        throw new Error(`Split ${change.data.splitID} is missing expense account mapping`);
+      }
+
+      ctx.logger.info("Processing split expense (duplicates allowed per reviewer feedback):", {
+        splitID: change.data.splitID,
+        amount: change.data.amount / 100,
+        expenseAccount: expenseAccount?.externalID,
+        costCenter: costCenterExternalID,
+        userID: userID,
+        expenseID: change.data?.expenseID
+      });
+      
+    }
+
     //Finally, add the debit line to the journal entry. We're ready to send it to QuickBooks.
     journalEntry.Line.push(debitLine);
 

@@ -374,6 +374,17 @@ describe("Reimbursements: Cadence / scheduled datetime tests", () => {
       const paymentDate = Reimbursement.getPaymentDate(date, ReimbursementCadence.fifteenthAndLast);
       expect(paymentDate).to.equal("2023-02-28T20:00:00.000Z");
     });
+    it("After the cutoff on the last day of the month, should pay on the 15th of next month", () => {
+      // This test covers the V-95K bug: approval after cutoff on last day should go to next cycle
+      const date = zonedTimeToUtc("2025-03-31 15:05:40.000", "America/Chicago"); // After 2:00 PM CST cutoff
+      const paymentDate = Reimbursement.getPaymentDate(date, ReimbursementCadence.fifteenthAndLast);
+      expect(paymentDate).to.equal("2025-04-15T19:00:00.000Z");
+    });
+    it("Before the cutoff on the last day of the month, should pay on the same last day", () => {
+      const date = zonedTimeToUtc("2025-03-31 13:30:40.000", "America/Chicago"); // Before 2:00 PM CST cutoff
+      const paymentDate = Reimbursement.getPaymentDate(date, ReimbursementCadence.fifteenthAndLast);
+      expect(paymentDate).to.equal("2025-03-31T19:00:00.000Z");
+    });
   });
 
   describe("Weekly", () => {

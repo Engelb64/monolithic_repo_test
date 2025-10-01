@@ -34,21 +34,23 @@ const DeactivateUserModal = ({
       setDeactivating(true);
       
       // Make REST call to get headers with card processing info
-      let cardProcessingResult: {closedCount: number, adminLockedCount: number, processingMode?: string} | null = null;
+      let cardProcessingResult: {adminLockedCount: number, closedCount: number, processingMode?: string} | null = null;
       try {
         const restResponse = await API.delete(`/users/v3.0/${userID}`);
-        if (restResponse && restResponse.headers) {
+        if (restResponse?.headers) {
           const cardResultHeader = restResponse.headers['X-Card-Processing-Result'] || restResponse.headers['x-card-processing-result'];
           if (cardResultHeader) {
             try {
               cardProcessingResult = JSON.parse(cardResultHeader);
             } catch (error) {
+              // eslint-disable-next-line no-console
               console.warn('Failed to parse card processing result:', error);
             }
           }
         }
       } catch (restError) {
         // If REST fails, we'll still try GraphQL and show generic message
+        // eslint-disable-next-line no-console
         console.warn('REST call failed, falling back to GraphQL only:', restError);
       }
 

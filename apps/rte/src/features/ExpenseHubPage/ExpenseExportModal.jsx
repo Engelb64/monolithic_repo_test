@@ -23,6 +23,7 @@ import Colors from "@core/ui-legacy/themes/colors";
 
 import useAsyncJobs from "../../common/useAsyncJobs";
 import { ASYNC_JOB, comdataTZ } from "../../utils/asyncJobs";
+import { createChunkedExportJobs, shouldChunkDateRange } from "../../utils/exportHelpers";
 import { GET_EXPENSE_FIELDS, GET_EXPORT_FORMS } from "../ExportConfigurationPage";
 
 const dateFormat = "MM/DD/Y";
@@ -272,19 +273,14 @@ const ExpenseExportModal = ({
         const [startDate, endDate] = exportPeriod;
         // User only selects date, not time, so skip the time part
         // consider it CST and start days from midnight
-        const start = moment
-          .tz(startDate.format(dateFormat), dateFormat, comdataTZ)
-          .startOf("day")
-          .format();
-        const end = moment
-          .tz(endDate.format(dateFormat), dateFormat, comdataTZ)
-          .endOf("day")
-          .format();
+        const start = moment.tz(startDate.format(dateFormat), dateFormat, comdataTZ).startOf("day");
+
+        const end = moment.tz(endDate.format(dateFormat), dateFormat, comdataTZ).endOf("day");
 
         const variables = {
           name,
-          start,
-          end,
+          start: start.format(),
+          end: end.format(),
           filterByDate: dateRange,
           expenseStatuses,
           format,
@@ -294,14 +290,25 @@ const ExpenseExportModal = ({
         if (isJobTypeExpensesExportsInsights) variables.jobType = "insights";
         if (filter) variables.filter = filter;
 
-        if (!isOptionsClosed && !(isCCTransaction && isReimbursableExpenses)) {
-          variables.isOOP = isReimbursableExpenses && !isCCTransaction;
-        }
+        variables.isOOP =
+          !isOptionsClosed && !(isCCTransaction && isReimbursableExpenses)
+            ? isReimbursableExpenses && !isCCTransaction
+            : variables.isOOP;
 
-        await upsertAsyncJob({
-          jobType,
-          variables,
-        });
+        // Check if we should chunk the date range (3+ months)
+        const exportPromise = shouldChunkDateRange(start, end, 3)
+          ? createChunkedExportJobs(
+              upsertAsyncJob,
+              { ...variables, jobType },
+              start,
+              end,
+              comdataTZ,
+            )
+          : upsertAsyncJob({
+              jobType,
+              variables,
+            });
+        await exportPromise;
 
         setIsLoading(false);
 

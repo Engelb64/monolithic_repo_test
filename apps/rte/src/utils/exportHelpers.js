@@ -1,26 +1,33 @@
-import moment from "moment-timezone";
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import minMax from "dayjs/plugin/minMax";
+
+dayjs.extend(timezone);
+dayjs.extend(utc);
+dayjs.extend(minMax);
 
 /**
  * Splits a date range into smaller chunks to prevent timeout issues
- * @param {moment.Moment} startDate - Start date
- * @param {moment.Moment} endDate - End date
+ * @param {dayjs.Dayjs} startDate - Start date
+ * @param {dayjs.Dayjs} endDate - End date
  * @param {number} maxMonths - Maximum months per chunk (default: 3)
  * @returns {Array} Array of {start, end} date objects
  */
 export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 3) => {
   const chunks = [];
-  let currentStart = moment(startDate);
-  const end = moment(endDate);
+  let currentStart = dayjs(startDate);
+  const end = dayjs(endDate);
   while (currentStart.isSameOrBefore(end)) {
-    const currentEnd = moment.min(
-      currentStart.clone().add(maxMonths, "months").subtract(1, "day"),
+    const currentEnd = dayjs.min(
+      currentStart.add(maxMonths, "months").subtract(1, "day"),
       end,
     );
     chunks.push({
       start: currentStart.clone(),
       end: currentEnd.clone(),
     });
-    currentStart = currentEnd.clone().add(1, "day");
+    currentStart = currentEnd.add(1, "day");
   }
   return chunks;
 };
@@ -29,8 +36,8 @@ export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 3) => {
  * Creates multiple export jobs for large date ranges
  * @param {Function} upsertAsyncJob - Function to create async jobs
  * @param {Object} baseVariables - Base variables for the export
- * @param {moment.Moment} startDate - Start date
- * @param {moment.Moment} endDate - End date
+ * @param {dayjs.Dayjs} startDate - Start date
+ * @param {dayjs.Dayjs} endDate - End date
  * @param {string} comdataTZ - Timezone
  * @returns {Promise<Array>} Array of job IDs
  */
@@ -47,11 +54,11 @@ export const createChunkedExportJobs = async (
     const chunkVariables = {
       ...baseVariables,
       name: chunkName,
-      start: moment
+      start: dayjs
         .tz(chunk.start.format("MM-DD-YYYY"), "MM-DD-YYYY", comdataTZ)
         .startOf("day")
         .format(),
-      end: moment.tz(chunk.end.format("MM-DD-YYYY"), "MM-DD-YYYY", comdataTZ).endOf("day").format(),
+      end: dayjs.tz(chunk.end.format("MM-DD-YYYY"), "MM-DD-YYYY", comdataTZ).endOf("day").format(),
     };
     try {
       // Extract jobType from baseVariables or use from parameter
@@ -73,8 +80,8 @@ export const createChunkedExportJobs = async (
 
 /**
  * Checks if a date range should be chunked
- * @param {moment.Moment} startDate - Start date
- * @param {moment.Moment} endDate - End date
+ * @param {dayjs.Dayjs} startDate - Start date
+ * @param {dayjs.Dayjs} endDate - End date
  * @param {number} thresholdMonths - Threshold in months (default: 3)
  * @returns {boolean} True if should be chunked
  */

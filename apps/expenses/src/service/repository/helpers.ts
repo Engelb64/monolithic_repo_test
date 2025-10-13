@@ -163,10 +163,21 @@ export const getFilterValuesArray = (filterValues: string): string[] => {
 };
 
 export const splitFilterValues = (filterValues: string): any[] => {
-  return filterValues.includes('","') ||
-    (filterValues.startsWith('"') && filterValues.endsWith('"'))
-    ? filterValues.split('","').map(prepareFilterValue)
-    : filterValues.split(",").map(prepareFilterValue);
+  // Handle quoted values with commas inside
+  if (filterValues.includes('","') || (filterValues.startsWith('"') && filterValues.endsWith('"'))) {
+    return filterValues.split('","').map(prepareFilterValue);
+  }
+  
+  // For date ranges in ISO format (e.g., "2024-08-03T00:00:00.000Z,2024-08-09T23:59:59.999Z")
+  // Split only on commas that are followed by a year pattern (YYYY-)
+  // This prevents splitting on commas within milliseconds (.000Z,2024)
+  const dateRangePattern = /,(?=\d{4}-)/;
+  if (dateRangePattern.test(filterValues)) {
+    return filterValues.split(dateRangePattern).map(prepareFilterValue);
+  }
+  
+  // Default: split by comma
+  return filterValues.split(",").map(prepareFilterValue);
 };
 
 export const prepareFilterValue = (value: string) => value.replace(/^"?|"?$/gm, "");

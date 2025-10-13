@@ -16,8 +16,8 @@ dayjs.extend(minMax);
  */
 export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 3) => {
   const chunks = [];
-  let currentStart = dayjs(startDate);
-  const end = dayjs(endDate);
+  let currentStart = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
+  const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
   while (currentStart.isSameOrBefore(end)) {
     const currentEnd = dayjs.min(
       currentStart.add(maxMonths, "months").subtract(1, "day"),
@@ -48,7 +48,11 @@ export const createChunkedExportJobs = async (
   endDate,
   comdataTZ = "US/Central",
 ) => {
-  const chunks = splitDateRangeIntoChunks(startDate, endDate, 3);
+  // Convert to dayjs if they are moment objects
+  const start = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
+  const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
+  
+  const chunks = splitDateRangeIntoChunks(start, end, 3);
   const jobPromises = chunks.map(async (chunk, i) => {
     const chunkName = `${baseVariables.name} (Part ${i + 1}/${chunks.length})`;
     const chunkVariables = {
@@ -86,6 +90,10 @@ export const createChunkedExportJobs = async (
  * @returns {boolean} True if should be chunked
  */
 export const shouldChunkDateRange = (startDate, endDate, thresholdMonths = 3) => {
-  const monthsDiff = Math.abs(startDate.diff(endDate, "month"));
+  // Convert to dayjs if they are moment objects
+  const start = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
+  const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
+  
+  const monthsDiff = Math.abs(start.diff(end, "month"));
   return monthsDiff >= thresholdMonths;
 };

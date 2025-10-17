@@ -11,14 +11,14 @@ dayjs.extend(minMax);
  * Splits a date range into smaller chunks to prevent timeout issues
  * @param {dayjs.Dayjs} startDate - Start date
  * @param {dayjs.Dayjs} endDate - End date
- * @param {number} maxMonths - Maximum months per chunk (default: 3)
+ * @param {number} maxMonths - Maximum months per chunk (default: 12)
  * @returns {Array} Array of {start, end} date objects
  */
-export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 3) => {
+export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 12) => {
   const chunks = [];
   let currentStart = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
   const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
-  while (currentStart.isSameOrBefore(end)) {
+  while (currentStart.isSame(end) || currentStart.isBefore(end)) {
     const currentEnd = dayjs.min(
       currentStart.add(maxMonths, "months").subtract(1, "day"),
       end,
@@ -52,7 +52,7 @@ export const createChunkedExportJobs = async (
   const start = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
   const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
   
-  const chunks = splitDateRangeIntoChunks(start, end, 3);
+  const chunks = splitDateRangeIntoChunks(start, end, 12);
   const jobPromises = chunks.map(async (chunk, i) => {
     const chunkName = `${baseVariables.name} (Part ${i + 1}/${chunks.length})`;
     const chunkVariables = {

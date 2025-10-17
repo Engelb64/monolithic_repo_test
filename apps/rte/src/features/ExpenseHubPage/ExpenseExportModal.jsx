@@ -295,8 +295,8 @@ const ExpenseExportModal = ({
             ? isReimbursableExpenses && !isCCTransaction
             : variables.isOOP;
 
-        // Check if we should chunk the date range (3+ months)
-        const exportPromise = shouldChunkDateRange(start, end, 3)
+        // Check if we should chunk the date range (13+ months)
+        const exportPromise = shouldChunkDateRange(start, end, 13)
           ? createChunkedExportJobs(
               upsertAsyncJob,
               { ...variables, jobType },

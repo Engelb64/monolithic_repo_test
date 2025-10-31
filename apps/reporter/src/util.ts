@@ -566,7 +566,7 @@ export class Util {
               responseOffset !== "null" &&
               responseOffset !== "undefined";
 
-            if (items?.length !== 0) {
+            if (items?.length > 0) {
               gatheredExpenses += items.length;
 
               await ReporterUtils.updateJobStatus(ctx, job, {

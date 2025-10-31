@@ -161,8 +161,9 @@ export class Util {
     items: IExpense[],
     selectedStatuses: ExpenseStatusType[],
     isInsightsExport = false,
+    ctx?: IContext,
   ) => {
-    return items.filter((expense) => {
+    const filtered = items.filter((expense) => {
       const { status, isOOP } = expense;
       const includeStatuses = selectedStatuses.filter(
         (item) =>
@@ -170,6 +171,23 @@ export class Util {
       );
       return includeStatuses.includes(status);
     });
+    
+    if (filtered.length === 0 && items.length > 0) {
+      const statusBreakdown = items.reduce((acc, exp) => {
+        const key = `${exp.status}${exp.isOOP ? '-OOP' : ''}`;
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      ctx?.logger.warn('filterByStatus filtered out all expenses', {
+        totalItems: items.length,
+        selectedStatuses,
+        isInsightsExport,
+        statusBreakdown,
+      });
+    }
+    
+    return filtered;
   };
 
   static prepareSplits = (
@@ -511,66 +529,78 @@ export class Util {
       objectMode: true,
       async read() {
         try {
-          const {
-            items,
-            pagination: { offset: responseOffset, totalItems },
-          } = await Util.getExpenses(ctx, {
-            orgID,
-            org,
-            dateType: filterByDate,
-            startDate,
-            endDate,
-            statuses: expenseStatuses,
-            isOOP,
-            sortOrder,
-            filter,
-            type,
-            offset,
-            viewName,
-          });
-
-          ctx.logger.info("Expenses fetched", {
-            jobID,
-            itemsCount: items?.length || 0,
-            totalItems,
-            hasMorePages: !!responseOffset,
-          });
-
-          offset = responseOffset ?? undefined;
-
-          if (items?.length !== 0) {
-            gatheredExpenses += items.length;
-
-            await ReporterUtils.updateJobStatus(ctx, job, {
-              ID: jobID,
+          let hasDataToPush = false;
+          
+          while (!hasDataToPush) {
+            const {
+              items,
+              pagination: { offset: responseOffset, totalItems },
+            } = await Util.getExpenses(ctx, {
               orgID,
-              status: JobStatus.pending,
-              progress: {
-                type: "expense_gathering",
-                total: totalItems,
-                gathered: gatheredExpenses,
-              },
+              org,
+              dateType: filterByDate,
+              startDate,
+              endDate,
+              statuses: expenseStatuses,
+              isOOP,
+              sortOrder,
+              filter,
+              type,
+              offset,
+              viewName,
             });
 
-            this.push(items);
-          }
+            ctx.logger.info("Expenses fetched", {
+              jobID,
+              itemsCount: items?.length || 0,
+              totalItems,
+              hasMorePages: !!responseOffset,
+              currentOffset: offset,
+            });
 
-          if (
-            _.isNil(responseOffset) ||
-            responseOffset === "" ||
-            responseOffset === "null" ||
-            responseOffset === "undefined"
-          ) {
-            this.push(null);
+            offset = responseOffset ?? undefined;
+
+            const hasMorePages =
+              !_.isNil(responseOffset) &&
+              responseOffset !== "" &&
+              responseOffset !== "null" &&
+              responseOffset !== "undefined";
+
+            if (items?.length !== 0) {
+              gatheredExpenses += items.length;
+
+              await ReporterUtils.updateJobStatus(ctx, job, {
+                ID: jobID,
+                orgID,
+                status: JobStatus.pending,
+                progress: {
+                  type: "expense_gathering",
+                  total: totalItems,
+                  gathered: gatheredExpenses,
+                },
+              });
+
+              this.push(items);
+              hasDataToPush = true;
+            } else if (!hasMorePages) {
+              // No items and no more pages - end the stream
+              this.push(null);
+              hasDataToPush = true;
+            } else {
+              // Empty page but more pages available - continue loop
+              ctx.logger.info("Empty page received, fetching next page", {
+                jobID,
+                nextOffset: offset,
+              });
+            }
           }
         } catch (err) {
-          ctx.logger.error("Error fetching expenses, continuing with next page", {
+          ctx.logger.error("Error fetching expenses", {
             error: CIDError.exposeErrorProperties(err),
             offset,
             jobID,
           });
 
-          offset = undefined; // Reset offset to continue from beginning
           this.push(null);
         }
       },
@@ -607,6 +637,7 @@ export class Util {
             expenses,
             job.expenseStatuses,
             isInsightsExport,
+            ctx,
           );
 
           // Exclude rejected readyToPost (archived) OOP expenses

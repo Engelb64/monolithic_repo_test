@@ -171,22 +171,23 @@ export class Util {
       );
       return includeStatuses.includes(status);
     });
-    
+
     if (filtered.length === 0 && items.length > 0) {
-      const statusBreakdown = items.reduce((acc, exp) => {
-        const key = `${exp.status}${exp.isOOP ? '-OOP' : ''}`;
-        acc[key] = (acc[key] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-      
-      ctx?.logger.warn('filterByStatus filtered out all expenses', {
+      const statusBreakdown = items.reduce(
+        (acc, exp) => {
+          const key = `${exp.status}${exp.isOOP ? "-OOP" : ""}`;
+          acc[key] = (acc[key] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      );
+      ctx?.logger.warn("filterByStatus filtered out all expenses", {
         totalItems: items.length,
         selectedStatuses,
         isInsightsExport,
         statusBreakdown,
       });
     }
-    
     return filtered;
   };
 
@@ -530,7 +531,6 @@ export class Util {
       async read() {
         try {
           let hasDataToPush = false;
-          
           while (!hasDataToPush) {
             const {
               items,
@@ -582,16 +582,16 @@ export class Util {
 
               this.push(items);
               hasDataToPush = true;
-            } else if (!hasMorePages) {
-              // No items and no more pages - end the stream
-              this.push(null);
-              hasDataToPush = true;
-            } else {
+            } else if (hasMorePages) {
               // Empty page but more pages available - continue loop
               ctx.logger.info("Empty page received, fetching next page", {
                 jobID,
                 nextOffset: offset,
               });
+            } else {
+              // No items and no more pages - end the stream
+              this.push(null);
+              hasDataToPush = true;
             }
           }
         } catch (err) {

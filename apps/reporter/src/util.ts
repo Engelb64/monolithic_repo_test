@@ -513,6 +513,8 @@ export class Util {
 
     let offset: string | undefined;
     let gatheredExpenses = 0;
+    let emptyPagesCount = 0;
+    const MAX_EMPTY_PAGES = 5;
 
     ctx.logger.info("Getting expenses with the params:", {
       jobID,
@@ -556,8 +558,10 @@ export class Util {
               totalItems,
               hasMorePages: !!responseOffset,
               currentOffset: offset,
+              nextOffset: responseOffset,
             });
 
+            const prevOffset = offset;
             offset = responseOffset ?? undefined;
 
             const hasMorePages =
@@ -568,6 +572,7 @@ export class Util {
 
             if (items?.length > 0) {
               gatheredExpenses += items.length;
+              emptyPagesCount = 0; // Reset counter on successful fetch
 
               await ReporterUtils.updateJobStatus(ctx, job, {
                 ID: jobID,
@@ -584,10 +589,26 @@ export class Util {
               hasDataToPush = true;
             } else if (hasMorePages) {
               // Empty page but more pages available - continue loop
-              ctx.logger.info("Empty page received, fetching next page", {
-                jobID,
-                nextOffset: offset,
-              });
+              emptyPagesCount++;
+              
+              // Prevent infinite loop - if same offset or too many empty pages
+              if (prevOffset === responseOffset || emptyPagesCount >= MAX_EMPTY_PAGES) {
+                ctx.logger.warn("Stopping pagination - possible infinite loop detected", {
+                  jobID,
+                  emptyPagesCount,
+                  offsetUnchanged: prevOffset === responseOffset,
+                  gatheredExpenses,
+                  totalItems,
+                });
+                this.push(null);
+                hasDataToPush = true;
+              } else {
+                ctx.logger.info("Empty page received, fetching next page", {
+                  jobID,
+                  nextOffset: offset,
+                  emptyPagesCount,
+                });
+              }
             } else {
               // No items and no more pages - end the stream
               this.push(null);

@@ -10,25 +10,6 @@ import { Utils, type ICustomField } from "./utils";
 
 const pipeline = promisify(pipelineCb);
 
-// Safe JSON.stringify that handles circular references
-function safeStringify(obj: any): string {
-  const seen = new WeakSet();
-  try {
-    return JSON.stringify(obj);
-  } catch (error) {
-    if (error.message.includes('circular')) {
-      return JSON.stringify(obj, (key, value) => {
-        if (typeof value === 'object' && value !== null) {
-          if (seen.has(value)) return '[Circular Reference]';
-          seen.add(value);
-        }
-        return value;
-      });
-    }
-    throw error;
-  }
-}
-
 export class ExportExpenses {
   // Step 1: download and correlate to local JSON storage
   static async download(ctx: IContext, job: IExportJob, sessionFolder: string) {
@@ -56,9 +37,7 @@ export class ExportExpenses {
             callback(null, "");
             return;
           }
-          // Safe JSON.stringify that handles circular references
-          let expenseString = safeStringify(expense);
-          
+          let expenseString = JSON.stringify(expense);
           jsonExpensesMap[expense.ID] = [byteSize, byteSize + Buffer.from(expenseString).length];
           byteSize = byteSize + Buffer.from(expenseString).length + 1;
           expenseString = chunkCount === 0 ? "[" + expenseString : "," + expenseString;
@@ -96,10 +75,10 @@ export class ExportExpenses {
         await promise;
       } catch (pipelineError) {
         /* c8 ignore next */
-        ctx.logger.error("Pipeline error during export", { 
+        ctx.logger.error("Pipeline error during export", {
           error: CIDError.exposeErrorProperties(pipelineError),
           jobID: job.ID,
-          orgID: job.orgID 
+          orgID: job.orgID,
         });
         throw pipelineError;
       }
@@ -126,7 +105,7 @@ export class ExportExpenses {
     } catch (err) {
       // @ts-expect-error TS2339
       if (err?.message !== "Empty data") {
-        ctx.logger.error("Could not create JSON", err);
+        ctx.logger.error("Could not create JSON", { error: CIDError.exposeErrorProperties(err) });
       }
       throw err;
     }
@@ -157,7 +136,7 @@ export class ExportExpenses {
       });
 
       if (!intermediateData) {
-        ctx.logger.error("No data from JSON file", dataFileName);
+        ctx.logger.error("No data from JSON file", { dataFileName });
         throw new Error("No data from JSON file");
       }
 
@@ -192,6 +171,9 @@ export class ExportExpenses {
               // save the rest of the buffer and update position
               helperBuffer = helperBuffer.slice(second - position);
               position = second;
+              const expenseKeys = Object.keys(jsonExpensesMap);
+              let currentKeyIndex = 0;
+
               // delete the received expense key
               delete jsonExpensesMap[key];
               // push expense for next stream
@@ -211,8 +193,7 @@ export class ExportExpenses {
             callback();
           } catch (err) {
             ctx.logger.error("Error when transform Buffer to Expense: ", { err });
-            // @ts-expect-error TS2345
-            callback(err);
+            callback(err as Error);
           }
         },
       });

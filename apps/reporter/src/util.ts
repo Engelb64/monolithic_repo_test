@@ -513,8 +513,6 @@ export class Util {
 
     let offset: string | undefined;
     let gatheredExpenses = 0;
-    let emptyPagesCount = 0;
-    const MAX_EMPTY_PAGES = 5;
 
     ctx.logger.info("Getting expenses with the params:", {
       jobID,
@@ -532,88 +530,66 @@ export class Util {
       objectMode: true,
       async read() {
         try {
-          let hasDataToPush = false;
-          while (!hasDataToPush) {
-            const {
-              items,
-              pagination: { offset: responseOffset, totalItems },
-            } = await Util.getExpenses(ctx, {
+          const {
+            items,
+            pagination: { offset: responseOffset, totalItems },
+          } = await Util.getExpenses(ctx, {
+            orgID,
+            org,
+            dateType: filterByDate,
+            startDate,
+            endDate,
+            statuses: expenseStatuses,
+            isOOP,
+            sortOrder,
+            filter,
+            type,
+            offset,
+            viewName,
+          });
+
+          ctx.logger.info("Expenses fetched", {
+            jobID,
+            itemsCount: items?.length || 0,
+            totalItems,
+            hasMorePages: !!responseOffset,
+            currentOffset: offset,
+            nextOffset: responseOffset,
+          });
+
+          offset = responseOffset ?? undefined;
+
+          const isLastPage =
+            _.isNil(responseOffset) ||
+            responseOffset === "" ||
+            responseOffset === "null" ||
+            responseOffset === "undefined";
+
+          if (items?.length > 0) {
+            gatheredExpenses += items.length;
+
+            await ReporterUtils.updateJobStatus(ctx, job, {
+              ID: jobID,
               orgID,
-              org,
-              dateType: filterByDate,
-              startDate,
-              endDate,
-              statuses: expenseStatuses,
-              isOOP,
-              sortOrder,
-              filter,
-              type,
-              offset,
-              viewName,
+              status: JobStatus.pending,
+              progress: {
+                type: "expense_gathering",
+                total: totalItems,
+                gathered: gatheredExpenses,
+              },
             });
 
-            ctx.logger.info("Expenses fetched", {
-              jobID,
-              itemsCount: items?.length || 0,
-              totalItems,
-              hasMorePages: !!responseOffset,
-              currentOffset: offset,
-              nextOffset: responseOffset,
-            });
+            this.push(items);
+          } else if (!isLastPage) {
+            // this should not ever happen - so logging as warning
+            // All relevant information such as jobID and offset
+            // is already logged in previous "Expenses fetched" message
+            ctx.logger.warn("Empty page received");
+          }
 
-            const prevOffset = offset;
-            offset = responseOffset ?? undefined;
-
-            const hasMorePages =
-              !_.isNil(responseOffset) &&
-              responseOffset !== "" &&
-              responseOffset !== "null" &&
-              responseOffset !== "undefined";
-
-            if (items?.length > 0) {
-              gatheredExpenses += items.length;
-              emptyPagesCount = 0; // Reset counter on successful fetch
-
-              await ReporterUtils.updateJobStatus(ctx, job, {
-                ID: jobID,
-                orgID,
-                status: JobStatus.pending,
-                progress: {
-                  type: "expense_gathering",
-                  total: totalItems,
-                  gathered: gatheredExpenses,
-                },
-              });
-
-              this.push(items);
-              hasDataToPush = true;
-            } else if (hasMorePages) {
-              // Empty page but more pages available - continue loop
-              emptyPagesCount++;
-              
-              // Prevent infinite loop - if same offset or too many empty pages
-              if (prevOffset === responseOffset || emptyPagesCount >= MAX_EMPTY_PAGES) {
-                ctx.logger.warn("Stopping pagination - possible infinite loop detected", {
-                  jobID,
-                  emptyPagesCount,
-                  offsetUnchanged: prevOffset === responseOffset,
-                  gatheredExpenses,
-                  totalItems,
-                });
-                this.push(null);
-                hasDataToPush = true;
-              } else {
-                ctx.logger.info("Empty page received, fetching next page", {
-                  jobID,
-                  nextOffset: offset,
-                  emptyPagesCount,
-                });
-              }
-            } else {
-              // No items and no more pages - end the stream
-              this.push(null);
-              hasDataToPush = true;
-            }
+          if (isLastPage) {
+            // No items and no more pages - end the stream
+            this.push(null);
           }
         } catch (err) {
           ctx.logger.error("Error fetching expenses", {

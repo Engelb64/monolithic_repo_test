@@ -171,9 +171,6 @@ export class ExportExpenses {
               // save the rest of the buffer and update position
               helperBuffer = helperBuffer.slice(second - position);
               position = second;
-              const expenseKeys = Object.keys(jsonExpensesMap);
-              let currentKeyIndex = 0;
-
               // delete the received expense key
               delete jsonExpensesMap[key];
               // push expense for next stream

@@ -2813,7 +2813,7 @@ export class Expenses {
       "submittedDateTime",
     ];
 
-    let res = filter;
+    let res: string | null = filter;
     for (const name of dateFilters) {
       res = Expenses.normalizeDateTimeFilterValues(res, name, ctx);
     }
@@ -2821,11 +2821,10 @@ export class Expenses {
   }
 
   public static normalizeDateTimeFilterValues(
-    filter: string,
+    filter: string | null,
     dateTimeFilterName: string,
     ctx: IContext,
-  ): string {
-    // @ts-expect-error TS2322
+  ): string | null {
     if (!filter) return null;
 
     if (!dateTimeFilterName) return filter;
@@ -2837,27 +2836,24 @@ export class Expenses {
     // eg. "status[eq]:approved;postedDateTime[range]:2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
     const filtersArray = filter.split(";"); // Returns array of filters
 
-    let dateFilter = null;
+    let dateFilter: string | null = null;
     let indexOfDateFilter = -1;
-    const errors = [];
+    const errors: string[] = [];
     // Iterate through the filtersArray
     let res = "";
     for (const filterName of filtersArray) {
       indexOfDateFilter++;
       if (filterName.includes(dateTimeFilterName)) {
         // We found the matching filter
-        // @ts-expect-error TS2322
         dateFilter = filterName; // eg. "postedDateTime[range]:2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
 
         // Separate out the filter key and it's values
-        // @ts-expect-error TS18047
         const dateFilterValue = dateFilter.split("]:"); // Should return the value of date filter, eg. "2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
 
         // We will make sure that filter name (key) matches the dateTimeFilterName
-        if (!dateFilterValue[0].includes(dateTimeFilterName)) continue;
+        if (!dateFilterValue[0]?.includes(dateTimeFilterName)) continue;
 
-        if (dateFilterValue.length < 2) {
-          // @ts-expect-error TS2345
+        if (dateFilterValue.length < 2 || !dateFilterValue[1]) {
           errors.push(`Filter ${dateTimeFilterName} doesn't have any values.`);
           continue;
         }
@@ -2865,66 +2861,54 @@ export class Expenses {
         // Split by comma but handle ISO dates with timezone offsets properly
         const dates = dateFilterValue[1].split(/,(?=\d{4}-)/);
 
-        if (dateFilterValue[0].includes("[range")) {
-          // If operator is range, first date in the values will be 'from' and second date will be 'to' date in the range.
-          // We will make sure that 'from' date is smaller than 'to' date.
-          if (dates.length < 2) {
-            errors.push(
-              // @ts-expect-error TS2345
-              `For "range" operator there must be two date values provided for filter ${dateTimeFilterName}`,
-            );
-            continue;
-          } else {
-            // Compare dates properly by parsing them, not as strings
-            const fromDate = new Date(dates[0].trim());
-            const toDate = new Date(dates[1].trim());
-            if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
-              errors.push(
-                // @ts-expect-error TS2345
-                `Filter ${dateTimeFilterName} contains invalid date values.`,
-              );
-              continue;
-            }
-            if (toDate <= fromDate) {
-              errors.push(
-                // @ts-expect-error TS2345
-                `Filter ${dateTimeFilterName} should have dateTime values in ascending order('from' dateTime should be less than 'to' dateTime).`,
-              );
-              continue;
-            }
-          }
-        }
-
-        const normalizedDates = [];
+        const normalizedDates: string[] = [];
         for (const date of dates) {
           // Check for empty string
           if (date == "") {
-            // @ts-expect-error TS2345
             errors.push(`Filter ${dateTimeFilterName} has empty value.`);
             continue;
           }
 
           const normalizedDate = Expenses.normalizeDateTime(date);
           if (!normalizedDate) {
-            // @ts-expect-error TS2345
             errors.push(`Date ${date} is not valid for filter ${dateTimeFilterName}.`);
             continue;
           }
-          // @ts-expect-error TS2345
           normalizedDates.push(normalizedDate);
         }
 
         if (errors.length > 0) {
           ctx.logger.error("Error occured while validating date filter.", { errors });
           throw errors[0];
-        } else {
-          // Reconstruct the filter string with normalized date values
-          dateFilterValue[1] = normalizedDates.join(",");
-          dateFilter = dateFilterValue.join("]:");
-          // @ts-expect-error TS2322
-          filtersArray[indexOfDateFilter] = dateFilter;
-          res = filtersArray.join(";");
         }
+
+        // Validate range order after normalization
+        if (dateFilterValue[0]?.includes("[range")) {
+          if (normalizedDates.length < 2) {
+            errors.push(
+              `For "range" operator there must be two date values provided for filter ${dateTimeFilterName}`,
+            );
+          } else {
+            const fromDate = new Date(normalizedDates[0]!);
+            const toDate = new Date(normalizedDates[1]!);
+            if (toDate <= fromDate) {
+              errors.push(
+                `Filter ${dateTimeFilterName} should have dateTime values in ascending order('from' dateTime should be less than 'to' dateTime).`,
+              );
+            }
+          }
+        }
+
+        if (errors.length > 0) {
+          ctx.logger.error("Error occured while validating date filter.", { errors });
+          throw errors[0];
+        }
+
+        // Reconstruct the filter string with normalized date values
+        dateFilterValue[1] = normalizedDates.join(",");
+        dateFilter = dateFilterValue.join("]:");
+        filtersArray[indexOfDateFilter] = dateFilter;
+        res = filtersArray.join(";");
       }
     }
 

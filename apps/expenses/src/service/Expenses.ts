@@ -18,6 +18,7 @@ import {
   Merchants,
   Organizations,
   REVIEWED_STATUSES,
+  TUserWithReimbursementExpenses,
   UNSUBMITTED_OOP_STATUSES,
   Users,
   type IBatchEventData,
@@ -73,7 +74,8 @@ import { MongoRepository } from "./repository/MongoRepository";
 import { RepositoryProvider } from "./repository/RepositoryProvider";
 import swagger from "./swagger.json";
 import type { IExpenseStub } from "./TransactionHandlerBase";
-import type { IExtendedExpense, IStaleAuthorizedParams, IUserWithExpenses } from "./Types";
+import type { IExtendedExpense, IStaleAuthorizedParams } from "./Types";
+import { ensureFlagHasTitle } from "./utils/flagTitleFix";
 
 type ServiceKeys = "expenseTypeID" | "costCenterID" | "userID";
 
@@ -340,6 +342,9 @@ export class Expenses {
     // If CR wants to touch an expense and gives an mismatching orgID, we need to detect that
     // when we are getting the expense and send back a 404.
     if (expense && _.get(expense, "orgID") && _.get(expense, "orgID") !== orgID) {
+      ctx.logger.warn(
+        `Expense ${expenseID} orgID mismatch. Expected: ${orgID}, Found: ${_.get(expense, "orgID")}`,
+      );
       return null;
     }
 
@@ -387,7 +392,7 @@ export class Expenses {
       targetDateTime?: string | null;
       userID?: string | null;
     },
-  ): Promise<IUserWithExpenses[]> {
+  ): Promise<TUserWithReimbursementExpenses[]> {
     try {
       return await RepositoryProvider.getInstance(ctx).getReimbursementExpensesByOrgID(ctx, {
         orgID,
@@ -642,7 +647,7 @@ export class Expenses {
         orgID,
         expense,
       });
-      if (oldForm.ID !== policyID) {
+      if (policyID && oldForm.ID !== policyID) {
         ctx.logger.warn(
           `Previous expense state does not evaluate to the same form ${policyID} as it did before. Now it evaluates to ${oldForm.ID}`,
         );
@@ -904,6 +909,13 @@ export class Expenses {
       ) {
         throw ApiResponse.invalidRequest("User cannot edit a rejected expense.");
       }
+    } // Only Finance Managers can edit archived expenses
+
+    // Check if expense has status "readyToPost" (archived) and calling user is not an FM
+    if (expense.status === "readyToPost" && !ctx.user.hasRole(RoleCode.FM)) {
+      throw ApiResponse.invalidRequest(
+        "Cannot edit archived expenses. Only Finance Managers can modify archived expenses.",
+      );
     }
 
     try {
@@ -1123,9 +1135,9 @@ export class Expenses {
 
       for (const split of expense.splits) {
         const splitErrors = _.get(exportInfo, `splitsErrors.${split.ID}`);
-        // Not exported splits won't have an entry in this data structure and the ones exported
-        // with errors will have actual errors in it. Successfully exported ones will have only
-        // empty array
+        // Not exported (not attempted) splits won't have an entry in splitsErrors.
+        // Splits exported with errors will have non-empty list of actual errors.
+        // Successfully exported splits must be present in splitsErrors and have an empty array as a value
 
         if (_.isArray(splitErrors)) {
           let splitStatus = "success";
@@ -2850,10 +2862,8 @@ export class Expenses {
           continue;
         }
 
-        // Get all the dates from dateFilterValues
         // Split by comma but handle ISO dates with timezone offsets properly
         const dates = dateFilterValue[1].split(/,(?=\d{4}-)/);
-        // dates should have ["2021-01-01T00:00:00.000Z"] and ["2021-2-16T23:59:59.999Z"]
 
         if (dateFilterValue[0].includes("[range")) {
           // If operator is range, first date in the values will be 'from' and second date will be 'to' date in the range.
@@ -2868,7 +2878,6 @@ export class Expenses {
             // Compare dates properly by parsing them, not as strings
             const fromDate = new Date(dates[0].trim());
             const toDate = new Date(dates[1].trim());
-            
             if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
               errors.push(
                 // @ts-expect-error TS2345
@@ -2876,7 +2885,6 @@ export class Expenses {
               );
               continue;
             }
-            
             if (toDate <= fromDate) {
               errors.push(
                 // @ts-expect-error TS2345
@@ -2949,7 +2957,7 @@ export class Expenses {
     const orgTimezone = org?.timeZone;
     const bubbles: IBubble[] = [];
 
-    const policyFlags: IFlag[] = flags ? _.uniqBy(flags, "ID") : [];
+    const policyFlags: IFlag[] = flags ? _.uniqBy(flags, "ID").map(ensureFlagHasTitle) : [];
     const hasSplits = splits?.length;
     const reimbursement = fields?.reimbursement;
 
@@ -3087,7 +3095,7 @@ export class Expenses {
     semaphoreManager: SemaphoreManager,
     expenses: IExpense[],
   ): IExpense[] {
-    expenses.map((expense) => {
+    expenses.forEach((expense) => {
       const semaphore = semaphoreManager.findSemaphore(expense.ID);
 
       expense.lockInfo = {
@@ -3095,8 +3103,6 @@ export class Expenses {
         // @ts-expect-error TS2322
         originatorId: semaphore ? semaphore.lockedByUserId : null,
       };
-
-      return expense;
     });
 
     return expenses;

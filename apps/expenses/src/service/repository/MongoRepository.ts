@@ -3368,9 +3368,9 @@ export class MongoRepository extends ExpenseRepository {
     if (dateRange) {
       // Split by comma but handle ISO dates with timezone offsets properly
       const dates = dateRange.split(/,(?=\d{4}-)/);
-      if (dates && dates.length === 2 && dates[0] && dates[1]) {
+      if (dates.length === 2 && dates[0]) {
         const startDate = dates[0].trim();
-        const endDate = dates[1].trim();
+        const endDate = dates[1]!.trim();
         
         this.ctx.logger.verbose("Parsing date range for search", {
           dateRange,

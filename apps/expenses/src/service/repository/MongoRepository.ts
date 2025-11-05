@@ -1092,12 +1092,25 @@ export class MongoRepository extends ExpenseRepository {
     splits: Filter<Document>[];
   }) {
     //Date filter
-    const dateRangeArray = filter?.split(";")[0]?.replace("postedDateTime[range]:", "")?.split(",");
-    if (dateRangeArray?.length) {
+    const dateRangePart = filter?.split(";")[0]?.replace("postedDateTime[range]:", "");
+    // Split by comma but handle ISO dates with timezone offsets properly (e.g., "2025-08-03T00:00:00-05:00")
+    const dateRangeArray = dateRangePart?.split(/,(?=\d{4}-)/);
+    if (dateRangeArray && dateRangeArray.length === 2 && dateRangeArray[0] && dateRangeArray[1]) {
+      const startDate = dateRangeArray[0].trim();
+      const endDate = dateRangeArray[1].trim();
+      
+      // Log for debugging
+      this.ctx.logger.verbose("Parsing date range for MongoDB query", {
+        startDate,
+        endDate,
+        startParsed: toDate(startDate),
+        endParsed: toDate(endDate),
+      });
+      
       const rangeQuery = {
         postedDateTime: {
-          $gte: toDate(dateRangeArray[0]),
-          $lte: toDate(dateRangeArray[1]),
+          $gte: toDate(startDate),
+          $lte: toDate(endDate),
         },
       };
       baseQuery.push(rangeQuery);
@@ -3353,13 +3366,27 @@ export class MongoRepository extends ExpenseRepository {
     const project = expenseIDsOnly ? { ID: 1 } : null;
 
     if (dateRange) {
-      const dates = dateRange.split(",");
-      viewQuery.$and.push({
-        postedDateTime: {
-          $gte: toDate(dates[0]),
-          $lte: toDate(dates[1]),
-        },
-      });
+      // Split by comma but handle ISO dates with timezone offsets properly
+      const dates = dateRange.split(/,(?=\d{4}-)/);
+      if (dates && dates.length === 2 && dates[0] && dates[1]) {
+        const startDate = dates[0].trim();
+        const endDate = dates[1].trim();
+        
+        this.ctx.logger.verbose("Parsing date range for search", {
+          dateRange,
+          startDate,
+          endDate,
+          startParsed: toDate(startDate),
+          endParsed: toDate(endDate),
+        });
+        
+        viewQuery.$and.push({
+          postedDateTime: {
+            $gte: toDate(startDate),
+            $lte: toDate(endDate),
+          },
+        });
+      }
     }
 
     if (status) {

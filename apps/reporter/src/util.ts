@@ -557,6 +557,19 @@ export class Util {
             nextOffset: responseOffset,
           });
 
+          // Log when no results found to diagnose the issue
+          if (totalItems === 0 && !offset) {
+            ctx.logger.error("NO EXPENSES FOUND - Possible date range issue", {
+              jobID,
+              startDate,
+              endDate,
+              filterByDate,
+              expenseStatuses,
+              filter,
+              isOOP,
+            });
+          }
+
           offset = responseOffset ?? undefined;
 
           const isLastPage =

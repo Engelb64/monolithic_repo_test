@@ -2851,7 +2851,8 @@ export class Expenses {
         }
 
         // Get all the dates from dateFilterValues
-        const dates = dateFilterValue[1].split(",");
+        // Split by comma but handle ISO dates with timezone offsets properly
+        const dates = dateFilterValue[1].split(/,(?=\d{4}-)/);
         // dates should have ["2021-01-01T00:00:00.000Z"] and ["2021-2-16T23:59:59.999Z"]
 
         if (dateFilterValue[0].includes("[range")) {
@@ -2864,7 +2865,19 @@ export class Expenses {
             );
             continue;
           } else {
-            if (dates[1] <= dates[0]) {
+            // Compare dates properly by parsing them, not as strings
+            const fromDate = new Date(dates[0].trim());
+            const toDate = new Date(dates[1].trim());
+            
+            if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
+              errors.push(
+                // @ts-expect-error TS2345
+                `Filter ${dateTimeFilterName} contains invalid date values.`,
+              );
+              continue;
+            }
+            
+            if (toDate <= fromDate) {
               errors.push(
                 // @ts-expect-error TS2345
                 `Filter ${dateTimeFilterName} should have dateTime values in ascending order('from' dateTime should be less than 'to' dateTime).`,

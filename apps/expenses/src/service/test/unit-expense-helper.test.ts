@@ -288,7 +288,7 @@ describe("normalizeDateFilter()", function () {
       ExpensesHelper.normalizeDateTimeFilterValues(filter, filterName, ctx);
     } catch (err) {
       expect(err).to.exist;
-      expect(err).to.contain("Filter postedDateTime has empty value.");
+      expect(err).to.contain("Filter postedDateTime doesn't have any values.");
     }
   });
   it("should return an error if 'postedDateTime' doesn't have any values.", function () {
@@ -387,7 +387,7 @@ describe("normalizeDateFilter()", function () {
       }
     });
     it("should throw an error if operator is 'range' and first(from) dateTime is greater than second(to) dateTime.", function () {
-      const filter = "dateTime[range]:2021-02-16T29:59:59.999Z,2021-01-31T00:00:00.000Z";
+      const filter = "dateTime[range]:2021-02-16T23:59:59.999Z,2021-01-31T00:00:00.000Z";
       try {
         ExpensesHelper.validateDateTimeFilter(filter, ctx);
       } catch (err) {

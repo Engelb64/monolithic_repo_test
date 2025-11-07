@@ -2859,9 +2859,10 @@ export class Expenses {
         }
 
         const dates = dateFilterValue[1].split(",");
+        const trimmedDates = dates.map((date) => date.trim());
 
         const normalizedDates: string[] = [];
-        for (const date of dates) {
+        for (const date of trimmedDates) {
           // Check for empty string
           if (date == "") {
             errors.push(`Filter ${dateTimeFilterName} has empty value.`);
@@ -2890,7 +2891,14 @@ export class Expenses {
           } else {
             const fromDate = new Date(normalizedDates[0]!);
             const toDate = new Date(normalizedDates[1]!);
-            if (toDate <= fromDate) {
+
+            const [, toDateInput] = trimmedDates;
+            if (toDateInput && !toDateInput.includes("T")) {
+              toDate.setUTCHours(23, 59, 59, 999);
+              normalizedDates[1] = toDate.toISOString();
+            }
+
+            if (toDate < fromDate) {
               errors.push(
                 `Filter ${dateTimeFilterName} should have dateTime values in ascending order('from' dateTime should be less than 'to' dateTime).`,
               );

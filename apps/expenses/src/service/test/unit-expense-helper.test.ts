@@ -312,6 +312,13 @@ describe("normalizeDateFilter()", function () {
       );
     }
   });
+  it("should treat the end date as end of day when time is not provided", function () {
+    const filter = "status[eq]:approved;postedDateTime[range]:2022-07-01,2022-07-01";
+    const newFilter = ExpensesHelper.normalizeDateTimeFilterValues(filter, filterName, ctx);
+    expect(newFilter).to.equal(
+      "status[eq]:approved;postedDateTime[range]:2022-07-01T00:00:00.000Z,2022-07-01T23:59:59.999Z",
+    );
+  });
   it("should normalize the dates in date filter", function () {
     let filter =
       "status[eq]:approved;postedDateTime[range]:2021-01-01T00:00:00.000Z,2021-02-16T23:59:59.999Z";

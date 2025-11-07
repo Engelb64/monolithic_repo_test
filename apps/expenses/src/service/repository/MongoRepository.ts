@@ -1093,11 +1093,10 @@ export class MongoRepository extends ExpenseRepository {
   }) {
     //Date filter
     const dateRangePart = filter?.split(";")[0]?.replace("postedDateTime[range]:", "");
-    // Split by comma but handle ISO dates with timezone offsets properly (e.g., "2025-08-03T00:00:00-05:00")
-    const dateRangeArray = dateRangePart?.split(/,(?=\d{4}-)/);
-    if (dateRangeArray && dateRangeArray.length === 2 && dateRangeArray[0] && dateRangeArray[1]) {
+    const dateRangeArray = dateRangePart?.split(",");
+    if (dateRangeArray && dateRangeArray.length === 2 && dateRangeArray[0]) {
       const startDate = dateRangeArray[0].trim();
-      const endDate = dateRangeArray[1].trim();
+      const endDate = dateRangeArray[1]!.trim();
       
       // Log for debugging
       this.ctx.logger.verbose("Parsing date range for MongoDB query", {
@@ -3366,8 +3365,7 @@ export class MongoRepository extends ExpenseRepository {
     const project = expenseIDsOnly ? { ID: 1 } : null;
 
     if (dateRange) {
-      // Split by comma but handle ISO dates with timezone offsets properly
-      const dates = dateRange.split(/,(?=\d{4}-)/);
+      const dates = dateRange.split(",");
       if (dates.length === 2 && dates[0]) {
         const startDate = dates[0].trim();
         const endDate = dates[1]!.trim();

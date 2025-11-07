@@ -2858,8 +2858,7 @@ export class Expenses {
           continue;
         }
 
-        // Split by comma but handle ISO dates with timezone offsets properly
-        const dates = dateFilterValue[1].split(/,(?=\d{4}-)/);
+        const dates = dateFilterValue[1].split(",");
 
         const normalizedDates: string[] = [];
         for (const date of dates) {

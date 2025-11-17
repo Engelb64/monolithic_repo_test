@@ -2827,36 +2827,33 @@ export class Expenses {
   ): string | null {
     if (!filter) return null;
 
-    if (!dateTimeFilterName) return filter;
+    if (!dateTimeFilterName) return filter; // Check if filter contains postedDateTime(postedDateTime is the name of the date filter)
 
-    // Check if filter contains postedDateTime(postedDateTime is the name of the date filter)
-    if (!filter.includes(dateTimeFilterName)) return filter;
-
-    // In filter string filters are separated by ';'
+    if (!filter.includes(dateTimeFilterName)) return filter; // In filter string filters are separated by ';'
     // eg. "status[eq]:approved;postedDateTime[range]:2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
+
     const filtersArray = filter.split(";"); // Returns array of filters
 
     let dateFilter: string | null = null;
     let indexOfDateFilter = -1;
-    const errors: string[] = [];
-    // Iterate through the filtersArray
+    const errors: string[] = []; // Iterate through the filtersArray
     let res = "";
     for (const filterName of filtersArray) {
       indexOfDateFilter++;
       if (filterName.includes(dateTimeFilterName)) {
         // We found the matching filter
         dateFilter = filterName; // eg. "postedDateTime[range]:2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
-
         // Separate out the filter key and it's values
-        const dateFilterValue = dateFilter.split("]:"); // Should return the value of date filter, eg. "2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
 
+        const dateFilterValue = dateFilter.split("]:"); // Should return the value of date filter, eg. "2021-01-01T00:00:00.000Z,2021-2-16T23:59:59.999Z"
         // We will make sure that filter name (key) matches the dateTimeFilterName
+
         if (!dateFilterValue[0]?.includes(dateTimeFilterName)) continue;
 
         if (dateFilterValue.length < 2 || !dateFilterValue[1]) {
           errors.push(`Filter ${dateTimeFilterName} doesn't have any values.`);
           continue;
-        }
+        } // Split by comma but handle ISO dates with timezone offsets properly
 
         const dates = dateFilterValue[1].split(",");
         const trimmedDates = dates.map((date) => date.trim());
@@ -2880,9 +2877,8 @@ export class Expenses {
         if (errors.length > 0) {
           ctx.logger.error("Error occured while validating date filter.", { errors });
           throw errors[0];
-        }
+        } // Validate range order after normalization
 
-        // Validate range order after normalization
         if (dateFilterValue[0]?.includes("[range")) {
           if (normalizedDates.length < 2) {
             errors.push(
@@ -2891,7 +2887,6 @@ export class Expenses {
           } else {
             const fromDate = new Date(normalizedDates[0]!);
             const toDate = new Date(normalizedDates[1]!);
-
             const [, toDateInput] = trimmedDates;
             if (toDateInput && !toDateInput.includes("T")) {
               toDate.setUTCHours(23, 59, 59, 999);
@@ -2909,9 +2904,8 @@ export class Expenses {
         if (errors.length > 0) {
           ctx.logger.error("Error occured while validating date filter.", { errors });
           throw errors[0];
-        }
+        } // Reconstruct the filter string with normalized date values
 
-        // Reconstruct the filter string with normalized date values
         dateFilterValue[1] = normalizedDates.join(",");
         dateFilter = dateFilterValue.join("]:");
         filtersArray[indexOfDateFilter] = dateFilter;

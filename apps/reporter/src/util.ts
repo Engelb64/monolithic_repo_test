@@ -557,6 +557,16 @@ export class Util {
             nextOffset: responseOffset,
           });
 
+          // Diagnostic log for date range issue
+          if (items && items.length > 0) {
+            ctx.logger.verbose("Expenses sample", {
+              jobID,
+              sampleIDs: items.slice(0, 3).map((e) => e.ID),
+              sampleDates: items.slice(0, 3).map((e) => e.postedDateTime),
+              sampleStatuses: items.slice(0, 3).map((e) => e.status),
+            });
+          }
+
           // Log when no results found to diagnose the issue
           if (totalItems === 0 && !offset) {
             ctx.logger.error("NO EXPENSES FOUND - Possible date range issue", {
@@ -634,7 +644,7 @@ export class Util {
     const isInsightsExport = job.type === ScheduledJobType.insights;
     return new Transform({
       objectMode: true,
-      transform(expenses: IExportExpense[], encoding, callback) {
+        transform(expenses: IExportExpense[], encoding, callback) {
         // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
         try {
@@ -650,16 +660,47 @@ export class Util {
             ctx,
           );
 
+          // Diagnostic log for date range issue
+          if (expenses.length !== expensesToProcess.length) {
+            ctx.logger.info("Expenses filtered by status", {
+              jobID: job.ID,
+              totalBefore: expenses.length,
+              totalAfter: expensesToProcess.length,
+              filteredOut: expenses.length - expensesToProcess.length,
+              filteredOutSample: expenses
+                .filter((e) => !expensesToProcess.some((et) => et.ID === e.ID))
+                .slice(0, 5)
+                .map((e) => ({ id: e.ID, status: e.status })),
+            });
+          }
+
           // Exclude rejected readyToPost (archived) OOP expenses
+          const beforeRejectedFilter = expensesToProcess.length;
           expensesToProcess = expensesToProcess.filter(
             (result) =>
               !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
           );
 
+          // Diagnostic log for rejected filter
+          if (beforeRejectedFilter !== expensesToProcess.length) {
+            ctx.logger.info("Expenses filtered by rejected readyToPost", {
+              jobID: job.ID,
+              totalBefore: beforeRejectedFilter,
+              totalAfter: expensesToProcess.length,
+              filteredOut: beforeRejectedFilter - expensesToProcess.length,
+            });
+          }
+
           expensesToProcess = Util.prepareSplits(ctx, {
             expenses: expensesToProcess,
             expenseFields: exportFieldsMap,
             isInsightsExport,
+          });
+
+          // Diagnostic log for date range issue
+          ctx.logger.verbose("Expenses after prepareSplits", {
+            jobID: job.ID,
+            totalExpenses: expensesToProcess.length,
           });
 
           // transforms expenses

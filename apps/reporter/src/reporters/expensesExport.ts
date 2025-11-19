@@ -19,11 +19,14 @@ export class ExportExpenses {
       let chunkCount = 0;
       let hasData = false;
       let byteSize = 1;
+      let expensesReceived = 0;
+      let expensesProcessed = 0;
       const jsonExpensesMap = {};
 
       const transformToJson = new Transform({
         objectMode: true,
         transform(expense: IExportExpense, _encoding, callback) {
+          expensesReceived += 1;
           if (expense && Object.keys(expense)?.length === 0) {
             callback(null, "");
             return;
@@ -42,6 +45,7 @@ export class ExportExpenses {
           byteSize = byteSize + Buffer.from(expenseString).length + 1;
           expenseString = chunkCount === 0 ? "[" + expenseString : "," + expenseString;
           chunkCount += 1;
+          expensesProcessed += 1;
           hasData = true;
           callback(null, expenseString);
         },
@@ -84,6 +88,16 @@ export class ExportExpenses {
       }
 
       if (!hasData) {
+        ctx.logger.error("No expenses found after processing", {
+          jobID: job.ID,
+          orgID: job.orgID,
+          startDate: job.startDate,
+          endDate: job.endDate,
+          expenseStatuses: job.expenseStatuses,
+          expensesReceived,
+          expensesProcessed,
+          chunkCount,
+        });
         ctx.logger.warn("No expenses for create report.");
         await Utils.updateJobStatus(ctx, job, {
           ID: job.ID,

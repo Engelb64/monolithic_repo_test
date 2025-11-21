@@ -75,6 +75,7 @@ type GetExpensesInput = {
   endDate?: string;
   filter?: string;
   isOOP?: boolean;
+  limit?: number;
   offset?: string;
   project?: unknown;
   sortOrder?: boolean;
@@ -300,6 +301,7 @@ export class Util {
       endDate,
       filter,
       isOOP,
+      limit,
       sortOrder,
       startDate,
       statuses,
@@ -333,7 +335,7 @@ export class Util {
           const view = isInsightsExport ? "insights-report" : "report";
           request.queryParams = {
             orgid: orgID,
-            limit: getExpensesLimit,
+            limit: limit ?? getExpensesLimit,
             filter: dateFilter,
             view: viewName ?? view,
             includeTransferStatus: !!org?.partnerFields?.dwolla,
@@ -513,6 +515,7 @@ export class Util {
 
     let offset: string | undefined;
     let gatheredExpenses = 0;
+    let currentLimit = getExpensesLimit;
 
     ctx.logger.info("Getting expenses with the params:", {
       jobID,
@@ -525,104 +528,148 @@ export class Util {
       filter,
       type,
       viewName,
+      limit: currentLimit,
     });
     return new Readable({
       objectMode: true,
       async read() {
-        try {
-          const {
-            items,
-            pagination: { offset: responseOffset, totalItems },
-          } = await Util.getExpenses(ctx, {
-            orgID,
-            org,
-            dateType: filterByDate,
-            startDate,
-            endDate,
-            statuses: expenseStatuses,
-            isOOP,
-            sortOrder,
-            filter,
-            type,
-            offset,
-            viewName,
-          });
-
-          ctx.logger.info("Expenses fetched", {
-            jobID,
-            itemsCount: items?.length || 0,
-            totalItems,
-            hasMorePages: !!responseOffset,
-            currentOffset: offset,
-            nextOffset: responseOffset,
-          });
-
-          // Diagnostic log for date range issue
-          if (items && items.length > 0) {
-            ctx.logger.verbose("Expenses sample", {
-              jobID,
-              sampleIDs: items.slice(0, 3).map((e) => e.ID),
-              sampleDates: items.slice(0, 3).map((e) => e.postedDateTime),
-              sampleStatuses: items.slice(0, 3).map((e) => e.status),
-            });
-          }
-
-          // Log when no results found to diagnose the issue
-          if (totalItems === 0 && !offset) {
-            ctx.logger.error("NO EXPENSES FOUND - Possible date range issue", {
-              jobID,
+        const attemptRead = async () => {
+          try {
+            const {
+              items,
+              pagination: { offset: responseOffset, totalItems },
+            } = await Util.getExpenses(ctx, {
+              orgID,
+              org,
+              dateType: filterByDate,
               startDate,
               endDate,
-              filterByDate,
-              expenseStatuses,
-              filter,
+              statuses: expenseStatuses,
               isOOP,
-            });
-          }
-
-          offset = responseOffset ?? undefined;
-
-          const isLastPage =
-            _.isNil(responseOffset) ||
-            responseOffset === "" ||
-            responseOffset === "null" ||
-            responseOffset === "undefined";
-
-          if (items?.length > 0) {
-            gatheredExpenses += items.length;
-
-            await ReporterUtils.updateJobStatus(ctx, job, {
-              ID: jobID,
-              orgID,
-              status: JobStatus.pending,
-              progress: {
-                type: "expense_gathering",
-                total: totalItems,
-                gathered: gatheredExpenses,
-              },
+              limit: currentLimit,
+              sortOrder,
+              filter,
+              type,
+              offset,
+              viewName,
             });
 
-            this.push(items);
-          } else if (!isLastPage) {
-            // this should not ever happen - so logging as warning
-            // All relevant information such as jobID and offset
-            // is already logged in previous "Expenses fetched" message
-            ctx.logger.warn("Empty page received");
-          }
+            ctx.logger.info("Expenses fetched", {
+              jobID,
+              itemsCount: items?.length || 0,
+              totalItems,
+              hasMorePages: !!responseOffset,
+              currentOffset: offset,
+              nextOffset: responseOffset,
+              limit: currentLimit,
+            });
 
-          if (isLastPage) {
-            // No items and no more pages - end the stream
-            this.push(null);
-          }
-        } catch (err) {
-          ctx.logger.error("Error fetching expenses", {
-            error: CIDError.exposeErrorProperties(err),
-            offset,
-            jobID,
-          });
+            // Diagnostic log for date range issue
+            if (items && items.length > 0) {
+              ctx.logger.verbose("Expenses sample", {
+                jobID,
+                sampleIDs: items.slice(0, 3).map((e) => e.ID),
+                sampleDates: items.slice(0, 3).map((e) => e.postedDateTime),
+                sampleStatuses: items.slice(0, 3).map((e) => e.status),
+              });
+            }
 
-          this.push(null);
-        }
+            // Log when no results found to diagnose the issue
+            if (totalItems === 0 && !offset) {
+              ctx.logger.error("NO EXPENSES FOUND - Possible date range issue", {
+                jobID,
+                startDate,
+                endDate,
+                filterByDate,
+                expenseStatuses,
+                filter,
+                isOOP,
+              });
+            }
+
+            offset = responseOffset ?? undefined;
+
+            const isLastPage =
+              _.isNil(responseOffset) ||
+              responseOffset === "" ||
+              responseOffset === "null" ||
+              responseOffset === "undefined";
+
+            if (items?.length > 0) {
+              gatheredExpenses += items.length;
+
+              await ReporterUtils.updateJobStatus(ctx, job, {
+                ID: jobID,
+                orgID,
+                status: JobStatus.pending,
+                progress: {
+                  type: "expense_gathering",
+                  total: totalItems,
+                  gathered: gatheredExpenses,
+                },
+              });
+
+              this.push(items);
+            } else if (!isLastPage) {
+              // this should not ever happen - so logging as warning
+              // All relevant information such as jobID and offset
+              // is already logged in previous "Expenses fetched" message
+              ctx.logger.warn("Empty page received");
+            }
+
+            if (isLastPage) {
+              // No items and no more pages - end the stream
+              this.push(null);
+            }
+          } catch (err) {
+            const errorProperties = CIDError.exposeErrorProperties(err);
+            // Access error properties directly from err (which may have HTTP error structure)
+            const errAny: any = err;
+            const errorBody: any = errAny?.body || errAny?.response?.body || {};
+            const errorProps: any = errorProperties || {};
+            const errorMessage: string = errorBody?.errorMessage || errorBody?.message || errorProps?.message || "";
+            const errorType: string = errorBody?.errorType || errorProps?.errorType || "";
+            const statusCode: number = errAny?.statusCode || errAny?.status || errorProps?.statusCode || 0;
+
+            // Detect ResponseSizeTooLarge error and retry with smaller limit
+            const isPayloadTooLarge =
+              statusCode === 500 &&
+              (errorType === "Function.ResponseSizeTooLarge" ||
+                errorMessage.includes("Response payload size exceeded") ||
+                errorMessage.includes("ResponseSizeTooLarge"));
+
+            if (isPayloadTooLarge && currentLimit > 50) {
+              // Reduce limit by half and retry
+              const previousLimit = currentLimit;
+              currentLimit = Math.floor(currentLimit / 2);
+              ctx.logger.warn("Response payload too large, retrying with smaller limit", {
+                jobID,
+                previousLimit,
+                newLimit: currentLimit,
+                offset,
+                errorMessage,
+                errorType,
+              });
+
+              // Retry the same page with reduced limit
+              // Wait before retrying to prevent stack overflows and ensure
+              // the stream waits for the eventual 'push'
+              await Utils.wait(100);
+              await attemptRead();
+            } else {
+              ctx.logger.error("Error fetching expenses", {
+                error: errorProperties,
+                offset,
+                jobID,
+                currentLimit,
+              });
+
+              this.push(null);
+            }
+          }
+        };
+        // Initiate the process
+        await attemptRead();
       },
     });
   };

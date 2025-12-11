@@ -72,7 +72,11 @@ export default class FronteggUserManagement implements UserManagementService {
 
     // Filter active users in other orgs (excluding the one we're disabling)
     const activeUsersInOtherOrgs = allSameEmailUsers.filter(
-      (user) => user.ID !== input.orgUserID && !user.archived,
+      (user) =>
+        user.ID !== input.orgUserID &&
+        !user.archived &&
+        !user.loginDecommissioned &&
+        !user.loginRestricted,
     );
 
     // If no active users remain in other orgs, disable globally
@@ -95,6 +99,17 @@ export default class FronteggUserManagement implements UserManagementService {
     );
 
     await this.authProvider.setUserOrganizations(authProviderUser.ID, newOrganizationMetadata);
+  }
+
+  public async syncUserOrganizations(email: string): Promise<void> {
+    const authProviderUser = await this.authProvider.getUserByEmail(email);
+    if (!authProviderUser) {
+      this.ctx.logger.warn(`User ${email} does not exist in the auth provider`);
+      return;
+    }
+
+    const organizationMetadata = await this.getOrganizationMetadata(email, "");
+    await this.authProvider.setUserOrganizations(authProviderUser.ID, organizationMetadata);
   }
 
   public async updateUserName(input: UpdateUserNameInput): Promise<void> {
@@ -187,9 +202,14 @@ export default class FronteggUserManagement implements UserManagementService {
       .filter((user) => user.orgID !== orgIDToFilter)
       .map((user) => [user.orgID, user.ID]);
 
+    const getMigrationStatus = (UserUtilities as any).getMigrationStatus?.bind(UserUtilities);
+    if (!getMigrationStatus) {
+      return Object.fromEntries(entries);
+    }
+
     const fronteggEntries = await Promise.all(
       entries.map(async ([orgID, userID]) => {
-        const migrationStatus = await UserUtilities.getMigrationStatus(this.ctx, orgID);
+        const migrationStatus = await getMigrationStatus(this.ctx, orgID);
         return migrationStatus === "live" || migrationStatus === "complete"
           ? [orgID, userID]
           : null;

@@ -25,6 +25,7 @@ export type UpdateUserNameInput = {
 export type UserManagementService = {
   disableUser: (input: UpdateUserStatusInput) => Promise<void>;
   enableUser: (input: UpdateUserStatusInput) => Promise<void>;
+  syncUserOrganizations: (email: string) => Promise<void>;
   getType(): string;
   updateUserEmail: (input: UpdateUserEmailInput) => Promise<void>;
   updateUserName: (input: UpdateUserNameInput) => Promise<void>;

@@ -137,9 +137,9 @@ export default class Snapshotter {
             } // Sync with Frontegg when archived or loginRestricted changes
 
             if (
-              event.data?.changes?.some((change: string) =>
+              event.data?.changes?.some((change: string) => 
                 ["archived", "loginRestricted"].includes(change),
-              )
+            )
             ) {
               try {
                 const featureFlags = ctx.params?.featureFlags;
@@ -271,6 +271,12 @@ export default class Snapshotter {
     }
     if (!userID) throw new Error("Could not find userID on event");
 
+    if (!UserUtilities.isSupportUser(event.data)) {
+      const oldRoles = ctx.user?.roles || [];
+      ctx.user.roles = [RoleCode.CR];
+      await UserUtilities.updateUserSanctionStatus(ctx, userID, SanctionStatus.Null);
+      ctx.user.roles = oldRoles;
+    }
     const { emailStatus, loginID, ID, emailVerified } = event.data;
     let updateEvent: IDBEventItem | null = null;
     if (emailStatus === EmailStatus.uncheck) {

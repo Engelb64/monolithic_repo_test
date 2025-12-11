@@ -142,16 +142,13 @@ export default class Snapshotter {
             )
             ) {
               try {
-                const featureFlags = ctx.params?.featureFlags;
-                const fronteggEnabled =
-                  featureFlags &&
-                  (await featureFlags.getFlagValue(
-                    {
-                      organization: { key: orgID },
-                      user: { key: event.data?.ID },
-                    },
-                    "release-frontegg-integration",
-                  ));
+                const fronteggEnabled = await ctx.params?.featureFlags?.getFlagValue(
+                  {
+                    organization: { key: orgID },
+                    user: { key: event.data?.ID },
+                  },
+                  "release-frontegg-integration",
+                );
 
                 if (fronteggEnabled) {
                   const authProviderUserManagement =
@@ -160,6 +157,9 @@ export default class Snapshotter {
                   const shouldDisable =
                     event.data?.archived === true || event.data?.loginRestricted === true;
 
+                  // disableUser/enableUser handle multi-entity correctly:
+                  // - disableUser only disables for the specific org if user is active in other orgs
+                  // - enableUser enables globally and adds user to the org
                   await (shouldDisable
                     ? authProviderUserManagement.disableUser({
                         email: event.data?.loginID,

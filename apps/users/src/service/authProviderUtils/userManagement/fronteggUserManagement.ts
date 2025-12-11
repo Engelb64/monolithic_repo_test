@@ -202,21 +202,6 @@ export default class FronteggUserManagement implements UserManagementService {
       .filter((user) => user.orgID !== orgIDToFilter)
       .map((user) => [user.orgID, user.ID]);
 
-    const getMigrationStatus = (UserUtilities as any).getMigrationStatus?.bind(UserUtilities);
-    if (!getMigrationStatus) {
-      return Object.fromEntries(entries);
-    }
-
-    const fronteggEntries = await Promise.all(
-      entries.map(async ([orgID, userID]) => {
-        const migrationStatus = await getMigrationStatus(this.ctx, orgID);
-        return migrationStatus === "live" || migrationStatus === "complete"
-          ? [orgID, userID]
-          : null;
-      }),
-    );
-    return Object.fromEntries(
-      fronteggEntries.filter((entry): entry is [string, string] => entry !== null),
-    );
+    return Object.fromEntries(entries);
   }
 }

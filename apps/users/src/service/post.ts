@@ -594,6 +594,9 @@ export default class PostUser {
         isMultiEntityEnabled: ctx.user.hasToggle("multiEntity"),
       });
 
+      // Use authProviderUserManagement instead of authProvider directly to handle multi-entity correctly.
+      // authProviderUserManagement.disableUser() ensures users are only disabled for the specific org
+      // when they're active in other orgs, and globally disabled when no active users remain.
       const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(ctx);
 
       await authProviderUserManagement.disableUser({

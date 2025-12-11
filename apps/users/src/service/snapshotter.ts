@@ -134,55 +134,6 @@ export default class Snapshotter {
                 );
                 await Cognito.blockUser(event.data.loginID, ctx);
               }
-            } // Sync with Frontegg when archived or loginRestricted changes
-
-            if (
-              event.data?.changes?.some((change: string) => 
-                ["archived", "loginRestricted"].includes(change),
-            )
-            ) {
-              try {
-                const fronteggEnabled = await ctx.params?.featureFlags?.getFlagValue(
-                  {
-                    organization: { key: orgID },
-                    user: { key: event.data?.ID },
-                  },
-                  "release-frontegg-integration",
-                );
-
-                if (fronteggEnabled) {
-                  const authProviderUserManagement =
-                    await AuthProviderUserManagementServiceFactory.create(ctx);
-
-                  const shouldDisable =
-                    event.data?.archived === true || event.data?.loginRestricted === true;
-
-                  // disableUser/enableUser handle multi-entity correctly:
-                  // - disableUser only disables for the specific org if user is active in other orgs
-                  // - enableUser enables globally and adds user to the org
-                  await (shouldDisable
-                    ? authProviderUserManagement.disableUser({
-                        email: event.data?.loginID,
-                        orgID,
-                        orgUserID: event.data?.ID,
-                      })
-                    : authProviderUserManagement.enableUser({
-                        email: event.data?.loginID,
-                        orgID,
-                        orgUserID: event.data?.ID,
-                      }));
-
-                  ctx.logger.verbose(
-                    `Synced user ${shouldDisable ? "disable" : "enable"} to Frontegg via snapshotter`,
-                    { userID: event.data?.ID, email: event.data?.loginID },
-                  );
-                }
-              } catch (error) {
-                ctx.logger.error("Failed to sync user enablement with Frontegg in snapshotter", {
-                  error,
-                  userID: event.data?.ID,
-                }); // Don't throw to avoid stopping snapshot processing
-              }
             }
           }
         }
@@ -222,6 +173,57 @@ export default class Snapshotter {
         orgID,
         userID,
       });
+
+      // Sync with Frontegg when archived or loginRestricted changes
+      // Use the final user state after snapshot update, not just the event data
+      if (
+        response.changes?.some((change: string) => ["archived", "loginRestricted"].includes(change))
+      ) {
+        try {
+          const fronteggEnabled = await ctx.params?.featureFlags?.getFlagValue(
+            {
+              organization: { key: orgID },
+              user: { key: userID },
+            },
+            "release-frontegg-integration",
+          );
+
+          if (fronteggEnabled && response.user) {
+            const authProviderUserManagement =
+              await AuthProviderUserManagementServiceFactory.create(ctx);
+
+            // Check the final user state (after event is applied) to determine if should disable
+            // User should be disabled if archived OR loginRestricted is true
+            const shouldDisable =
+              response.user.archived === true || response.user.loginRestricted === true;
+
+            // disableUser/enableUser handle multi-entity correctly:
+            // - disableUser only disables for the specific org if user is active in other orgs
+            // - enableUser enables globally and adds user to the org
+            await (shouldDisable
+              ? authProviderUserManagement.disableUser({
+                  email: response.user.loginID,
+                  orgID,
+                  orgUserID: response.user.ID,
+                })
+              : authProviderUserManagement.enableUser({
+                  email: response.user.loginID,
+                  orgID,
+                  orgUserID: response.user.ID,
+                }));
+
+            ctx.logger.verbose(
+              `Synced user ${shouldDisable ? "disable" : "enable"} to Frontegg via snapshotter`,
+              { userID: response.user.ID, email: response.user.loginID },
+            );
+          }
+        } catch (error) {
+          ctx.logger.error("Failed to sync user enablement with Frontegg in snapshotter", {
+            error,
+            userID,
+          }); // Don't throw to avoid stopping snapshot processing
+        }
+      }
 
       ctx.logger.info(`snapshot updated successfully for user ${userID}`, response);
       if (

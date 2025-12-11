@@ -1,3 +1,4 @@
+import * as JWT from "jsonwebtoken";
 import _ from "lodash";
 import moment from "moment";
 
@@ -5,6 +6,7 @@ import { Organizations } from "@core/center-sdk";
 import {
   AccessChecker,
   ApiResponse,
+  CIDError,
   EmailStatus,
   FeatureTogglesV2,
   isValidEmail,
@@ -28,11 +30,22 @@ import DefaultApproverAPI from "../default-approver/api";
 import type { DefaultApproverUpsertRequest } from "../default-approver/domain/defaultApprover";
 import { Auth, type IPasswordResetPayload } from "./auth";
 import AuthProviderCreateUserContextFactory from "./authProviderUtils/createUserContext";
+import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
 import { Cognito } from "./cognito";
 import type { IUserPost } from "./put";
 import Snapshotter from "./snapshotter";
-import { UserUtilities, type UserEventItem } from "./utils";
-import type { IResetPasswordToken } from "./utils/types";
+import {
+  FRONTEGG_USER_LOCKED,
+  FRONTEGG_USER_UNLOCKED,
+  UserUtilities,
+  type UserEventItem,
+} from "./utils";
+import type {
+  FronteggSecrets,
+  FronteggUser,
+  FronteggWebhookEvent,
+  IResetPasswordToken,
+} from "./utils/types";
 
 // NOTE:  v5.5.1 will not build if we use import. It will for 4.x, but then we get
 //        package-sync errors. Using the following allows us to stay on the 5.5.1
@@ -42,6 +55,13 @@ import type { IResetPasswordToken } from "./utils/types";
 const { ObjectId } = require("bson");
 
 type IRequest = Api.IRequest;
+
+type SanctionScreeningMessage = {
+  eventType: "incremental_info_requested";
+  orgID: string;
+  timestamp: string;
+  userID: string;
+};
 
 const RESET_PASSWORD_EXPIRE_DAYS: number =
   Number.parseInt(process.env.CID_RESET_PASSWORD_EXPIRATION_DAYS ?? "") || 2;
@@ -554,20 +574,33 @@ export default class PostUser {
         return ApiResponse.serverError("Auth provider not available");
       }
 
-      const user = await authProvider.getUserByEmail(requestBody.loginID);
-      if (!user) {
+      const authProviderUser = await authProvider.getUserByEmail(requestBody.loginID);
+      if (!authProviderUser) {
         return ApiResponse.notFound();
       }
 
-      if (!ctx.user.hasRole(RoleCode.CR) && !user.orgIDs.includes(ctx.user.orgID)) {
+      if (!ctx.user.hasRole(RoleCode.CR) && !authProviderUser.orgIDs.includes(ctx.user.orgID)) {
         return ApiResponse.forbidden();
       }
 
-      if (!user.isEnabled) {
+      if (!authProviderUser.isEnabled) {
         return ApiResponse.invalidRequest("User is already disabled");
       }
 
-      await authProvider.disableUser(user.ID);
+      const centerUser = await UserUtilities.getUserByLoginID(ctx, {
+        loginID: requestBody.loginID,
+        orgID: ctx.user.orgID,
+        withToggles: false,
+        isMultiEntityEnabled: ctx.user.hasToggle("multiEntity"),
+      });
+
+      const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(ctx);
+
+      await authProviderUserManagement.disableUser({
+        email: requestBody.loginID,
+        orgID: centerUser.orgID,
+        orgUserID: centerUser.ID,
+      });
     } else {
       const user = await Cognito.getUser(requestBody.loginID, ctx);
       if (!user.Enabled) {
@@ -578,6 +611,102 @@ export default class PostUser {
     }
 
     return ApiResponse.noContent();
+  }
+
+  private static async handleFronteggLock(
+    fronteggUser: FronteggUser,
+    isLocked: boolean,
+    ctx: IContext,
+  ): Promise<ApiResponse> {
+    const userIDs = UserUtilities.getUserIDsFromFronteggData(fronteggUser, ctx);
+    if (userIDs.length === 0) {
+      return ApiResponse.invalidRequest(
+        `The userIds couldn't be extracted ${JSON.stringify(fronteggUser)}`,
+      );
+    }
+    const usersNotFound: string[] = [];
+    for (const userID of userIDs) {
+      const { user } = await UserUtilities.getUserProjection(ctx, {
+        orgID: fronteggUser.tenantId,
+        userID,
+      });
+
+      if (user) {
+        if (Boolean(user.isFronteggLocked) === isLocked) {
+          ctx.logger.info(
+            `Skipping update for user ${userID}: isFronteggLocked value is already ${isLocked}`,
+          );
+        } else {
+          const event: IUserEventData = {
+            orgID: user.orgID,
+            loginID: user.loginID,
+            ID: user.ID,
+            isFronteggLocked: isLocked,
+          };
+          const addedEvent = await UserUtilities.addUserEvent(ctx, {
+            param: event,
+            eventType: "update",
+            skipEvent: false,
+          });
+          ctx.logger.verbose("Added event for isFronteggLocked status", { event: addedEvent });
+        }
+      } else {
+        usersNotFound.push(userID);
+      }
+    }
+    return usersNotFound.length === 0
+      ? ApiResponse.noContent()
+      : ApiResponse.notFound(`User(s) with ID(s) ${usersNotFound.join(", ")} not found.`);
+  }
+
+  public static async handleFronteggHook(
+    request: Api.IRequest,
+    ctx: IContext,
+  ): Promise<ApiResponse> {
+    // @ts-expect-error  TS18048
+    const secrets = await ctx.params.SecretsUtils.get<FronteggSecrets>(
+      ctx,
+      `${ctx.env}-frontegg-api`,
+    );
+
+    const token = request.headers["X-Webhook-Secret"];
+    if (!token || !secrets?.webhookSecretKey) {
+      ctx.logger.warn("No token found in request headers or secret key is not properly setup");
+      return ApiResponse.forbidden(
+        "No token found in request headers or secret key is not properly setup.",
+      );
+    }
+    try {
+      JWT.verify(token, secrets.webhookSecretKey);
+    } catch (error) {
+      ctx.logger.warn("Signature from headers could not be validated against secret", {
+        error: CIDError.exposeErrorProperties(error),
+      });
+      return ApiResponse.invalidRequest("Invalid signature.");
+    }
+
+    const fronteggWebhookEvent = request.requestBody as FronteggWebhookEvent;
+    Validators.SchemaValidator.validateToApiResponse(
+      fronteggWebhookEvent,
+      ctx.params?.OpenAPI.definitions.FronteggWebhookEventRequest,
+    );
+    switch (fronteggWebhookEvent.eventKey) {
+      case FRONTEGG_USER_UNLOCKED:
+      case FRONTEGG_USER_LOCKED:
+        return PostUser.handleFronteggLock(
+          fronteggWebhookEvent.user,
+          fronteggWebhookEvent.eventKey === FRONTEGG_USER_LOCKED,
+          ctx,
+        );
+      default:
+        ctx.logger.warn(
+          `The action ${fronteggWebhookEvent.eventKey ?? "[UNDEFINED]"} is not supported.`,
+          {
+            fronteggWebhookEvent,
+          },
+        );
+        return ApiResponse.notImplemented();
+    }
   }
 
   /*
@@ -814,6 +943,20 @@ export default class PostUser {
         },
         "release-effective-approver",
       );
+
+      const isUserScreeningTimestampEnabled = await ctx.params?.featureFlags?.getFlagValue(
+        {
+          organization: { key: ctx.user.orgID },
+          user: { key: ctx.user.ID },
+        },
+        "release-user-screening-timestamp",
+      );
+
+      let userScreenedTimestamp: string | undefined;
+      if (isUserScreeningTimestampEnabled) {
+        userScreenedTimestamp = new Date().toISOString();
+      }
+
       const newUser: IUser = new UserBase({
         orgID,
         department: requestBody.department,
@@ -841,6 +984,7 @@ export default class PostUser {
         loginRestricted,
         createdAt: new Date().toISOString(),
         sanctionStatus: SanctionStatus.Null,
+        userScreenedTimestamp,
       });
       const isSupportUser = UserUtilities.isSupportUser(newUser);
       if (isSupportUser || ctx.env !== "prod") {
@@ -990,6 +1134,35 @@ export default class PostUser {
 
         ctx.logger.warn("Unexpected error creating user's first snapshot. This is not fatal.", {
           error,
+        });
+      }
+
+      // Send SQS message for sanction screening after successful user creation
+      try {
+        const sanctionMessage: SanctionScreeningMessage = {
+          userID: newUser.ID,
+          orgID: newUser.orgID,
+          eventType: "incremental_info_requested",
+          timestamp: new Date().toISOString(),
+        };
+
+        const sqsClient = ctx.params?.SanctionScreeningSQSClient;
+        if (sqsClient) {
+          await sqsClient.send(sanctionMessage);
+
+          ctx.logger.info("Successfully sent sanction screening message to SQS for new user", {
+            userID: newUser.ID,
+            orgID: newUser.orgID,
+            eventType: "incremental_info_requested",
+          });
+        } else {
+          ctx.logger.error("SanctionScreeningSQSClient not available in context parameters");
+        }
+      } catch (queueError) {
+        ctx.logger.error("Failed to notify sanction screening service via SQS for new user", {
+          error: queueError,
+          userID: newUser.ID,
+          orgID: newUser.orgID,
         });
       }
 

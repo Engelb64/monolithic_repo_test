@@ -53,13 +53,8 @@ export default class FronteggUserManagement implements UserManagementService {
 
     await this.authProvider.enableUser(authProviderUser.ID);
 
-    const usersWithSameEmail = await UserUtilities.getAllUsersByLoginID(this.ctx, input.email);
-    const organizationMetadata = Object.fromEntries([
-      ...usersWithSameEmail
-        .filter((user) => user.orgID !== input.orgID)
-        .map((user) => [user.orgID, user.ID]),
-      [input.orgID, input.orgUserID],
-    ]) as OrganizationMetadata;
+    const organizationMetadata = await this.getOrganizationMetadata(input.email, input.orgID);
+    organizationMetadata[input.orgID] = input.orgUserID;
 
     await this.authProvider.setUserOrganizations(authProviderUser.ID, organizationMetadata);
   }
@@ -72,18 +67,31 @@ export default class FronteggUserManagement implements UserManagementService {
       return;
     }
 
-    // User is assigned to only one org, so we can disable the user globally
-    if (authProviderUser.orgIDs.length <= 1) {
-      await this.authProvider.disableUser(authProviderUser.ID);
+    // Get all users with the same email (including archived)
+    const allSameEmailUsers = await UserUtilities.getAllUsersByLoginID(this.ctx, input.email);
 
+    // Filter active users in other orgs (excluding the one we're disabling)
+    const activeUsersInOtherOrgs = allSameEmailUsers.filter(
+      (user) => user.ID !== input.orgUserID && !user.archived,
+    );
+
+    // If no active users remain in other orgs, disable globally
+    if (activeUsersInOtherOrgs.length === 0) {
+      const organizationMetadata = allSameEmailUsers
+        .filter((user) => user.ID === input.orgUserID)
+        .reduce((acc, user) => {
+          acc[user.orgID] = user.ID;
+          return acc;
+        }, {} as OrganizationMetadata);
+
+      await this.authProvider.setUserOrganizations(authProviderUser.ID, organizationMetadata);
+      await this.authProvider.disableUser(authProviderUser.ID);
       return;
     }
 
-    const sameEmailUsers = await UserUtilities.getUsersByLoginID(this.ctx, input.email);
+    // If there are active users in other orgs, only remove from current org
     const newOrganizationMetadata = Object.fromEntries(
-      sameEmailUsers
-        .filter((user) => user.ID !== input.orgUserID)
-        .map((user) => [user.orgID, user.ID]),
+      activeUsersInOtherOrgs.map((user) => [user.orgID, user.ID]),
     );
 
     await this.authProvider.setUserOrganizations(authProviderUser.ID, newOrganizationMetadata);
@@ -134,13 +142,11 @@ export default class FronteggUserManagement implements UserManagementService {
       await this.authProvider.enableUser(authProviderUser.ID);
     }
 
-    const centerUsersWithNewEmail = await UserUtilities.getAllUsersByLoginID(this.ctx, input.email);
-    const newEmailOrganizationMetadata = Object.fromEntries([
-      ...centerUsersWithNewEmail
-        .filter((user) => user.orgID !== input.orgID)
-        .map((user) => [user.orgID, user.ID]),
-      [input.orgID, input.orgUserID],
-    ]) as OrganizationMetadata;
+    const newEmailOrganizationMetadata = await this.getOrganizationMetadata(
+      input.email,
+      input.orgID,
+    );
+    newEmailOrganizationMetadata[input.orgID] = input.orgUserID;
 
     await this.authProvider.setUserOrganizations(authProviderUser.ID, newEmailOrganizationMetadata);
   }
@@ -149,27 +155,48 @@ export default class FronteggUserManagement implements UserManagementService {
     input: UpdateUserEmailInput,
     authProviderUser: AuthProviderUser,
   ): Promise<void> {
-    const centerUsersWithOriginalEmail = await UserUtilities.getAllUsersByLoginID(
-      this.ctx,
+    const originalEmailOrganizationMetadata = await this.getOrganizationMetadata(
       input.originalUser.emailAddress,
+      input.orgID,
     );
 
     // Original email is used only by the user that is being updated, so we can delete it from the auth provider
-    if (centerUsersWithOriginalEmail.length <= 1) {
+    if (Object.keys(originalEmailOrganizationMetadata).length === 0) {
+      this.ctx.logger.info(`Deleting the user ${authProviderUser.ID}`, { input, authProviderUser });
       await this.authProvider.deleteUser(authProviderUser.ID);
-
       return;
     }
 
-    const originalEmailOrganizationMetadata = Object.fromEntries(
-      centerUsersWithOriginalEmail
-        .filter((user) => user.ID !== input.orgUserID)
-        .map((user) => [user.orgID, user.ID]),
-    );
-
+    this.ctx.logger.info(`Setting organizations to user ${authProviderUser.ID}`, {
+      input,
+      authProviderUser,
+      originalEmailOrganizationMetadata,
+    });
     await this.authProvider.setUserOrganizations(
       authProviderUser.ID,
       originalEmailOrganizationMetadata,
+    );
+  }
+
+  private async getOrganizationMetadata(
+    loginID: string,
+    orgIDToFilter: string,
+  ): Promise<OrganizationMetadata> {
+    const usersWithSameEmail = await UserUtilities.getAllUsersByLoginID(this.ctx, loginID);
+    const entries = usersWithSameEmail
+      .filter((user) => user.orgID !== orgIDToFilter)
+      .map((user) => [user.orgID, user.ID]);
+
+    const fronteggEntries = await Promise.all(
+      entries.map(async ([orgID, userID]) => {
+        const migrationStatus = await UserUtilities.getMigrationStatus(this.ctx, orgID);
+        return migrationStatus === "live" || migrationStatus === "complete"
+          ? [orgID, userID]
+          : null;
+      }),
+    );
+    return Object.fromEntries(
+      fronteggEntries.filter((entry): entry is [string, string] => entry !== null),
     );
   }
 }

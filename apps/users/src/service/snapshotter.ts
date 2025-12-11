@@ -15,6 +15,7 @@ import { SanctionStatus } from "@core/common/src/interfaces/User";
 import { getDBClient, isRetryableError, type IDBEventItem } from "@core/dynamodb";
 import { ApiResponse } from "@core/service";
 
+import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
 import { Cognito } from "./cognito";
 import { USERS_TABLE } from "./Types";
 import { UserProjector } from "./userProjector";
@@ -70,7 +71,6 @@ export default class Snapshotter {
                 },
               };
             }
-
             updatedUser = UserAdapter.transformRecord(updatedUser);
             await db.write({
               tableName: USERS_TABLE,
@@ -128,6 +128,60 @@ export default class Snapshotter {
                   `loginRestricted property is changed to ${loginRestricted} in ${entityType}.${eventType} event. Unblocking user ${event.data?.loginID} in Cognito...`,
                 );
                 await Cognito.unblockUser(event.data.loginID, ctx);
+              } else {
+                ctx.logger.verbose(
+                  `loginRestricted property is changed to ${loginRestricted} in ${entityType}.${eventType} event. Blocking user ${event.data?.loginID} in Cognito...`,
+                );
+                await Cognito.blockUser(event.data.loginID, ctx);
+              }
+            } // Sync with Frontegg when archived or loginRestricted changes
+
+            if (
+              event.data?.changes?.some((change: string) =>
+                ["archived", "loginRestricted"].includes(change),
+              )
+            ) {
+              try {
+                const featureFlags = ctx.params?.featureFlags;
+                const fronteggEnabled =
+                  featureFlags &&
+                  (await featureFlags.getFlagValue(
+                    {
+                      organization: { key: orgID },
+                      user: { key: event.data?.ID },
+                    },
+                    "release-frontegg-integration",
+                  ));
+
+                if (fronteggEnabled) {
+                  const authProviderUserManagement =
+                    await AuthProviderUserManagementServiceFactory.create(ctx);
+
+                  const shouldDisable =
+                    event.data?.archived === true || event.data?.loginRestricted === true;
+
+                  await (shouldDisable
+                    ? authProviderUserManagement.disableUser({
+                        email: event.data?.loginID,
+                        orgID,
+                        orgUserID: event.data?.ID,
+                      })
+                    : authProviderUserManagement.enableUser({
+                        email: event.data?.loginID,
+                        orgID,
+                        orgUserID: event.data?.ID,
+                      }));
+
+                  ctx.logger.verbose(
+                    `Synced user ${shouldDisable ? "disable" : "enable"} to Frontegg via snapshotter`,
+                    { userID: event.data?.ID, email: event.data?.loginID },
+                  );
+                }
+              } catch (error) {
+                ctx.logger.error("Failed to sync user enablement with Frontegg in snapshotter", {
+                  error,
+                  userID: event.data?.ID,
+                }); // Don't throw to avoid stopping snapshot processing
               }
             }
           }
@@ -169,7 +223,7 @@ export default class Snapshotter {
         userID,
       });
 
-      ctx.logger.verbose(`snapshot updated successfully for user ${userID}`, response);
+      ctx.logger.info(`snapshot updated successfully for user ${userID}`, response);
       if (
         response.user &&
         entityType === "user" &&
@@ -216,12 +270,7 @@ export default class Snapshotter {
       ctx.user.orgID = orgID;
     }
     if (!userID) throw new Error("Could not find userID on event");
-    if (!UserUtilities.isSupportUser(event.data)) {
-      const oldRoles = ctx.user?.roles || [];
-      ctx.user.roles = [RoleCode.CR];
-      await UserUtilities.updateUserSanctionStatus(ctx, userID, SanctionStatus.Null);
-      ctx.user.roles = oldRoles;
-    }
+
     const { emailStatus, loginID, ID, emailVerified } = event.data;
     let updateEvent: IDBEventItem | null = null;
     if (emailStatus === EmailStatus.uncheck) {
@@ -281,7 +330,7 @@ export default class Snapshotter {
     ctx: IContext,
     { event, orgID, userID }: ProjectAndPersistSnapshotInput,
   ) {
-    ctx.logger.verbose("in project snapshot; going to fetch user from db", userID);
+    ctx.logger.info("in project snapshot; going to fetch user from db", userID);
     let changes: string[] = [];
     const user = await Utils.retry(
       async () => {
@@ -291,7 +340,7 @@ export default class Snapshotter {
           updateSnapshot: false,
         });
 
-        ctx.logger.verbose("user projection response with timeStamp: ", response);
+        ctx.logger.info("user projection response with timeStamp: ", response);
         if (!response?.user) {
           throw ApiResponse.notFound();
         }
@@ -301,7 +350,7 @@ export default class Snapshotter {
           event,
         ])) as IUser;
 
-        ctx.logger.verbose("going to persist projection in db...", projected);
+        ctx.logger.info("going to persist projection in db...", projected);
         const oldTimeStamp =
           event.eventType !== "create" && event.entityType !== "user"
             ? response.timeStamp
@@ -411,7 +460,6 @@ export default class Snapshotter {
               orgID: userProjection.orgID,
               loginID: userProjection.loginID,
             } as IUserWithData;
-
             userRecord = UserAdapter.transformRecord(userRecord);
             isFirstTry = false;
             await getDBClient(ctx).write({
@@ -517,7 +565,6 @@ export default class Snapshotter {
               orgID: userProjection.orgID,
               loginID: userProjection.loginID,
             } as IUserWithData;
-
             userRecord = UserAdapter.transformRecord(userRecord);
             isFirstTry = false;
             await getDBClient(ctx).write({

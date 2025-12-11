@@ -276,7 +276,7 @@ export default class Snapshotter {
     if (!UserUtilities.isSupportUser(event.data)) {
       const oldRoles = ctx.user?.roles || [];
       ctx.user.roles = [RoleCode.CR];
-      await UserUtilities.updateUserSanctionStatus(ctx, userID, SanctionStatus.Null);
+      await UserUtilities.updateUserSanctionStatus(ctx, userID, SanctionStatus.Screened);
       ctx.user.roles = oldRoles;
     }
     const { emailStatus, loginID, ID, emailVerified } = event.data;

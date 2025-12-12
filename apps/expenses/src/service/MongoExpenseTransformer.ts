@@ -200,6 +200,8 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     if ("hasTravelRelatedMerchant" in etl) {
       expense.hasTravelRelatedMerchant = etl.hasTravelRelatedMerchant;
     }
+    // Process comments from document or from events if comments don't exist
+    // This ensures custom export fields like comments[0].message work for insights exports
     if (etl.comments?.length) {
       expense.comments = etl.comments.map((item) => ({
         userID: item?.user?.userID?.ID,
@@ -208,6 +210,21 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
         message: item?.message,
         dateTime: item?.dateTime,
       }));
+    } else if (etl.events?.length) {
+      // If comments don't exist in document, process them from events
+      // This handles cases where comments weren't saved to MongoDB but events are available
+      const commentsFromEvents = etl.events
+        .filter((event) => event.type === "addComment" && event.values?.comment)
+        .map((event) => ({
+          userID: event.values?.user?.ID,
+          orgID: orgID,
+          userName: event.values?.user?.fullName || "N/A",
+          message: event.values.comment,
+          dateTime: fromDate(new Date(event.timeStamp)),
+        }));
+      if (commentsFromEvents.length) {
+        expense.comments = commentsFromEvents as any;
+      }
     }
     if (etl.primarySortValue) {
       expense["primarySortValue"] = etl.primarySortValue;

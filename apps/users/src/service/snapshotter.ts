@@ -2,6 +2,7 @@ import _ from "lodash";
 import moment from "moment";
 
 import {
+  CIDError,
   EmailStatus,
   RoleCode,
   UserAdapter,
@@ -13,6 +14,7 @@ import {
 } from "@core/common";
 import { SanctionStatus } from "@core/common/src/interfaces/User";
 import { getDBClient, isRetryableError, type IDBEventItem } from "@core/dynamodb";
+import { Trace } from "@core/logger";
 import { ApiResponse } from "@core/service";
 
 import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
@@ -218,8 +220,18 @@ export default class Snapshotter {
             );
           }
         } catch (error) {
+          // Report to Datadog for monitoring even though we don't throw
+          // This is a critical sync operation that needs visibility
+          const exposedError = CIDError.exposeErrorProperties(error);
+          Trace.exception(exposedError, {
+            extra: {
+              userID,
+              email: response.user?.loginID,
+              orgID,
+            },
+          });
           ctx.logger.error("Failed to sync user enablement with Frontegg in snapshotter", {
-            error,
+            error: exposedError,
             userID,
           }); // Don't throw to avoid stopping snapshot processing
         }

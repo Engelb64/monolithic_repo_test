@@ -200,8 +200,6 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     if ("hasTravelRelatedMerchant" in etl) {
       expense.hasTravelRelatedMerchant = etl.hasTravelRelatedMerchant;
     }
-    // Process comments from document or from events if comments don't exist
-    // This ensures custom export fields like comments[0].message work for insights exports
     const hasCommentsInDoc = etl.comments && Array.isArray(etl.comments) && etl.comments.length > 0;
     if (hasCommentsInDoc) {
       expense.comments = etl.comments.map((item) => ({
@@ -213,31 +211,22 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
       }));
     }
     
-    // Also process from events if comments don't exist or if we need to supplement them
-    // This handles cases where comments weren't saved to MongoDB but events are available
-    // Check both etl.events (raw MongoDB doc) and expense.events (already assigned)
     if (!hasCommentsInDoc) {
-      // Try to get events from raw MongoDB doc first, then from already assigned expense.events
-      // Use etl.events directly since it's the raw MongoDB document
       const eventsToProcess = etl.events && Array.isArray(etl.events) 
         ? etl.events 
         : (expense.events && Array.isArray(expense.events) ? expense.events : []);
       
       if (eventsToProcess && eventsToProcess.length > 0) {
-        // Filter for addComment events - be more lenient with validation
         const addCommentEvents = eventsToProcess.filter((event) => {
-          // Basic validation
           if (!event || typeof event !== "object") return false;
-          // Check type - allow case-insensitive or exact match
+          
           const { type, eventType } = event;
           const eventTypeValue = type || eventType;
           if (!eventTypeValue || String(eventTypeValue).toLowerCase() !== "addcomment") return false;
           
-          // Check values - can be object or might need parsing
           let { values } = event;
           if (!values) return false;
           
-          // If values is a string, try to parse it (some events store values as JSON strings)
           if (typeof values === "string") {
             try {
               values = JSON.parse(values);
@@ -248,10 +237,8 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
           
           if (!values || typeof values !== "object") return false;
           
-          // Check if comment exists - be lenient with type
           const { comment } = values;
           if (comment === null || comment === undefined) return false;
-          // Allow string, number, or any truthy value
           return true;
         });
         
@@ -259,7 +246,6 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
           const commentsFromEvents = addCommentEvents
             .map((event) => {
               try {
-                // Handle values - parse if string
                 let { values } = event;
                 if (typeof values === "string") {
                   try {
@@ -273,7 +259,6 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                 const { timeStamp, timestamp } = event;
                 const eventTimeStamp = timeStamp || timestamp;
                 
-                // Validate timeStamp and convert to string (fromDate returns string | null | undefined)
                 let dateTime: string | null = null;
                 if (eventTimeStamp) {
                   const date = new Date(eventTimeStamp);
@@ -282,7 +267,6 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                   }
                 }
                 
-                // Ensure we have a valid comment message
                 const message = comment !== null && comment !== undefined ? String(comment) : "";
                 if (!message) return null;
                 
@@ -294,11 +278,10 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                   dateTime,
                 };
               } catch {
-                // Skip invalid events
                 return null;
               }
             })
-            .filter((comment) => comment !== null && comment.message); // Remove null entries and empty messages
+            .filter((comment) => comment !== null && comment.message);
           
           if (commentsFromEvents.length > 0) {
             expense.comments = commentsFromEvents as any;

@@ -202,7 +202,8 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     }
     // Process comments from document or from events if comments don't exist
     // This ensures custom export fields like comments[0].message work for insights exports
-    if (etl.comments?.length) {
+    const hasCommentsInDoc = etl.comments && Array.isArray(etl.comments) && etl.comments.length > 0;
+    if (hasCommentsInDoc) {
       expense.comments = etl.comments.map((item) => ({
         userID: item?.user?.userID?.ID,
         orgID: item?.user?.userID?.orgID,
@@ -210,20 +211,102 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
         message: item?.message,
         dateTime: item?.dateTime,
       }));
-    } else if (etl.events?.length) {
-      // If comments don't exist in document, process them from events
-      // This handles cases where comments weren't saved to MongoDB but events are available
-      const commentsFromEvents = etl.events
-        .filter((event) => event.type === "addComment" && event.values?.comment)
-        .map((event) => ({
-          userID: event.values?.user?.ID,
-          orgID: orgID,
-          userName: event.values?.user?.fullName || "N/A",
-          message: event.values.comment,
-          dateTime: fromDate(new Date(event.timeStamp)),
-        }));
-      if (commentsFromEvents.length) {
-        expense.comments = commentsFromEvents as any;
+    }
+    
+    // Also process from events if comments don't exist or if we need to supplement them
+    // This handles cases where comments weren't saved to MongoDB but events are available
+    // Check both etl.events (raw MongoDB doc) and expense.events (already assigned)
+    if (!hasCommentsInDoc) {
+      // Try to get events from raw MongoDB doc first, then from already assigned expense.events
+      // Use etl.events directly since it's the raw MongoDB document
+      const eventsToProcess = etl.events && Array.isArray(etl.events) 
+        ? etl.events 
+        : (expense.events && Array.isArray(expense.events) ? expense.events : []);
+      
+      if (eventsToProcess && eventsToProcess.length > 0) {
+        // Filter for addComment events - be more lenient with validation
+        const addCommentEvents = eventsToProcess.filter((event) => {
+          // Basic validation
+          if (!event || typeof event !== "object") return false;
+          // Check type - allow case-insensitive or exact match
+          const eventType = event.type || event.eventType;
+          if (!eventType || String(eventType).toLowerCase() !== "addcomment") return false;
+          
+          // Check values - can be object or might need parsing
+          let values = event.values;
+          if (!values) return false;
+          
+          // If values is a string, try to parse it (some events store values as JSON strings)
+          if (typeof values === "string") {
+            try {
+              values = JSON.parse(values);
+            } catch (e) {
+              return false;
+            }
+          }
+          
+          if (!values || typeof values !== "object") return false;
+          
+          // Check if comment exists - be lenient with type
+          const comment = values.comment;
+          if (comment === null || comment === undefined) return false;
+          // Allow string, number, or any truthy value
+          return true;
+        });
+        
+        if (addCommentEvents.length > 0) {
+          const commentsFromEvents = addCommentEvents
+            .map((event) => {
+              try {
+                // Handle values - parse if string
+                let values = event.values;
+                if (typeof values === "string") {
+                  try {
+                    values = JSON.parse(values);
+                  } catch (e) {
+                    return null;
+                  }
+                }
+                
+                const user = values?.user;
+                const comment = values?.comment;
+                const timeStamp = event.timeStamp || event.timestamp;
+                
+                // Validate timeStamp and convert to string (fromDate returns string | null | undefined)
+                let dateTime: string | null = null;
+                if (timeStamp) {
+                  try {
+                    const date = new Date(timeStamp);
+                    if (!isNaN(date.getTime())) {
+                      dateTime = fromDate(date) || null;
+                    }
+                  } catch (e) {
+                    // Invalid date, will use null
+                  }
+                }
+                
+                // Ensure we have a valid comment message
+                const message = comment !== null && comment !== undefined ? String(comment) : "";
+                if (!message) return null;
+                
+                return {
+                  userID: user?.ID || null,
+                  orgID,
+                  userName: user?.fullName || user?.name || "N/A",
+                  message,
+                  dateTime,
+                };
+              } catch (e) {
+                // Skip invalid events
+                return null;
+              }
+            })
+            .filter((comment) => comment !== null && comment.message); // Remove null entries and empty messages
+          
+          if (commentsFromEvents.length > 0) {
+            expense.comments = commentsFromEvents as any;
+          }
+        }
       }
     }
     if (etl.primarySortValue) {

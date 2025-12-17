@@ -293,7 +293,7 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                   message,
                   dateTime,
                 };
-              } catch (e) {
+              } catch {
                 // Skip invalid events
                 return null;
               }

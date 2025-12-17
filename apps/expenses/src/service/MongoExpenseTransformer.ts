@@ -200,7 +200,7 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     if ("hasTravelRelatedMerchant" in etl) {
       expense.hasTravelRelatedMerchant = etl.hasTravelRelatedMerchant;
     }
-    const hasCommentsInDoc = etl.comments && Array.isArray(etl.comments) && etl.comments.length > 0;
+    const hasCommentsInDoc = Array.isArray(etl.comments) && etl.comments.length > 0;
     if (hasCommentsInDoc) {
       expense.comments = etl.comments.map((item) => ({
         userID: item?.user?.userID?.ID,
@@ -212,9 +212,9 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     }
     
     if (!hasCommentsInDoc) {
-      const eventsToProcess = etl.events && Array.isArray(etl.events) 
+      const eventsToProcess = Array.isArray(etl.events) 
         ? etl.events 
-        : (expense.events && Array.isArray(expense.events) ? expense.events : []);
+        : (Array.isArray(expense.events) ? expense.events : []);
       
       if (eventsToProcess && eventsToProcess.length > 0) {
         const addCommentEvents = eventsToProcess.filter((event) => {
@@ -267,7 +267,7 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                   }
                 }
                 
-                const message = comment !== null && comment !== undefined ? String(comment) : "";
+                const message = String(comment ?? "");
                 if (!message) return null;
                 
                 return {
@@ -281,7 +281,7 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                 return null;
               }
             })
-            .filter((comment) => comment !== null && comment.message);
+            .filter((comment) => comment?.message);
           
           if (commentsFromEvents.length > 0) {
             expense.comments = commentsFromEvents as any;

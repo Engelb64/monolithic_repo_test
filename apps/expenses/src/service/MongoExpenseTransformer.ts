@@ -229,18 +229,19 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
           // Basic validation
           if (!event || typeof event !== "object") return false;
           // Check type - allow case-insensitive or exact match
-          const eventType = event.type || event.eventType;
-          if (!eventType || String(eventType).toLowerCase() !== "addcomment") return false;
+          const { type, eventType } = event;
+          const eventTypeValue = type || eventType;
+          if (!eventTypeValue || String(eventTypeValue).toLowerCase() !== "addcomment") return false;
           
           // Check values - can be object or might need parsing
-          let values = event.values;
+          let { values } = event;
           if (!values) return false;
           
           // If values is a string, try to parse it (some events store values as JSON strings)
           if (typeof values === "string") {
             try {
               values = JSON.parse(values);
-            } catch (e) {
+            } catch {
               return false;
             }
           }
@@ -248,7 +249,7 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
           if (!values || typeof values !== "object") return false;
           
           // Check if comment exists - be lenient with type
-          const comment = values.comment;
+          const { comment } = values;
           if (comment === null || comment === undefined) return false;
           // Allow string, number, or any truthy value
           return true;
@@ -259,29 +260,25 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
             .map((event) => {
               try {
                 // Handle values - parse if string
-                let values = event.values;
+                let { values } = event;
                 if (typeof values === "string") {
                   try {
                     values = JSON.parse(values);
-                  } catch (e) {
+                  } catch {
                     return null;
                   }
                 }
                 
-                const user = values?.user;
-                const comment = values?.comment;
-                const timeStamp = event.timeStamp || event.timestamp;
+                const { user, comment } = values || {};
+                const { timeStamp, timestamp } = event;
+                const eventTimeStamp = timeStamp || timestamp;
                 
                 // Validate timeStamp and convert to string (fromDate returns string | null | undefined)
                 let dateTime: string | null = null;
-                if (timeStamp) {
-                  try {
-                    const date = new Date(timeStamp);
-                    if (!isNaN(date.getTime())) {
-                      dateTime = fromDate(date) || null;
-                    }
-                  } catch (e) {
-                    // Invalid date, will use null
+                if (eventTimeStamp) {
+                  const date = new Date(eventTimeStamp);
+                  if (!Number.isNaN(date.getTime())) {
+                    dateTime = fromDate(date) || null;
                   }
                 }
                 

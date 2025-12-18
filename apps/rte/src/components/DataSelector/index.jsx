@@ -346,6 +346,10 @@ const DataSelector = ({
         if (!queryVariables[serverSearchKey] && response.pagination?.totalItems) {
           setTotalItems(response.pagination.totalItems);
         }
+      } else if (!resetOptionsOnUpdate && response?.pagination) {
+        // Update paginationOffset even if no new options (important when filtering removes all items in a page)
+        setPaginationOffset(response.pagination?.offset);
+        setTotalMatches(response.pagination?.totalItems);
       }
 
       if (resetOptionsOnUpdate && !isEqual(newOptions, options)) {
@@ -446,12 +450,15 @@ const DataSelector = ({
   const loadMoreItems = useMemo(
     () =>
       debounce(() => {
-        // fecth more data only if there is more data
+        // fetch more data only if there is more data
         const optionsLength = filterOptionsKey
           ? getLengthOfFilteredOptions(options, filterOptionsKey)
           : options.length;
 
-        if (totalMatches > optionsLength) {
+        // Check paginationOffset first (source of truth) since frontend filtering can make totalMatches misleading
+        const hasMoreItems = paginationOffset || totalMatches > optionsLength;
+
+        if (hasMoreItems) {
           setIsDataFromProps(false);
           fetchValues({
             variables: {

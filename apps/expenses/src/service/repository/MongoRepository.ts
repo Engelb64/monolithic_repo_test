@@ -10,9 +10,11 @@ import {
   BookingType,
   FieldUIType,
   Forms,
+  ReimbursementStatus,
   REVIEWED_NOT_ARCHIVED_STATUSES,
   REVIEWED_STATUSES,
   TravelInsightsViewName,
+  TUserWithReimbursementExpenses,
   type ExpenseStatusType,
   type IAttendee,
   type IDwollaFields,
@@ -85,7 +87,6 @@ import {
   type IStaleAuthorizedParams,
   type IStatusCodeResponse,
   type IUpdateUserNameParams,
-  type IUserWithExpenses,
   type MergeExpenseTypeRecommenderDataOptions,
   type PaginationParams,
   type PivotTypeFilter,
@@ -347,11 +348,7 @@ export class MongoRepository extends ExpenseRepository {
     /** Do not allow Utils.retry to retry even for what would normally be a retryable error.  */
     skipRetry?: boolean;
   }): Promise<IExtendedExpense[]> {
-    const sqs = new SQSClient({
-      type: QueueType.TinyBird,
-      name: "tinybird-expenses-queue",
-      ctx: this.ctx,
-    });
+    const sqs = this.ctx.params!.TinyBirdEventsSQS;
 
     const receiptDataProcessor = new ReceiptsDataProcessor(this.ctx);
     this.ctx.logger.verbose("Handle events by Mongo repository");
@@ -1062,7 +1059,7 @@ export class MongoRepository extends ExpenseRepository {
         Here, we query using `property: jobNumber` instead of an ID.
       */
       if (!Utils.isUUID(fieldID)) {
-        fieldID = fieldID.split(".").pop() || "";
+        fieldID = fieldID.split(".").at(-1) || "";
         property = "property";
       }
 
@@ -1096,16 +1093,13 @@ export class MongoRepository extends ExpenseRepository {
     const dateRangeArray = dateRangePart?.split(",");
     if (dateRangeArray && dateRangeArray.length === 2 && dateRangeArray[0]) {
       const startDate = dateRangeArray[0].trim();
-      const endDate = dateRangeArray[1]!.trim();
-      
-      // Log for debugging
+      const endDate = dateRangeArray[1]!.trim(); // Log for debugging
       this.ctx.logger.verbose("Parsing date range for MongoDB query", {
         startDate,
         endDate,
         startParsed: toDate(startDate),
         endParsed: toDate(endDate),
       });
-      
       const rangeQuery = {
         postedDateTime: {
           $gte: toDate(startDate),
@@ -1480,7 +1474,7 @@ export class MongoRepository extends ExpenseRepository {
     let lastItemShift = 1;
     let firstItemShift = 0;
     // We expect results in reversed order when going backwards, reversing them again to make it look like usual results
-    const results = isReversed ? initialResults.reverse() : initialResults;
+    const results = isReversed ? [...initialResults].reverse() : initialResults;
 
     if (results.length === realQuerySize) {
       if (isReversed) {
@@ -1890,7 +1884,7 @@ export class MongoRepository extends ExpenseRepository {
       const nameIDMaps = await getNameIDMaps(filter, this.ctx.user.orgID, this.ctx);
       this.addFiltersToQueries({ filter, queries, nameIDMaps, orgDwollaCustomerInfo });
     }
-
+    this.ctx.logger.verbose("Queries to perform", { queries: stringifyMongo(queries) });
     return queries;
   }
 
@@ -2103,7 +2097,7 @@ export class MongoRepository extends ExpenseRepository {
               });
               break;
             } else if (filter.property !== "_id.ID") {
-              this.ctx.logger.warn("No valid values for eq operator");
+              this.ctx.logger.warn("No valid values for eq operator", { filter });
               break;
             }
           }
@@ -3366,10 +3360,10 @@ export class MongoRepository extends ExpenseRepository {
 
     if (dateRange) {
       const dates = dateRange.split(",");
+
       if (dates.length === 2 && dates[0]) {
         const startDate = dates[0].trim();
         const endDate = dates[1]!.trim();
-        
         this.ctx.logger.verbose("Parsing date range for search", {
           dateRange,
           startDate,
@@ -3377,7 +3371,6 @@ export class MongoRepository extends ExpenseRepository {
           startParsed: toDate(startDate),
           endParsed: toDate(endDate),
         });
-        
         viewQuery.$and.push({
           postedDateTime: {
             $gte: toDate(startDate),
@@ -3475,7 +3468,7 @@ export class MongoRepository extends ExpenseRepository {
             );
             const newFilter = `costCenterID[eq]:${commonIDs.join(",")}`;
             // eslint-disable-next-line no-useless-escape
-            overrideFilter.replace(/costCenterID\[\w*\]\:.*?\;|$/, newFilter); // costCenterID[eq]:1a2b3c
+            overrideFilter = overrideFilter.replace(/costCenterID\[\w*\]\:.*?\;|$/, newFilter); // costCenterID[eq]:1a2b3c
           } else {
             const newFilter = `costCenterID[eq]:${accessibleCCs.join(",")}`;
             const prependSeparator = overrideFilter.length ? ";" : "";
@@ -4456,7 +4449,7 @@ export class MongoRepository extends ExpenseRepository {
       targetDateTime: string | null;
       userID: string | null;
     },
-  ): Promise<IUserWithExpenses[]> {
+  ): Promise<TUserWithReimbursementExpenses[]> {
     // set starting search date to 1 month before current date (temporary)
     const targetStartDate = new Date();
     targetStartDate.setMonth(targetStartDate.getMonth() - 1);
@@ -4505,7 +4498,14 @@ export class MongoRepository extends ExpenseRepository {
           _id: "$user.userID.ID",
           userID: { $first: "$user.userID.ID" },
           orgID: { $first: "$user.userID.orgID" },
-          expenses: { $push: { ID: "$_id.ID", currencyCode: "$currencyCode", amount: "$amount" } },
+          expenses: {
+            $push: {
+              ID: "$_id.ID",
+              currencyCode: "$currencyCode",
+              amount: "$amount",
+              reimbursementStatus: "$fields.reimbursement.status",
+            },
+          },
         },
       },
       {
@@ -4518,7 +4518,7 @@ export class MongoRepository extends ExpenseRepository {
       getExpensesByOrgIdAndAggregate: stringifyMongo(getExpensesByOrgIdAndAggregate),
     });
 
-    return await mongo.aggregate<IUserWithExpenses>(
+    return await mongo.aggregate<TUserWithReimbursementExpenses>(
       getExpensesByOrgIdAndAggregate,
       "reimbursementByOrgID",
     );
@@ -4581,7 +4581,12 @@ export class MongoRepository extends ExpenseRepository {
                   {
                     $in: [
                       "$transfer.status",
-                      ["Paid - Direct", "Paid - Indirect", "Payment Error", "Payment Cancelled"],
+                      [
+                        ReimbursementStatus.paidDirect,
+                        ReimbursementStatus.paidIndirect,
+                        ReimbursementStatus.paymentError,
+                        ReimbursementStatus.paymentCancelled,
+                      ],
                     ],
                   },
 
@@ -4729,7 +4734,7 @@ export class MongoRepository extends ExpenseRepository {
     const { customFields = {}, customFieldsValueIDs = {} } = expense ?? {};
     const newCustomFieldsValueIDsMap = {};
     for (const property in customFields) {
-      const fieldID = property.split("_").pop();
+      const fieldID = property.split("_").at(-1);
       const fullProperty = `customFields.${property}`;
 
       const listItem = listItems.find(

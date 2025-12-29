@@ -18,6 +18,7 @@ import { EXCLUDED_FIELDS_FROM_CUSTOM_FIELDS } from "./consts";
 import type { IMetaInfo, IOutherExpense } from "./MongoExpense";
 import MongoSortHelper from "./repository/MongoSortHelper";
 import type { IExtendedExpense } from "./Types";
+import { ensureFlagsHaveTitles, processFlagsWithFilter } from "./utils/flagTitleFix";
 
 export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
   private readonly dateFields = [
@@ -186,21 +187,28 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
       fields: null,
     } as unknown as IExpense;
     if (etl?.flags) {
-      const flags: IExpense["flags"] = [];
-      for (const flag of etl.flags) {
-        if (
-          flag.group.type === "overdue" ||
-          (flag.group.type === "policyViolation" && !!etl.areSplitsInDraft)
-        ) {
-          flags.push(flag);
-        }
-      }
-      expense.flags = flags;
+      const flagsWithTitles = ensureFlagsHaveTitles(etl.flags); // Then apply the original filtering logic
+      expense.flags = processFlagsWithFilter(
+        flagsWithTitles,
+        (flag) =>
+          flag.group?.type === "overdue" ||
+          (flag.group?.type === "policyViolation" && !!etl.areSplitsInDraft),
+      );
     }
     if ("hasTravelRelatedMerchant" in etl) {
       expense.hasTravelRelatedMerchant = etl.hasTravelRelatedMerchant;
     }
+
+    // Validate comments format - log warning if invalid data type (should be array or undefined)
+    if (etl.comments != null && !Array.isArray(etl.comments)) {
+      this.ctx.logger.warn("Invalid comments data format in expense document", {
+        expenseID: etl.ID,
+        commentsType: typeof etl.comments,
+      });
+    }
+
     const hasCommentsInDoc = Array.isArray(etl.comments) && etl.comments.length > 0;
+
     if (hasCommentsInDoc) {
       expense.comments = etl.comments.map((item) => ({
         userID: item?.user?.userID?.ID,
@@ -209,24 +217,28 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
         message: item?.message,
         dateTime: item?.dateTime,
       }));
-    }
-    
-    if (!hasCommentsInDoc) {
-      const eventsToProcess = Array.isArray(etl.events) 
-        ? etl.events 
-        : (Array.isArray(expense.events) ? expense.events : []);
-      
+    } else {
+      // Process comments from events if not in document (needed for insights exports where comments
+      // may not be saved to MongoDB but events are available)
+      const eventsToProcess = Array.isArray(etl.events)
+        ? etl.events
+        : Array.isArray(expense.events)
+          ? expense.events
+          : [];
+
       if (eventsToProcess && eventsToProcess.length > 0) {
         const addCommentEvents = eventsToProcess.filter((event) => {
           if (!event || typeof event !== "object") return false;
-          
+
+          // Support both 'type' and 'eventType' properties, case-insensitive
           const { type, eventType } = event;
           const eventTypeValue = type || eventType;
-          if (!eventTypeValue || String(eventTypeValue).toLowerCase() !== "addcomment") return false;
-          
+          if (!eventTypeValue || String(eventTypeValue).toLowerCase() !== "addcomment")
+            return false;
           let { values } = event;
           if (!values) return false;
-          
+
+          // Some events store values as JSON strings instead of objects
           if (typeof values === "string") {
             try {
               values = JSON.parse(values);
@@ -234,14 +246,11 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
               return false;
             }
           }
-          
           if (!values || typeof values !== "object") return false;
-          
           const { comment } = values;
           if (comment === null || comment === undefined) return false;
           return true;
         });
-        
         if (addCommentEvents.length > 0) {
           const commentsFromEvents = addCommentEvents
             .map((event) => {
@@ -254,11 +263,9 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                     return null;
                   }
                 }
-                
                 const { user, comment } = values || {};
                 const { timeStamp, timestamp } = event;
                 const eventTimeStamp = timeStamp || timestamp;
-                
                 let dateTime: string | null = null;
                 if (eventTimeStamp) {
                   const date = new Date(eventTimeStamp);
@@ -266,10 +273,9 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                     dateTime = fromDate(date) || null;
                   }
                 }
-                
                 const message = String(comment ?? "");
+
                 if (!message) return null;
-                
                 return {
                   userID: user?.ID || null,
                   orgID,
@@ -278,17 +284,19 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
                   dateTime,
                 };
               } catch {
+                // Skip invalid events
                 return null;
               }
             })
             .filter((comment) => comment?.message);
-          
+
           if (commentsFromEvents.length > 0) {
             expense.comments = commentsFromEvents as any;
           }
         }
       }
     }
+
     if (etl.primarySortValue) {
       expense["primarySortValue"] = etl.primarySortValue;
     }
@@ -430,6 +438,13 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     this.transformDateFieldsFromDoc(etl, expense);
     this.transformUserLinkFieldsFromDoc(etl, expense, null);
 
+    if (expense.merchant.name === "UNKNOWN") {
+      const alternateName = expense.merchantData?.name ?? expense.merchant?.rawName?.trim();
+      if (alternateName) {
+        expense.merchant.name = alternateName;
+      }
+    }
+
     if (expense.approvedBy) {
       expense.isApproved = true;
     }
@@ -486,12 +501,10 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
       expense.notes = split.notes;
     }
     if (split?.flags) {
-      const flags: any[] = [];
-      for (const flag of split.flags) {
-        if (flag.group.type === "policyViolation") {
-          flags.push(flag);
-        }
-      }
+      const flags = processFlagsWithFilter(
+        split.flags,
+        (flag) => flag.group.type === "policyViolation",
+      );
       if (flags.length > 0) {
         expense.flags = expense?.flags?.length
           ? _.uniqBy([...expense.flags, ...flags], "ID")
@@ -500,8 +513,8 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     }
     if (split?.customFields?.length) {
       const { customFields, customFieldsValueIDs } = this.extractCustomFields(split);
-      expense.customFields = customFields;
-      expense.customFieldsValueIDs = customFieldsValueIDs;
+      expense.customFields = { ...expense.customFields, ...customFields };
+      expense.customFieldsValueIDs = { ...expense.customFieldsValueIDs, ...customFieldsValueIDs };
     }
     if (split?.fields?.forex) {
       expense.fields = expense.fields || {};
@@ -719,13 +732,10 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
       split.notes = _.isString(expense.notes) ? expense.notes.trim() : expense.notes;
     }
     if (expense.flags) {
-      const flags: IExpense["flags"] = [];
-      for (const flag of expense.flags) {
-        if (flag.group.type === "policyViolation") {
-          flags.push(flag);
-        }
-      }
-      split.flags = flags;
+      split.flags = processFlagsWithFilter(
+        expense.flags,
+        (flag) => flag.group.type === "policyViolation",
+      );
     }
     if (expense.policyID) {
       split.form = {
@@ -872,13 +882,12 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     }
 
     if (expense.flags) {
-      const flags: any[] = [];
-      for (const flag of expense.flags) {
-        if (flag.group.type === "overdue" || flag.group.type === "policyViolation") {
-          flags.push(flag);
-        }
-      }
-      expenseDoc.flags = flags;
+      // Ensure all flags have titles before processing
+      const flagsWithTitles = ensureFlagsHaveTitles(expense.flags);
+      expenseDoc.flags = processFlagsWithFilter(
+        flagsWithTitles,
+        (flag) => flag.group.type === "overdue" || flag.group.type === "policyViolation",
+      );
     }
 
     if (expense.typesOfReceipts) {

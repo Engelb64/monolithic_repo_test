@@ -622,16 +622,16 @@ export class Util {
               this.push(null);
             }
           } catch (err) {
-            const errorProperties = CIDError.exposeErrorProperties(err);
-            // Access error properties directly from err (which may have HTTP error structure)
+            const errorProperties = CIDError.exposeErrorProperties(err); // Access error properties directly from err (which may have HTTP error structure)
             const errAny: any = err;
             const errorBody: any = errAny?.body || errAny?.response?.body || {};
             const errorProps: any = errorProperties || {};
-            const errorMessage: string = errorBody?.errorMessage || errorBody?.message || errorProps?.message || "";
+            const errorMessage: string =
+              errorBody?.errorMessage || errorBody?.message || errorProps?.message || "";
             const errorType: string = errorBody?.errorType || errorProps?.errorType || "";
-            const statusCode: number = errAny?.statusCode || errAny?.status || errorProps?.statusCode || 0;
+            const statusCode: number =
+              errAny?.statusCode || errAny?.status || errorProps?.statusCode || 0; // Detect ResponseSizeTooLarge error and retry with smaller limit
 
-            // Detect ResponseSizeTooLarge error and retry with smaller limit
             const isPayloadTooLarge =
               statusCode === 500 &&
               (errorType === "Function.ResponseSizeTooLarge" ||
@@ -651,9 +651,9 @@ export class Util {
                 errorType,
               });
 
-              // Retry the same page with reduced limit
               // Wait before retrying to prevent stack overflows and ensure
-              // the stream waits for the eventual 'push'
+              // Retry the same page with reduced limit
+              // The stream waits for the eventual 'push'
               await Utils.wait(100);
               await attemptRead();
             } else {
@@ -691,7 +691,7 @@ export class Util {
     const isInsightsExport = job.type === ScheduledJobType.insights;
     return new Transform({
       objectMode: true,
-        transform(expenses: IExportExpense[], encoding, callback) {
+      transform(expenses: IExportExpense[], encoding, callback) {
         // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
         try {

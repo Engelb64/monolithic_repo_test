@@ -278,7 +278,7 @@ export class Util {
     });
 
     if (customExportFieldProperties.length > 0 && exportableExpenses.length > 0) {
-      const sampleExpense = exportableExpenses[0];
+      const [sampleExpense] = exportableExpenses;
       const hasValues = customExportFieldProperties.some((prop) => {
         const value = _.get(sampleExpense, prop);
         return value !== undefined && value !== null && value !== "";

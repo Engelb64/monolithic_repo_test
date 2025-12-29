@@ -115,6 +115,16 @@ export class ExportFields {
       }
 
       exportFields = exportForms[0].fields;
+
+      const customFieldsCount = exportFields.filter((field) => field.decorations?.property).length;
+      if (customFieldsCount > 0) {
+        ctx.logger.info("Export form loaded with custom fields", {
+          orgID,
+          viewName,
+          customFieldsCount,
+        });
+      }
+
       return exportFields;
     } catch (err) {
       ctx.logger.error("Get expense forms failed", err);

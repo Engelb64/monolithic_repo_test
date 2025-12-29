@@ -203,11 +203,21 @@ export class Util {
       expenseFields.forEach((field) => {
         if (field.checkParent) {
           parentProperties.push(field.property);
-        } else if (field.decorations?.property) {
-          // Add a property for a custom export form field (not related to expense customFields)
-          customExportFieldProperties.push(field.decorations?.property);
+        } else {
+          const property = field.decorations?.property || field.property;
+          if (property) {
+            customExportFieldProperties.push(property);
+          }
         }
       });
+      if (customExportFieldProperties.length > 0) {
+        ctx.logger.info("Custom export fields found", {
+          orgID: ctx.user.orgID,
+          count: customExportFieldProperties.length,
+          properties: customExportFieldProperties,
+          isInsightsExport,
+        });
+      }
     } else {
       parentProperties = ["status", "transactionID", "postedDateTime"];
     }
@@ -266,6 +276,22 @@ export class Util {
         exportableExpenses.push(splitExpense);
       });
     });
+
+    if (customExportFieldProperties.length > 0 && exportableExpenses.length > 0) {
+      const sampleExpense = exportableExpenses[0];
+      const hasValues = customExportFieldProperties.some((prop) => {
+        const value = _.get(sampleExpense, prop);
+        return value !== undefined && value !== null && value !== "";
+      });
+
+      ctx.logger.info("Custom export fields sample check", {
+        orgID: ctx.user.orgID,
+        totalExpenses: exportableExpenses.length,
+        sampleExpenseID: sampleExpense.ID,
+        hasValues,
+        isInsightsExport,
+      });
+    }
 
     return exportableExpenses;
   };
@@ -735,6 +761,16 @@ export class Util {
               totalBefore: beforeRejectedFilter,
               totalAfter: expensesToProcess.length,
               filteredOut: beforeRejectedFilter - expensesToProcess.length,
+            });
+          }
+
+          const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
+          if (customFieldsCount > 0) {
+            ctx.logger.info("Processing export with custom fields", {
+              orgID: job.orgID,
+              jobID: job.ID,
+              isInsightsExport,
+              customFieldsCount,
             });
           }
 

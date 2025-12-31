@@ -203,11 +203,8 @@ export class Util {
       expenseFields.forEach((field) => {
         if (field.checkParent) {
           parentProperties.push(field.property);
-        } else {
-          const property = field.decorations?.property || field.property;
-          if (property) {
-            customExportFieldProperties.push(property);
-          }
+        } else if (field.decorations?.property) {
+          customExportFieldProperties.push(field.decorations.property);
         }
       });
       if (customExportFieldProperties.length > 0) {

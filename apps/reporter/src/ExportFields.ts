@@ -98,7 +98,50 @@ export class ExportFields {
       const expenseFields = await this.getExpenseFields(ctx, orgID);
 
       if (viewName && Object.values(TravelInsightsViewName).includes(viewName)) {
-        exportFields = TravelInsights.getFormFields(expenseFields, viewName);
+        const travelInsightsFields = TravelInsights.getFormFields(expenseFields, viewName);
+        
+        // Also get custom export form fields (with decorations.property) for Insights exports
+        // These are not included in TravelInsights.getFormFields but should be copied from parent to splits
+        const exportForms = await this.getExportForms(ctx, orgID);
+        
+        ctx.logger.info("Insights export: validating custom export form fields", {
+          orgID,
+          viewName,
+          exportFormsCount: exportForms.length,
+          firstFormFieldsCount: exportForms[0]?.fields?.length || 0,
+        });
+        
+        const customExportFormFields = exportForms[0]?.fields?.filter(
+          (field) => field.decorations?.property && !field.checkParent,
+        ) || [];
+        
+        // Log details about custom export form fields found
+        if (customExportFormFields.length > 0) {
+          ctx.logger.info("Insights export: custom export form fields found", {
+            orgID,
+            viewName,
+            customFieldsCount: customExportFormFields.length,
+            customFieldsProperties: customExportFormFields.map((f) => ({
+              ID: f.ID,
+              property: f.decorations?.property,
+              name: f.decorations?.name,
+            })),
+          });
+        } else {
+          ctx.logger.info("Insights export: no custom export form fields found", {
+            orgID,
+            viewName,
+            totalFormFields: exportForms[0]?.fields?.length || 0,
+            fieldsWithDecorations: exportForms[0]?.fields?.filter((f) => f.decorations)?.length || 0,
+            fieldsWithDecorationsProperty: exportForms[0]?.fields?.filter(
+              (f) => f.decorations?.property,
+            )?.length || 0,
+          });
+        }
+        
+        // Combine TravelInsights fields with custom export form fields
+        exportFields = [...travelInsightsFields, ...customExportFormFields];
+        
         return exportFields;
       }
 

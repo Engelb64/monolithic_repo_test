@@ -1258,10 +1258,23 @@ export class API extends LambdaApi {
     return await API.updateExpenseInternal(ctx, {
       request,
       getUpdatesFunc: async ({ expense, body }) => {
-        // this is a temporary solution, we'll have to implement proper patch at some point
-        // we're translating json patch operations list to our usual update request body
-        // to be able to use `updateExpenseInternal` method
-        const data = Expenses.convertPatchToUpdate(body);
+        // Support both JSON Patch format (array of operations) and direct object format
+        // If body is an array, treat it as JSON Patch operations
+        // If body is an object, treat it as a direct update request
+        let data;
+        if (Array.isArray(body)) {
+          // this is a temporary solution, we'll have to implement proper patch at some point
+          // we're translating json patch operations list to our usual update request body
+          // to be able to use `updateExpenseInternal` method
+          data = Expenses.convertPatchToUpdate(body);
+        } else if (typeof body === "object" && body !== null) {
+          // Direct object format - use it as-is
+          data = body;
+        } else {
+          throw ApiResponse.invalidRequest(
+            "Request body must be either a JSON Patch array or an update object",
+          );
+        }
         ctx.logger.verbose("Got expense update data", { body, data });
         return await Expenses.getUpdates(ctx, expense, data);
       },

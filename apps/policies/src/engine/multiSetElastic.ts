@@ -116,14 +116,16 @@ class MultiSetElastic {
 
     return Object.keys(conditions).every((property) => {
       const expenseValue = _.get(expense, property);
+
       let conditionPropertyValue = _.get(conditions, property);
-      
-      // Convert "null"/"undefined" strings from Elasticsearch to actual null value
-      // Only for system fields, not custom fields (custom fields might legitimately have "undefined" as a value)
-      if (!property.startsWith("customFields.") && (conditionPropertyValue === "null" || conditionPropertyValue === "undefined")) {
+      // Convert "null" string from Elasticsearch to actual null value
+      if (
+        !property.startsWith("customFields.") &&
+        (conditionPropertyValue === "null" || conditionPropertyValue === "undefined")
+      ) {
         conditionPropertyValue = null;
       }
-      
+
       if (property === "amount") {
         return MultiSetElastic.isAmountMatch(_.get(conditions, property), expenseValue);
       }
@@ -133,6 +135,11 @@ class MultiSetElastic {
       if (conditionPropertyValue === null) {
         return expenseValue === null || expenseValue === undefined;
       }
+
+      if (conditionPropertyValue === null) {
+        return expenseValue === null || expenseValue === undefined;
+      }
+
       return expenseValue === conditionPropertyValue;
     });
   }

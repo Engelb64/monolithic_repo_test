@@ -843,7 +843,9 @@ export class ElasticClient extends ElasticClientBase {
             path: "conditions",
             ...BDB().query("term", "conditions.property", key).build(),
           }),
-        ).orFilter("nested", {
+        );
+        // Rule items that have this property with matching value
+        a.orFilter("nested", {
           path: "conditions",
           ...BDB()
             .query("bool", (b) =>

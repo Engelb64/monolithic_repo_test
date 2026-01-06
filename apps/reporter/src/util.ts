@@ -204,10 +204,17 @@ export class Util {
         if (field.checkParent) {
           parentProperties.push(field.property);
         } else if (field.decorations?.property) {
-          // Add a property for a custom export form field (not related to expense customFields)
-          customExportFieldProperties.push(field.decorations?.property);
+          customExportFieldProperties.push(field.decorations.property);
         }
       });
+      if (customExportFieldProperties.length > 0) {
+        ctx.logger.info("Custom export fields found", {
+          orgID: ctx.user.orgID,
+          count: customExportFieldProperties.length,
+          properties: customExportFieldProperties,
+          isInsightsExport,
+        });
+      }
     } else {
       parentProperties = ["status", "transactionID", "postedDateTime"];
     }
@@ -266,6 +273,22 @@ export class Util {
         exportableExpenses.push(splitExpense);
       });
     });
+
+    if (customExportFieldProperties.length > 0 && exportableExpenses.length > 0) {
+      const [sampleExpense] = exportableExpenses;
+      const hasValues = customExportFieldProperties.some((prop) => {
+        const value = _.get(sampleExpense, prop);
+        return value !== undefined && value !== null && value !== "";
+      });
+
+      ctx.logger.info("Custom export fields sample check", {
+        orgID: ctx.user.orgID,
+        totalExpenses: exportableExpenses.length,
+        sampleExpenseID: sampleExpense.ID,
+        hasValues,
+        isInsightsExport,
+      });
+    }
 
     return exportableExpenses;
   };
@@ -622,16 +645,16 @@ export class Util {
               this.push(null);
             }
           } catch (err) {
-            const errorProperties = CIDError.exposeErrorProperties(err);
-            // Access error properties directly from err (which may have HTTP error structure)
+            const errorProperties = CIDError.exposeErrorProperties(err); // Access error properties directly from err (which may have HTTP error structure)
             const errAny: any = err;
             const errorBody: any = errAny?.body || errAny?.response?.body || {};
             const errorProps: any = errorProperties || {};
-            const errorMessage: string = errorBody?.errorMessage || errorBody?.message || errorProps?.message || "";
+            const errorMessage: string =
+              errorBody?.errorMessage || errorBody?.message || errorProps?.message || "";
             const errorType: string = errorBody?.errorType || errorProps?.errorType || "";
-            const statusCode: number = errAny?.statusCode || errAny?.status || errorProps?.statusCode || 0;
+            const statusCode: number =
+              errAny?.statusCode || errAny?.status || errorProps?.statusCode || 0; // Detect ResponseSizeTooLarge error and retry with smaller limit
 
-            // Detect ResponseSizeTooLarge error and retry with smaller limit
             const isPayloadTooLarge =
               statusCode === 500 &&
               (errorType === "Function.ResponseSizeTooLarge" ||
@@ -651,9 +674,9 @@ export class Util {
                 errorType,
               });
 
-              // Retry the same page with reduced limit
               // Wait before retrying to prevent stack overflows and ensure
-              // the stream waits for the eventual 'push'
+              // Retry the same page with reduced limit
+              // The stream waits for the eventual 'push'
               await Utils.wait(100);
               await attemptRead();
             } else {
@@ -691,7 +714,7 @@ export class Util {
     const isInsightsExport = job.type === ScheduledJobType.insights;
     return new Transform({
       objectMode: true,
-        transform(expenses: IExportExpense[], encoding, callback) {
+      transform(expenses: IExportExpense[], encoding, callback) {
         // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
         try {
@@ -735,6 +758,16 @@ export class Util {
               totalBefore: beforeRejectedFilter,
               totalAfter: expensesToProcess.length,
               filteredOut: beforeRejectedFilter - expensesToProcess.length,
+            });
+          }
+
+          const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
+          if (customFieldsCount > 0) {
+            ctx.logger.info("Processing export with custom fields", {
+              orgID: job.orgID,
+              jobID: job.ID,
+              isInsightsExport,
+              customFieldsCount,
             });
           }
 

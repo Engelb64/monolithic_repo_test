@@ -474,6 +474,7 @@ export class CIDElasticClient extends ElasticClient {
       throw error;
     }
   }
+
   /**
    * Gets visibility rules for many fields using aggregation
    *
@@ -2067,17 +2068,24 @@ export class CIDElasticClient extends ElasticClient {
     return `${encodedName}|${encodedID}`;
   }
 
-  async DeleteAllItemsForField(fieldID: string) {
+  async DeleteAllItemsForField(fieldID: string, orgID: string) {
     const config: IElasticConfig = await this.getConfig();
 
     const query = {
       query: {
         bool: {
-          filter: {
-            term: {
-              fieldID,
+          must: [
+            {
+              term: {
+                fieldID,
+              },
             },
-          },
+            {
+              term: {
+                orgID,
+              },
+            },
+          ],
         },
       },
     };

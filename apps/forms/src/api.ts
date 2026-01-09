@@ -18,6 +18,7 @@ import {
   ApiResponse,
   CIDError,
   FeatureTogglesV2,
+  RoleCode,
   Time,
   Utils,
   type Api,
@@ -25,6 +26,7 @@ import {
   type IPaginatedResponse,
 } from "@core/common";
 import { isRetryableError } from "@core/dynamodb";
+import { ConditionOperator } from "@core/rule-builder";
 import { LambdaApi, Validators } from "@core/service";
 
 import packageJSON from "../package.json";
@@ -273,13 +275,17 @@ export class API extends LambdaApi {
       _.get(request, "queryParams.showcentermanagedfields", "false"),
       "true",
     );
-    const insertVisibilityRules = _.isEqual(
-      _.get(request, "queryParams.insertvisibilityrules", "false"),
+    const returnUpdatedVisibilityRuleFields = _.isEqual(
+      _.get(request, "queryParams.returnupdatedvisibilityrulefields", "false"),
+      "true",
+    );
+    const insertBusinessPurposeItemsForUserID = _.isEqual(
+      _.get(request, "queryParams.insertbusinesspurposeitemsforuserid", "false"),
       "true",
     );
     const paginatedResponse = _.isEqual(_.get(request, "queryParams.paginated", "false"), "true");
     let { orgID } = ctx.user;
-    if (ctx.user.hasRole("CR")) {
+    if (ctx.user.hasRole(RoleCode.CR)) {
       orgID = _.get(request, "queryParams.orgid") || orgID;
     }
 
@@ -289,8 +295,58 @@ export class API extends LambdaApi {
       showDeleted,
       insertListItems,
       showCenterManagedFields,
-      insertVisibilityRules,
+      insertVisibilityRules:
+        returnUpdatedVisibilityRuleFields || insertBusinessPurposeItemsForUserID ? true : false,
     });
+
+    if (returnUpdatedVisibilityRuleFields) {
+      for (const field of fields) {
+        const visibilityRuleFields = new Set<string>(field.visibilityRuleFields || []);
+        field.visibilityRules?.forEach((fieldEval) => {
+          fieldEval?.conditions?.forEach(({ property }) => {
+            if (property) visibilityRuleFields.add(property);
+          });
+        });
+        field.visibilityRuleFields = [...visibilityRuleFields];
+      }
+    }
+
+    if (insertBusinessPurposeItemsForUserID) {
+      for (const field of fields) {
+        const userRulesIDs =
+          field?.visibilityRules
+            ?.filter(
+              (rule) =>
+                rule.conditions[0]?.property === "userID" &&
+                rule.conditions[0].value === insertBusinessPurposeItemsForUserID &&
+                rule.conditions[0].operator === ConditionOperator.EQ,
+            )
+            ?.map((rule) => rule.ID) ?? [];
+
+        if (userRulesIDs.length > 0) {
+          const response = await Fields.getListItemsByField({
+            orgID,
+            field,
+            limit: 1000,
+            offset: "",
+            contains: "",
+            showdeleted: false,
+            showHidden: false,
+            visibilityRuleIDs: userRulesIDs,
+            ctx,
+          });
+
+          field.values = response.items;
+        } else {
+          field.values = [];
+        }
+      }
+    }
+
+    for (const field of fields) {
+      // List of visibility rules can be too large to send over network
+      delete field.visibilityRules;
+    }
 
     fields = performFilterAndSort({ filterValue: filter, sortValue: sort, items: fields, ctx });
 
@@ -998,6 +1054,11 @@ export class API extends LambdaApi {
         eventType: "update",
         ctx,
       });
+
+      const isFieldAnERPDimension = !!field.connectorDimension;
+      const shouldExtractExternalIDFromValue =
+        orgFlags["configure-netsuite-append-list-item-with-id"] && isFieldAnERPDimension;
+
       if (
         expenseTypesImport ||
         importListItemsWithVisibilityRules ||
@@ -1013,6 +1074,7 @@ export class API extends LambdaApi {
           externalBucket: bucket,
           isDeactivateRules,
           isListItemDescriptionEnabled,
+          shouldExtractExternalIDFromValue,
         });
 
         if (result.downloadURI) {
@@ -1033,10 +1095,6 @@ export class API extends LambdaApi {
         });
       }
 
-      const isFieldAnERPDimension = !!field.connectorDimension;
-      const shouldAppendID =
-        orgFlags["configure-netsuite-append-list-item-with-id"] && isFieldAnERPDimension;
-
       const result = await Fields.importListItems({
         ctx,
         orgID,
@@ -1044,7 +1102,7 @@ export class API extends LambdaApi {
         fileName,
         isDeactivate,
         externalBucket: bucket,
-        shouldAppendID,
+        shouldExtractExternalIDFromValue,
       });
 
       return ApiResponse.ok({
@@ -1300,7 +1358,7 @@ export class API extends LambdaApi {
     if (errors.length !== 0)
       throw ApiResponse.invalidRequest(`${errors[0].property} ${errors[0].message}`);
 
-    if (!ctx.user.hasRole("CR") && body.property) {
+    if (!ctx.user.hasRole(RoleCode.CR) && body.property) {
       throw ApiResponse.invalidRequest("The property is forbidden");
     }
 
@@ -1425,7 +1483,7 @@ export class API extends LambdaApi {
       return ApiResponse.noContent();
     }
 
-    ctx.logger.verbose(`Updating rule ${field.ID}...`);
+    ctx.logger.verbose(`Updating field ${field.ID}...`);
 
     try {
       await Fields.update({ orgID: ctx.user.orgID, field, updates, eventType: "update", ctx });
@@ -1487,7 +1545,7 @@ export class API extends LambdaApi {
     if (!orgID)
       throw ApiResponse.invalidRequest("No orgID specified on the calling user's profile.");
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       throw ApiResponse.forbidden(
         `Caller are not CR. Remove custom field for the orgID ${orgID} was not allowed`,
       );
@@ -1518,7 +1576,7 @@ export class API extends LambdaApi {
     // Forms including export form
     await Forms.removeField(field, orgID, ctx);
     // All related list items from elastic
-    await Fields.removeListItems(fieldID, ctx);
+    await Fields.removeListItems(fieldID, orgID, ctx);
     // FormsFields table
     await Fields.remove(field, ctx);
     //Success response
@@ -1529,6 +1587,8 @@ export class API extends LambdaApi {
     const { orgID } = ctx.user;
     const fieldID = _.get(request, "pathParams.fieldID");
     const itemID = _.get(request, "pathParams.listItemID");
+
+    const hardDelete = _.isEqual(_.get(request, "queryParams.harddelete", "false"), "true");
 
     if (!orgID)
       throw ApiResponse.invalidRequest("No orgID specified on the calling user's profile.");
@@ -1543,9 +1603,30 @@ export class API extends LambdaApi {
     }
 
     ctx.logger.verbose("deleteListItemByID", fieldID, itemID, field);
-    // All related item from elastic
-    await Fields.removeItemById(fieldID, itemID, ctx);
-    //Success response
+
+    if (hardDelete) {
+      if (!ctx.user.hasRole(RoleCode.CR)) {
+        throw ApiResponse.forbidden("Caller are not CR. Hard deletion of list item is not allowed");
+      }
+
+      if (!field.isUserDefined) {
+        throw ApiResponse.invalidRequest(
+          `Selected field "${field.name}" is not user defined. Hard deletion of list item is not allowed`,
+        );
+      }
+
+      // Hard delete the list item related item from elastic
+      await Fields.removeItemById(fieldID, itemID, ctx);
+    } else {
+      // Soft delete the list item (do not hard delete to preserve data integrity)
+      await Fields.updateListItemsStatus({
+        fieldID,
+        listItemIDs: [itemID],
+        isDeleted: true,
+        ctx,
+      });
+    }
+    // Success response
     return ApiResponse.noContent();
   }
 
@@ -1943,7 +2024,7 @@ export class API extends LambdaApi {
       "true",
     );
     let { orgID } = ctx.user;
-    if (ctx.user.hasRole("CR")) {
+    if (ctx.user.hasRole(RoleCode.CR)) {
       orgID = _.get(request, "queryParams.orgid") || orgID;
     }
     const forms = await Forms.getByOrgID({
@@ -3077,7 +3158,7 @@ export class API extends LambdaApi {
       const { formID } = request.pathParams;
       const createdDateTime = _.get(request, "queryParams.createddatetime", null);
       const standardSectionsSync = _.get(request, "queryParams.standardsectionssync", false);
-      const orgID = ctx.user.hasRole("CR")
+      const orgID = ctx.user.hasRole(RoleCode.CR)
         ? _.get(request, "queryParams.orgid") || ctx.user.orgID
         : ctx.user.orgID;
 
@@ -3347,7 +3428,7 @@ export class API extends LambdaApi {
     );
     const standardSectionsSync = _.get(request, "queryParams.standardsectionssync", false);
     let { orgID } = ctx.user;
-    if (ctx.user.hasRole("CR")) {
+    if (ctx.user.hasRole(RoleCode.CR)) {
       orgID = _.get(request, "queryParams.orgid") || orgID;
     }
 
@@ -3490,7 +3571,7 @@ export class API extends LambdaApi {
     if (errors.length !== 0)
       throw ApiResponse.invalidRequest(`${errors[0].property} ${errors[0].message}`);
 
-    if (!ctx.user.hasRole("CR") && body.property) {
+    if (!ctx.user.hasRole(RoleCode.CR) && body.property) {
       throw ApiResponse.invalidRequest("The property is forbidden");
     }
 
@@ -3568,7 +3649,7 @@ export class API extends LambdaApi {
       : ctx.user.orgID;
     const body = request.requestBody;
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       throw ApiResponse.forbidden(
         `Caller is not CR. Update section for the orgID ${orgID} is not allowed`,
       );

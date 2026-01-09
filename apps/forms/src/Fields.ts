@@ -41,7 +41,7 @@ import {
   type IListItemCount,
   type IListItemUpdatingResult,
 } from "./Types";
-import { findExistingRule, forEachBatch, getBucketName } from "./utils";
+import { applyExternalIDFromValue, findExistingRule, forEachBatch, getBucketName } from "./utils";
 
 const VALUES_NUMBER_LIMIT = 9999;
 const DELAY = 1000;
@@ -395,8 +395,8 @@ export class Fields {
     );
   }
 
-  static removeListItems(fieldID: string, ctx: IContext) {
-    return CIDElasticClient.getInstance(ctx).DeleteAllItemsForField(fieldID);
+  static removeListItems(fieldID: string, orgID: string, ctx: IContext) {
+    return CIDElasticClient.getInstance(ctx).DeleteAllItemsForField(fieldID, orgID);
   }
 
   static removeItemById(fieldID: string, itemID: string, ctx: IContext) {
@@ -1101,9 +1101,16 @@ export class Fields {
     orgID: string;
     updates: any;
   }) {
-    let snapshot: IFieldRecord = _.cloneDeep(field);
-    snapshot = {
-      ...snapshot,
+    if (field.orgID === standardItemsOrgID) {
+      // Make sure to create a new version of a shared field
+      // that will be specific to an organization
+      // Never update standard field directly
+      updates.orgID = orgID;
+      updates.createdDateTime = Time.now();
+    }
+
+    const snapshot: IFieldRecord = {
+      ..._.cloneDeep(field),
       ...updates,
     };
 
@@ -2114,15 +2121,15 @@ export class Fields {
     fileName,
     isDeactivate,
     externalBucket,
-    shouldAppendID,
+    shouldExtractExternalIDFromValue,
   }: {
     ctx: IContext;
     fieldID: string;
     fileName: string;
     isDeactivate: boolean;
     orgID: string;
+    shouldExtractExternalIDFromValue: boolean;
     externalBucket?: string;
-    shouldAppendID?: boolean;
   }): Promise<IListItemCount> {
     try {
       const esClient = CIDElasticClient.getInstance(ctx);
@@ -2152,20 +2159,17 @@ export class Fields {
         _.map(parseData, _.head.bind(this)).map((item) => item.trim()),
       );
       ctx.logger.verbose(`Found ${listItemsFromFile.length} rows in file ${fileName} to import`);
-      const itemsToAdd = [];
-      const duplicatedItems = [];
-      const itemsToActivate = [];
+      const itemsToAdd: string[] = [];
+      const duplicatedItems: string[] = [];
+      const itemsToActivate: string[] = [];
       listItemsFromFile.forEach((record) => {
         const item = record.trim();
         if (!item) return;
         if (activeItemsSet.has(item.toLowerCase())) {
-          // @ts-expect-error TS2345
           duplicatedItems.push(item);
         } else if (inactiveItemsSet.has(item.toLowerCase())) {
-          // @ts-expect-error TS2345
           itemsToActivate.push(item);
         } else {
-          // @ts-expect-error TS2345
           itemsToAdd.push(item);
         }
       });
@@ -2189,7 +2193,6 @@ export class Fields {
 
       let deactivateItemsCount = 0;
       if (isDeactivate) {
-        // @ts-expect-error TS2339
         duplicatedItems.forEach((item) => activeItemsSet.delete(item.toLowerCase()));
         const itemsToDeactivate = [...activeItemsSet];
         deactivateItemsCount = itemsToDeactivate.length;
@@ -2217,21 +2220,8 @@ export class Fields {
         let listItemsToAdd = itemsToAdd.map((item) =>
           Fields.createListItem({ ctx, orgID, fieldID, value: item }),
         );
-        if (shouldAppendID) {
-          listItemsToAdd = listItemsToAdd.map((item) => {
-            if (!item.externalID) {
-              const str = typeof item.name === "string" ? item?.name?.split("-") : [];
-              const externalID = str.at(-1)?.trim();
-              const isValidExternalID =
-                !!externalID && typeof Number(externalID) === "number" && externalID.length > 1;
-              if (isValidExternalID) {
-                item.externalID = externalID;
-              } else {
-                ctx.logger.warn(`Invalid externalID for ${item.name}`);
-              }
-            }
-            return item;
-          });
+        if (shouldExtractExternalIDFromValue) {
+          listItemsToAdd = applyExternalIDFromValue(ctx, listItemsToAdd);
         }
         //
         const createResult = await forEachBatch(listItemsToAdd, (items) =>

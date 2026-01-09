@@ -26,40 +26,10 @@ export class BusinessPurpose {
         showDeleted: true,
         orgID,
         showCenterManagedFields: false,
-        insertVisibilityRules: true,
+        insertBusinessPurposeItemsForUserID: userID,
       });
 
-      const userRulesIDs = purposeField!.visibilityRules
-        ?.filter(
-          (rule) =>
-            rule.conditions[0]?.property === "userID" &&
-            rule.conditions[0].value === userID &&
-            rule.conditions[0].operator === ConditionOperator.EQ,
-        )
-        ?.map((rule) => rule.ID);
-
-      if (userRulesIDs?.length === 0) {
-        return {
-          recent: [],
-          suggested: [],
-          recentFields: [],
-          suggestedFields: [],
-        };
-      }
-
-      const {
-        items,
-      }: {
-        items: IBusinessPurpose[];
-      } = await Forms.getListItemsListByFieldID(ctx, {
-        // @ts-expect-error TS18048
-        fieldID: purposeField.ID,
-        body: {
-          ruleids: userRulesIDs,
-          limit: 1000,
-        },
-        orgID,
-      });
+      const items = (purposeField?.values ?? []) as unknown as IBusinessPurpose[];
 
       const recentPurposeNames: string[] = [];
       const recentPurposes: IBusinessPurpose[] = [];

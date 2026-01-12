@@ -119,8 +119,6 @@ class MultiSetElastic {
 
       let conditionPropertyValue = _.get(conditions, property);
       // Convert "null" string from Elasticsearch to actual null value
-      // Only for system fields, not for user-defined fields (customFields, expenseTypeID, costCenterID)
-      // which might legitimately have "null"/"undefined" as literal string values
       if (
         !property.startsWith("customFields.") &&
         property !== "expenseTypeID" &&

@@ -279,10 +279,10 @@ export class API extends LambdaApi {
       _.get(request, "queryParams.returnupdatedvisibilityrulefields", "false"),
       "true",
     );
-    const insertBusinessPurposeItemsForUserID = _.isEqual(
-      _.get(request, "queryParams.insertbusinesspurposeitemsforuserid", "false"),
-      "true",
-    );
+    const insertBusinessPurposeItemsForUserID = _.get(
+      request,
+      "queryParams.insertbusinesspurposeitemsforuserid",
+    ) as string | undefined;
     const paginatedResponse = _.isEqual(_.get(request, "queryParams.paginated", "false"), "true");
     let { orgID } = ctx.user;
     if (ctx.user.hasRole(RoleCode.CR)) {
@@ -311,7 +311,7 @@ export class API extends LambdaApi {
       }
     }
 
-    if (insertBusinessPurposeItemsForUserID) {
+    if (insertBusinessPurposeItemsForUserID && _.isString(insertBusinessPurposeItemsForUserID)) {
       for (const field of fields) {
         const userRulesIDs =
           field?.visibilityRules

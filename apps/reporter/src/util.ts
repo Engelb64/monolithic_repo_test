@@ -201,9 +201,14 @@ export class Util {
     const customExportFieldProperties: string[] = [];
     if (ctx.user.hasToggle("expense.export.formDriven")) {
       expenseFields.forEach((field) => {
+        // Use decorations.property if available, otherwise use field.property
+        const propertyToUse = field.decorations?.property || field.property;
+        
         if (field.checkParent) {
-          parentProperties.push(field.property);
+          // For checkParent fields, use the property (decorations.property if available, otherwise field.property)
+          parentProperties.push(propertyToUse);
         } else if (field.decorations?.property) {
+          // For non-checkParent fields with decorations.property, add to customExportFieldProperties
           customExportFieldProperties.push(field.decorations.property);
         }
       });
@@ -768,6 +773,36 @@ export class Util {
               isInsightsExport,
               customFieldsCount,
             });
+            
+            // Diagnostic: Check if sample expense has data for custom export fields
+            if (expensesToProcess.length > 0) {
+              const sampleExpense = expensesToProcess[0];
+              const customProperties = exportFieldsMap
+                .filter((f) => f.decorations?.property)
+                .map((f) => f.decorations?.property)
+                .filter(Boolean);
+              
+              const customFieldsData = customProperties.map((prop) => {
+                const value = _.get(sampleExpense, prop);
+                return {
+                  property: prop,
+                  hasValue: value !== undefined && value !== null && value !== "",
+                  valueType: typeof value,
+                  isArray: Array.isArray(value),
+                  arrayLength: Array.isArray(value) ? value.length : undefined,
+                };
+              });
+              
+              ctx.logger.info("Custom export fields data availability check", {
+                orgID: job.orgID,
+                jobID: job.ID,
+                isInsightsExport,
+                sampleExpenseID: sampleExpense.ID,
+                customFieldsData,
+                hasComments: !!sampleExpense.comments,
+                commentsLength: Array.isArray(sampleExpense.comments) ? sampleExpense.comments.length : 0,
+              });
+            }
           }
 
           expensesToProcess = Util.prepareSplits(ctx, {

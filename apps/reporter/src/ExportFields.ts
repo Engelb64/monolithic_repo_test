@@ -109,7 +109,7 @@ export class ExportFields {
         });
         const customExportFormFields =
           exportForms[0]?.fields?.filter(
-            (field) => field.decorations?.property && !field.checkParent,
+            (field) => field.decorations?.property,
           ) || [];
 
         if (customExportFormFields.length > 0) {
@@ -121,6 +121,7 @@ export class ExportFields {
               ID: f.ID,
               property: f.decorations?.property,
               name: f.decorations?.name,
+              checkParent: f.checkParent,
             })),
           });
         } else {
@@ -276,6 +277,23 @@ export class ExportFields {
   ): string {
     const property = this.getExportFieldProperty(field);
     let exportFieldValue = _.get(expense, property) ?? "";
+    
+    if (property && property.includes("[") && property.includes("]") && !exportFieldValue && job?.viewName) {
+      const [baseProperty] = property.split("[");
+      if (baseProperty) {
+        const baseValue = _.get(expense, baseProperty);
+        ctx.logger.verbose("Custom export field with array notation - empty value", {
+          property,
+          baseProperty,
+          hasBaseValue: !!baseValue,
+          baseValueType: typeof baseValue,
+          baseValueIsArray: Array.isArray(baseValue),
+          baseValueLength: Array.isArray(baseValue) ? baseValue.length : undefined,
+          expenseID: expense?.ID,
+          isInsightsExport: !!job.viewName,
+        });
+      }
+    }
 
     // BY DEFAULT USE only uiType to determine proper value transformation
     const uiType = field.decorations?.uiType || field.uiType;

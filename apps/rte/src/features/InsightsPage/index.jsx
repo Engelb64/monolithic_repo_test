@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import moment from "moment-timezone";
 import PropTypes from "prop-types";
 import { useMediaQuery } from "react-responsive";
@@ -53,6 +53,27 @@ const HeadingStyled = styled(Heading)`
 
 const ExportButton = styled(({ margin, ...props }) => <Button {...props} />)`
   margin-left: ${({ margin }) => (margin ? "0.5rem" : "0")};
+`;
+
+const IconWithTextWrapper = styled.div`
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 52px;
+`;
+
+const IconText = styled.span`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: GothamSSm-Bold, "Gotham SSm", sans-serif;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: -0.18px;
+  color: #001c3d;
+  pointer-events: none;
+  user-select: none;
 `;
 
 const createFilterForInsightsExport = (dateRange, breadcrumb) => {
@@ -121,10 +142,14 @@ const InsightsPage = ({ match }) => {
   const RenderPageHeading = () => (
     <>
       {breadcrumb && breadcrumb.length ? (
-        <BreadcrumbStyled>
+        <BreadcrumbStyled aria-label="Breadcrumb Navigation">
           <Breadcrumb.Item>
-            <Link to={insightsRoute} onClick={() => handleBreadcrumbChange([])}>
-              <Icon type="left" /> Insights
+            <Link
+              to={insightsRoute}
+              onClick={() => handleBreadcrumbChange([])}
+              aria-label="Return to Insights home"
+            >
+              <Icon type="left" aria-hidden="true" /> Insights
             </Link>
           </Breadcrumb.Item>
           {breadcrumb.map((item, index) => (
@@ -134,6 +159,8 @@ const InsightsPage = ({ match }) => {
                   id: encodePageID(breadcrumb.slice(0, index + 1)),
                 })}
                 onClick={() => handleBreadcrumbChange(breadcrumb.slice(0, index + 1))}
+                aria-label={`Navigate to ${item.label}`}
+                aria-current={index === breadcrumb.length - 1 ? "page" : undefined}
               >
                 <Ellipsis length={breadcrumb.length > 2 ? 20 : 100}>{item.label}</Ellipsis>
               </Link>
@@ -145,8 +172,14 @@ const InsightsPage = ({ match }) => {
         flex={isDesktopOrLaptop}
         leftStyle={{ whiteSpace: "pre-line" }}
         rightStyle={{ whiteSpace: isDesktopOrLaptop ? "nowrap" : "wrap" }}
+        aria-label={`Insights page${pivot.label ? `: ${pivot.label}` : ""}`}
         actions={[
-          <DateRangeBar onChange={handleDateChange} defaultRange={dateRange} />,
+          <DateRangeBar
+            onChange={handleDateChange}
+            defaultRange={dateRange}
+            aria-label={`Date range selector. Current range: ${dateRange.start.format("MMM D, YYYY")} to ${dateRange.end.format("MMM D, YYYY")}`}
+            key="date-range-bar"
+          />,
           <ExportButton
             id="export-expenses-btn"
             key="export-expenses-btn"
@@ -156,6 +189,7 @@ const InsightsPage = ({ match }) => {
             onClick={toggleExportModal}
             disabled={false}
             margin={isDesktopOrLaptop}
+            aria-label={`Export insights data${breadcrumb.length ? ` for ${pivot.label}` : ""}`}
           >
             Export
           </ExportButton>,
@@ -173,6 +207,18 @@ const InsightsPage = ({ match }) => {
               display: "inline-block !important",
               border: src ? "none" : `1px solid ${Colors.white}`,
             }}
+            src={
+              src ? (
+                <IconWithTextWrapper role="img" aria-label={`${pivot.label} category icon`}>
+                  {React.createElement(src, {
+                    style: { width: "100%", height: "100%" },
+                    "aria-hidden": "true",
+                  })}
+                  <IconText aria-label="Dollar sign">$</IconText>
+                </IconWithTextWrapper>
+              ) : undefined
+            }
+            aria-label={`Avatar for ${pivot.label}`}
           />
         ) : (
           "Insights"
@@ -182,7 +228,7 @@ const InsightsPage = ({ match }) => {
   );
 
   return (
-    <>
+    <main role="main" aria-label="Insights Dashboard">
       <RenderPageHeading />
       <Switch>
         <Route
@@ -224,9 +270,10 @@ const InsightsPage = ({ match }) => {
             jobType: ASYNC_JOB.ExpensesExportsInsights,
             filter: createFilterForInsightsExport(dateRange, breadcrumb),
           }}
+          aria-label="Export insights data dialog"
         />
       )}
-    </>
+    </main>
   );
 };
 

@@ -2,7 +2,7 @@ import type { SQS } from "aws-sdk";
 import cuid from "cuid";
 import * as uuid from "uuid";
 
-import { type IContext } from "@core/common";
+import { CIDError, type IContext } from "@core/common";
 import type { SQSSeeker } from "@core/sqs";
 
 import { ChangeReportJob } from "./changeReportJob";
@@ -49,7 +49,9 @@ export class Worker {
         }
       }
     } catch (error) {
-      this.ctx.logger.error("Process message error:", { error });
+      this.ctx.logger.error("Process message error:", {
+        error: CIDError.exposeErrorProperties(error),
+      });
       throw error;
     } finally {
       this.remove(this.ctx, queueSucker, queueMessage);
@@ -60,7 +62,9 @@ export class Worker {
     try {
       queueSucker.removeFromQueue(queueMessage);
     } catch (error) {
-      ctx.logger.error("queueSucker remove error: ", { error });
+      ctx.logger.error("queueSucker remove error: ", {
+        error: CIDError.exposeErrorProperties(error),
+      });
       throw error;
     }
   }
@@ -82,7 +86,9 @@ export class Worker {
       return msg;
     } catch (err) {
       // @ts-expect-error TS2339
-      this.ctx.logger.error("error parsing queued job: " + err?.errorMessage);
+      this.ctx.logger.error("error parsing queued job: " + err?.errorMessage, {
+        error: CIDError.exposeErrorProperties(err),
+      });
       throw err;
     }
   }

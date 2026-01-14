@@ -284,7 +284,6 @@ export class Util {
       ctx.logger.info("Custom export fields sample check", {
         orgID: ctx.user.orgID,
         totalExpenses: exportableExpenses.length,
-        sampleExpenseID: sampleExpense.ID,
         hasValues,
         isInsightsExport,
       });

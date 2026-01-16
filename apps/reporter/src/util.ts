@@ -209,11 +209,26 @@ export class Util {
         }
       });
       if (customExportFieldProperties.length > 0) {
+        const arrayNotationProps = customExportFieldProperties.filter(
+          (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+        );
+        const basePropertiesFromArrayNotation = arrayNotationProps
+          .map((prop) => {
+            const [baseProperty] = prop.split("[");
+            return baseProperty;
+          })
+          .filter(Boolean);
+        const uniqueBaseProperties = basePropertiesFromArrayNotation.filter(
+          (prop, index, self) => self.indexOf(prop) === index,
+        );
+
         ctx.logger.info("Custom export fields found", {
           orgID: ctx.user.orgID,
           count: customExportFieldProperties.length,
           properties: customExportFieldProperties,
           isInsightsExport,
+          arrayNotationCount: arrayNotationProps.length,
+          basePropertiesToCopy: uniqueBaseProperties,
         });
       }
     } else {
@@ -245,20 +260,85 @@ export class Util {
       expense.splits.forEach((splitExpense) => {
         // Generating a compound key for the split
         splitExpense.ID = expense.ID + " : " + splitExpense.ID;
+        
+        // Track base properties that need to be copied (for array notation like comments[0].message)
+        const basePropertiesToCopy: string[] = [];
+        
         parentProperties.forEach((pr) => {
-          const parentValue = _.get(expense, pr);
-          if (!_.isNil(parentValue)) {
-            _.set(splitExpense, pr, parentValue);
-          }
-        });
-
-        customExportFieldProperties.forEach((pr) => {
-          const splitValue = _.get(splitExpense, pr);
-          if (_.isUndefined(splitValue)) {
+          // For properties with array notation (e.g., comments[0].message), extract base property (comments)
+          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+            const [baseProperty] = pr.split("[");
+            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+              basePropertiesToCopy.push(baseProperty);
+            }
+          } else {
             const parentValue = _.get(expense, pr);
             if (!_.isNil(parentValue)) {
               _.set(splitExpense, pr, parentValue);
             }
+          }
+        });
+
+        customExportFieldProperties.forEach((pr) => {
+          // For properties with array notation (e.g., comments[0].message), extract base property (comments)
+          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+            const [baseProperty] = pr.split("[");
+            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+              basePropertiesToCopy.push(baseProperty);
+            }
+          } else {
+            const splitValue = _.get(splitExpense, pr);
+            if (_.isUndefined(splitValue)) {
+              const parentValue = _.get(expense, pr);
+              if (!_.isNil(parentValue)) {
+                _.set(splitExpense, pr, parentValue);
+              }
+            }
+          }
+        });
+
+        // Copy base properties (e.g., comments array) from parent to split
+        // This ensures that array-based custom fields like comments[0].message work correctly
+        if (basePropertiesToCopy.length > 0 && isInsightsExport) {
+          ctx.logger.info("Copying base properties with array notation to split", {
+            expenseID: expense.ID,
+            splitID: splitExpense.ID,
+            baseProperties: basePropertiesToCopy,
+            parentHasBaseProperties: basePropertiesToCopy.map((bp) => ({
+              property: bp,
+              hasValue: !!_.get(expense, bp),
+              isArray: Array.isArray(_.get(expense, bp)),
+              length: Array.isArray(_.get(expense, bp)) ? _.get(expense, bp).length : undefined,
+            })),
+          });
+        }
+
+        basePropertiesToCopy.forEach((baseProperty) => {
+          const parentBaseValue = _.get(expense, baseProperty);
+          if (!_.isUndefined(parentBaseValue) && !_.isNil(parentBaseValue)) {
+            _.set(splitExpense, baseProperty, parentBaseValue);
+            
+            // Verify the copy was successful
+            if (isInsightsExport) {
+              const splitBaseValue = _.get(splitExpense, baseProperty);
+              const copySuccess = !_.isUndefined(splitBaseValue) && !_.isNil(splitBaseValue);
+              if (!copySuccess) {
+                ctx.logger.warn("Failed to copy base property to split", {
+                  expenseID: expense.ID,
+                  splitID: splitExpense.ID,
+                  baseProperty,
+                  parentHasValue: !!parentBaseValue,
+                  parentValueType: typeof parentBaseValue,
+                  splitHasValue: copySuccess,
+                });
+              }
+            }
+          } else if (isInsightsExport) {
+            ctx.logger.verbose("Base property not found in parent expense", {
+              expenseID: expense.ID,
+              splitID: splitExpense.ID,
+              baseProperty,
+            });
           }
         }); // The card property is needed to detect credit or debit
 
@@ -282,11 +362,34 @@ export class Util {
         return value !== undefined && value !== null && value !== "";
       });
 
+      // Diagnostic: Check custom fields with array notation specifically
+      const arrayNotationFields = customExportFieldProperties.filter(
+        (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+      );
+      const arrayFieldsCheck =
+        arrayNotationFields.length > 0
+          ? arrayNotationFields.map((prop) => {
+              const [baseProperty] = prop.split("[");
+              const baseValue = baseProperty ? _.get(sampleExpense, baseProperty) : undefined;
+              const fieldValue = _.get(sampleExpense, prop);
+              return {
+                property: prop,
+                baseProperty,
+                hasBaseValue: baseValue !== undefined && baseValue !== null,
+                baseValueIsArray: Array.isArray(baseValue),
+                baseValueLength: Array.isArray(baseValue) ? baseValue.length : undefined,
+                hasFieldValue: fieldValue !== undefined && fieldValue !== null && fieldValue !== "",
+              };
+            })
+          : [];
+
       ctx.logger.info("Custom export fields sample check", {
         orgID: ctx.user.orgID,
         totalExpenses: exportableExpenses.length,
         hasValues,
         isInsightsExport,
+        arrayNotationFieldsCount: arrayNotationFields.length,
+        arrayFieldsCheck,
       });
     }
 
@@ -595,7 +698,7 @@ export class Util {
                 sampleDates: items.slice(0, 3).map((e) => e.postedDateTime),
                 sampleStatuses: items.slice(0, 3).map((e) => e.status),
               });
-            }
+              }
 
             // Log when no results found to diagnose the issue
             if (totalItems === 0 && !offset) {

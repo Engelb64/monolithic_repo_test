@@ -198,6 +198,15 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
     if ("hasTravelRelatedMerchant" in etl) {
       expense.hasTravelRelatedMerchant = etl.hasTravelRelatedMerchant;
     }
+
+    // Validate comments format - log warning if invalid data type (should be array or undefined)
+    if (etl.comments != null && !Array.isArray(etl.comments)) {
+      this.ctx.logger.warn("Invalid comments data format in expense document", {
+        expenseID: etl.ID,
+        commentsType: typeof etl.comments,
+      });
+    }
+
     const hasCommentsInDoc = Array.isArray(etl.comments) && etl.comments.length > 0;
 
     if (hasCommentsInDoc) {
@@ -208,13 +217,15 @@ export class MongoExpenseTransformer extends DefaultTransformer<IExpense> {
         message: item?.message,
         dateTime: item?.dateTime,
       }));
-    }
-    
-    if (!hasCommentsInDoc) {
-      const eventsToProcess = Array.isArray(etl.events) 
-        ? etl.events 
-        : (Array.isArray(expense.events) ? expense.events : []);
-      
+    } else {
+      // Process comments from events if not in document (needed for insights exports where comments
+      // may not be saved to MongoDB but events are available)
+      const eventsToProcess = Array.isArray(etl.events)
+        ? etl.events
+        : Array.isArray(expense.events)
+          ? expense.events
+          : [];
+
       if (eventsToProcess && eventsToProcess.length > 0) {
         const addCommentEvents = eventsToProcess.filter((event) => {
           if (!event || typeof event !== "object") return false;

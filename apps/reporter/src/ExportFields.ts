@@ -108,9 +108,7 @@ export class ExportFields {
           firstFormFieldsCount: exportForms[0]?.fields?.length || 0,
         });
         const customExportFormFields =
-          exportForms[0]?.fields?.filter(
-            (field) => field.decorations?.property,
-          ) || [];
+          exportForms[0]?.fields?.filter((field) => field.decorations?.property) || [];
 
         if (customExportFormFields.length > 0) {
           ctx.logger.info("Insights export: custom export form fields found", {
@@ -277,8 +275,14 @@ export class ExportFields {
   ): string {
     const property = this.getExportFieldProperty(field);
     let exportFieldValue = _.get(expense, property) ?? "";
-    
-    if (property && property.includes("[") && property.includes("]") && !exportFieldValue && job?.viewName) {
+
+    if (
+      property &&
+      property.includes("[") &&
+      property.includes("]") &&
+      !exportFieldValue &&
+      job?.viewName
+    ) {
       const [baseProperty] = property.split("[");
       if (baseProperty) {
         const baseValue = _.get(expense, baseProperty);

@@ -818,75 +818,123 @@ export class Util {
     return new Transform({
       objectMode: true,
       transform(expenses: IExportExpense[], encoding, callback) {
-        // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
-        try {
-          if (!job.expenseStatuses) {
-            throw new Error("Missing expense statuses");
-          }
 
-          // Filtering expenses by date
-          let expensesToProcess = Util.filterByStatus(
-            expenses,
-            job.expenseStatuses,
-            isInsightsExport,
-            ctx,
-          );
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        void (async () => {
+          try {
+            if (!job.expenseStatuses) {
+              throw new Error("Missing expense statuses");
+            }
 
-          // Diagnostic log for date range issue
-          if (expenses.length !== expensesToProcess.length) {
-            ctx.logger.info("Expenses filtered by status", {
-              jobID: job.ID,
-              totalBefore: expenses.length,
-              totalAfter: expensesToProcess.length,
-              filteredOut: expenses.length - expensesToProcess.length,
-              filteredOutSample: expenses
-                .filter((e) => !expensesToProcess.some((et) => et.ID === e.ID))
-                .slice(0, 5)
-                .map((e) => ({ id: e.ID, status: e.status })),
-            });
-          }
-
-          // Exclude rejected readyToPost (archived) OOP expenses
-          const beforeRejectedFilter = expensesToProcess.length;
-          expensesToProcess = expensesToProcess.filter(
-            (result) =>
-              !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
-          );
-
-          // Diagnostic log for rejected filter
-          if (beforeRejectedFilter !== expensesToProcess.length) {
-            ctx.logger.info("Expenses filtered by rejected readyToPost", {
-              jobID: job.ID,
-              totalBefore: beforeRejectedFilter,
-              totalAfter: expensesToProcess.length,
-              filteredOut: beforeRejectedFilter - expensesToProcess.length,
-            });
-          }
-
-          const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
-          if (customFieldsCount > 0) {
-            ctx.logger.info("Processing export with custom fields", {
-              orgID: job.orgID,
-              jobID: job.ID,
+            let expensesToProcess = Util.filterByStatus(
+              expenses,
+              job.expenseStatuses,
               isInsightsExport,
-              customFieldsCount,
+              ctx,
+            );
+
+            // Diagnostic log for date range issue
+            if (expenses.length !== expensesToProcess.length) {
+              ctx.logger.info("Expenses filtered by status", {
+                jobID: job.ID,
+                totalBefore: expenses.length,
+                totalAfter: expensesToProcess.length,
+                filteredOut: expenses.length - expensesToProcess.length,
+                filteredOutSample: expenses
+                  .filter((e) => !expensesToProcess.some((et) => et.ID === e.ID))
+                  .slice(0, 5)
+                  .map((e) => ({ id: e.ID, status: e.status })),
+              });
+            }
+
+            // Exclude rejected readyToPost (archived) OOP expenses
+            const beforeRejectedFilter = expensesToProcess.length;
+            expensesToProcess = expensesToProcess.filter(
+              (result) =>
+                !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
+            );
+
+            // Diagnostic log for rejected filter
+            if (beforeRejectedFilter !== expensesToProcess.length) {
+              ctx.logger.info("Expenses filtered by rejected readyToPost", {
+                jobID: job.ID,
+                totalBefore: beforeRejectedFilter,
+                totalAfter: expensesToProcess.length,
+                filteredOut: beforeRejectedFilter - expensesToProcess.length,
+              });
+            }
+
+            const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
+            if (customFieldsCount > 0) {
+              ctx.logger.info("Processing export with custom fields", {
+                orgID: job.orgID,
+                jobID: job.ID,
+                isInsightsExport,
+                customFieldsCount,
+              });
+            }
+
+            expensesToProcess = Util.prepareSplits(ctx, {
+              expenses: expensesToProcess,
+              expenseFields: exportFieldsMap,
+              isInsightsExport,
             });
-          }
 
-          expensesToProcess = Util.prepareSplits(ctx, {
-            expenses: expensesToProcess,
-            expenseFields: exportFieldsMap,
-            isInsightsExport,
-          });
+            // Diagnostic log for date range issue
+            ctx.logger.verbose("Expenses after prepareSplits", {
+              jobID: job.ID,
+              totalExpenses: expensesToProcess.length,
+            });
 
-          // Diagnostic log for date range issue
-          ctx.logger.verbose("Expenses after prepareSplits", {
-            jobID: job.ID,
-            totalExpenses: expensesToProcess.length,
-          });
-
-          // transforms expenses
+            // Apply mapping rules for fields with useMultiSetMap enabled
+            const fieldsWithMappingRules = exportFieldsMap.filter(
+              (f) => f.useMultiSetMap || f.decorations?.useMultiSetMap,
+            );
+            
+            if (fieldsWithMappingRules.length > 0) {
+              ctx.logger.info("Applying mapping rules during export", {
+                jobID: job.ID,
+                fieldsWithMappingRules: fieldsWithMappingRules.length,
+                fieldProperties: fieldsWithMappingRules.map((f) => f.property || f.decorations?.property),
+                expenseCount: expensesToProcess.length,
+              });
+              
+              try {
+                const { ExpensePolicies } = await import("../../policies/src/engine/ExpensePolicies");
+                const { ExpenseEvaluationRuleType } = await import("../../policies/src/Types");
+                
+                await Promise.all(
+                  expensesToProcess.map(async (expense) => {
+                    try {
+                      const changes = await ExpensePolicies.executePolicyRules({
+                        orgID: job.orgID,
+                        expense: expense as IExpense,
+                        ctx,
+                        ruleTypesToExecute: [ExpenseEvaluationRuleType.MappingRules],
+                      });
+                      
+                      if (changes?.update) {
+                        _.merge(expense, changes.update);
+                        ctx.logger.verbose("Applied mapping rule changes to expense", {
+                          expenseID: expense.ID,
+                          updatedFields: Object.keys(changes.update),
+                        });
+                      }
+                    } catch (error) {
+                      ctx.logger.warn("Failed to apply mapping rules for expense during export", {
+                        expenseID: expense.ID,
+                        error: error instanceof Error ? error.message : String(error),
+                      });
+                    }
+                  }),
+                );
+              } catch (error) {
+                ctx.logger.error("Failed to import or apply mapping rules during export", {
+                  error: error instanceof Error ? error.message : String(error),
+                });
+              }
+            }
           for (const expense of expensesToProcess as IExportExpense[]) {
             try {
               const user = usersMap[expense.userID];
@@ -994,10 +1042,17 @@ export class Util {
             expensesCount: expenses?.length,
             jobID: job.ID,
           });
-          // This allows the export to complete even with corrupted expenses
-          // Instead of failing the entire stream, continue with empty result
           callback();
         }
+        // eslint-disable-next-line promise/prefer-await-to-then
+      })().catch((err) => {
+        ctx.logger.error("Unhandled error in transform expenses stream async IIFE", {
+          error: CIDError.exposeErrorProperties(err),
+          expensesCount: expenses?.length,
+          jobID: job.ID,
+        });
+        callback();
+      });
       },
     });
   };

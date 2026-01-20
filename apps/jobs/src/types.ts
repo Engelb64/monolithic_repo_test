@@ -259,11 +259,4 @@ export type IExportJobResults = {
   path?: string;
   progress?: ExpenseGatheringProgress | ExportGenerationProgress | AdditionalInfoGatheringProgress;
   warning?: string;
-  failedExpenses?: Array<{
-    expenseID: string;
-    error: string;
-    reason?: string;
-    details?: any;
-  }>;
-  failedExpensesCount?: number;
 };

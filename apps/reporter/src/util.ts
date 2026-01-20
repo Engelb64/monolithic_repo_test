@@ -201,18 +201,34 @@ export class Util {
     const customExportFieldProperties: string[] = [];
     if (ctx.user.hasToggle("expense.export.formDriven")) {
       expenseFields.forEach((field) => {
+        const propertyToUse = field.decorations?.property || field.property;
         if (field.checkParent) {
-          parentProperties.push(field.property);
+          parentProperties.push(propertyToUse);
         } else if (field.decorations?.property) {
           customExportFieldProperties.push(field.decorations.property);
         }
       });
       if (customExportFieldProperties.length > 0) {
+        const arrayNotationProps = customExportFieldProperties.filter(
+          (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+        );
+        const basePropertiesFromArrayNotation = arrayNotationProps
+          .map((prop) => {
+            const [baseProperty] = prop.split("[");
+            return baseProperty;
+          })
+          .filter(Boolean);
+        const uniqueBaseProperties = basePropertiesFromArrayNotation.filter(
+          (prop, index, self) => self.indexOf(prop) === index,
+        );
+
         ctx.logger.info("Custom export fields found", {
           orgID: ctx.user.orgID,
           count: customExportFieldProperties.length,
           properties: customExportFieldProperties,
           isInsightsExport,
+          arrayNotationCount: arrayNotationProps.length,
+          basePropertiesToCopy: uniqueBaseProperties,
         });
       }
     } else {
@@ -244,20 +260,85 @@ export class Util {
       expense.splits.forEach((splitExpense) => {
         // Generating a compound key for the split
         splitExpense.ID = expense.ID + " : " + splitExpense.ID;
+        
+        // Track base properties that need to be copied (for array notation like comments[0].message)
+        const basePropertiesToCopy: string[] = [];
+        
         parentProperties.forEach((pr) => {
-          const parentValue = _.get(expense, pr);
-          if (!_.isNil(parentValue)) {
-            _.set(splitExpense, pr, parentValue);
-          }
-        });
-
-        customExportFieldProperties.forEach((pr) => {
-          const splitValue = _.get(splitExpense, pr);
-          if (_.isUndefined(splitValue)) {
+          // For properties with array notation (e.g., comments[0].message), extract base property (comments)
+          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+            const [baseProperty] = pr.split("[");
+            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+              basePropertiesToCopy.push(baseProperty);
+            }
+          } else {
             const parentValue = _.get(expense, pr);
             if (!_.isNil(parentValue)) {
               _.set(splitExpense, pr, parentValue);
             }
+          }
+        });
+
+        customExportFieldProperties.forEach((pr) => {
+          // For properties with array notation (e.g., comments[0].message), extract base property (comments)
+          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+            const [baseProperty] = pr.split("[");
+            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+              basePropertiesToCopy.push(baseProperty);
+            }
+          } else {
+            const splitValue = _.get(splitExpense, pr);
+            if (_.isUndefined(splitValue)) {
+              const parentValue = _.get(expense, pr);
+              if (!_.isNil(parentValue)) {
+                _.set(splitExpense, pr, parentValue);
+              }
+            }
+          }
+        });
+
+        // Copy base properties (e.g., comments array) from parent to split
+        // This ensures that array-based custom fields like comments[0].message work correctly
+        if (basePropertiesToCopy.length > 0 && isInsightsExport) {
+          ctx.logger.info("Copying base properties with array notation to split", {
+            expenseID: expense.ID,
+            splitID: splitExpense.ID,
+            baseProperties: basePropertiesToCopy,
+            parentHasBaseProperties: basePropertiesToCopy.map((bp) => ({
+              property: bp,
+              hasValue: !!_.get(expense, bp),
+              isArray: Array.isArray(_.get(expense, bp)),
+              length: Array.isArray(_.get(expense, bp)) ? _.get(expense, bp).length : undefined,
+            })),
+          });
+        }
+
+        basePropertiesToCopy.forEach((baseProperty) => {
+          const parentBaseValue = _.get(expense, baseProperty);
+          if (!_.isUndefined(parentBaseValue) && !_.isNil(parentBaseValue)) {
+            _.set(splitExpense, baseProperty, parentBaseValue);
+            
+            // Verify the copy was successful
+            if (isInsightsExport) {
+              const splitBaseValue = _.get(splitExpense, baseProperty);
+              const copySuccess = !_.isUndefined(splitBaseValue) && !_.isNil(splitBaseValue);
+              if (!copySuccess) {
+                ctx.logger.warn("Failed to copy base property to split", {
+                  expenseID: expense.ID,
+                  splitID: splitExpense.ID,
+                  baseProperty,
+                  parentHasValue: !!parentBaseValue,
+                  parentValueType: typeof parentBaseValue,
+                  splitHasValue: copySuccess,
+                });
+              }
+            }
+          } else if (isInsightsExport) {
+            ctx.logger.verbose("Base property not found in parent expense", {
+              expenseID: expense.ID,
+              splitID: splitExpense.ID,
+              baseProperty,
+            });
           }
         }); // The card property is needed to detect credit or debit
 
@@ -281,12 +362,34 @@ export class Util {
         return value !== undefined && value !== null && value !== "";
       });
 
+      // Diagnostic: Check custom fields with array notation specifically
+      const arrayNotationFields = customExportFieldProperties.filter(
+        (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+      );
+      const arrayFieldsCheck =
+        arrayNotationFields.length > 0
+          ? arrayNotationFields.map((prop) => {
+              const [baseProperty] = prop.split("[");
+              const baseValue = baseProperty ? _.get(sampleExpense, baseProperty) : undefined;
+              const fieldValue = _.get(sampleExpense, prop);
+              return {
+                property: prop,
+                baseProperty,
+                hasBaseValue: baseValue !== undefined && baseValue !== null,
+                baseValueIsArray: Array.isArray(baseValue),
+                baseValueLength: Array.isArray(baseValue) ? baseValue.length : undefined,
+                hasFieldValue: fieldValue !== undefined && fieldValue !== null && fieldValue !== "",
+              };
+            })
+          : [];
+
       ctx.logger.info("Custom export fields sample check", {
         orgID: ctx.user.orgID,
         totalExpenses: exportableExpenses.length,
-        sampleExpenseID: sampleExpense.ID,
         hasValues,
         isInsightsExport,
+        arrayNotationFieldsCount: arrayNotationFields.length,
+        arrayFieldsCheck,
       });
     }
 
@@ -595,7 +698,7 @@ export class Util {
                 sampleDates: items.slice(0, 3).map((e) => e.postedDateTime),
                 sampleStatuses: items.slice(0, 3).map((e) => e.status),
               });
-            }
+              }
 
             // Log when no results found to diagnose the issue
             if (totalItems === 0 && !offset) {
@@ -715,75 +818,123 @@ export class Util {
     return new Transform({
       objectMode: true,
       transform(expenses: IExportExpense[], encoding, callback) {
-        // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
-        try {
-          if (!job.expenseStatuses) {
-            throw new Error("Missing expense statuses");
-          }
 
-          // Filtering expenses by date
-          let expensesToProcess = Util.filterByStatus(
-            expenses,
-            job.expenseStatuses,
-            isInsightsExport,
-            ctx,
-          );
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        void (async () => {
+          try {
+            if (!job.expenseStatuses) {
+              throw new Error("Missing expense statuses");
+            }
 
-          // Diagnostic log for date range issue
-          if (expenses.length !== expensesToProcess.length) {
-            ctx.logger.info("Expenses filtered by status", {
-              jobID: job.ID,
-              totalBefore: expenses.length,
-              totalAfter: expensesToProcess.length,
-              filteredOut: expenses.length - expensesToProcess.length,
-              filteredOutSample: expenses
-                .filter((e) => !expensesToProcess.some((et) => et.ID === e.ID))
-                .slice(0, 5)
-                .map((e) => ({ id: e.ID, status: e.status })),
-            });
-          }
-
-          // Exclude rejected readyToPost (archived) OOP expenses
-          const beforeRejectedFilter = expensesToProcess.length;
-          expensesToProcess = expensesToProcess.filter(
-            (result) =>
-              !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
-          );
-
-          // Diagnostic log for rejected filter
-          if (beforeRejectedFilter !== expensesToProcess.length) {
-            ctx.logger.info("Expenses filtered by rejected readyToPost", {
-              jobID: job.ID,
-              totalBefore: beforeRejectedFilter,
-              totalAfter: expensesToProcess.length,
-              filteredOut: beforeRejectedFilter - expensesToProcess.length,
-            });
-          }
-
-          const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
-          if (customFieldsCount > 0) {
-            ctx.logger.info("Processing export with custom fields", {
-              orgID: job.orgID,
-              jobID: job.ID,
+            let expensesToProcess = Util.filterByStatus(
+              expenses,
+              job.expenseStatuses,
               isInsightsExport,
-              customFieldsCount,
+              ctx,
+            );
+
+            // Diagnostic log for date range issue
+            if (expenses.length !== expensesToProcess.length) {
+              ctx.logger.info("Expenses filtered by status", {
+                jobID: job.ID,
+                totalBefore: expenses.length,
+                totalAfter: expensesToProcess.length,
+                filteredOut: expenses.length - expensesToProcess.length,
+                filteredOutSample: expenses
+                  .filter((e) => !expensesToProcess.some((et) => et.ID === e.ID))
+                  .slice(0, 5)
+                  .map((e) => ({ id: e.ID, status: e.status })),
+              });
+            }
+
+            // Exclude rejected readyToPost (archived) OOP expenses
+            const beforeRejectedFilter = expensesToProcess.length;
+            expensesToProcess = expensesToProcess.filter(
+              (result) =>
+                !result.isOOP || result.status !== "readyToPost" || _.isNil(result.rejectedDateTime),
+            );
+
+            // Diagnostic log for rejected filter
+            if (beforeRejectedFilter !== expensesToProcess.length) {
+              ctx.logger.info("Expenses filtered by rejected readyToPost", {
+                jobID: job.ID,
+                totalBefore: beforeRejectedFilter,
+                totalAfter: expensesToProcess.length,
+                filteredOut: beforeRejectedFilter - expensesToProcess.length,
+              });
+            }
+
+            const customFieldsCount = exportFieldsMap.filter((f) => f.decorations?.property).length;
+            if (customFieldsCount > 0) {
+              ctx.logger.info("Processing export with custom fields", {
+                orgID: job.orgID,
+                jobID: job.ID,
+                isInsightsExport,
+                customFieldsCount,
+              });
+            }
+
+            expensesToProcess = Util.prepareSplits(ctx, {
+              expenses: expensesToProcess,
+              expenseFields: exportFieldsMap,
+              isInsightsExport,
             });
-          }
 
-          expensesToProcess = Util.prepareSplits(ctx, {
-            expenses: expensesToProcess,
-            expenseFields: exportFieldsMap,
-            isInsightsExport,
-          });
+            // Diagnostic log for date range issue
+            ctx.logger.verbose("Expenses after prepareSplits", {
+              jobID: job.ID,
+              totalExpenses: expensesToProcess.length,
+            });
 
-          // Diagnostic log for date range issue
-          ctx.logger.verbose("Expenses after prepareSplits", {
-            jobID: job.ID,
-            totalExpenses: expensesToProcess.length,
-          });
-
-          // transforms expenses
+            // Apply mapping rules for fields with useMultiSetMap enabled
+            const fieldsWithMappingRules = exportFieldsMap.filter(
+              (f) => f.useMultiSetMap || f.decorations?.useMultiSetMap,
+            );
+            
+            if (fieldsWithMappingRules.length > 0) {
+              ctx.logger.info("Applying mapping rules during export", {
+                jobID: job.ID,
+                fieldsWithMappingRules: fieldsWithMappingRules.length,
+                fieldProperties: fieldsWithMappingRules.map((f) => f.property || f.decorations?.property),
+                expenseCount: expensesToProcess.length,
+              });
+              
+              try {
+                const { ExpensePolicies } = await import("../../policies/src/engine/ExpensePolicies");
+                const { ExpenseEvaluationRuleType } = await import("../../policies/src/Types");
+                
+                await Promise.all(
+                  expensesToProcess.map(async (expense) => {
+                    try {
+                      const changes = await ExpensePolicies.executePolicyRules({
+                        orgID: job.orgID,
+                        expense: expense as IExpense,
+                        ctx,
+                        ruleTypesToExecute: [ExpenseEvaluationRuleType.MappingRules],
+                      });
+                      
+                      if (changes?.update) {
+                        _.merge(expense, changes.update);
+                        ctx.logger.verbose("Applied mapping rule changes to expense", {
+                          expenseID: expense.ID,
+                          updatedFields: Object.keys(changes.update),
+                        });
+                      }
+                    } catch (error) {
+                      ctx.logger.warn("Failed to apply mapping rules for expense during export", {
+                        expenseID: expense.ID,
+                        error: error instanceof Error ? error.message : String(error),
+                      });
+                    }
+                  }),
+                );
+              } catch (error) {
+                ctx.logger.error("Failed to import or apply mapping rules during export", {
+                  error: error instanceof Error ? error.message : String(error),
+                });
+              }
+            }
           for (const expense of expensesToProcess as IExportExpense[]) {
             try {
               const user = usersMap[expense.userID];
@@ -891,10 +1042,17 @@ export class Util {
             expensesCount: expenses?.length,
             jobID: job.ID,
           });
-          // This allows the export to complete even with corrupted expenses
-          // Instead of failing the entire stream, continue with empty result
           callback();
         }
+        // eslint-disable-next-line promise/prefer-await-to-then
+      })().catch((err) => {
+        ctx.logger.error("Unhandled error in transform expenses stream async IIFE", {
+          error: CIDError.exposeErrorProperties(err),
+          expensesCount: expenses?.length,
+          jobID: job.ID,
+        });
+        callback();
+      });
       },
     });
   };

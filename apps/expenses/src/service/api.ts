@@ -25,6 +25,7 @@ import {
   Merchants,
   MILEAGE_MERCHANT_NAME,
   Organizations,
+  ReimbursementStatus,
   removeIgnoredForExportExpenseFields,
   TravelDataUtils,
   TravelInsightsViewName,
@@ -420,7 +421,8 @@ export class API extends LambdaApi {
   static async getReimbursementExpensesByOrgID(request: Api.IRequest, ctx: IContext) {
     const orgID = request.pathParams?.orgID;
     if (!orgID) return ApiResponse.parameterRequired("orgID");
-    const { status = "Unpaid", targetdatetime: targetDateTime = "" } = request.queryParams ?? {};
+    const { status = ReimbursementStatus.unpaid, targetdatetime: targetDateTime = "" } =
+      request.queryParams ?? {};
 
     const userID = request.queryParams?.userid ?? request.queryParams?.userID;
 
@@ -2126,12 +2128,12 @@ export class API extends LambdaApi {
 
           if (reimbursementField) {
             switch (reimbursementField.status) {
-              case "Paid - Direct":
-              case "Paid - Indirect":
+              case ReimbursementStatus.paidDirect:
+              case ReimbursementStatus.paidIndirect:
                 throw ApiResponse.invalidRequest(
                   "An expense that has been paid cannot be rejected",
                 );
-              case "Pending Payment":
+              case ReimbursementStatus.pendingPayment:
                 throw ApiResponse.invalidRequest(
                   "An expense that is pending payment cannot be rejected",
                 );
@@ -3666,7 +3668,7 @@ export class API extends LambdaApi {
       throw new Error("unable to process i2cNotification - use card-transaction instead");
     }
 
-    const transactionNotification = NotificationConverter.webhookToI2C(ctx, message);
+    const transactionNotification = NotificationConverter.webhookToI2C(message, ctx);
     const transactionHandler = WebHooksTransactionHandler.getInstance();
 
     // Clone the notification and mask the password.

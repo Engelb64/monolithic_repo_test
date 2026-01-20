@@ -98,6 +98,7 @@ export class ExportExpenses {
           expensesProcessed,
           chunkCount,
         });
+
         ctx.logger.warn("No expenses for create report.");
         await Utils.updateJobStatus(ctx, job, {
           ID: job.ID,

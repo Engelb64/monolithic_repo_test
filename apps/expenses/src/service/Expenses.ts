@@ -1393,10 +1393,22 @@ export class Expenses {
           ) {
             // for customFields.distance, customFields.distanceMode, customFields.route, customFields.isRoundTrip
             const parts = key.split(".");
-            const fieldName = parts[1];
-            if (fieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(fieldName)) {
-              _.set(updates, `fields.mileage.${fieldName}`, newValue);
-              _.set(updates, key, newValue);
+            if (key.startsWith("customFields.")) {
+              const fieldName = parts[1];
+              if (fieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(fieldName)) {
+                _.set(updates, key, newValue);
+                _.set(updates, `fields.mileage.${fieldName}`, newValue);
+              } else {
+                _.set(updates, key, newValue);
+              }
+            } else if (key.startsWith("fields.mileage.")) {
+              const mileageFieldName = parts[2];
+              if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
+                _.set(updates, key, newValue);
+                _.set(updates, `customFields.${mileageFieldName}`, newValue);
+              } else {
+                _.set(updates, key, newValue);
+              }
             } else {
               _.set(updates, key, newValue);
             }
@@ -1408,7 +1420,9 @@ export class Expenses {
               const fieldProperty = `customFields.${customFieldsKey}`;
               const customField = _.find(form.fields, (f) => f.property === fieldProperty);
               if (customField) {
-                const originalValue = _.get(customFields, customFieldsKey);
+                // Check if value was already set in updates (from fields.mileage.* update)
+                const existingValue = _.get(updates, `customFields.${customFieldsKey}`);
+                const originalValue = existingValue !== undefined ? existingValue : _.get(customFields, customFieldsKey);
                 const newValue = _.get(request.customFields, customFieldsKey);
                 if (!_.isEqual(newValue, originalValue)) {
                   if (["distance", "distanceMode", "route", "isRoundTrip"].includes(customFieldsKey)) {
@@ -1425,27 +1439,34 @@ export class Expenses {
           // "fields" accept only keys defined by a corresponding form
           const justFieldsInForm = form.fields.filter((f) => f.property?.startsWith("fields"));
           justFieldsInForm.forEach((f) => {
-            const originalValue = _.get(expense, String(f.property));
-            const newValue = _.get(request, String(f.property));
+            const property = String(f.property);
+            const originalValue = _.get(expense, property);
+            const newValue = _.get(request, property);
             if (
               (originalValue === undefined || originalValue || newValue) &&
               newValue !== undefined &&
               !_.isEqual(newValue, originalValue)
             ) {
-              _.set(updates, String(f.property), newValue);
+              _.set(updates, property, newValue);
+              if (property.startsWith("fields.mileage.")) {
+                const mileageFieldName = property.split(".")[2];
+                if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
+                  _.set(updates, `customFields.${mileageFieldName}`, newValue);
+                }
+              }
             } else if (
               f?.property?.includes("forex") &&
               newValue !== undefined &&
               originalValue !== undefined
             ) {
               // for OOP forex data, the newValue can be the same as originalValue
-              _.set(updates, String(f.property), newValue);
+              _.set(updates, property, newValue);
             }
           });
         }
       }
     }
- 
+
     if ("isPersonal" in updates) {
       if (updates.isPersonal) {
         updates.paymentType = PaymentType.Personal;
@@ -1508,9 +1529,12 @@ export class Expenses {
       expenseDistanceMode === DistanceModeType.Calculated &&
       typeof distance !== "number"
     ) {
-      updates.fields.mileage.distance = isRoundTrip
+      const newDistance = isRoundTrip
         ? expense.fields.mileage.distance * 2
         : expense.fields.mileage.distance / 2;
+      updates.fields.mileage.distance = newDistance;
+      updates.customFields = updates.customFields || {};
+      updates.customFields.distance = newDistance;
     }
 
     if (
@@ -1518,7 +1542,10 @@ export class Expenses {
       expenseDistanceMode === DistanceModeType.Calculated &&
       expense.fields.mileage.isRoundTrip
     ) {
-      updates.fields.mileage.distance = distance * 2;
+      const newDistance = distance * 2;
+      updates.fields.mileage.distance = newDistance;
+      updates.customFields = updates.customFields || {};
+      updates.customFields.distance = newDistance;
     }
 
     const distanceMode = updates?.fields?.mileage?.distanceMode;
@@ -1530,12 +1557,18 @@ export class Expenses {
           isRoundTrip: false,
           distance: 0,
         };
+        updates.customFields = updates.customFields || {};
+        updates.customFields.route = [];
+        updates.customFields.isRoundTrip = false;
+        updates.customFields.distance = 0;
         break;
       case DistanceModeType.Calculated:
         updates.fields.mileage = {
           ...updates.fields.mileage,
           distance: 0,
         };
+        updates.customFields = updates.customFields || {};
+        updates.customFields.distance = 0;
         break;
       default:
         break;

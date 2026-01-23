@@ -1229,6 +1229,30 @@ export class Expenses {
     return updates;
   }
 
+  private static readonly MILEAGE_FIELDS = ["distance", "distanceMode", "route", "isRoundTrip"] as const;
+
+  private static syncMileageFields(updates: any, key: string, newValue: any): void {
+    const parts = key.split(".");
+    
+    if (key.startsWith("customFields.")) {
+      const [, fieldName] = parts;
+      if (fieldName && this.MILEAGE_FIELDS.includes(fieldName as typeof this.MILEAGE_FIELDS[number])) {
+        _.set(updates, key, newValue);
+        _.set(updates, `fields.mileage.${fieldName}`, newValue);
+        return;
+      }
+    } else if (key.startsWith("fields.mileage.")) {
+      const [, , mileageFieldName] = parts;
+      if (mileageFieldName && this.MILEAGE_FIELDS.includes(mileageFieldName as typeof this.MILEAGE_FIELDS[number])) {
+        _.set(updates, key, newValue);
+        _.set(updates, `customFields.${mileageFieldName}`, newValue);
+        return;
+      }
+    }
+    
+    _.set(updates, key, newValue);
+  }
+
   static async getUpdatesBasedOnForm(
     ctx: IContext,
     {
@@ -1391,27 +1415,7 @@ export class Expenses {
             (originalValue === undefined || originalValue || newValue) &&
             !_.isEqual(newValue, originalValue)
           ) {
-            // for customFields.distance, customFields.distanceMode, customFields.route, customFields.isRoundTrip
-            const parts = key.split(".");
-            if (key.startsWith("customFields.")) {
-              const [, fieldName] = parts;
-              if (fieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(fieldName)) {
-                _.set(updates, key, newValue);
-                _.set(updates, `fields.mileage.${fieldName}`, newValue);
-              } else {
-                _.set(updates, key, newValue);
-              }
-            } else if (key.startsWith("fields.mileage.")) {
-              const [, , mileageFieldName] = parts;
-              if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
-                _.set(updates, key, newValue);
-                _.set(updates, `customFields.${mileageFieldName}`, newValue);
-              } else {
-                _.set(updates, key, newValue);
-              }
-            } else {
-              _.set(updates, key, newValue);
-            }
+            this.syncMileageFields(updates, key, newValue);
           }
         } else if (key === "customFields") {
           if (request.customFields && typeof request.customFields === "object") {
@@ -1425,12 +1429,7 @@ export class Expenses {
                 const originalValue = existingValue !== undefined ? existingValue : _.get(customFields, customFieldsKey);
                 const newValue = _.get(request.customFields, customFieldsKey);
                 if (!_.isEqual(newValue, originalValue)) {
-                  if (["distance", "distanceMode", "route", "isRoundTrip"].includes(customFieldsKey)) {
-                    _.set(updates, `fields.mileage.${customFieldsKey}`, newValue);
-                    _.set(updates, `customFields.${customFieldsKey}`, newValue);
-                  } else {
-                    _.set(updates, `customFields.${customFieldsKey}`, newValue);
-                  }
+                  this.syncMileageFields(updates, `customFields.${customFieldsKey}`, newValue);
                 }
               }
             });
@@ -1447,13 +1446,7 @@ export class Expenses {
               newValue !== undefined &&
               !_.isEqual(newValue, originalValue)
             ) {
-              _.set(updates, property, newValue);
-              if (property.startsWith("fields.mileage.")) {
-                const [, , mileageFieldName] = property.split(".");
-                if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
-                  _.set(updates, `customFields.${mileageFieldName}`, newValue);
-                }
-              }
+              this.syncMileageFields(updates, property, newValue);
             } else if (
               f?.property?.includes("forex") &&
               newValue !== undefined &&

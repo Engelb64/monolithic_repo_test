@@ -1394,7 +1394,7 @@ export class Expenses {
             // for customFields.distance, customFields.distanceMode, customFields.route, customFields.isRoundTrip
             const parts = key.split(".");
             if (key.startsWith("customFields.")) {
-              const fieldName = parts[1];
+              const [, fieldName] = parts;
               if (fieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(fieldName)) {
                 _.set(updates, key, newValue);
                 _.set(updates, `fields.mileage.${fieldName}`, newValue);
@@ -1402,7 +1402,7 @@ export class Expenses {
                 _.set(updates, key, newValue);
               }
             } else if (key.startsWith("fields.mileage.")) {
-              const mileageFieldName = parts[2];
+              const [, , mileageFieldName] = parts;
               if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
                 _.set(updates, key, newValue);
                 _.set(updates, `customFields.${mileageFieldName}`, newValue);
@@ -1449,7 +1449,7 @@ export class Expenses {
             ) {
               _.set(updates, property, newValue);
               if (property.startsWith("fields.mileage.")) {
-                const mileageFieldName = property.split(".")[2];
+                const [, , mileageFieldName] = property.split(".");
                 if (mileageFieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(mileageFieldName)) {
                   _.set(updates, `customFields.${mileageFieldName}`, newValue);
                 }

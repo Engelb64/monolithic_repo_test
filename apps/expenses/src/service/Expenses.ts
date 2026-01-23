@@ -1426,7 +1426,7 @@ export class Expenses {
               if (customField) {
                 // Check if value was already set in updates (from fields.mileage.* update)
                 const existingValue = _.get(updates, `customFields.${customFieldsKey}`);
-                const originalValue = existingValue !== undefined ? existingValue : _.get(customFields, customFieldsKey);
+                const originalValue = existingValue ?? _.get(customFields, customFieldsKey);
                 const newValue = _.get(request.customFields, customFieldsKey);
                 if (!_.isEqual(newValue, originalValue)) {
                   this.syncMileageFields(updates, `customFields.${customFieldsKey}`, newValue);

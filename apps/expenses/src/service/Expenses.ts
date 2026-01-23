@@ -670,11 +670,48 @@ export class Expenses {
       expense: snapshot,
       event: data,
     });
+    
+    // Ensure customFields from updates are included in data if they were set
+    // Store the customFields we want to preserve before clearUnusedFields
+    const customFieldsToPreserve = updates.customFields && typeof updates.customFields === "object" 
+      ? { ...updates.customFields } 
+      : null;
+    
+    if (customFieldsToPreserve) {
+      if (!data.customFields) {
+        data.customFields = {};
+      }
+      // Merge customFields from updates into data
+      Object.assign(data.customFields, customFieldsToPreserve);
+      // Also ensure snapshot has the updated customFields
+      if (!snapshot.customFields) {
+        snapshot.customFields = {};
+      }
+      Object.assign(snapshot.customFields, customFieldsToPreserve);
+    }
+    
     snapshot = await Expenses.clearUnusedFields(ctx, {
       orgID,
       expense: snapshot,
       form: predictedForm,
     });
+    
+    // After clearUnusedFields, restore any customFields that were set via API
+    // clearUnusedFields only removes fields that are in the form and hidden,
+    // but we want to preserve customFields set via API even if not in form
+    
+    if (customFieldsToPreserve) {
+      if (!snapshot.customFields) {
+        snapshot.customFields = {};
+      }
+      // Restore customFields that were set via API
+      Object.assign(snapshot.customFields, customFieldsToPreserve);
+      // Also ensure data has them
+      if (!data.customFields) {
+        data.customFields = {};
+      }
+      Object.assign(data.customFields, customFieldsToPreserve);
+    }
 
     // update notReadyToSubmitReason when fields.travel.travelerID was set dynamically based on spender of the expense
     if (
@@ -1355,30 +1392,35 @@ export class Expenses {
             !_.isEqual(newValue, originalValue)
           ) {
             // for customFields.distance, customFields.distanceMode, customFields.route, customFields.isRoundTrip
-            // @ts-expect-error TS2345
-            if (["distance", "distanceMode", "route", "isRoundTrip"].includes(key.split(".")[1])) {
-              _.set(updates, `fields.mileage.${key.split(".")[1]}`, newValue);
+            const parts = key.split(".");
+            const fieldName = parts[1];
+            if (fieldName && ["distance", "distanceMode", "route", "isRoundTrip"].includes(fieldName)) {
+              _.set(updates, `fields.mileage.${fieldName}`, newValue);
+              _.set(updates, key, newValue);
             } else {
               _.set(updates, key, newValue);
             }
           }
         } else if (key === "customFields") {
-          // "customFields" can accept any key
-          const customFieldsKeys = Object.keys(request.customFields);
-          customFieldsKeys.forEach((customFieldsKey) => {
-            const originalValue = _.get(customFields, customFieldsKey);
-            const newValue = _.get(request.customFields, customFieldsKey);
-            if (
-              (originalValue === undefined || originalValue || newValue) &&
-              !_.isEqual(newValue, originalValue)
-            ) {
-              if (["distance", "distanceMode", "route", "isRoundTrip"].includes(customFieldsKey)) {
-                _.set(updates, `fields.mileage.${customFieldsKey}`, newValue);
-              } else {
-                _.set(updates, `customFields.${customFieldsKey}`, newValue);
+          if (request.customFields && typeof request.customFields === "object") {
+            const customFieldsKeys = Object.keys(request.customFields);
+            customFieldsKeys.forEach((customFieldsKey) => {
+              const fieldProperty = `customFields.${customFieldsKey}`;
+              const customField = _.find(form.fields, (f) => f.property === fieldProperty);
+              if (customField) {
+                const originalValue = _.get(customFields, customFieldsKey);
+                const newValue = _.get(request.customFields, customFieldsKey);
+                if (!_.isEqual(newValue, originalValue)) {
+                  if (["distance", "distanceMode", "route", "isRoundTrip"].includes(customFieldsKey)) {
+                    _.set(updates, `fields.mileage.${customFieldsKey}`, newValue);
+                    _.set(updates, `customFields.${customFieldsKey}`, newValue);
+                  } else {
+                    _.set(updates, `customFields.${customFieldsKey}`, newValue);
+                  }
+                }
               }
-            }
-          });
+            });
+          }
         } else if (key === "fields") {
           // "fields" accept only keys defined by a corresponding form
           const justFieldsInForm = form.fields.filter((f) => f.property?.startsWith("fields"));
@@ -1403,7 +1445,7 @@ export class Expenses {
         }
       }
     }
-
+ 
     if ("isPersonal" in updates) {
       if (updates.isPersonal) {
         updates.paymentType = PaymentType.Personal;

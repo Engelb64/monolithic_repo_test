@@ -670,11 +670,48 @@ export class Expenses {
       expense: snapshot,
       event: data,
     });
+    
+    // Ensure customFields from updates are included in data if they were set
+    // Store the customFields we want to preserve before clearUnusedFields
+    const customFieldsToPreserve = updates.customFields && typeof updates.customFields === "object" 
+      ? { ...updates.customFields } 
+      : null;
+    
+    if (customFieldsToPreserve) {
+      if (!data.customFields) {
+        data.customFields = {};
+      }
+      // Merge customFields from updates into data
+      Object.assign(data.customFields, customFieldsToPreserve);
+      // Also ensure snapshot has the updated customFields
+      if (!snapshot.customFields) {
+        snapshot.customFields = {};
+      }
+      Object.assign(snapshot.customFields, customFieldsToPreserve);
+    }
+    
     snapshot = await Expenses.clearUnusedFields(ctx, {
       orgID,
       expense: snapshot,
       form: predictedForm,
     });
+    
+    // After clearUnusedFields, restore any customFields that were set via API
+    // clearUnusedFields only removes fields that are in the form and hidden,
+    // but we want to preserve customFields set via API even if not in form
+    
+    if (customFieldsToPreserve) {
+      if (!snapshot.customFields) {
+        snapshot.customFields = {};
+      }
+      // Restore customFields that were set via API
+      Object.assign(snapshot.customFields, customFieldsToPreserve);
+      // Also ensure data has them
+      if (!data.customFields) {
+        data.customFields = {};
+      }
+      Object.assign(data.customFields, customFieldsToPreserve);
+    }
 
     // update notReadyToSubmitReason when fields.travel.travelerID was set dynamically based on spender of the expense
     if (
@@ -1192,6 +1229,30 @@ export class Expenses {
     return updates;
   }
 
+  private static readonly MILEAGE_FIELDS = ["distance", "distanceMode", "route", "isRoundTrip"] as const;
+
+  private static syncMileageFields(updates: any, key: string, newValue: any): void {
+    const parts = key.split(".");
+    
+    if (key.startsWith("customFields.")) {
+      const [, fieldName] = parts;
+      if (fieldName && this.MILEAGE_FIELDS.includes(fieldName as typeof this.MILEAGE_FIELDS[number])) {
+        _.set(updates, key, newValue);
+        _.set(updates, `fields.mileage.${fieldName}`, newValue);
+        return;
+      }
+    } else if (key.startsWith("fields.mileage.")) {
+      const [, , mileageFieldName] = parts;
+      if (mileageFieldName && this.MILEAGE_FIELDS.includes(mileageFieldName as typeof this.MILEAGE_FIELDS[number])) {
+        _.set(updates, key, newValue);
+        _.set(updates, `customFields.${mileageFieldName}`, newValue);
+        return;
+      }
+    }
+    
+    _.set(updates, key, newValue);
+  }
+
   static async getUpdatesBasedOnForm(
     ctx: IContext,
     {
@@ -1354,50 +1415,45 @@ export class Expenses {
             (originalValue === undefined || originalValue || newValue) &&
             !_.isEqual(newValue, originalValue)
           ) {
-            // for customFields.distance, customFields.distanceMode, customFields.route, customFields.isRoundTrip
-            // @ts-expect-error TS2345
-            if (["distance", "distanceMode", "route", "isRoundTrip"].includes(key.split(".")[1])) {
-              _.set(updates, `fields.mileage.${key.split(".")[1]}`, newValue);
-            } else {
-              _.set(updates, key, newValue);
-            }
+            this.syncMileageFields(updates, key, newValue);
           }
         } else if (key === "customFields") {
-          // "customFields" can accept any key
-          const customFieldsKeys = Object.keys(request.customFields);
-          customFieldsKeys.forEach((customFieldsKey) => {
-            const originalValue = _.get(customFields, customFieldsKey);
-            const newValue = _.get(request.customFields, customFieldsKey);
-            if (
-              (originalValue === undefined || originalValue || newValue) &&
-              !_.isEqual(newValue, originalValue)
-            ) {
-              if (["distance", "distanceMode", "route", "isRoundTrip"].includes(customFieldsKey)) {
-                _.set(updates, `fields.mileage.${customFieldsKey}`, newValue);
-              } else {
-                _.set(updates, `customFields.${customFieldsKey}`, newValue);
+          if (request.customFields && typeof request.customFields === "object") {
+            const customFieldsKeys = Object.keys(request.customFields);
+            customFieldsKeys.forEach((customFieldsKey) => {
+              const fieldProperty = `customFields.${customFieldsKey}`;
+              const customField = _.find(form.fields, (f) => f.property === fieldProperty);
+              if (customField) {
+                // Check if value was already set in updates (from fields.mileage.* update)
+                const existingValue = _.get(updates, `customFields.${customFieldsKey}`);
+                const originalValue = existingValue ?? _.get(customFields, customFieldsKey);
+                const newValue = _.get(request.customFields, customFieldsKey);
+                if (!_.isEqual(newValue, originalValue)) {
+                  this.syncMileageFields(updates, `customFields.${customFieldsKey}`, newValue);
+                }
               }
-            }
-          });
+            });
+          }
         } else if (key === "fields") {
           // "fields" accept only keys defined by a corresponding form
           const justFieldsInForm = form.fields.filter((f) => f.property?.startsWith("fields"));
           justFieldsInForm.forEach((f) => {
-            const originalValue = _.get(expense, String(f.property));
-            const newValue = _.get(request, String(f.property));
+            const property = String(f.property);
+            const originalValue = _.get(expense, property);
+            const newValue = _.get(request, property);
             if (
               (originalValue === undefined || originalValue || newValue) &&
               newValue !== undefined &&
               !_.isEqual(newValue, originalValue)
             ) {
-              _.set(updates, String(f.property), newValue);
+              this.syncMileageFields(updates, property, newValue);
             } else if (
               f?.property?.includes("forex") &&
               newValue !== undefined &&
               originalValue !== undefined
             ) {
               // for OOP forex data, the newValue can be the same as originalValue
-              _.set(updates, String(f.property), newValue);
+              _.set(updates, property, newValue);
             }
           });
         }
@@ -1466,9 +1522,12 @@ export class Expenses {
       expenseDistanceMode === DistanceModeType.Calculated &&
       typeof distance !== "number"
     ) {
-      updates.fields.mileage.distance = isRoundTrip
+      const newDistance = isRoundTrip
         ? expense.fields.mileage.distance * 2
         : expense.fields.mileage.distance / 2;
+      updates.fields.mileage.distance = newDistance;
+      updates.customFields = updates.customFields || {};
+      updates.customFields.distance = newDistance;
     }
 
     if (
@@ -1476,7 +1535,10 @@ export class Expenses {
       expenseDistanceMode === DistanceModeType.Calculated &&
       expense.fields.mileage.isRoundTrip
     ) {
-      updates.fields.mileage.distance = distance * 2;
+      const newDistance = distance * 2;
+      updates.fields.mileage.distance = newDistance;
+      updates.customFields = updates.customFields || {};
+      updates.customFields.distance = newDistance;
     }
 
     const distanceMode = updates?.fields?.mileage?.distanceMode;
@@ -1488,12 +1550,18 @@ export class Expenses {
           isRoundTrip: false,
           distance: 0,
         };
+        updates.customFields = updates.customFields || {};
+        updates.customFields.route = [];
+        updates.customFields.isRoundTrip = false;
+        updates.customFields.distance = 0;
         break;
       case DistanceModeType.Calculated:
         updates.fields.mileage = {
           ...updates.fields.mileage,
           distance: 0,
         };
+        updates.customFields = updates.customFields || {};
+        updates.customFields.distance = 0;
         break;
       default:
         break;

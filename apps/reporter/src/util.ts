@@ -306,7 +306,7 @@ export class Util {
           });
         }
 
-        basePropertiesToCopy.forEach((baseProperty) => {
+        for (const baseProperty of basePropertiesToCopy) {
           const parentBaseValue = _.get(expense, baseProperty);
           if (!_.isUndefined(parentBaseValue) && !_.isNil(parentBaseValue)) {
             _.set(splitExpense, baseProperty, parentBaseValue);
@@ -331,7 +331,7 @@ export class Util {
               baseProperty,
             });
           }
-        }); // The card property is needed to detect credit or debit
+        } // The card property is needed to detect credit or debit
 
         if (expense.card) {
           splitExpense.card = expense.card;

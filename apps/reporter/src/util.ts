@@ -210,7 +210,7 @@ export class Util {
       });
       if (customExportFieldProperties.length > 0) {
         const arrayNotationProps = customExportFieldProperties.filter(
-          (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+          (prop) => prop.includes("[") && prop.includes("]"),
         );
         const basePropertiesFromArrayNotation = arrayNotationProps
           .map((prop) => {
@@ -218,9 +218,7 @@ export class Util {
             return baseProperty;
           })
           .filter(Boolean);
-        const uniqueBaseProperties = basePropertiesFromArrayNotation.filter(
-          (prop, index, self) => self.indexOf(prop) === index,
-        );
+        const uniqueBaseProperties = [...new Set(basePropertiesFromArrayNotation)];
 
         ctx.logger.info("Custom export fields found", {
           orgID: ctx.user.orgID,
@@ -263,9 +261,9 @@ export class Util {
         const basePropertiesToCopy: string[] = [];
         parentProperties.forEach((pr) => {
           // For properties with array notation (e.g., comments[0].message), extract base property (comments)
-          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+          if (pr.includes("[") && pr.includes("]")) {
             const [baseProperty] = pr.split("[");
-            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+            if (baseProperty && !basePropertiesToCopy.includes(baseProperty)) {
               basePropertiesToCopy.push(baseProperty);
             }
           } else {
@@ -278,9 +276,9 @@ export class Util {
 
         customExportFieldProperties.forEach((pr) => {
           // For properties with array notation (e.g., comments[0].message), extract base property (comments)
-          if (pr.indexOf("[") !== -1 && pr.indexOf("]") !== -1) {
+          if (pr.includes("[") && pr.includes("]")) {
             const [baseProperty] = pr.split("[");
-            if (baseProperty && basePropertiesToCopy.indexOf(baseProperty) === -1) {
+            if (baseProperty && !basePropertiesToCopy.includes(baseProperty)) {
               basePropertiesToCopy.push(baseProperty);
             }
           } else {
@@ -357,7 +355,7 @@ export class Util {
 
       // Diagnostic: Check custom fields with array notation specifically
       const arrayNotationFields = customExportFieldProperties.filter(
-        (prop) => prop.indexOf("[") !== -1 && prop.indexOf("]") !== -1,
+        (prop) => prop.includes("[") && prop.includes("]"),
       );
       const arrayFieldsCheck =
         arrayNotationFields.length > 0
@@ -797,12 +795,13 @@ export class Util {
    * Apply mapping rules to expenses for fields with useMultiSetMap enabled
    * This is isolated to prevent failures from affecting the overall export process
    */
-  private static async applyMappingRulesToExpenses(
-    ctx: IContext,
-    job: IExportJob,
-    expenses: IExpense[],
-    exportFieldsMap: IExportFormField[],
-  ): Promise<void> {
+  private static async applyMappingRulesToExpenses(params: {
+    ctx: IContext;
+    job: IExportJob;
+    expenses: IExpense[];
+    exportFieldsMap: IExportFormField[];
+  }): Promise<void> {
+    const { ctx, job, expenses, exportFieldsMap } = params;
     const fieldsWithMappingRules = exportFieldsMap.filter(
       (f) => f.useMultiSetMap || f.decorations?.useMultiSetMap,
     );
@@ -939,10 +938,14 @@ export class Util {
             totalExpenses: expensesToProcess.length,
           });
           // Only the mapping-rules + iteration need async; rest of transform stays sync.
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           void (async () => {
             try {
-              await Util.applyMappingRulesToExpenses(ctx, job, expensesToProcess, exportFieldsMap);
+              await Util.applyMappingRulesToExpenses({
+              ctx,
+              job,
+              expenses: expensesToProcess,
+              exportFieldsMap,
+            });
               for (const expense of expensesToProcess as IExportExpense[]) {
                 try {
                   const user = usersMap[expense.userID];

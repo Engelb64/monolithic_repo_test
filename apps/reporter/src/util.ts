@@ -258,13 +258,13 @@ export class Util {
         // Generating a compound key for the split
         splitExpense.ID = expense.ID + " : " + splitExpense.ID;
         // Track base properties that need to be copied (for array notation like comments[0].message)
-        const basePropertiesToCopy: string[] = [];
+        const basePropertiesToCopy = new Set<string>();
         parentProperties.forEach((pr) => {
           // For properties with array notation (e.g., comments[0].message), extract base property (comments)
           if (pr.includes("[") && pr.includes("]")) {
             const [baseProperty] = pr.split("[");
-            if (baseProperty && !basePropertiesToCopy.includes(baseProperty)) {
-              basePropertiesToCopy.push(baseProperty);
+            if (baseProperty && !basePropertiesToCopy.has(baseProperty)) {
+              basePropertiesToCopy.add(baseProperty);
             }
           } else {
             const parentValue = _.get(expense, pr);
@@ -278,8 +278,8 @@ export class Util {
           // For properties with array notation (e.g., comments[0].message), extract base property (comments)
           if (pr.includes("[") && pr.includes("]")) {
             const [baseProperty] = pr.split("[");
-            if (baseProperty && !basePropertiesToCopy.includes(baseProperty)) {
-              basePropertiesToCopy.push(baseProperty);
+            if (baseProperty && !basePropertiesToCopy.has(baseProperty)) {
+              basePropertiesToCopy.add(baseProperty);
             }
           } else {
             const splitValue = _.get(splitExpense, pr);
@@ -292,12 +292,12 @@ export class Util {
           }
         });
 
-        if (basePropertiesToCopy.length > 0 && isInsightsExport) {
+        if (basePropertiesToCopy.size > 0 && isInsightsExport) {
           ctx.logger.info("Copying base properties with array notation to split", {
             expenseID: expense.ID,
             splitID: splitExpense.ID,
-            baseProperties: basePropertiesToCopy,
-            parentHasBaseProperties: basePropertiesToCopy.map((bp) => ({
+            baseProperties: [...basePropertiesToCopy],
+            parentHasBaseProperties: [...basePropertiesToCopy].map((bp) => ({
               property: bp,
               hasValue: !!_.get(expense, bp),
               isArray: Array.isArray(_.get(expense, bp)),

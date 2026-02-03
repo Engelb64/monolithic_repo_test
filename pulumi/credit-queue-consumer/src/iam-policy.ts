@@ -1,14 +1,14 @@
 import * as aws from "@pulumi/aws";
 
+import { awsRegion } from "@core/pulumi";
+
 export const getIamPolicy = ({
   env,
-  region,
   serviceName,
   configBucketArn,
 }: {
   configBucketArn: string;
   env: string;
-  region: string;
   serviceName: string;
 }) => {
   const policyName = `cid-${serviceName}-service`;
@@ -69,7 +69,7 @@ export const getIamPolicy = ({
           Resource: [
             `arn:aws:dynamodb:us-west-2:563373298995:table/WebHookTransaction_${env}`,
             `arn:aws:dynamodb:us-west-2:563373298995:table/WebHookTransaction_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Config_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Config_${env}`,
           ],
           Effect: "Allow",
         },

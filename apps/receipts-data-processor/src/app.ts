@@ -10,6 +10,12 @@ export const createNestApp = async () => {
     cors: true,
   });
 
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use((req, res, next) => {
+    res.removeHeader("Server");
+    next();
+  });
+
   app.useGlobalPipes(new ValidationPipe(VALIDATION_PIPE_OPTIONS));
   app.setGlobalPrefix("receiptsDataProcessor");
   return app;

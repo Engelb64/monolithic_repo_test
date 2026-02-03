@@ -1,0 +1,19 @@
+{
+  "recommendations": [
+    "bierner.github-markdown-preview",
+    "bradlc.vscode-tailwindcss",
+    "dbaeumer.vscode-eslint",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "github.vscode-github-actions",
+    "graphql.vscode-graphql",
+    "stivo.tailwind-fold",
+    "streetsidesoftware.code-spell-checker",
+    "styled-components.vscode-styled-components",
+    "stylelint.vscode-stylelint",
+    "timonwong.shellcheck",
+    "vitest.explorer",
+    "yahyabatulu.vscode-markdown-alert",
+    "yoavbls.pretty-ts-errors"
+  ]
+}

@@ -112,6 +112,7 @@ export const CardInfoColumn = ({
                     <CopyToClipboard
                       className={cardNumber ? "" : "invisible"}
                       text={cardNumber ?? ""}
+                      ariaLabel="Copy card number"
                     />
                   )}
                 </div>
@@ -145,6 +146,7 @@ export const CardInfoColumn = ({
                           shape="circle"
                           iconPosition="only"
                           iconName={cardSecurityInfo ? "EyeOff" : "Eye"}
+                          aria-label={cardSecurityInfo ? "Hide card number" : "Show card number"}
                         />
                       </TooltipTrigger>
                       <TooltipContent>

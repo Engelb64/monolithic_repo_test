@@ -6,7 +6,19 @@ import Colors from "@core/ui-legacy/themes/colors";
 import OriginalPendingIcon from "../../assets/imgs/pending.svg?react";
 
 export const LinkStyled = styled.a<{ $disabled: boolean }>`
-  color: ${({ $disabled }) => ($disabled ? "#B2B2B2" : Colors.link_blue)} !important;
+  color: ${({ $disabled }) =>
+    $disabled ? "var(--cen-colors-placeholder-500)" : Colors.link_blue} !important;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 export const DarkGrayLabel = styled.div`

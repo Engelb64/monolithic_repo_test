@@ -49,18 +49,6 @@ export type IUserCard = {
   ID: string;
 };
 
-export type IUserWelcomeEmail = {
-  user: {
-    ID: string;
-    emailAddress: string;
-    emailStatus: string;
-    firstName: string;
-    lastName: string;
-    loginID: string;
-    orgID: string;
-  };
-};
-
 export type GetPageParamsInput = {
   sortDirection: SortDirection;
   sortField: string;
@@ -168,8 +156,8 @@ export type HandleExternalEventInput = {
 };
 
 export type GetLatestUsersOfInput = {
-  batchGetUsers?: boolean;
   orgID: string;
+  batchGetUsers?: boolean;
   userOfArray?: string[] | IUserReference[];
   userSnapshots?: IUserWithData[];
 };
@@ -210,4 +198,19 @@ export type ValidatePhoneError = {
   success: false;
 };
 
+export type FronteggSecrets = {
+  webhookSecretKey: string;
+};
+
+export type FronteggUser = {
+  email: string;
+  id: string;
+  metadata: string;
+  tenantId: string;
+};
+
+export type FronteggWebhookEvent = {
+  eventKey: string;
+  user: FronteggUser;
+};
 export type ValidatePhoneResult = ValidatePhoneSuccess | ValidatePhoneError;

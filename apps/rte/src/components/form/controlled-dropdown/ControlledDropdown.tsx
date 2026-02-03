@@ -39,6 +39,7 @@ export const ControlledDropdown = <T extends FieldValues, V>({
         isCreatable={isCreatable}
         isClearable={isClearable}
         hideSelectedOptions={hideSelectedOptions}
+        ariaLabel={placeholder || "Select an option"}
       />
     )}
   />

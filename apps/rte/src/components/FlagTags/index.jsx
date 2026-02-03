@@ -8,7 +8,6 @@ import Colors from "@core/ui-legacy/themes/colors";
 import { generateRandomString } from "@core/ui-legacy/utils";
 import { sansProps } from "@core/ui-legacy/utils/styledSansProps";
 
-
 const TagStyled = sansProps(styled, {
   textcolor: true,
 })(Tag)`
@@ -200,7 +199,7 @@ Flags.propTypes = {
 const ToolTipContent = ({ flags }) => (
   <FlagsList>
     {flags.map((bubble) => (
-      <FlagItem key={generateRandomString("bubble-item-tag")}>
+      <FlagItem key={generateRandomString("bubble-tag")}>
         <TagStyled
           color={bubble.bgColor || Colors.center_yellow}
           textcolor={bubble.titleColor || Colors.midnight}

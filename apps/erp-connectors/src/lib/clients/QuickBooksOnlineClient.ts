@@ -1,8 +1,7 @@
 import assert from "assert";
-import type { AxiosRequestConfig } from "axios";
 import _ from "lodash";
 
-import type { IContext } from "@core/common";
+import type { AxiosRequestConfig, IContext } from "@core/common";
 
 import { Connector } from "../connectors/base/Connector";
 import type { IAccessToken } from "../connectors/base/IAccessToken";

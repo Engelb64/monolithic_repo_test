@@ -69,11 +69,17 @@ export const MenuStyled = styled(Menu)`
   }
 `;
 
-export const ActionBtn = styled.div<{ $disabled?: boolean }>`
+export const ActionBtn = styled.button<{ $disabled?: boolean }>`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 export const HeadingStyled = styled(Heading)<HeadingStyledProps>`
@@ -299,6 +305,17 @@ gap: 1rem;
 `;
 export const BlueLinkStyled = styled.a`
   color: ${Colors.link_blue} !important;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 export const TextStyled = styled.p`
@@ -398,6 +415,17 @@ export const VirtualCardTabsStyled = styled(Tabs)<VirtualCardTabsWrapperProps>`
   .ant-divider-horizontal {
     border-bottom: 1px solid ${Colors.lunar_gray} !important;
     margin: 0.75rem 0 1.5rem !important;
+  }
+  .ant-tabs-tab {
+    &:focus {
+      outline: 2px solid ${Colors.primary};
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
   }
   `}
 `;

@@ -9,9 +9,8 @@
 import "dd-trace/init";
 
 import * as AWS from "aws-sdk";
-import axios from "axios";
 
-import { S3UtilsV2, Services, type Api, type Lambda } from "@core/common";
+import { HttpClient, S3UtilsV2, Services, type Api, type Lambda } from "@core/common";
 import { DynamoDBClient } from "@core/dynamodb";
 import { LaunchDarklyClient } from "@core/feature-flags/src/server";
 import { wrapLambdaHandler } from "@core/logger";
@@ -22,7 +21,7 @@ import OpenAPI from "./swagger.json";
 // Make sure we use only a single instance of our API so we don't trigger the
 // file descriptor leak described at https://bahr.dev/2021/06/03/lambda-emfile/
 let dependencies = {
-  axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+  httpClient: new HttpClient({ validateStatus: (status) => status < 500 }),
   LambdaServiceRequest: Services.LambdaServiceRequest,
   S3: AWS.S3,
   s3UtilsV2: new S3UtilsV2(),

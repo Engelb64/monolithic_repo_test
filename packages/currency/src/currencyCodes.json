@@ -1,0 +1,1389 @@
+{
+  "USD": {
+    "symbol": "$",
+    "name": "US Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "USD",
+    "namePlural": "US Dollars",
+    "ID": "892ed62d-961c-4e44-bf29-2bf3fc101d8b"
+  },
+  "CAD": {
+    "symbol": "CA$",
+    "name": "Canadian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "CAD",
+    "namePlural": "Canadian Dollars",
+    "ID": "32a3523e-ec56-4de4-b405-37f8956bc34a"
+  },
+  "EUR": {
+    "symbol": "€",
+    "name": "Euro",
+    "symbolNative": "€",
+    "decimalDigits": 2,
+    "code": "EUR",
+    "namePlural": "Euros",
+    "ID": "2c559e1f-de31-4d06-8136-ab785dea7b0b"
+  },
+  "AED": {
+    "symbol": "AED",
+    "name": "United Arab Emirates Dirham",
+    "symbolNative": "د.إ.‏",
+    "decimalDigits": 2,
+    "code": "AED",
+    "namePlural": "UAE Dirhams",
+    "ID": "d0d407ce-91fb-46db-8939-95a9288689c0"
+  },
+  "AFN": {
+    "symbol": "Af",
+    "name": "Afghan Afghani",
+    "symbolNative": "؋",
+    "decimalDigits": 0,
+    "code": "AFN",
+    "namePlural": "Afghan Afghanis",
+    "ID": "b80cf4a3-21ba-4883-9945-ba41933bf7df"
+  },
+  "ALL": {
+    "symbol": "ALL",
+    "name": "Albanian Lek",
+    "symbolNative": "Lek",
+    "decimalDigits": 0,
+    "code": "ALL",
+    "namePlural": "Albanian Lekë",
+    "ID": "7d2b5d2d-7d08-47ce-8781-e36d7cd71d76"
+  },
+  "AMD": {
+    "symbol": "AMD",
+    "name": "Armenian Dram",
+    "symbolNative": "դր.",
+    "decimalDigits": 0,
+    "code": "AMD",
+    "namePlural": "Armenian Drams",
+    "ID": "703c1a8e-85e7-489b-b877-ce0787375d0a"
+  },
+  "ANG": {
+    "symbol": "NAf",
+    "name": "Netherlands Antillean Guilder",
+    "symbolNative": "ƒ",
+    "decimalDigits": 2,
+    "code": "ANG",
+    "namePlural": "Netherlands Antillean Guilders",
+    "ID": "3134d072-7703-4b1e-bbc7-ce3f2d22604f"
+  },
+  "AOA": {
+    "symbol": "Kz",
+    "name": "Angolan Kwanza",
+    "symbolNative": "Kz",
+    "decimalDigits": 2,
+    "code": "AOA",
+    "namePlural": "Angolan Kwanzas",
+    "ID": "f7abb5d9-2020-4571-8042-b22bf5dc6a50"
+  },
+  "ARS": {
+    "symbol": "AR$",
+    "name": "Argentine Peso",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "ARS",
+    "namePlural": "Argentine Pesos",
+    "ID": "6d017c71-63f5-478a-94c9-8b5681383ea2"
+  },
+  "AUD": {
+    "symbol": "AU$",
+    "name": "Australian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "AUD",
+    "namePlural": "Australian Dollars",
+    "ID": "98a22b6d-fef5-4949-9840-4cf6ad3e72d3"
+  },
+  "AWG": {
+    "symbol": "Afl",
+    "name": "Aruban Florin",
+    "symbolNative": "ƒ.",
+    "decimalDigits": 2,
+    "code": "AWG",
+    "namePlural": "Aruban Florins",
+    "ID": "191d25b7-653f-4526-b33c-8a21e55414fa"
+  },
+  "AZN": {
+    "symbol": "man.",
+    "name": "Azerbaijani Manat",
+    "symbolNative": "ман.",
+    "decimalDigits": 2,
+    "code": "AZN",
+    "namePlural": "Azerbaijani Manats",
+    "ID": "9cd4f8bf-51b2-4017-92ba-0ed6083b777c"
+  },
+  "BAM": {
+    "symbol": "KM",
+    "name": "Bosnia-Herzegovina Convertible Mark",
+    "symbolNative": "KM",
+    "decimalDigits": 2,
+    "code": "BAM",
+    "namePlural": "Bosnia-Herzegovina Convertible Marks",
+    "ID": "08952063-28c8-4c76-b3ae-ddc627b5a476"
+  },
+  "BBD": {
+    "symbol": "BBD$",
+    "name": "Barbadian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "BBD",
+    "namePlural": "Barbadian Dollars",
+    "ID": "63534d70-c418-49e2-9de1-cbd3ea538a5e"
+  },
+  "BDT": {
+    "symbol": "Tk",
+    "name": "Bangladeshi Taka",
+    "symbolNative": "৳",
+    "decimalDigits": 2,
+    "code": "BDT",
+    "namePlural": "Bangladeshi Takas",
+    "ID": "0a916b12-b018-47b2-b97f-2312a2f54662"
+  },
+  "BGN": {
+    "symbol": "BGN",
+    "name": "Bulgarian Lev",
+    "symbolNative": "лв.",
+    "decimalDigits": 2,
+    "code": "BGN",
+    "namePlural": "Bulgarian Leva",
+    "ID": "fac0eb5d-6f10-4924-a733-9c32b8416717"
+  },
+  "BHD": {
+    "symbol": "BD",
+    "name": "Bahraini Dinar",
+    "symbolNative": "د.ب.‏",
+    "decimalDigits": 3,
+    "code": "BHD",
+    "namePlural": "Bahraini Dinars",
+    "ID": "1d705d71-7257-445c-b3f4-84f0bfc1a4b9"
+  },
+  "BIF": {
+    "symbol": "FBu",
+    "name": "Burundian Franc",
+    "symbolNative": "FBu",
+    "decimalDigits": 0,
+    "code": "BIF",
+    "namePlural": "Burundian Francs",
+    "ID": "f6112b55-138d-49af-8f36-dd13809014a6"
+  },
+  "BMD": {
+    "symbol": "BD$",
+    "name": "Bermudan Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "BMD",
+    "namePlural": "Bermudan Dollars",
+    "ID": "0e565bab-e3d2-4677-a3e4-1960382dd16c"
+  },
+  "BND": {
+    "symbol": "BN$",
+    "name": "Brunei Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "BND",
+    "namePlural": "Brunei Dollars",
+    "ID": "0f0026c2-0953-4c6b-8fce-be6617b5b77d"
+  },
+  "BOB": {
+    "symbol": "Bs",
+    "name": "Bolivian Boliviano",
+    "symbolNative": "Bs",
+    "decimalDigits": 2,
+    "code": "BOB",
+    "namePlural": "Bolivian Bolivianos",
+    "ID": "52aa011a-12c6-47a7-b28d-ebcedf7d673a"
+  },
+  "BRL": {
+    "symbol": "R$",
+    "name": "Brazilian Real",
+    "symbolNative": "R$",
+    "decimalDigits": 2,
+    "code": "BRL",
+    "namePlural": "Brazilian Reals",
+    "ID": "5603773a-5e2b-48a7-86b6-e727c53fb5e5"
+  },
+  "BSD": {
+    "symbol": "B$",
+    "name": "Bahamian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "BSD",
+    "namePlural": "Bahamian Dollars",
+    "ID": "b8692f83-317d-4f2f-a4e1-3ed0a018b679"
+  },
+  "BTN": {
+    "symbol": "Nu.",
+    "name": "Bhutanese Ngultrum",
+    "symbolNative": "Nu.",
+    "decimalDigits": 2,
+    "code": "BTN",
+    "namePlural": "Bhutanese Ngultrums",
+    "ID": "31ff3cb0-2fab-45f7-8fb2-5205952bfb89"
+  },
+  "BWP": {
+    "symbol": "BWP",
+    "name": "Botswanan Pula",
+    "symbolNative": "P",
+    "decimalDigits": 2,
+    "code": "BWP",
+    "namePlural": "Botswanan Pulas",
+    "ID": "51b3a801-a2ab-4af6-bb88-7826d9aa6a86"
+  },
+  "BYN": {
+    "symbol": "Br",
+    "name": "Belarusian Ruble",
+    "symbolNative": "руб.",
+    "decimalDigits": 2,
+    "code": "BYN",
+    "namePlural": "Belarusian Rubles",
+    "ID": "ccc9f8ff-1030-45d0-960f-e9bcd729b159"
+  },
+  "BZD": {
+    "symbol": "BZ$",
+    "name": "Belize Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "BZD",
+    "namePlural": "Belize Dollars",
+    "ID": "22355a1b-3ce0-4bfd-b25c-e739ce431d67"
+  },
+  "CDF": {
+    "symbol": "CDF",
+    "name": "Congolese Franc",
+    "symbolNative": "FrCD",
+    "decimalDigits": 2,
+    "code": "CDF",
+    "namePlural": "Congolese Francs",
+    "ID": "d6f29a2c-56de-4d98-8be5-48f5ffd0e4af"
+  },
+  "CHF": {
+    "symbol": "CHF",
+    "name": "Swiss Franc",
+    "symbolNative": "CHF",
+    "decimalDigits": 2,
+    "rounding": 0.05,
+    "code": "CHF",
+    "namePlural": "Swiss Francs",
+    "ID": "ccf91cfe-1e30-4de4-8e10-fca20a8556d6"
+  },
+  "CLP": {
+    "symbol": "CL$",
+    "name": "Chilean Peso",
+    "symbolNative": "$",
+    "decimalDigits": 0,
+    "code": "CLP",
+    "namePlural": "Chilean Pesos",
+    "ID": "67b8426a-2227-4ddc-b8e7-197d9b35be9b"
+  },
+  "CNY": {
+    "symbol": "CN¥",
+    "name": "Chinese Yuan",
+    "symbolNative": "CN¥",
+    "decimalDigits": 2,
+    "code": "CNY",
+    "namePlural": "Chinese Yuan",
+    "ID": "a2824694-b2c4-492f-9331-7af3b2dd9717"
+  },
+  "COP": {
+    "symbol": "CO$",
+    "name": "Colombian Peso",
+    "symbolNative": "$",
+    "decimalDigits": 0,
+    "code": "COP",
+    "namePlural": "Colombian Pesos",
+    "ID": "803a0dd9-2a81-493b-a9a9-36ae7f7875a4"
+  },
+  "CRC": {
+    "symbol": "₡",
+    "name": "Costa Rican Colón",
+    "symbolNative": "₡",
+    "decimalDigits": 0,
+    "code": "CRC",
+    "namePlural": "Costa Rican Colóns",
+    "ID": "52c79097-320e-4abc-8844-bd98a0a4b86b"
+  },
+  "CUP": {
+    "symbol": "$MN",
+    "name": "Cuban Peso",
+    "symbolNative": "₱",
+    "decimalDigits": 2,
+    "code": "CUP",
+    "namePlural": "Cuban Pesos",
+    "ID": "4fd9594f-72a9-46ac-bbd8-ce772eadaf91"
+  },
+  "CVE": {
+    "symbol": "CV$",
+    "name": "Cape Verdean Escudo",
+    "symbolNative": "CV$",
+    "decimalDigits": 2,
+    "code": "CVE",
+    "namePlural": "Cape Verdean Escudos",
+    "ID": "ead77d38-8613-46cc-be87-d74522d04772"
+  },
+  "CZK": {
+    "symbol": "Kč",
+    "name": "Czech Republic Koruna",
+    "symbolNative": "Kč",
+    "decimalDigits": 2,
+    "code": "CZK",
+    "namePlural": "Czech Republic Korunas",
+    "ID": "85e0ff70-7a40-4604-9d54-b63d4150c7ee"
+  },
+  "DJF": {
+    "symbol": "Fdj",
+    "name": "Djiboutian Franc",
+    "symbolNative": "Fdj",
+    "decimalDigits": 0,
+    "code": "DJF",
+    "namePlural": "Djiboutian Francs",
+    "ID": "216f96af-fb8d-419d-a99c-ac34c9651400"
+  },
+  "DKK": {
+    "symbol": "Dkr",
+    "name": "Danish Krone",
+    "symbolNative": "kr",
+    "decimalDigits": 2,
+    "code": "DKK",
+    "namePlural": "Danish Kroner",
+    "ID": "d2f61e09-93f4-4e38-a418-cdef22493e40"
+  },
+  "DOP": {
+    "symbol": "RD$",
+    "name": "Dominican Peso",
+    "symbolNative": "RD$",
+    "decimalDigits": 2,
+    "code": "DOP",
+    "namePlural": "Dominican Pesos",
+    "ID": "d52583f9-4b6f-4167-a755-e0543fe70cb2"
+  },
+  "DZD": {
+    "symbol": "DA",
+    "name": "Algerian Dinar",
+    "symbolNative": "د.ج.‏",
+    "decimalDigits": 2,
+    "code": "DZD",
+    "namePlural": "Algerian Dinars",
+    "ID": "42cd450a-909d-4153-8963-3061c6cd302e"
+  },
+  "EGP": {
+    "symbol": "EGP",
+    "name": "Egyptian Pound",
+    "symbolNative": "ج.م.‏",
+    "decimalDigits": 2,
+    "code": "EGP",
+    "namePlural": "Egyptian Pounds",
+    "ID": "ad8c8a39-ee35-4fde-869d-c624d72dddce"
+  },
+  "ERN": {
+    "symbol": "Nfk",
+    "name": "Eritrean Nakfa",
+    "symbolNative": "Nfk",
+    "decimalDigits": 2,
+    "code": "ERN",
+    "namePlural": "Eritrean Nakfas",
+    "ID": "9bab4daf-984c-40db-b4b4-eb78694fbdd1"
+  },
+  "ETB": {
+    "symbol": "Br",
+    "name": "Ethiopian Birr",
+    "symbolNative": "Br",
+    "decimalDigits": 2,
+    "code": "ETB",
+    "namePlural": "Ethiopian Birrs",
+    "ID": "80fc1afc-31aa-4132-a588-68998f105814"
+  },
+  "FJD": {
+    "symbol": "FJ$",
+    "name": "Fijian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "FJD",
+    "namePlural": "Fijian Dollars",
+    "ID": "934457b4-aa6e-4b31-a878-50d873142520"
+  },
+  "FKP": {
+    "symbol": "FK£",
+    "name": "Falkland Islands Pound",
+    "symbolNative": "£",
+    "decimalDigits": 2,
+    "code": "FKP",
+    "namePlural": "Falkland Islands Pounds",
+    "ID": "31a0cf22-1322-4c4d-a203-72fdc2b2b150"
+  },
+  "GBP": {
+    "symbol": "£",
+    "name": "British Pound Sterling",
+    "symbolNative": "£",
+    "decimalDigits": 2,
+    "code": "GBP",
+    "namePlural": "British Pounds Sterling",
+    "ID": "596d80f6-ecf9-4bd7-8d7d-3baa03f283de"
+  },
+  "GEL": {
+    "symbol": "GEL",
+    "name": "Georgian Lari",
+    "symbolNative": "GEL",
+    "decimalDigits": 2,
+    "code": "GEL",
+    "namePlural": "Georgian Laris",
+    "ID": "1fe13bb1-98c7-4f4b-bbb2-624b5e7e06b9"
+  },
+  "GHS": {
+    "symbol": "GH₵",
+    "name": "Ghanaian Cedi",
+    "symbolNative": "GH₵",
+    "decimalDigits": 2,
+    "code": "GHS",
+    "namePlural": "Ghanaian Cedis",
+    "ID": "4df92284-e20e-44fb-aa45-131cdf5c696a"
+  },
+  "GIP": {
+    "symbol": "£",
+    "name": "Gibraltar Pound",
+    "symbolNative": "£",
+    "decimalDigits": 2,
+    "code": "GIP",
+    "namePlural": "Gibraltar Pounds",
+    "ID": "ff35b5a4-e229-4410-ad44-a7066e017105"
+  },
+  "GMD": {
+    "symbol": "D",
+    "name": "Gambian Dalasi",
+    "symbolNative": "D",
+    "decimalDigits": 2,
+    "code": "GMD",
+    "namePlural": "Gambian Dalasis",
+    "ID": "af12277d-9f6f-4b3d-bccb-6faa3ca5c011"
+  },
+  "GNF": {
+    "symbol": "FG",
+    "name": "Guinean Franc",
+    "symbolNative": "FG",
+    "decimalDigits": 0,
+    "code": "GNF",
+    "namePlural": "Guinean Francs",
+    "ID": "a90dd5ab-d497-4d5d-b36e-4bca180c59f0"
+  },
+  "GTQ": {
+    "symbol": "GTQ",
+    "name": "Guatemalan Quetzal",
+    "symbolNative": "Q",
+    "decimalDigits": 2,
+    "code": "GTQ",
+    "namePlural": "Guatemalan Quetzals",
+    "ID": "5a85852e-92da-4c6f-a46f-7b61175375e4"
+  },
+  "GYD": {
+    "symbol": "GY$",
+    "name": "Guyanaese Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "GYD",
+    "namePlural": "Guyanaese Dollars",
+    "ID": "1d6c7b49-0650-4d9e-a08c-9c979da27143"
+  },
+  "HKD": {
+    "symbol": "HK$",
+    "name": "Hong Kong Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "HKD",
+    "namePlural": "Hong Kong Dollars",
+    "ID": "42f6d59a-3c9d-41cd-9c64-34015ac9bf71"
+  },
+  "HNL": {
+    "symbol": "HNL",
+    "name": "Honduran Lempira",
+    "symbolNative": "L",
+    "decimalDigits": 2,
+    "code": "HNL",
+    "namePlural": "Honduran Lempiras",
+    "ID": "5533901a-399b-4157-b3f6-1414437412c7"
+  },
+  "HRK": {
+    "symbol": "kn",
+    "name": "Croatian Kuna",
+    "symbolNative": "kn",
+    "decimalDigits": 2,
+    "code": "HRK",
+    "namePlural": "Croatian Kunas",
+    "ID": "e48bb8d2-1cd0-4738-ad66-df2f99063445"
+  },
+  "HTG": {
+    "symbol": "G",
+    "name": "Haitian Gourde",
+    "symbolNative": "G",
+    "decimalDigits": 2,
+    "code": "HTG",
+    "namePlural": "Haitian Gourdes",
+    "ID": "39e88105-6be5-45f0-8d05-b83f556f99b0"
+  },
+  "HUF": {
+    "symbol": "Ft",
+    "name": "Hungarian Forint",
+    "symbolNative": "Ft",
+    "decimalDigits": 0,
+    "code": "HUF",
+    "namePlural": "Hungarian Forints",
+    "ID": "24843fb0-7f02-494c-9d63-f3cae4a724ef"
+  },
+  "IDR": {
+    "symbol": "Rp",
+    "name": "Indonesian Rupiah",
+    "symbolNative": "Rp",
+    "decimalDigits": 0,
+    "code": "IDR",
+    "namePlural": "Indonesian Rupiahs",
+    "ID": "2fc84d11-14f0-433d-a6e8-90f8800d5f1f"
+  },
+  "ILS": {
+    "symbol": "₪",
+    "name": "Israeli New Sheqel",
+    "symbolNative": "₪",
+    "decimalDigits": 2,
+    "code": "ILS",
+    "namePlural": "Israeli New Sheqels",
+    "ID": "65e5fcb1-38e8-4665-ad80-36874a7541e4"
+  },
+  "INR": {
+    "symbol": "Rs",
+    "name": "Indian Rupee",
+    "symbolNative": "₹",
+    "decimalDigits": 2,
+    "code": "INR",
+    "namePlural": "Indian Rupees",
+    "ID": "ec33e6c7-7817-4fe1-8b76-540dc6fec149"
+  },
+  "IQD": {
+    "symbol": "IQD",
+    "name": "Iraqi Dinar",
+    "symbolNative": "د.ع.‏",
+    "decimalDigits": 0,
+    "code": "IQD",
+    "namePlural": "Iraqi Dinars",
+    "ID": "277d5fd6-5f37-425f-965a-1ee195612528"
+  },
+  "IRR": {
+    "symbol": "IRR",
+    "name": "Iranian Rial",
+    "symbolNative": "﷼",
+    "decimalDigits": 0,
+    "code": "IRR",
+    "namePlural": "Iranian Rials",
+    "ID": "1b14947c-f4c4-4ca4-898b-ea82d9cc699e"
+  },
+  "ISK": {
+    "symbol": "Ikr",
+    "name": "Icelandic Króna",
+    "symbolNative": "kr",
+    "decimalDigits": 0,
+    "code": "ISK",
+    "namePlural": "Icelandic Krónur",
+    "ID": "49565cf6-561c-46b3-8251-6e74ad6a2c00"
+  },
+  "JMD": {
+    "symbol": "J$",
+    "name": "Jamaican Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "JMD",
+    "namePlural": "Jamaican Dollars",
+    "ID": "71169305-c0aa-49ce-8998-93bef722141b"
+  },
+  "JOD": {
+    "symbol": "JD",
+    "name": "Jordanian Dinar",
+    "symbolNative": "د.أ.‏",
+    "decimalDigits": 3,
+    "code": "JOD",
+    "namePlural": "Jordanian Dinars",
+    "ID": "7512c10e-62a0-47fa-80cc-931b9934006f"
+  },
+  "JPY": {
+    "symbol": "¥",
+    "name": "Japanese Yen",
+    "symbolNative": "￥",
+    "decimalDigits": 0,
+    "code": "JPY",
+    "namePlural": "Japanese Yen",
+    "ID": "3ccfbe2c-e489-428f-a67c-48e6f1a6cc76"
+  },
+  "KES": {
+    "symbol": "Ksh",
+    "name": "Kenyan Shilling",
+    "symbolNative": "Ksh",
+    "decimalDigits": 2,
+    "code": "KES",
+    "namePlural": "Kenyan Shillings",
+    "ID": "1ecb2151-95c5-4ed0-83ce-59a03eb3b8e0"
+  },
+  "KGS": {
+    "symbol": "C",
+    "name": "Kyrgystani Som",
+    "symbolNative": "C",
+    "decimalDigits": 2,
+    "code": "KGS",
+    "namePlural": "Kyrgystani Som",
+    "ID": "4aad9b82-8aa8-4cb1-b94c-1077d0af8609"
+  },
+  "KHR": {
+    "symbol": "KHR",
+    "name": "Cambodian Riel",
+    "symbolNative": "៛",
+    "decimalDigits": 2,
+    "code": "KHR",
+    "namePlural": "Cambodian Riels",
+    "ID": "6b1fbe53-fba6-405a-a221-a52a2f611404"
+  },
+  "KMF": {
+    "symbol": "CF",
+    "name": "Comorian Franc",
+    "symbolNative": "FC",
+    "decimalDigits": 0,
+    "code": "KMF",
+    "namePlural": "Comorian Francs",
+    "ID": "2266c2a3-9c11-482e-9d45-9c553cfb5842"
+  },
+  "KRW": {
+    "symbol": "₩",
+    "name": "South Korean Won",
+    "symbolNative": "₩",
+    "decimalDigits": 0,
+    "code": "KRW",
+    "namePlural": "South Korean Won",
+    "ID": "bfc22577-0e31-4f59-ac44-6c55b96a4e66"
+  },
+  "KWD": {
+    "symbol": "KD",
+    "name": "Kuwaiti Dinar",
+    "symbolNative": "د.ك.‏",
+    "decimalDigits": 3,
+    "code": "KWD",
+    "namePlural": "Kuwaiti Dinars",
+    "ID": "a46b6ec8-6b68-4dc2-a057-866b848b4a9c"
+  },
+  "KYD": {
+    "symbol": "CI$",
+    "name": "Cayman Islands Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "KYD",
+    "namePlural": "Cayman Islands Dollars",
+    "ID": "222d95a6-2949-4f22-a9e0-e0e8c23e4c83"
+  },
+  "KZT": {
+    "symbol": "KZT",
+    "name": "Kazakhstani Tenge",
+    "symbolNative": "тңг.",
+    "decimalDigits": 2,
+    "code": "KZT",
+    "namePlural": "Kazakhstani Tenges",
+    "ID": "ef3dabc2-df64-4e36-bc75-98dfd1e719a6"
+  },
+  "LAK": {
+    "symbol": "₭N",
+    "name": "Laotian Kip",
+    "symbolNative": "₭N",
+    "decimalDigits": 2,
+    "code": "LAK",
+    "namePlural": "Laotian Kip",
+    "ID": "d1caf519-cf9f-407a-82ab-79f4c73ef1ce"
+  },
+  "LBP": {
+    "symbol": "LB£",
+    "name": "Lebanese Pound",
+    "symbolNative": "ل.ل.‏",
+    "decimalDigits": 0,
+    "code": "LBP",
+    "namePlural": "Lebanese Pounds",
+    "ID": "536845f9-2a73-40c9-8c39-f22eee7c535c"
+  },
+  "LKR": {
+    "symbol": "SLRs",
+    "name": "Sri Lankan Rupee",
+    "symbolNative": "SL Re",
+    "decimalDigits": 2,
+    "code": "LKR",
+    "namePlural": "Sri Lankan Rupees",
+    "ID": "ca783782-c149-4ddc-bbee-d7e641b85d3b"
+  },
+  "LRD": {
+    "symbol": "L$",
+    "name": "Liberian Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "LRD",
+    "namePlural": "Liberian Dollars",
+    "ID": "f8ae8049-e2b8-4770-b34b-6b96fec243e1"
+  },
+  "LSL": {
+    "symbol": "M",
+    "name": "Lesotho Loti",
+    "symbolNative": "M",
+    "decimalDigits": 2,
+    "code": "LSL",
+    "namePlural": "Lesotho Maloti",
+    "ID": "8ef6a3ed-3175-4ecb-9da7-468cd9e8a649"
+  },
+  "LYD": {
+    "symbol": "LD",
+    "name": "Libyan Dinar",
+    "symbolNative": "د.ل.‏",
+    "decimalDigits": 3,
+    "code": "LYD",
+    "namePlural": "Libyan Dinars",
+    "ID": "b92ccb57-2bfe-4a94-ac0d-384469a65072"
+  },
+  "MAD": {
+    "symbol": "MAD",
+    "name": "Moroccan Dirham",
+    "symbolNative": "د.م.‏",
+    "decimalDigits": 2,
+    "code": "MAD",
+    "namePlural": "Moroccan Dirhams",
+    "ID": "f2d534ef-ef02-4fa7-b156-85df8980bd43"
+  },
+  "MDL": {
+    "symbol": "MDL",
+    "name": "Moldovan Leu",
+    "symbolNative": "MDL",
+    "decimalDigits": 2,
+    "code": "MDL",
+    "namePlural": "Moldovan Lei",
+    "ID": "47ba4617-467d-41f7-ae9a-7a0961a2356a"
+  },
+  "MGA": {
+    "symbol": "MGA",
+    "name": "Malagasy Ariary",
+    "symbolNative": "MGA",
+    "decimalDigits": 0,
+    "code": "MGA",
+    "namePlural": "Malagasy Ariaries",
+    "ID": "27a17948-e8d9-4a79-9f24-83832e155633"
+  },
+  "MKD": {
+    "symbol": "MKD",
+    "name": "Macedonian Denar",
+    "symbolNative": "MKD",
+    "decimalDigits": 2,
+    "code": "MKD",
+    "namePlural": "Macedonian Denari",
+    "ID": "b01f2cc5-3bb2-41f0-8666-a19ebe77f3af"
+  },
+  "MMK": {
+    "symbol": "MMK",
+    "name": "Myanma Kyat",
+    "symbolNative": "K",
+    "decimalDigits": 0,
+    "code": "MMK",
+    "namePlural": "Myanma Kyats",
+    "ID": "d49afd98-1367-4945-ab73-269b655381b5"
+  },
+  "MNT": {
+    "symbol": "Tg",
+    "name": "Mongolian Tugrik",
+    "symbolNative": "₮",
+    "decimalDigits": 2,
+    "code": "MNT",
+    "namePlural": "Mongolian Tugrik",
+    "ID": "e8a2f0c4-8e24-47fc-9ff4-0ffda6b7566d"
+  },
+  "MOP": {
+    "symbol": "MOP$",
+    "name": "Macanese Pataca",
+    "symbolNative": "MOP$",
+    "decimalDigits": 2,
+    "code": "MOP",
+    "namePlural": "Macanese Patacas",
+    "ID": "83635ea8-75fd-4391-b38e-2c9e178f4b75"
+  },
+  "MRU": {
+    "symbol": "UM",
+    "name": "Mauritanian Ouguiya",
+    "symbolNative": "UM",
+    "decimalDigits": 2,
+    "code": "MRU",
+    "namePlural": "Mauritanian Ouguiya",
+    "ID": "18ca7a50-ce25-47f4-9c49-6c6668e9df0e"
+  },
+  "MUR": {
+    "symbol": "MURs",
+    "name": "Mauritian Rupee",
+    "symbolNative": "MURs",
+    "decimalDigits": 0,
+    "code": "MUR",
+    "namePlural": "Mauritian Rupees",
+    "ID": "c1e11092-f1e1-48d0-9ac6-ca9367ffd262"
+  },
+  "MVR": {
+    "symbol": "Rf",
+    "name": "Maldivian Rufiyaa",
+    "symbolNative": "ރ.",
+    "decimalDigits": 2,
+    "code": "MVR",
+    "namePlural": "Maldivian Rufiyaa",
+    "ID": "e2d5caf2-1cba-4708-82b8-563ce096e2ef"
+  },
+  "MWK": {
+    "symbol": "K",
+    "name": "Malawian Kwacha",
+    "symbolNative": "K",
+    "decimalDigits": 2,
+    "code": "MWK",
+    "namePlural": "Malawian Kwachas",
+    "ID": "450b28bb-b31f-433a-ba75-0a419dffeda8"
+  },
+  "MXN": {
+    "symbol": "MX$",
+    "name": "Mexican Peso",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "MXN",
+    "namePlural": "Mexican Pesos",
+    "ID": "bd61638a-036e-426c-85b1-dff09cf569c0"
+  },
+  "MYR": {
+    "symbol": "RM",
+    "name": "Malaysian Ringgit",
+    "symbolNative": "RM",
+    "decimalDigits": 2,
+    "code": "MYR",
+    "namePlural": "Malaysian Ringgits",
+    "ID": "77c3e619-d0ee-49ae-95de-a9069800f5b1"
+  },
+  "MZN": {
+    "symbol": "MTn",
+    "name": "Mozambican Metical",
+    "symbolNative": "MTn",
+    "decimalDigits": 2,
+    "code": "MZN",
+    "namePlural": "Mozambican Meticals",
+    "ID": "36b55184-a7ee-41a8-b9fc-b76665b50e47"
+  },
+  "NAD": {
+    "symbol": "N$",
+    "name": "Namibian Dollar",
+    "symbolNative": "N$",
+    "decimalDigits": 2,
+    "code": "NAD",
+    "namePlural": "Namibian Dollars",
+    "ID": "3f58d093-e083-42b3-959c-56a7e0592a29"
+  },
+  "NGN": {
+    "symbol": "₦",
+    "name": "Nigerian Naira",
+    "symbolNative": "₦",
+    "decimalDigits": 2,
+    "code": "NGN",
+    "namePlural": "Nigerian Nairas",
+    "ID": "54bdfb06-35a5-4c5c-82ed-9b4d14c21866"
+  },
+  "NIO": {
+    "symbol": "C$",
+    "name": "Nicaraguan Córdoba",
+    "symbolNative": "C$",
+    "decimalDigits": 2,
+    "code": "NIO",
+    "namePlural": "Nicaraguan Córdobas",
+    "ID": "2bb49222-cb15-4f4f-81f5-d17dd4eb3689"
+  },
+  "NOK": {
+    "symbol": "Nkr",
+    "name": "Norwegian Krone",
+    "symbolNative": "kr",
+    "decimalDigits": 2,
+    "code": "NOK",
+    "namePlural": "Norwegian Kroner",
+    "ID": "cf2e2bdb-a82f-455c-814b-6fc58ba35179"
+  },
+  "NPR": {
+    "symbol": "NPRs",
+    "name": "Nepalese Rupee",
+    "symbolNative": "नेरू",
+    "decimalDigits": 2,
+    "code": "NPR",
+    "namePlural": "Nepalese Rupees",
+    "ID": "ff86ce0c-8fcd-4997-8436-eda1e9c64419"
+  },
+  "NZD": {
+    "symbol": "NZ$",
+    "name": "New Zealand Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "NZD",
+    "namePlural": "New Zealand Dollars",
+    "ID": "11d5f435-df8c-4f19-81da-65ef553a4ba9"
+  },
+  "OMR": {
+    "symbol": "OMR",
+    "name": "Omani Rial",
+    "symbolNative": "ر.ع.‏",
+    "decimalDigits": 3,
+    "code": "OMR",
+    "namePlural": "Omani Rials",
+    "ID": "1877e437-1810-45a2-b329-15ff149ae16e"
+  },
+  "PAB": {
+    "symbol": "B/.",
+    "name": "Panamanian Balboa",
+    "symbolNative": "B/.",
+    "decimalDigits": 2,
+    "code": "PAB",
+    "namePlural": "Panamanian Balboas",
+    "ID": "c90f1cfa-dfb5-4486-aa45-fe725e1bb592"
+  },
+  "PEN": {
+    "symbol": "S/.",
+    "name": "Peruvian Nuevo Sol",
+    "symbolNative": "S/.",
+    "decimalDigits": 2,
+    "code": "PEN",
+    "namePlural": "Peruvian Nuevos Soles",
+    "ID": "d1621d31-38e0-4c89-ba74-5e7deb220f06"
+  },
+  "PGK": {
+    "symbol": "K",
+    "name": "Papua New Guinean Kina",
+    "symbolNative": "K",
+    "decimalDigits": 2,
+    "code": "PGK",
+    "namePlural": "Papua New Guinean Kina",
+    "ID": "91c7ae0a-52f2-4265-a801-4081ab14b1dd"
+  },
+  "PHP": {
+    "symbol": "₱",
+    "name": "Philippine Peso",
+    "symbolNative": "₱",
+    "decimalDigits": 2,
+    "code": "PHP",
+    "namePlural": "Philippine Pesos",
+    "ID": "e195a00e-e764-4204-917c-ccf169d26b85"
+  },
+  "PKR": {
+    "symbol": "PKRs",
+    "name": "Pakistani Rupee",
+    "symbolNative": "₨",
+    "decimalDigits": 0,
+    "code": "PKR",
+    "namePlural": "Pakistani Rupees",
+    "ID": "6829c092-a471-4195-acf4-d3f101c9c148"
+  },
+  "PLN": {
+    "symbol": "zł",
+    "name": "Polish Zloty",
+    "symbolNative": "zł",
+    "decimalDigits": 2,
+    "code": "PLN",
+    "namePlural": "Polish Zlotys",
+    "ID": "078e5b1f-3acb-4067-9e36-fc8cbe3b4e58"
+  },
+  "PYG": {
+    "symbol": "₲",
+    "name": "Paraguayan Guarani",
+    "symbolNative": "₲",
+    "decimalDigits": 0,
+    "code": "PYG",
+    "namePlural": "Paraguayan Guaranis",
+    "ID": "8ef6419c-47cc-40c8-b766-712dc6436a03"
+  },
+  "QAR": {
+    "symbol": "QR",
+    "name": "Qatari Rial",
+    "symbolNative": "ر.ق.‏",
+    "decimalDigits": 2,
+    "code": "QAR",
+    "namePlural": "Qatari Rials",
+    "ID": "c54c6f3a-9c19-44eb-b7b4-cc662bbb4ec6"
+  },
+  "RON": {
+    "symbol": "RON",
+    "name": "Romanian Leu",
+    "symbolNative": "RON",
+    "decimalDigits": 2,
+    "code": "RON",
+    "namePlural": "Romanian Lei",
+    "ID": "03e71215-212c-41fd-af27-54533b2d521f"
+  },
+  "RSD": {
+    "symbol": "din.",
+    "name": "Serbian Dinar",
+    "symbolNative": "дин.",
+    "decimalDigits": 0,
+    "code": "RSD",
+    "namePlural": "Serbian Dinars",
+    "ID": "e2101329-f02e-4360-8d94-2571e738cf55"
+  },
+  "RUB": {
+    "symbol": "RUB",
+    "name": "Russian Ruble",
+    "symbolNative": "₽.",
+    "decimalDigits": 2,
+    "code": "RUB",
+    "namePlural": "Russian Rubles",
+    "ID": "b7ee46d2-9055-4a2a-b0f7-2faf0059fb0b"
+  },
+  "RWF": {
+    "symbol": "RWF",
+    "name": "Rwandan Franc",
+    "symbolNative": "FR",
+    "decimalDigits": 0,
+    "code": "RWF",
+    "namePlural": "Rwandan Francs",
+    "ID": "a5d7ba90-4eda-48a9-b50a-f2036ed8692b"
+  },
+  "SAR": {
+    "symbol": "SR",
+    "name": "Saudi Riyal",
+    "symbolNative": "ر.س.‏",
+    "decimalDigits": 2,
+    "code": "SAR",
+    "namePlural": "Saudi Riyals",
+    "ID": "f0c77f43-68b6-44a4-b73e-f12ace6a154a"
+  },
+  "SBD": {
+    "symbol": "SI$",
+    "name": "Solomon Islands Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "SBD",
+    "namePlural": "Solomon Islands Dollars",
+    "ID": "e349e75e-b6ed-4b4c-9d55-016601b3e909"
+  },
+  "SCR": {
+    "symbol": "Rs",
+    "name": "Seychellois Rupee",
+    "symbolNative": "₨.",
+    "decimalDigits": 2,
+    "code": "SCR",
+    "namePlural": "Seychellois Rupees",
+    "ID": "c0894eec-3c71-4990-8cf4-98e00b8bad62"
+  },
+  "SDG": {
+    "symbol": "SDG",
+    "name": "Sudanese Pound",
+    "symbolNative": "SDG",
+    "decimalDigits": 2,
+    "code": "SDG",
+    "namePlural": "Sudanese Pounds",
+    "ID": "e19a89fd-1369-4e83-9864-57715953d890"
+  },
+  "SEK": {
+    "symbol": "Skr",
+    "name": "Swedish Krona",
+    "symbolNative": "kr",
+    "decimalDigits": 2,
+    "code": "SEK",
+    "namePlural": "Swedish Kronor",
+    "ID": "53302062-52aa-4051-9da1-b1f1fc477ccd"
+  },
+  "SGD": {
+    "symbol": "S$",
+    "name": "Singapore Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "SGD",
+    "namePlural": "Singapore Dollars",
+    "ID": "a9460317-c81c-44e4-a9a9-16c688f206f1"
+  },
+  "SHP": {
+    "symbol": "£",
+    "name": "Saint Helena Pound",
+    "symbolNative": "£",
+    "decimalDigits": 2,
+    "code": "SHP",
+    "namePlural": "Saint Helena Pounds",
+    "ID": "6c782c79-34c5-4481-b6b9-f9d0badea82d"
+  },
+  "SLL": {
+    "symbol": "Le",
+    "name": "Sierra Leonean Leone",
+    "symbolNative": "Le",
+    "decimalDigits": 2,
+    "code": "SLL",
+    "namePlural": "Sierra Leonean Leones",
+    "ID": "bb7af992-a474-48ed-b34f-1861652b7ec2"
+  },
+  "SOS": {
+    "symbol": "Ssh",
+    "name": "Somali Shilling",
+    "symbolNative": "Ssh",
+    "decimalDigits": 0,
+    "code": "SOS",
+    "namePlural": "Somali Shillings",
+    "ID": "222e6867-307d-4dbc-93e5-2eb58de1deea"
+  },
+  "SRD": {
+    "symbol": "Sr$",
+    "name": "Surinamese Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "SRD",
+    "namePlural": "Surinamese Dollars",
+    "ID": "85d442ce-d96b-4b88-a479-f852b1824c12"
+  },
+  "STN": {
+    "symbol": "Db",
+    "name": "São Tomé and Príncipe Dobra",
+    "symbolNative": "Db",
+    "decimalDigits": 2,
+    "code": "STN",
+    "namePlural": "São Tomé and Príncipe Dobras",
+    "ID": "5a328253-4ce5-4477-966f-94a3ec8d256b"
+  },
+  "SVC": {
+    "symbol": "₡",
+    "name": "Salvadoran Colón",
+    "symbolNative": "₡",
+    "decimalDigits": 2,
+    "code": "SVC",
+    "namePlural": "Salvadoran Colónes",
+    "ID": "decfbcdd-4c87-4386-a280-8ab086f4edef"
+  },
+  "SYP": {
+    "symbol": "SY£",
+    "name": "Syrian Pound",
+    "symbolNative": "ل.س.‏",
+    "decimalDigits": 0,
+    "code": "SYP",
+    "namePlural": "Syrian Pounds",
+    "ID": "e8c18faf-a8ea-4df7-a820-3124ee4551b2"
+  },
+  "SZL": {
+    "symbol": "E",
+    "name": "Swazi Lilangeni",
+    "symbolNative": "E",
+    "decimalDigits": 2,
+    "code": "SZL",
+    "namePlural": "Swazi Emalangeni",
+    "ID": "d1ea95a8-7084-4bb6-b9f8-41522390cc8c"
+  },
+  "THB": {
+    "symbol": "฿",
+    "name": "Thai Baht",
+    "symbolNative": "฿",
+    "decimalDigits": 2,
+    "code": "THB",
+    "namePlural": "Thai Baht",
+    "ID": "8f457c80-c448-4d0a-bb6c-61ccb038fd76"
+  },
+  "TJS": {
+    "symbol": "SM",
+    "name": "Tajikistani Somoni",
+    "symbolNative": "SM",
+    "decimalDigits": 2,
+    "code": "TJS",
+    "namePlural": "Tajikistani Somoni",
+    "ID": "1bcae4e7-6b5a-4c0b-a9e6-f91e5f869b51"
+  },
+  "TMT": {
+    "symbol": "m",
+    "name": "Turkmenistani Manat",
+    "symbolNative": "m",
+    "decimalDigits": 2,
+    "code": "TMT",
+    "namePlural": "Turkmenistani Manat",
+    "ID": "5b1da675-0619-49e3-9aec-75979e901f9e"
+  },
+  "TND": {
+    "symbol": "DT",
+    "name": "Tunisian Dinar",
+    "symbolNative": "د.ت.‏",
+    "decimalDigits": 3,
+    "code": "TND",
+    "namePlural": "Tunisian Dinars",
+    "ID": "6fac322b-7ce2-41e9-8ebe-9dbe008728e0"
+  },
+  "TOP": {
+    "symbol": "T$",
+    "name": "Tongan Paʻanga",
+    "symbolNative": "T$",
+    "decimalDigits": 2,
+    "code": "TOP",
+    "namePlural": "Tongan Paʻanga",
+    "ID": "4f2b3101-a7bf-49d9-8eb9-6632ea41d632"
+  },
+  "TRY": {
+    "symbol": "TL",
+    "name": "Turkish Lira",
+    "symbolNative": "TL",
+    "decimalDigits": 2,
+    "code": "TRY",
+    "namePlural": "Turkish Lira",
+    "ID": "1bd1b07e-0eb9-4890-8bfd-573b2dd088dd"
+  },
+  "TTD": {
+    "symbol": "TT$",
+    "name": "Trinidad and Tobago Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "TTD",
+    "namePlural": "Trinidad and Tobago Dollars",
+    "ID": "d9f4e5c1-5da0-4e1e-bce8-67f6c496bcdb"
+  },
+  "TWD": {
+    "symbol": "NT$",
+    "name": "New Taiwan Dollar",
+    "symbolNative": "NT$",
+    "decimalDigits": 2,
+    "code": "TWD",
+    "namePlural": "New Taiwan Dollars",
+    "ID": "421d5c9f-d8fb-4ca5-9dc9-112b434ffff5"
+  },
+  "TZS": {
+    "symbol": "TSh",
+    "name": "Tanzanian Shilling",
+    "symbolNative": "TSh",
+    "decimalDigits": 0,
+    "code": "TZS",
+    "namePlural": "Tanzanian Shillings",
+    "ID": "8cd29cab-4438-48eb-b245-86792bac6664"
+  },
+  "UAH": {
+    "symbol": "₴",
+    "name": "Ukrainian Hryvnia",
+    "symbolNative": "₴",
+    "decimalDigits": 2,
+    "code": "UAH",
+    "namePlural": "Ukrainian Hryvnias",
+    "ID": "6c6cfa9c-d24f-482e-b484-47301ecea365"
+  },
+  "UGX": {
+    "symbol": "USh",
+    "name": "Ugandan Shilling",
+    "symbolNative": "USh",
+    "decimalDigits": 0,
+    "code": "UGX",
+    "namePlural": "Ugandan Shillings",
+    "ID": "6a1b6724-d795-4a0e-b0ba-72a7c196be34"
+  },
+  "UYU": {
+    "symbol": "$U",
+    "name": "Uruguayan Peso",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "UYU",
+    "namePlural": "Uruguayan Pesos",
+    "ID": "1af5f17f-4181-4b2f-814f-d2a4851ecee5"
+  },
+  "UZS": {
+    "symbol": "UZS",
+    "name": "Uzbekistan Som",
+    "symbolNative": "UZS",
+    "decimalDigits": 0,
+    "code": "UZS",
+    "namePlural": "Uzbekistan Som",
+    "ID": "2ade1196-8140-43f0-b60b-25d461a7e989"
+  },
+  "VES": {
+    "symbol": "Bs.S",
+    "name": "Venezuelan Bolívar",
+    "symbolNative": "Bs.S",
+    "decimalDigits": 2,
+    "code": "VES",
+    "namePlural": "Venezuelan Bolívars",
+    "ID": "1b446443-436f-448e-8a06-c3089aa18839"
+  },
+  "VND": {
+    "symbol": "₫",
+    "name": "Vietnamese Dong",
+    "symbolNative": "₫",
+    "decimalDigits": 0,
+    "code": "VND",
+    "namePlural": "Vietnamese Dong",
+    "ID": "727005f7-1c63-4db3-888c-0d77cb856efc"
+  },
+  "VUV": {
+    "symbol": "VT",
+    "name": "Vanuatu Vatu",
+    "symbolNative": "VT",
+    "decimalDigits": 0,
+    "code": "VUV",
+    "namePlural": "Vanuatu Vatu",
+    "ID": "9d524f61-d7ee-4903-bdce-0fc9dfaea1a1"
+  },
+  "WST": {
+    "symbol": "ST",
+    "name": "Samoan Tala",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "WST",
+    "namePlural": "Samoan Tala",
+    "ID": "4129f97c-867a-4f77-8f79-85ec1d88197c"
+  },
+  "XAF": {
+    "symbol": "FCFA",
+    "name": "CFA Franc BEAC",
+    "symbolNative": "FCFA",
+    "decimalDigits": 0,
+    "code": "XAF",
+    "namePlural": "CFA francs BEAC",
+    "ID": "d481743e-2c33-4c29-a0cd-e61d85d6f30b"
+  },
+  "XCD": {
+    "symbol": "EC$",
+    "name": "East Caribbean Dollar",
+    "symbolNative": "$",
+    "decimalDigits": 2,
+    "code": "XCD",
+    "namePlural": "East Caribbean Dollars",
+    "ID": "c7045c7f-c457-4d73-9782-d08e49e914e3"
+  },
+  "XOF": {
+    "symbol": "CFA",
+    "name": "CFA Franc BCEAO",
+    "symbolNative": "CFA",
+    "decimalDigits": 0,
+    "code": "XOF",
+    "namePlural": "CFA francs BCEAO",
+    "ID": "9ca2b5cd-7892-45a6-8095-06a60a973717"
+  },
+  "XPF": {
+    "symbol": "F",
+    "name": "CFP Franc",
+    "symbolNative": "₣",
+    "decimalDigits": 0,
+    "code": "XPF",
+    "namePlural": "CFP Francs",
+    "ID": "a282ad99-cd76-42d1-af40-7cbc92b344ec"
+  },
+  "YER": {
+    "symbol": "YR",
+    "name": "Yemeni Rial",
+    "symbolNative": "ر.ي.‏",
+    "decimalDigits": 0,
+    "code": "YER",
+    "namePlural": "Yemeni Rials",
+    "ID": "404e1cbd-c14d-48a5-b6b4-a03414a093e7"
+  },
+  "ZAR": {
+    "symbol": "R",
+    "name": "South African Rand",
+    "symbolNative": "R",
+    "decimalDigits": 2,
+    "code": "ZAR",
+    "namePlural": "South African Rand",
+    "ID": "b4b538ad-9968-43b4-9de8-e2b3070db690"
+  },
+  "ZMW": {
+    "symbol": "ZK",
+    "name": "Zambian Kwacha",
+    "symbolNative": "ZK",
+    "decimalDigits": 0,
+    "code": "ZMW",
+    "namePlural": "Zambian Kwachas",
+    "ID": "0de3fe07-67c0-4dc2-a0ec-f2fa8d3788c2"
+  },
+  "ZWL": {
+    "symbol": "ZWL$",
+    "name": "Zimbabwean Dollar",
+    "symbolNative": "ZWL$",
+    "decimalDigits": 0,
+    "code": "ZWL",
+    "namePlural": "Zimbabwean Dollar",
+    "ID": "bbad3306-f1a7-44be-b979-7eba1d0f1b60"
+  }
+}

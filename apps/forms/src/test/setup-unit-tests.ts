@@ -6,7 +6,7 @@ import { expect, vi } from "vitest";
 import { FeatureTogglesV2, ITravelArrangerUserTypes, RoleCode, S3UtilsV2 } from "@core/common";
 import type { IElasticConfig } from "@core/elastic";
 import { MockFeatureFlagsClient } from "@core/feature-flags/src/server";
-import { LocalDynamoDBHelper, Mocks, testLog } from "@core/test-utils";
+import { LocalDynamoDBHelper, Mocks, testLog, type IApiRequest } from "@core/test-utils";
 import { EventStoreDDL, FormsFieldsDDL } from "@core/test-utils/src/DynamoSchemas";
 
 import { API } from "../api";
@@ -241,40 +241,29 @@ export class Utils {
   }
 }
 export class Fields {
-  static async getVisibilityRulesReadyField(fields: IField[]): Promise<IField> {
-    let testField = fields.find(
-      (field) =>
-        _.isArray(field.values) &&
-        !_.isEmpty(field.values) &&
-        _.isEmpty(field.visibilityRules) &&
-        field.isUserDefined,
-    );
-    if (_.isEmpty(testField)) {
-      // create new one for testing
-      const fieldBody = {
-        values: [
-          {
-            name: "Test 1",
-          },
-          {
-            name: "Test 2",
-          },
-          {
-            name: "Test 3",
-          },
-        ],
-        name: "A dropdown",
-        uiType: FieldUIType.list,
-      };
+  static async getVisibilityRulesReadyField(): Promise<IField> {
+    // create new one for testing
+    const fieldBody = {
+      values: [
+        {
+          name: "Test 1",
+        },
+        {
+          name: "Test 2",
+        },
+        {
+          name: "Test 3",
+        },
+      ],
+      name: "A dropdown",
+      uiType: FieldUIType.list,
+    };
 
-      const {
-        body: { ID },
-      } = await Fields.create(fieldBody, 200);
-      const { body } = await Fields.getByID(ID, 200);
-      testField = body;
-    }
+    const {
+      body: { ID },
+    } = await Fields.create(fieldBody, 200);
+    const { body: testField } = await Fields.getByID(ID, 200);
 
-    // @ts-expect-error TS2322
     return testField;
   }
 
@@ -506,7 +495,8 @@ export class Fields {
     _.set(request, "queryParams.showdeleted", showDeleted);
     _.set(request, "queryParams.showcentermanagedfields", showCenterManagedFields);
     _.set(request, "queryParams.paginated", paginated);
-    _.set(request, "queryParams.insertvisibilityrules", "true");
+    _.set(request, "queryParams.returnupdatedvisibilityrulefields", "false");
+    _.set(request, "queryParams.insertbusinesspurposeitemsforuserid", "false");
     _.set(request, "queryParams.orgid", orgID);
 
     const response = await UnitTestRequest.callAPI(api, request, ctx);
@@ -674,14 +664,23 @@ export class Fields {
     return response;
   }
 
-  static async deleteListItemByID(expectedStatusCode, fieldID, listItemID) {
-    const request = {
+  static async deleteListItemByID({ expectedStatusCode, fieldID, listItemID, hardDelete = false }) {
+    const request: IApiRequest = {
       httpMethod: "DELETE",
       url: "/v3.0/fields/{fieldID}/values/{listItemID}",
       pathParams: { fieldID, listItemID },
     };
 
+    const oldRoles = ctx.user.roles;
+    if (hardDelete) {
+      request.queryParams ??= {};
+      request.queryParams.harddelete = "true";
+      request.queryParams.orgid = ctx.user.orgID;
+      ctx.user.roles = [...oldRoles, RoleCode.CR];
+    }
+
     const response = await UnitTestRequest.callAPI(api, request, ctx);
+    ctx.user.roles = oldRoles;
     expect(response.statusCode).to.equal(expectedStatusCode);
     return response;
   }
@@ -1371,8 +1370,4 @@ export function checkDefaultFormFieldValues(field) {
   expect(field.isEnabled).to.equal(true);
   expect(field.isRequired).to.equal(false);
   expect(field.isVisible).to.equal(true);
-}
-
-export function isArraysIntersect(arr1: any[], arr2: any[]): boolean {
-  return arr1.every((item) => arr2.includes(item));
 }

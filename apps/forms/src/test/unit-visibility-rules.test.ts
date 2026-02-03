@@ -606,7 +606,7 @@ describe("Fields visibility rules tests", function () {
       );
       expect(visibilityConditionNotAllowedFields.length).to.not.equal(0);
 
-      testField = await Fields.getVisibilityRulesReadyField(orgFields);
+      testField = await Fields.getVisibilityRulesReadyField();
 
       // @ts-expect-error TS2322
       testListItem = testField.values.find((item) => _.isEmpty(item.ruleIDs));
@@ -894,7 +894,7 @@ describe("Fields visibility rules tests", function () {
 
       it("shouldn't allow to replace visibility rule for not used list item", async function () {
         testLog("shouldn't allow to replace visibility rule for not used list item");
-        const anotherValidListField = await Fields.getVisibilityRulesReadyField(orgFields);
+        const anotherValidListField = await Fields.getVisibilityRulesReadyField();
         const updatedRule = {
           if: "any",
           conditions: [

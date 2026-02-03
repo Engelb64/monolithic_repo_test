@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/cost-centers/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -21,7 +20,7 @@ const sftpRole = cfg.get("sftpRole")!;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -45,7 +44,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-dev:stable`],
+          Resource: [`arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-dev:stable`],
         },
       ],
     },
@@ -60,8 +59,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -115,7 +114,7 @@ export = async () => {
     },
   });
   new aws.sns.TopicSubscription("sns-subscription-create-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -124,10 +123,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-create-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-update-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -136,7 +135,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
   });
   new aws.iam.RolePolicy("sns-publish-cost-center-update-spenders", {
     role: lambdaRole.id,
@@ -147,7 +146,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["SNS:Publish"],
           Resource: [
-            `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
+            `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
           ],
         },
       ],
@@ -161,7 +160,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:travel-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:travel-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -174,7 +175,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -203,7 +206,7 @@ export = async () => {
     },
   });
   new aws.sns.TopicSubscription("sns-subscription-update-integration-info", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-updateintegrationinfo-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-updateintegrationinfo-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -212,6 +215,6 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-updateintegrationinfo-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-updateintegrationinfo-${environment}`,
   });
 };

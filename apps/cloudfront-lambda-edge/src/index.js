@@ -277,7 +277,7 @@ const buildLightUIForSSOSignInPage = ({ orgId, samlResponse, backendBaseUrl, aut
             form.submit();
         }
 
-        fetch('https://cors.centercard.com/${backendBaseUrl}/oauth/v3.0/saml/sso/assert/${orgId}', {
+        fetch('https://cors.app-center.com/${backendBaseUrl}/oauth/v3.0/saml/sso/assert/${orgId}', {
           method: 'POST',
           body: new URLSearchParams(atob('${samlResponse}'))
         })

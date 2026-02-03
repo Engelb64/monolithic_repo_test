@@ -1,0 +1,4 @@
+**/*.d.ts
+pulumi/eks-cluster/twistlock-defender/
+node_modules/
+**/node_modules/

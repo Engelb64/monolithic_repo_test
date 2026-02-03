@@ -1,11 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { Time, type IContext } from "@core/common";
-import { Expect, getAuthToken, Mocks, TestCredentials } from "@core/test-utils";
+import { Time, Utils, type IContext } from "@core/common";
+import { Expect, getAuthToken, Mocks, TestCredentials, testLog } from "@core/test-utils";
 
 import { DwollaEvent } from "../types";
-import { Dwolla } from "./external-services";
-import { delay, testLog } from "./utils";
+import { Dwolla } from "./integration-utils";
 
 const WEBHOOK_DELAY_MS = 5_000;
 const WEBHOOK_MAX_SEARCH_RETRY = 3;
@@ -93,7 +92,7 @@ describe(
 
       let webhook: any;
       for (let i = 0; i < WEBHOOK_MAX_SEARCH_RETRY; i++) {
-        await delay(WEBHOOK_DELAY_MS);
+        await Utils.wait(WEBHOOK_DELAY_MS);
         response = await Dwolla.getWebhookEvents(rootToken, orgID, subscriptionId);
         // @ts-expect-error TS18048
         const events = response.body;

@@ -201,41 +201,6 @@ export async function SAMLSPAssert(
   });
 }
 
-export function mockAuth0Request(options: any) {
-  if (options.data.grant_type === "password") {
-    const tempPassword = Service.buildTemporaryPassword(LOGIN_ID, VERIFICATION_CODE);
-
-    if (
-      options.data.username === LOGIN_ID &&
-      (options.data.password === PASSWORD || options.data.password === tempPassword)
-    ) {
-      return {
-        status: 200,
-        statusText: "OK",
-        data: {
-          access_token: "access token goes here",
-          expires_in: 15000000,
-          refresh_token: "refresh token goes here",
-          token_type: "bearer",
-        },
-      };
-    } else {
-      throw { status: 403, statusText: "Forbidden" };
-    }
-  } else {
-    return {
-      status: 200,
-      statusText: "OK",
-      data: {
-        access_token: "refreshed access token goes here",
-        expires_in: 15000000,
-        refresh_token: options.data.refresh_token,
-        token_type: "bearer",
-      },
-    };
-  }
-}
-
 export async function sendAccessTokenRequest(
   callApi: IApiCaller,
   loginID: string | null,

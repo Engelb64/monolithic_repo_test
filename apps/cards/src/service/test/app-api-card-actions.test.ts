@@ -1,4 +1,3 @@
-import _ from "lodash";
 import { afterAll, describe, expect } from "vitest";
 
 import { CardBehavior, CardStatus, ShippingMethod, type ICard } from "@core/cards-sdk";
@@ -366,6 +365,37 @@ describe("Card Actions Tests", () => {
       },
       body: {
         statusCode: "Open",
+      },
+    });
+
+    expect(response.statusCode).toEqual(403);
+    expect(response.body?.errorMessage).toEqual(
+      "Forbidden. Spender can not change admin locked card status",
+    );
+
+    const updatedCard = await getCardByID(ctx, id, { format: false });
+
+    expect(updatedCard.statusCode).toEqual(CardStatus.Inactive);
+    expect(updatedCard.lockInfo?.isAdminLocked).toBe(true);
+  });
+
+  it("should block activation of admin locked card", async ({ callAPI, ctx }) => {
+    const id = "a44026be-7d15-4e8d-affa-ea7f5c06a7a9";
+    ctx.user.roles = [RoleCode.SP];
+    const originalCard = await getCardByID(ctx, id, { format: false });
+
+    expect(originalCard.statusCode).toBe(CardStatus.Inactive);
+    expect(originalCard.lockInfo?.isAdminLocked).toBe(true);
+
+    const response = await callAPI<{ errorMessage: string }>({
+      httpMethod: "POST",
+      url: "/v3.0/{cardID}/activation",
+      pathParams: {
+        cardID: id,
+      },
+      body: {
+        last4: originalCard.last4,
+        userID: "1",
       },
     });
 

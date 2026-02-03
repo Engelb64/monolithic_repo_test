@@ -99,14 +99,14 @@ export class DynamoDBRuleRepository implements IRuleRepository {
     opts,
     bulkOptions,
   }: {
-    bulkOptions?: {
-      ruleIDs?: string[];
-      skipPolicyWrite?: boolean;
-    };
     ctx: IContext;
     orgID: string;
     rule: IPolicyRuleRecord;
     skipEvent: boolean;
+    bulkOptions?: {
+      ruleIDs?: string[];
+      skipPolicyWrite?: boolean;
+    };
     opts?: CreateOptions;
     policyID?: string;
   }): Promise<IPolicyRuleRecord> {

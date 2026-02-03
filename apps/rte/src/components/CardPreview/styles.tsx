@@ -10,7 +10,10 @@ export const PreviewContainer = styled.div<{ isVirtual: boolean }>`
   width: 18.188rem;
   height: 11.25rem;
   min-width: 18.188rem;
-  background: url(${({ isVirtual }) => (isVirtual ? CardTemplateVirtual : CardTemplate)});
+  background: ${({ isVirtual }) =>
+    isVirtual
+      ? `url(${JSON.stringify(CardTemplateVirtual)})`
+      : `url(${JSON.stringify(CardTemplate)})`};
 `;
 
 export const Content = styled.div<{ isVirtual: boolean }>`

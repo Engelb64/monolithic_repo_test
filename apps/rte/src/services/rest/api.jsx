@@ -16,7 +16,7 @@ import Storage from "../../utils/storage";
 import { SET_AUTH } from "../graphql/mutations";
 import { GET_JOB, GET_JOB_ITEMS_IMPORT } from "../graphql/queries";
 
-const CORS_PROXY = "https://cors.centercard.com";
+const CORS_PROXY = "https://cors.app-center.com";
 export const API_URL = apiUrl || import.meta.env.REACT_APP_BUILD_API;
 const CONSOLE_LOG_ENABLED =
   // env bools are strings
@@ -96,23 +96,43 @@ LogRocket.getSessionURL((sessionURL) => {
 const logout = async () => {
   Storage.clear();
 
-  graphqlResolvers.data = graphqlResolvers.getData();
+  let dataSnapshot = {};
+  if (graphqlResolvers && typeof graphqlResolvers.getData === "function") {
+    graphqlResolvers.data = graphqlResolvers.getData();
+    dataSnapshot = graphqlResolvers.data || {};
+  }
 
-  await graphqlClient.mutate({
-    mutation: SET_AUTH,
-    variables: { isAuthenticated: false },
-  });
-  graphqlClient.cache.reset();
-  graphqlClient.cache.writeData({ data: graphqlResolvers.data });
+  if (graphqlClient) {
+    await graphqlClient.mutate({
+      mutation: SET_AUTH,
+      variables: { isAuthenticated: false },
+    });
+    if (graphqlClient.cache) {
+      graphqlClient.cache.reset();
+      graphqlClient.cache.writeData({ data: dataSnapshot });
+    }
+  }
 
-  if (ContextHolder.getUser()?.accessToken) {
-    const { baseUrl } = ContextHolder.getContext();
-    window.location.href = `${baseUrl}/oauth/logout?post_logout_redirect_uri=${window.location.origin}`;
+  const fronteggUser = ContextHolder.getUser();
+  if (fronteggUser?.accessToken) {
+    const ctx = ContextHolder.getContext?.();
+    const baseUrl = ctx?.baseUrl;
+    if (baseUrl) {
+      window.location.href = `${baseUrl}/oauth/logout?post_logout_redirect_uri=${window.location.origin}`;
+    }
   }
 };
 
-const refreshToken = async () => {
+const refreshToken = async (legacy = false) => {
   const token = retrieveToken();
+
+  if (!token.refresh_token) {
+    // If we don't have a refresh token, we can't refresh the session
+    // This is likely because we're using FrontEgg's access token,
+    // which handles token refresh internally
+    return;
+  }
+
   const userID = decode(token?.access_token)["custom:userid"];
   const response = await fetch(getUriWithCorsProxy(`${API_URL}/oauth/v3.0/token`), {
     method: "POST",
@@ -126,11 +146,21 @@ const refreshToken = async () => {
       refresh_token_user_id: userID, // Always pass userID to support parallel sessions
     }),
   });
+
+  if (legacy) {
+    // eslint-disable-next-line consistent-return
+    return response;
+  }
+
   // if we can't refresh token - there is something really wrong with the session, for example, when we're blocked
   if (response.status >= 400) {
     logout();
+    return;
   }
-  return response;
+
+  const newAccessToken = await response.json();
+  // eslint-disable-next-line consistent-return
+  return newAccessToken;
 };
 
 export const fetchWithToken = async (url, options = {}, token) => {
@@ -614,9 +644,8 @@ const fetchWithRefresh = configureRefreshFetch({
   fetch: fetchWithToken,
   shouldRefreshToken: (error) => error.status === 401,
   refreshToken: async () => {
-    const response = await refreshToken();
-    const token = await response.json();
-    cacheToken(token);
+    const token = await refreshToken();
+    if (token) cacheToken(token);
     return Promise.resolve();
   },
 });

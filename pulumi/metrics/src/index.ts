@@ -1,7 +1,7 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createCloudLambda, createCloudQueue, env } from "@core/pulumi";
+import { awsRegion, createCloudLambda, createCloudQueue, dopplerValues, env } from "@core/pulumi";
 
 import swagger from "../../../apps/metrics/src/swagger.json";
 import { createAPIAndSQSResources } from "./api";
@@ -9,14 +9,9 @@ import { AMPLITUDE_URL, METRICS_QUEUE } from "./consts";
 
 const cfg = new pulumi.Config();
 
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
-
-const METRICS_LAMBDA_FILE_CODE_PATH = "";
+const METRICS_LAMBDA_FILE_CODE_PATH = "metrics";
 
 const accountId = cfg.require("accountId");
-const { region } = aws.config;
 const slot = env.PULUMI_STAGE;
 const code = "metrics";
 const serviceName = cfg.require("serviceName");
@@ -28,30 +23,21 @@ const slotDomain = cfg.require("slotDomain");
 const devServiceAccountId = cfg.require("devServiceAccountId", { minLength: 12 });
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY, METRICS_API_KEY } = process.env;
-
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const { FEATURE_FLAGS_SDK_KEY, METRICS_API_KEY } = dopplerValues(
+    "FEATURE_FLAGS_SDK_KEY",
+    "METRICS_API_KEY",
+  );
 
   const metricsQueue = createCloudQueue({
     accountId,
     environment,
-    region,
+    region: awsRegion,
     serviceName,
     name: METRICS_QUEUE,
   });
 
   const { lambda, lambdaRole } = await createAPIAndSQSResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -84,7 +70,7 @@ export = async () => {
         AMPLITUDE_URL,
         METRICS_API_KEY,
       },
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,

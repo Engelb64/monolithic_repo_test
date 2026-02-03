@@ -1,6 +1,4 @@
-import axios from "axios";
-
-import { loadConfig, S3UtilsV2, type IContext } from "@core/common";
+import { getHttpClient, loadConfig, S3UtilsV2, type IContext } from "@core/common";
 
 type JiraConfig = {
   bugIssueTypeId: string;
@@ -64,8 +62,10 @@ export class Jira {
       },
     };
 
+    const httpClient = getHttpClient(ctx);
+
     // Create the issue in Jira
-    const response = await axios.post(
+    const response = await httpClient.post(
       `${config.url}/rest/api/2/issue/`,
       {
         fields: {
@@ -84,7 +84,7 @@ export class Jira {
     const issue = response.data as JiraIssueResponse;
 
     // Move issue to specific sprint board
-    await axios.post(
+    await httpClient.post(
       `${config.url}/rest/agile/1.0/sprint/${config.sprintId}/issue`,
       {
         issues: [issue.id],

@@ -1,9 +1,18 @@
 import _ from "lodash";
 
-import { NotificationType, Organizations, Users, type ISendMailParams } from "@core/center-sdk";
+import {
+  NotificationType,
+  Organizations,
+  Users,
+  type DirectoryEntry,
+  type ISendMailParams,
+} from "@core/center-sdk";
 import {
   ApiResponse,
+  CIDError,
+  createAxios,
   isValidEmail,
+  RoleCode,
   Utils,
   type Api,
   type IApiResponse,
@@ -11,7 +20,12 @@ import {
 } from "@core/common";
 
 import { Dispatch, EmailToUser } from "../service";
-import { getBaseUrl, getCsSignedAttachmentUrl, isStatusAllowed } from "../service/helpers";
+import {
+  areNotificationsDisabled,
+  getBaseUrl,
+  getCsSignedAttachmentUrl,
+  isAllowedToReceiveEmail,
+} from "../service/helpers";
 import type { IRemindersParams } from "../service/reminders";
 import { type IReimbursementParams } from "../types/api/ReimbursementEmail";
 import { validateUserObject } from "./helpers";
@@ -41,29 +55,32 @@ export async function postReminderEmail(
   const { orgID } = ctx.user;
 
   // Validate payload
-  if (!request.requestBody && !ctx.user.hasRole("CR")) {
+  if (!request.requestBody && !ctx.user.hasRole(RoleCode.CR)) {
     throw ApiResponse.invalidRequest("You must pass the User ID in the request body");
   }
 
-  const customMessage = _.get(request.requestBody, "customMessage", "");
-  if (!customMessage && !ctx.user.hasRole("CR")) {
+  const customMessage = request.requestBody?.customMessage ?? "";
+  if (!customMessage && !ctx.user.hasRole(RoleCode.CR)) {
     throw ApiResponse.parameterRequired("customMessage");
   }
 
   ctx.logger.verbose(`sending reminder emails for org: ${orgID}.`);
   ctx.logger.verbose(`sending the custom message: ${customMessage}`);
 
-  const service = _.get(request, "pathParams.service");
-  const reminderType = _.get(request, "pathParams.reminderType");
-  const searchBarFilter = _.get(request, "queryParams.searchbarfilter");
-  const replyTo = _.get(request, "requestBody.replyTo", []);
+  const service = request.pathParams?.service;
+  if (!service) {
+    throw ApiResponse.parameterRequired("service");
+  }
+  const reminderType = request.pathParams?.reminderType;
+  if (!reminderType) {
+    throw ApiResponse.parameterRequired("reminderType");
+  }
+  const searchBarFilter = request.queryParams?.searchbarfilter;
+  const replyTo = request.requestBody?.replyTo ?? [];
 
   const data: IRemindersParams = {
-    // @ts-expect-error TS2322
     service,
-    // @ts-expect-error TS2322
     reminderType,
-    // @ts-expect-error TS2322
     searchBarFilter,
     replyTo,
     customMessage,
@@ -112,9 +129,9 @@ export async function postPasswordResetEmail(
     throw ApiResponse.parameterRequired("link");
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -138,19 +155,29 @@ export async function postReceiptEmailPrivate(
     throw ApiResponse.invalidRequest("You must pass the User in the request body");
   }
 
-  const { user, emailSubject } = request.requestBody;
-
-  if (!user) {
-    throw ApiResponse.parameterRequired("user");
-  }
+  const { user, emailSubject } = request.requestBody as {
+    emailSubject?: string;
+    user?: DirectoryEntry;
+  };
 
   if (!emailSubject) {
     throw ApiResponse.parameterRequired("emailSubject");
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!user) {
+    throw ApiResponse.parameterRequired("user");
+  }
+
+  const failedFields = validateUserObject(user);
+  if (failedFields.length) {
+    throw ApiResponse.invalidRequest(
+      `User object malformed: ${failedFields.join(", ")} props are required`,
+    );
+  }
+
+  if (!(await isAllowedToReceiveEmail(ctx, { ...user, ID: user.userID }))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -249,6 +276,10 @@ export async function failedTmcApproverSyncEmail(
     throw ApiResponse.parameterRequired("orgName");
   }
 
+  if (await areNotificationsDisabled(ctx, { orgID })) {
+    return ApiResponse.ok({ messageID: "notifications disabled for org" });
+  }
+
   try {
     const result = await EmailToUser.sendFailedTmcSyncEmail({ orgID, orgName, ctx });
 
@@ -278,16 +309,15 @@ export async function postWelcomeEmailPrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
     );
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -316,16 +346,15 @@ export async function postIssueNewVirtualCardEmailPrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
     );
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -362,16 +391,15 @@ export async function postReplacementEmailPrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
     );
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -391,7 +419,11 @@ export async function postReplacementEmailPrivate(
 }
 
 async function validateEmailAddress(ctx: IContext, email: string): Promise<string> {
-  const { url, apikey, timeout } = await ctx.queryConfig<{
+  const {
+    url: baseUrl,
+    apikey,
+    timeout,
+  } = await ctx.queryConfig<{
     apikey: string;
     timeout: number;
     url: string;
@@ -406,20 +438,19 @@ async function validateEmailAddress(ctx: IContext, email: string): Promise<strin
   }
   const formattedEmail = encodeURIComponent(email);
   const timeoutInSeconds = timeout / 1000;
+  const url = `${baseUrl}?email=${formattedEmail}&timeout=${timeoutInSeconds}`;
   const params = {
-    method: "get",
-    url: `${url}?email=${formattedEmail}&timeout=${timeoutInSeconds}`,
     headers: { "x-api-key": apikey },
     timeout,
   };
 
   try {
-    // @ts-expect-error TS18048
-    const result = await ctx.params.axios.request(params);
+    const result = await createAxios().get(url, params);
     return result.data.status;
   } catch (e) {
     ctx.logger.error("Error occurred while trying validate email address", {
       email,
+      url,
       params,
       error: e,
     });
@@ -457,12 +488,11 @@ async function handleWelcomeEmail(ctx: IContext, { user }, isBulkEmails = false)
   } else {
     ctx.logger.verbose(`skipping validateEmailAddress for ${loginID}`, { emailStatus });
   }
-  let result = null;
-  let error = null;
+  let result: IApiResponse | undefined = undefined;
+  let error: unknown = null;
   if (!emailVerified || isBulkEmails) {
     // bypass email verified check for bulk emails
     try {
-      // @ts-expect-error TS2322
       result = await postWelcomeEmailPrivate(
         {
           requestBody: {
@@ -476,14 +506,12 @@ async function handleWelcomeEmail(ctx: IContext, { user }, isBulkEmails = false)
       );
       ctx.logger.verbose(`Welcome email sent to ${loginID}`, { result });
     } catch (e) {
-      // @ts-expect-error TS2322
       error = e;
       ctx.logger.error(`Failed to send welcome email to ${loginID}`, { error: e });
     }
   }
 
   const response = {
-    // @ts-expect-error TS2339
     ...result?.body,
     userForUpdate: null,
     error,
@@ -511,7 +539,7 @@ export async function postWelcomeEmailsListPrivate(
   }
 
   try {
-    const result = [];
+    const result: unknown[] = [];
     await Utils.forEachBatch(
       request.requestBody,
       async (items) => {
@@ -520,7 +548,6 @@ export async function postWelcomeEmailsListPrivate(
             return handleWelcomeEmail(ctx, item, isBulkEmails);
           }),
         );
-        // @ts-expect-error TS2345
         result.push(...res);
       },
       50,
@@ -552,16 +579,15 @@ export async function postPasswordChangeEmailPrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
     );
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -595,16 +621,15 @@ export async function postTemplatePrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
     );
   }
 
-  if (!isStatusAllowed(user.emailStatus)) {
+  if (!(await isAllowedToReceiveEmail(ctx, user))) {
     ctx.logger.verbose(
-      `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+      `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
     );
     return ApiResponse.noContent();
   }
@@ -860,7 +885,6 @@ export async function postCardOrderingEmailPrivate(
   }
 
   const failedFields = validateUserObject(user);
-
   if (failedFields.length) {
     throw ApiResponse.invalidRequest(
       `User object malformed: ${failedFields.join(", ")} props are required`,
@@ -902,15 +926,25 @@ export async function postLowCardBalanceEmailPrivate(
   if (!data?.length) {
     throw ApiResponse.invalidParameter("Users list");
   }
-  recipients.forEach((user) => {
-    const failedFields = validateUserObject(user, ["ID", "firstName", "lastName", "emailAddress"]);
 
+  if (!(await areNotificationsDisabled(ctx, { orgID }))) {
+    return ApiResponse.ok({ message: "Notifications are disabled for this organization." });
+  }
+
+  for (const user of recipients) {
+    const failedFields = validateUserObject(user, [
+      "ID",
+      "orgID",
+      "firstName",
+      "lastName",
+      "emailAddress",
+    ]);
     if (failedFields.length) {
       throw ApiResponse.invalidRequest(
         `User object malformed: ${failedFields.join(", ")} props are required`,
       );
     }
-  });
+  }
 
   const additionalData = {
     accountCode,
@@ -955,15 +989,14 @@ export async function postLowAccountBalanceEmailPrivate(
   ) {
     throw ApiResponse.invalidParameter("Data");
   }
-  recipients.forEach((user) => {
+  for (const user of recipients) {
     const failedFields = validateUserObject(user, ["ID", "firstName", "lastName", "emailAddress"]);
-
     if (failedFields.length) {
       throw ApiResponse.invalidRequest(
         `User object malformed: ${failedFields.join(", ")} props are required`,
       );
     }
-  });
+  }
 
   const additionalData = {
     accountCode,
@@ -995,40 +1028,48 @@ export async function postReimbursementEmail(
   ctx: IContext,
 ): Promise<IApiResponse> {
   if (!params.eventType) {
+    ctx.logger.warn("Missing eventType", { params });
     throw ApiResponse.parameterRequired("eventType");
   }
 
-  if (!params.notificationType) {
-    throw ApiResponse.parameterRequired("notification type");
-  }
-
-  const isNotificationTypeValid = Object.values(NotificationType).includes(params.notificationType);
-
-  if (!isNotificationTypeValid) {
-    throw ApiResponse.invalidParameter("notificationType");
-  }
-
   if (!params.accountCode) {
-    throw ApiResponse.invalidParameter("accountCode");
+    ctx.logger.warn("Missing accountCode", { params });
+    throw ApiResponse.parameterRequired("accountCode");
+  }
+
+  if (!params.notificationType) {
+    ctx.logger.warn("Missing notificationType", { params });
+    throw ApiResponse.parameterRequired("notificationType");
+  }
+
+  if (!Object.values(NotificationType).includes(params.notificationType)) {
+    ctx.logger.warn("Invalid notificationType", { params });
+    throw ApiResponse.invalidParameter("notificationType");
   }
 
   const { recipients } = params;
   if (!Array.isArray(recipients) || !recipients.length) {
+    ctx.logger.warn("Missing recipients", { params });
     throw ApiResponse.parameterRequired("recipients");
   }
-  recipients.forEach((user) => {
+  for (const user of recipients) {
     const failedFields = validateUserObject(user, ["ID", "firstName", "lastName", "emailAddress"]);
     if (failedFields.length) {
+      ctx.logger.warn(`User object malformed: ${failedFields.join(", ")} props are required`, {
+        params,
+      });
       throw ApiResponse.invalidRequest(
         `User object malformed: ${failedFields.join(", ")} props are required`,
       );
     }
-  });
+  }
   try {
     await EmailToUser.sendReimbursementTemplate(params, ctx);
     return ApiResponse.noContent();
   } catch (err) {
-    ctx.logger.error("error sending Reimbursement email", { error: err });
+    ctx.logger.error("error sending Reimbursement email", {
+      error: CIDError.exposeErrorProperties(err),
+    });
     throw err;
   }
 }

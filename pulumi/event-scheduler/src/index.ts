@@ -3,6 +3,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 import {
   AWS_API_VERSION,
+  awsRegion,
   createCloudLambda,
   createDynamoTable,
   createServiceLambdaResources,
@@ -17,13 +18,8 @@ import swagger from "../../../apps/event-scheduler/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
-
 const code = "event-scheduler";
 const slot = env.PULUMI_STAGE;
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -96,7 +92,7 @@ export = async () => {
 
   // lambda after event bridge
   const eventSchedulerEventHandlerLambda = await createCloudLambda({
-    region,
+    region: awsRegion,
     accountId,
     code,
     serviceName,
@@ -108,6 +104,7 @@ export = async () => {
     name: "eventSchedulerEventHandler",
     handler: "index.handler",
   });
+
   const rolePolicy = new aws.iam.RolePolicy("event-scheduler-sqs-policy", {
     role: sqsAccessRole,
     policy: {
@@ -128,7 +125,7 @@ export = async () => {
   });
 
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -139,9 +136,10 @@ export = async () => {
     slotDomain,
     slot,
     code,
+    codePath: "event-scheduler",
     isSwaggerV3: true,
     environmentVariables: {
-      REGION: region,
+      REGION: awsRegion,
       ENV: environment,
       QUEUE_ARN: eventSchedulerEventQueue.arn,
       QUEUE_ROLE_ARN: sqsAccessRole.arn,
@@ -154,7 +152,7 @@ export = async () => {
   const eventSchedulerTable = createDynamoTable({
     serviceName,
     name: "scheduled-events",
-    region,
+    region: awsRegion,
     environment,
     accountId,
     gsiCount: 2,

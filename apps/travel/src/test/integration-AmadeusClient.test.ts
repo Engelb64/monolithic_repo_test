@@ -1,9 +1,9 @@
 import _ from "lodash";
 import { DateTime } from "luxon";
-import { describe, it } from "vitest";
+import { beforeAll, describe, it } from "vitest";
 
 import type { ILevel2Flight } from "@core/center-sdk";
-import { Mocks } from "@core/test-utils";
+import { Expect, Mocks } from "@core/test-utils";
 
 import AmadeusClient from "../AmadeusClient";
 import type { IAmadeusCredentials } from "../interfaces/IAmadeus";
@@ -50,56 +50,51 @@ function getMockFlightLeg(leg: {
   };
 }
 
-describe("AmadeusClient", { retry: 2 }, () => {
-  it("should exist", ({ expect }) => {
-    expect(AmadeusClient).to.exist;
-  });
+describe("AmadeusClient", { retry: 0 }, () => {
+  beforeAll(async () => {
+    Expect.exists(AmadeusClient, "AmadeusClient should exist");
 
-  it("should be able to get a secret", async ({ expect }) => {
+    // Preload the credentials from AWS so we don't waste time waiting in
+    // tests if the developer didn't log into AWS.
     const creds = await getAmadeusCredentials();
-    expect(creds).to.exist;
+    Expect.exists(creds, "amadeus credentials should exist");
   });
 
   it("should expose key to look up secret, in case caller needs permissions", ({ expect }) => {
-    expect(AmadeusClient.SECRETS_KEY).to.exist;
+    Expect.exists(AmadeusClient.SECRETS_KEY);
     expect(AmadeusClient.SECRETS_KEY.startsWith("amadeus.client")).to.be.true;
   });
-  // TODO figure out a good way to test flighLookup... needs to be in future, so...
 
-  // TEST some other functionality
   it("should be able to lookup airlines", async ({ expect }) => {
     const client = new AmadeusClient(await getAmadeusCredentials());
     const data = await client.lookupAirline("AA");
-    expect(data).to.exist;
+    Expect.exists(data);
     expect(data).to.be.an("array").of.length(1);
 
-    // @ts-expect-error TS2532
-    expect(data[0].commonName).to.equal("AMERICAN AIRLINES");
+    expect(data[0]?.commonName).to.equal("AMERICAN AIRLINES");
   });
 
   it("should be able to lookup airlines", async ({ expect }) => {
     const client = new AmadeusClient(await getAmadeusCredentials());
     const data = await client.lookupAirline(["AA", "UA"]);
-    expect(data).to.exist;
+    Expect.exists(data);
     expect(data).to.be.an("array").of.length(2);
 
-    // @ts-expect-error TS2532
-    expect(data[0].commonName).to.equal("AMERICAN AIRLINES");
-    // @ts-expect-error TS2532
-    expect(data[1].commonName).to.equal("UNITED AIRLINES");
+    expect(data[0]?.commonName).to.equal("AMERICAN AIRLINES");
+    expect(data[1]?.commonName).to.equal("UNITED AIRLINES");
   });
 
   it("should return and empty set if cannot find airline", async ({ expect }) => {
     const client = new AmadeusClient(await getAmadeusCredentials());
     const data = await client.lookupAirline("42");
-    expect(data).to.exist;
+    Expect.exists(data);
     expect(data).to.be.an("array").of.length(0);
   });
 
   it("should lookup airports", async ({ expect }) => {
     const client = new AmadeusClient(await getAmadeusCredentials());
     const data = await client.lookupAirport("sea");
-    expect(data).to.exist;
+    Expect.exists(data);
     expect(data.name).to.equal("SEATTLE TACOMA INTL");
   });
 
@@ -131,14 +126,11 @@ describe("AmadeusClient", { retry: 2 }, () => {
           // Something weird with this flight. On to the next one.
           continue;
         }
-        expect(data).to.exist;
-        expect(data).to.have.lengthOf(1);
-        // @ts-expect-error TS2532
-        expect(data[0].type).to.equal("DatedFlight");
-        // @ts-expect-error TS2532
-        expect(data[0].scheduledDepartureDate.split("T")[0]).to.equal(departureDate);
-        // @ts-expect-error TS2532
-        expect(data[0].flightDesignator).to.deep.equal({
+        Expect.exists(data);
+        expect(data).toHaveLength(1);
+        expect(data[0]?.type).to.equal("DatedFlight");
+        expect(data[0]?.scheduledDepartureDate.split("T")[0]).to.equal(departureDate);
+        expect(data[0]?.flightDesignator).to.deep.equal({
           carrierCode,
           flightNumber: Number.parseInt(flightNumber),
         });
@@ -210,7 +202,7 @@ describe("AmadeusClient", { retry: 2 }, () => {
       travelDate: flightDate.toISOString().slice(0, 10),
     });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.true;
   });
 
@@ -223,7 +215,7 @@ describe("AmadeusClient", { retry: 2 }, () => {
       departureTime: flightDate.toISOString().slice(11),
     });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.true;
   });
 
@@ -235,7 +227,7 @@ describe("AmadeusClient", { retry: 2 }, () => {
       departureTime: flightDate.toISOString().slice(11),
     });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.false;
   });
 
@@ -247,7 +239,7 @@ describe("AmadeusClient", { retry: 2 }, () => {
       departureTime: flightDate.toISOString().slice(11),
     });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.false;
   });
 
@@ -260,14 +252,14 @@ describe("AmadeusClient", { retry: 2 }, () => {
       departureTime: flightDate.toISOString().slice(11),
     });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.false;
   });
 
   it("shouldn't validate amadeus params if travelDate is missing", ({ expect }) => {
     const flight = getMockFlightLeg({ carrierCode: "DL", flightNumber: "2222" });
     const validParams = AmadeusClient.areValidAmadeusParams(flight);
-    expect(validParams).to.exist;
+    Expect.exists(validParams);
     expect(validParams).to.be.false;
   });
 });

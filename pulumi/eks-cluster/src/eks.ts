@@ -8,8 +8,15 @@ import * as certmanager from "@pulumi/kubernetes-cert-manager";
 import type { CertManager } from "@pulumi/kubernetes-cert-manager";
 import * as pulumi from "@pulumi/pulumi";
 import type { Output } from "@pulumi/pulumi";
+import { FileAsset } from "@pulumi/pulumi/asset";
 
-import { ProjectName, requireOutput, type TSharedResourcesOutputs } from "@core/pulumi";
+import {
+  AMEX_PROXY_IPS,
+  dopplerValue,
+  ProjectName,
+  requireOutput,
+  type TSharedResourcesOutputs,
+} from "@core/pulumi";
 
 import { configureDatadog } from "./datadog";
 import { eksLoadBalancerControllerRolePolicy } from "./eksLoadBalancerControllerRole";
@@ -157,6 +164,19 @@ const configureMetricsServer = ({
       repositoryOpts: {
         repo: "https://kubernetes-sigs.github.io/metrics-server",
       },
+      values: {
+        container: {
+          securityContext: {
+            seccompProfile: {
+              type: "RuntimeDefault",
+            },
+            runAsNonRoot: true,
+            runAsUser: 1337,
+            readOnlyRootFilesystem: true,
+            allowPrivilegeEscalation: false,
+          },
+        },
+      },
     },
     {
       provider: cluster.provider,
@@ -204,6 +224,142 @@ const configureWorkerRole = ({ clusterName }: { clusterName: string }) => {
   return workerRole;
 };
 
+const configureCrowdstrike = ({
+  cluster,
+  nodeGroup,
+}: {
+  cluster: Cluster;
+  nodeGroup: NodeGroup;
+}) => {
+  // These variables come from the `gather-falcon-info.sh` script
+  const falconImageRepo = "registry.crowdstrike.com/falcon-sensor/us-1/release/falcon-sensor";
+  const falconImageTag = "7.25.0-17804-1.falcon-linux.Release.US-1";
+
+  const crowdstrikeNS = "crowdstrike-sensor";
+
+  const crowdstrikeNamespace = new k8s.core.v1.Namespace(
+    `${crowdstrikeNS}-ns`,
+    {
+      metadata: {
+        name: crowdstrikeNS,
+        labels: {
+          name: crowdstrikeNS,
+        },
+      },
+    },
+    {
+      provider: cluster.provider,
+      dependsOn: [nodeGroup],
+    },
+  );
+
+  // Install Helm chart for Crowdstrike
+  const crowdstrikeSensor = new k8s.helm.v3.Release(
+    crowdstrikeNS,
+    {
+      chart: "falcon-sensor",
+      version: "1.17.5",
+      namespace: crowdstrikeNS,
+      repositoryOpts: {
+        repo: "https://crowdstrike.github.io/falcon-helm",
+      },
+      values: {
+        falcon: {
+          // This is the Center-specific value provided by Amex's security team
+          cid: "E393974FF6344DB4B23DFF1F3B005CF0-E5",
+          // We use E3 because even the stage cluster lives in the production AWS account
+          // E1=dev, E2=stage, E3=prod.
+          tags: "CENTER-E3-LIN",
+        },
+        node: {
+          image: {
+            repository: falconImageRepo,
+            tag: falconImageTag,
+            registryConfigJSON: dopplerValue("CROWDSTRIKE_FALCON_IMAGE_PULL_TOKEN"),
+          },
+        },
+        container: {
+          securityContext: {
+            seccompProfile: {
+              type: "RuntimeDefault",
+            },
+            runAsNonRoot: true,
+            runAsUser: 1337,
+            readOnlyRootFilesystem: true,
+            allowPrivilegeEscalation: false,
+          },
+        },
+      },
+    },
+    {
+      provider: cluster.provider,
+      dependsOn: [crowdstrikeNamespace],
+    },
+  );
+
+  return { crowdstrikeSensor };
+};
+
+/**
+ * Configure the helm chart for Prisma's Twistlock Defender.
+ */
+const configurePrisma = ({ cluster, nodeGroup }: { cluster: Cluster; nodeGroup: NodeGroup }) => {
+  const prismaNS = "twistlock-defender";
+
+  const twistlockNamespace = new k8s.core.v1.Namespace(
+    `${prismaNS}-ns`,
+    {
+      metadata: {
+        name: prismaNS,
+        labels: {
+          name: prismaNS,
+        },
+      },
+    },
+    {
+      provider: cluster.provider,
+      dependsOn: [nodeGroup],
+    },
+  );
+
+  // Install Helm chart for Twistlock Defender
+  const twistlockDefender = new k8s.helm.v3.Release(
+    prismaNS,
+    {
+      chart: `${__dirname}/../twistlock-defender`,
+      namespace: prismaNS,
+      valueYamlFiles: [new FileAsset(`${__dirname}/../twistlock-defender/values.yaml`)],
+      values: {
+        namespace: prismaNS,
+        container: {
+          securityContext: {
+            seccompProfile: {
+              type: "RuntimeDefault",
+            },
+            runAsNonRoot: true,
+            runAsUser: 1337,
+            readOnlyRootFilesystem: true,
+            allowPrivilegeEscalation: false,
+          },
+        },
+        // These values are secret so we can't store them in values.yaml
+        admission_cert: dopplerValue("EKS_PRISMA_DEFENDER_ADMISSION_CERT"),
+        admission_key: dopplerValue("EKS_PRISMA_DEFENDER_ADMISSION_KEY"),
+        defender_ca_cert: dopplerValue("EKS_PRISMA_DEFENDER_CA_CERT"),
+        defender_client_cert: dopplerValue("EKS_PRISMA_DEFENDER_CLIENT_CERT"),
+        defender_client_key: dopplerValue("EKS_PRISMA_DEFENDER_CLIENT_KEY"),
+        service_parameter: dopplerValue("EKS_PRISMA_DEFENDER_SERVICE_PARAMETER"),
+      },
+    },
+    {
+      provider: cluster.provider,
+      dependsOn: [twistlockNamespace],
+    },
+  );
+
+  return { twistlockDefender };
+};
+
 const configureHelmElbController = ({
   cluster,
   certManager,
@@ -234,6 +390,17 @@ const configureHelmElbController = ({
         // Region and vpcId need to be explicitly provided (see https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html#lbc-helm-install)
         region,
         vpcId,
+        container: {
+          securityContext: {
+            seccompProfile: {
+              type: "RuntimeDefault",
+            },
+            runAsNonRoot: true,
+            runAsUser: 1337,
+            readOnlyRootFilesystem: true,
+            allowPrivilegeEscalation: false,
+          },
+        },
       },
     },
     {
@@ -308,6 +475,10 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
     // Disabled here because it was auto-created by using prod-admin to create the cluster.
     // If we enable it, pulumi will receive "already exists" errors from AWS.
     // "prod-admin":"arn:aws:iam::563373298995:role/aws-reserved/sso.amazonaws.com/us-west-2/AWSReservedSSO_prod-admin_1c8ce178e1657648",
+    "amex-lz-prod-developer":
+      "arn:aws:iam::563373298995:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_GetCenter-ProdDeveloper_100b5b8046f39baa",
+    "amex-lz-power-user":
+      "arn:aws:iam::563373298995:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_GetCenter-PowerUserAccess_52dc75a9734875f6",
   };
 
   const { vpcId, publicSubnetIds, privateSubnetIds } = requireOutput<
@@ -328,6 +499,15 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
 
   const workerRole = configureWorkerRole({ clusterName });
 
+  // This is disabled but left in place in case we need it later. The
+  // @pulumi/eks module doesn't seem to support any sort of vpcConfig where this
+  // would go, and the bastion host SSM socks proxy has proven unreliable.
+  //
+  // const bastionAccessSgID = requireOutput<TSharedResourcesOutputs["securityGroups"]>(
+  //   "shared",
+  //   "securityGroups",
+  // ).sgBastionAccess.id;
+
   const cluster = new eks.Cluster(
     clusterName,
     {
@@ -337,6 +517,7 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
       endpointPrivateAccess: true,
       endpointPublicAccess: true,
       publicAccessCidrs: [
+        ...AMEX_PROXY_IPS,
         // Full range of IPs used by github actions
         // This will fail because eks allows a max of 40 CIDR blocks
         // ...getGithubIPs(),
@@ -346,7 +527,6 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
         // github action runner: core-lg
         "20.185.107.88/29",
         "20.252.71.112/29",
-        // TODO: Allow access to Amex VPN and/or proxy CIDR range(s)
       ],
       publicSubnetIds,
       privateSubnetIds,
@@ -444,7 +624,7 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
   );
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const clusterRoleBinding = new k8s.rbac.v1.ClusterRoleBinding(
+  const clusterAdminRoleBinding = new k8s.rbac.v1.ClusterRoleBinding(
     `${clusterName}-k8s-admin-binding`,
     {
       roleRef: {
@@ -472,6 +652,9 @@ export const createEksResources = async ({ config }: { config: pulumi.Config }) 
 
   configureCloudwatch({ clusterName, cluster, nodeGroup });
   configureHelmElbController({ cluster, certManager, region, vpcId });
+
+  configureCrowdstrike({ cluster, nodeGroup });
+  configurePrisma({ cluster, nodeGroup });
 
   configureDatadog({ clusterName, cluster });
 

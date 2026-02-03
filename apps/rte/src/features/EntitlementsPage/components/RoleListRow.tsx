@@ -42,7 +42,7 @@ const RoleListRow = memo(({ role }: RoleListRowProps) => {
           {role.isCustom && <CustomBadge />}
         </div>
       </th>
-      <td className="w-[35%] py-3 text-[#849099]" onClick={goToDetailsPage}>
+      <td className="w-[35%] py-3 text-[#6C7580]" onClick={goToDetailsPage}>
         {usersText}
       </td>
       <td className="w-[30%] py-3 text-md text-[#6C7580]" onClick={goToDetailsPage}>

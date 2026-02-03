@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -16,7 +15,7 @@ const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -42,8 +41,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["sqs:SendMessage", "sqs:ReceiveMessage", "sqs:DeleteMessage"],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-processor-xaction-e427e-8942-4485.fifo`,
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-processor-card-e427e-8942-4485.fifo`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-processor-xaction-e427e-8942-4485.fifo`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-processor-card-e427e-8942-4485.fifo`,
           ],
         },
       ],
@@ -58,7 +57,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -79,8 +80,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/WebHookTransaction_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/WebHookTransaction_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/WebHookTransaction_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/WebHookTransaction_${environment}/index/*`,
           ],
         },
       ],

@@ -2,7 +2,7 @@
   "name": "@core/pulumi-oauth",
   "main": "src/index.ts",
   "scripts": {
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "pulumi:deploy": "pulumi stack select -s prod-stage -c && pulumi up -s prod-stage -y",
@@ -14,13 +14,13 @@
     "@core/eslint-config": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@types/node": "^20.17.47",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "dependencies": {
     "@core/eslint-config": "workspace:*",
     "@core/pulumi": "workspace:*",
     "@core/tsconfig": "workspace:*",
-    "@pulumi/aws": "^6.81.0",
+    "@pulumi/aws": "^6.83.0",
     "@pulumi/pulumi": "~3.112.0"
   },
   "eslintConfig": {

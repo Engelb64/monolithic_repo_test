@@ -1,6 +1,6 @@
 import { SQS } from "aws-sdk";
 
-import { getCtx, loadConfig, type IContext, type IDependencies } from "@core/common";
+import { CIDError, getCtx, loadConfig, type IContext, type IDependencies } from "@core/common";
 import { CenterLogger as Logger, type ILogger } from "@core/logger";
 import { SQSSeeker, type SQSSeekerConfig } from "@core/sqs";
 
@@ -70,6 +70,7 @@ export class JobRunner {
           JobRunner.heartBeatTimeout / 60000
         } minutes. Killing zombie process...`,
       );
+      // eslint-disable-next-line unicorn/no-process-exit
       process.exit(1);
     }
 
@@ -88,22 +89,20 @@ export class JobRunner {
     try {
       ctx = await JobRunner.getContext(jobRunnerName, params, env);
 
-      //Load the configuration for this environment and then verify it.
-      ctx.logger.info(
-        `Starting worker in environment '${env}', in queue: ${ctx.config?.queues?.processorGatewayIn}`,
-      );
-
-      const sqsClass = ctx.params?.SQS ?? SQS;
-      JobRunner.sqs = new sqsClass({ region: ctx.config?.region });
-
-      JobRunner.heartBeatTimer = Date.now();
-
       // Start the queue sucker, which will hand off to the worker when
       // messages arrive in the outbound queue.
       const queueUrl = ctx.config?.queues?.jobIn;
       if (!queueUrl) {
         throw new Error("Missing jobIn queue URL");
       }
+
+      //Load the configuration for this environment and then verify it.
+      ctx.logger.info(`Starting worker in environment '${env}', in queue: ${queueUrl}`);
+
+      const sqsClass = ctx.params?.SQS ?? SQS;
+      JobRunner.sqs = new sqsClass({ region: ctx.config?.region });
+
+      JobRunner.heartBeatTimer = Date.now();
 
       const queueConfig: SQSSeekerConfig = {
         QUEUE_URL: queueUrl,
@@ -127,7 +126,7 @@ export class JobRunner {
       void seeker.start();
       JobRunner.listenHeartBeat(ctx.logger);
     } catch (err) {
-      ctx?.logger.error("Error jobRunner start: ", err);
+      ctx?.logger.error("Error jobRunner start: ", { error: CIDError.exposeErrorProperties(err) });
 
       throw err;
     }

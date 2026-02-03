@@ -1,10 +1,10 @@
 import {
   Expenses as ExpenseService,
-  IExpenseSummary,
-  ILevel2Data,
   WebhookTransactions,
   type IAirfareDetails,
   type IExpense,
+  type IExpenseSummary,
+  type ILevel2Data,
   type ILevel2ForEx,
   type ISmartReceiptsRecord,
   type IWebhook,
@@ -70,12 +70,14 @@ function processLevel2Data(input: {
 
   if (numProbable > 0) {
     // 'probable' is sparse, so forEach works better than looping over entries()
+    const newMatches: ISmartReceiptsRecord[] = [];
     probable.forEach((probableMatches, idx) => {
       const filtered = probableMatches.filter(({ expenseID }) => !seenExpenses.has(expenseID));
       if (filtered.length == 0) {
         return;
       }
-      const [best] = filtered.sort((a, b) => a.score - b.score);
+      const sorted = [...filtered].sort((a, b) => a.score - b.score);
+      const [best] = sorted;
 
       if (best) {
         seenExpenses.add(best.expenseID);
@@ -86,13 +88,14 @@ function processLevel2Data(input: {
         } else {
           const newSummary = structuredClone(summary);
           newSummary.level2Data[l2DataName] = [summary.level2Data[l2DataName][idx]];
-          matches.push({
+          newMatches.push({
             ...newSummary,
             ID: best.expenseID,
           });
         }
       }
     });
+    matches.push(...newMatches);
     // Now that we've matched all the indexes, we can remove the original(s) from the summary.
     summary.level2Data[l2DataName] =
       numProbable === summary.level2Data[l2DataName].length
@@ -186,12 +189,12 @@ function processLevel2Data(input: {
  * E.g. this allows us to spread a single level2 event with multiple airline tickets among the various expenses
  * generated for each individual ticket.
  */
-export async function consolidateMatchedExpenses(input: {
+export function consolidateMatchedExpenses(input: {
   allExpenses: IExpense[];
   ctx: IContext;
   expenseSummary: ISmartReceiptsRecord;
   expenses: IExpense[];
-}): Promise<ISmartReceiptsRecord[]> {
+}): ISmartReceiptsRecord[] {
   const { ctx, allExpenses, expenses, expenseSummary } = input;
   const matches: ISmartReceiptsRecord[] = [];
   // We'll be modifying summary, so let's grab a copy so we don't alter the original
@@ -286,7 +289,7 @@ export class ExpenseMatcher {
           cause: error,
         });
       }
-      return await ExpenseMatcher.matchExpenses({ ctx, summary, expenses, webhooks });
+      return ExpenseMatcher.matchExpenses({ ctx, summary, expenses, webhooks });
     } catch (error) {
       // Make properties enumerable for better log details
       const err = CIDError.exposeErrorProperties(error);
@@ -301,12 +304,12 @@ export class ExpenseMatcher {
     }
   }
 
-  public static async matchExpenses(input: {
+  public static matchExpenses(input: {
     ctx: IContext;
     expenses: IExpense[];
     summary: ISmartReceiptsRecord;
     webhooks: IWebhook[];
-  }): Promise<ISmartReceiptsRecord[]> {
+  }): ISmartReceiptsRecord[] {
     const { ctx, summary, expenses, webhooks } = input;
     const filteredExpenses = ExpenseService.filterExpensesByTransactions(ctx, {
       summary,
@@ -321,7 +324,7 @@ export class ExpenseMatcher {
       expenses,
       filteredExpenses,
     });
-    return await consolidateMatchedExpenses({
+    return consolidateMatchedExpenses({
       expenseSummary: summary,
       expenses: filteredExpenses,
       allExpenses: expenses,

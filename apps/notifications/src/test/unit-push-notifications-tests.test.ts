@@ -73,6 +73,22 @@ describe("Push Notifications Units tests", () => {
       };
     });
 
+    it("should not send to decommissioned user", async ({ ctx }) => {
+      ctx.user.loginDecommissioned = true;
+
+      const mockEvent = {
+        userID: "userID",
+        ID: "expenseID",
+        amount: 1000,
+        merchant: { name: "Merchant" },
+      } as unknown as IExpense;
+
+      await Service.handleNewExpenseEvent(mockEvent, ctx);
+
+      const messages = SNS.getMessages(ctx, topicName);
+      expect(messages ?? [], "SNS topic should be empty").toHaveLength(0);
+    });
+
     it("should contain fields: eventbus-expense-create", async ({ ctx }) => {
       const mockEvent = {
         userID: "userID",
@@ -255,6 +271,22 @@ describe("Push Notifications Units tests", () => {
       context.ctx.user.pushDeviceTokens = {
         [DeviceType.Android]: [`arn:aws:sns:${topicName}`],
       };
+    });
+
+    it("should not send to decommissioned user", async ({ ctx }) => {
+      ctx.user.loginDecommissioned = true;
+
+      const mockEvent = {
+        userID: "userID",
+        ID: "expenseID",
+        amount: 1000,
+        merchant: { name: "Merchant" },
+      } as unknown as IExpense;
+
+      await Service.handleNewExpenseEvent(mockEvent, ctx);
+
+      const messages = SNS.getMessages(ctx, topicName);
+      expect(messages ?? [], "SNS topic should be empty").toHaveLength(0);
     });
 
     it("should contain fields: eventbus-expense-create", async ({ ctx }) => {

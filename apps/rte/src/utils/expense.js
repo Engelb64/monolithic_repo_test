@@ -2,7 +2,7 @@ import { camelCase, compact, get, isEmpty, isNil, round, uniqBy } from "lodash";
 
 import { convertToDollars, formatNumber } from "@core/ui-legacy/utils";
 
-import { GLOBAL_POLICY_RUN, SYNTHETIC_USER_ID } from "./constants";
+import { EXPENSE_HUB_VIEW_NAME, GLOBAL_POLICY_RUN, SYNTHETIC_USER_ID } from "./constants";
 import { deepParseJson } from "./deepParseJson";
 import { parseIfJSON } from "./rules";
 
@@ -11,15 +11,13 @@ export const GET_EXPENSES_PAGE_SIZE = ["25", "50", "75", "100"];
 export const GET_EXPENSES_BULK_ACTION_PAGE_SIZE = ["50", "100", "200", "300", "400", "500"];
 
 export const ExpensesViewNames = {
-  SpToDo: "sp-todo",
-  SpDone: "sp-done",
-  EAToDo: "ea-todo",
+  /** @deprecated will fail in API requests, and should be inaccessible through the UI. */
   EADone: "ea-done",
-  FMUnsubmitted: "fm-unsubmitted",
-  FMInReview: "fm-inreview",
-  FMReviewed: "fm-reviewed",
-  FMArchived: "fm-archived",
-  FMAll: "fm-all",
+  FMUnsubmitted: EXPENSE_HUB_VIEW_NAME.unsubmitted,
+  FMInReview: EXPENSE_HUB_VIEW_NAME.inReview,
+  FMReviewed: EXPENSE_HUB_VIEW_NAME.reviewed,
+  FMArchived: EXPENSE_HUB_VIEW_NAME.archived,
+  FMAll: EXPENSE_HUB_VIEW_NAME.all,
   InsightsUnsubmitted: "insights-unsubmitted",
   InsightsInReview: "insights-inreview",
   InsightsReviewed: "insights-reviewed",

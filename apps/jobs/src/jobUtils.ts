@@ -10,6 +10,7 @@ import {
   type Api,
   type IContext,
   type IUser,
+  type TQueueConfig,
 } from "@core/common";
 import {
   EventStoreBase,
@@ -61,18 +62,16 @@ export class JobUtils {
   static async sendSQSMessage(
     ctx: IContext,
     job: IScheduledJob,
-    queueName = "jobIn",
+    queueName: keyof TQueueConfig = "jobIn",
   ): Promise<SQS.SendMessageResult> {
-    // @ts-expect-error TS18048
-    const sqs: SQS = new ctx.params.SQS({
+    const sqs: SQS = new ctx.params!.SQS!({
       region: ctx.config?.region,
     });
 
     job.compositeKey = JobUtils.getCompositeKey(job.status, job.type, job.subType);
     const params: SQS.SendMessageRequest = {
       MessageBody: JSON.stringify(job),
-      // @ts-expect-error TS18048
-      QueueUrl: ctx.config.queues[queueName],
+      QueueUrl: ctx.config.queues![queueName],
       MessageAttributes: {
         slot: {
           StringValue: ctx.alias || "stable",

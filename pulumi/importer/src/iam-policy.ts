@@ -1,14 +1,14 @@
 import * as aws from "@pulumi/aws";
 
+import { awsRegion } from "@core/pulumi";
+
 export const getIamPolicy = ({
   env,
-  region,
   serviceName,
   configBucketArn,
 }: {
   configBucketArn: string;
   env: string;
-  region: string;
   serviceName: string;
 }) => {
   const policyName = `cid-${serviceName}-service`;
@@ -49,17 +49,17 @@ export const getIamPolicy = ({
             "dynamodb:GetRecords",
           ],
           Resource: [
-            `arn:aws:lambda:${region}:563373298995:function:users-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:cards-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:policies-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:emails-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:organizations-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:travel-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:563373298995:function:costcenters-v3-0-${env}:*`,
-            `arn:aws:sqs:${region}:563373298995:tsid-${env}-job-in-queue-v3-e427e-8942-4485-b9cd`,
-            `arn:aws:sqs:${region}:563373298995:tsid-${env}-importer-queue-v3-e427e-8942-4485-b9cd`,
-            `arn:aws:dynamodb:${region}:563373298995:table/EventStore_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Config_${env}`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:users-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:cards-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:policies-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:emails-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:organizations-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:travel-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:563373298995:function:costcenters-v3-0-${env}:*`,
+            `arn:aws:sqs:${awsRegion}:563373298995:tsid-${env}-job-in-queue-v3-e427e-8942-4485-b9cd`,
+            `arn:aws:sqs:${awsRegion}:563373298995:tsid-${env}-importer-queue-v3-e427e-8942-4485-b9cd`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/EventStore_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Config_${env}`,
             configBucketArn,
             `${configBucketArn}/*`,
             `arn:aws:s3:::cid-${env}-import-files-3431a703-8001-43f0-b9b1-2fb563b0ba9f`,

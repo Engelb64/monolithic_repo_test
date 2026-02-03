@@ -58,25 +58,27 @@ const DropDownListField = ({
   const displayValue = initialValue?.name ?? initialValue;
 
   const { form, updateExpense, canEdit } = useContext(ExpenseDetailsContext);
-  // we dont show error in split
-  const { isASplit } = expense;
+  const { isASplit, ID: expenseID } = expense;
+
+  const fieldID = useMemo(() => {
+    return `${expenseID}_${property}`;
+  }, [expenseID, property]);
+
+  const labelID = useMemo(() => {
+    return `${fieldID}__label`;
+  }, [fieldID]);
 
   const isFocusOnPopup = useRef(false);
-  // useEffect for updating field when apply visibility rules
-  // It solves issue with updating form after updated expense comes from cloud
-  // in particular, when the visibility rule removes some list item, and the select in which it was selected is cleared
   useEffect(
     () => {
-      if (initialValue !== form.getFieldValue(property)) {
-        form.setFieldsValue({ [property]: initialValue });
+      if (initialValue !== form.getFieldValue(fieldID)) {
+        form.setFieldsValue({ [fieldID]: initialValue });
       }
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
-    [initialValue, property],
+    [initialValue, fieldID],
   );
 
   if (!canEdit || !isEnabled) {
-    // https://centerid.atlassian.net/browse/CV3-21061
-    // prevent render error in case if CC from expense doesn't exist, and null comes in instead
     const text = _isObject(displayValue) ? "Unassigned" : displayValue;
     return <ReadOnlyField {...{ expense, field, text }} />;
   }
@@ -85,7 +87,7 @@ const DropDownListField = ({
     <Form.Field
       as={DataSelector}
       options={{
-        id: property,
+        id: fieldID,
         initialValue,
         rules: [
           {
@@ -107,7 +109,7 @@ const DropDownListField = ({
         },
       }}
       item={{
-        label: name,
+        label: <span id={labelID}>{name}</span>,
         text: displayValue,
         showError: !isASplit,
         form,
@@ -117,7 +119,7 @@ const DropDownListField = ({
         optionValue: "name",
         size: "large",
         allowClear: !isRequired,
-        scrollableAreaId: property,
+        scrollableAreaId: fieldID,
         children: values,
         variables: {
           fieldID: referenceID ?? field.ID,
@@ -134,10 +136,11 @@ const DropDownListField = ({
         saveOnTabClick: true,
         highlightedFirstSearchedOption: true,
         saveOnBlur: true,
+        "aria-labelledby": labelID,
         onInputKeyDown: (e) => {
-          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && form.getFieldValue(property)) {
+          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && form.getFieldValue(fieldID)) {
             form.setFieldsValue({
-              [property]: null,
+              [fieldID]: null,
             });
           }
         },

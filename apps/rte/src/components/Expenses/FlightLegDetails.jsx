@@ -58,7 +58,7 @@ const AirlineLogo = sansProps(styled, { url: true })("div")`
 	left: 0px;
 	top: -1rem;
 	// this styling should work if we start getting url for logos as well
-	background: url('${({ url }) => url}');
+	background: url(${({ url }) => JSON.stringify(url)});
 	background-repeat: no-repeat;
 	background-position: center;
 	border: 1.25px solid #F0F0F0;

@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/diagnostic-pack/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -20,7 +19,7 @@ const slackEDFHook = cfg.get("slackEDFHook")!;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -60,7 +59,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-apigw-alarms", {
-    topic: `arn:aws:sns:${region}:${accountId}:dri-api-gateway-alarms-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:dri-api-gateway-alarms-${environment}`,
     deliveryPolicy: JSON.stringify({
       healthyRetryPolicy: {
         minDelayTarget: 120,
@@ -85,7 +84,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:dri-api-gateway-alarms-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:dri-api-gateway-alarms-${environment}`,
   });
 
   new aws.iam.RolePolicy("get-apis-list-policy", {
@@ -111,11 +110,11 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:policies-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:policies-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -144,8 +143,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Monitoring_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Monitoring_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Monitoring_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Monitoring_${environment}/index/*`,
           ],
         },
       ],
@@ -231,7 +230,7 @@ export = async () => {
   if (environment === "prod") {
     // we do not have dev/stage version of this SNS topic, so only PROD is subscribed and processing these messages
     new aws.sns.TopicSubscription("sns-subscription-email-delivery-failed", {
-      topic: `arn:aws:sns:${region}:${accountId}:email-delivery-failure`,
+      topic: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-failure`,
       protocol: "lambda",
       endpoint: lambda.arn.apply((v) => `${v}:stable`),
     });
@@ -241,7 +240,7 @@ export = async () => {
       function: lambda.arn,
       qualifier: "stable",
       principal: "sns.amazonaws.com",
-      sourceArn: `arn:aws:sns:${region}:${accountId}:email-delivery-failure`,
+      sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-failure`,
     });
   }
 };

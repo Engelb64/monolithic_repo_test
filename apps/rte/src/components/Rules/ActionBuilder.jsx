@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { find, get } from "lodash";
 import PropTypes from "prop-types";
 import { useMediaQuery } from "react-responsive";
 import styled from "styled-components";
 import media from "styled-media-query";
 
-import { Button, Form, Heading, Icon, Tooltip } from "@core/ui-legacy";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui";
+import { Button, Form, Heading, Icon } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
 import { styleConstructor } from "@core/ui-legacy/utils";
 
@@ -78,8 +79,25 @@ const Relation = styled.div`
   `};
 `;
 
-const HelpTooltip = styled(Tooltip)`
-  color: ${Colors.monumental} !important;
+const HelpTooltipButton = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  color: ${Colors.monumental};
+  margin-left: 0.25rem;
+`;
+
+const TooltipContentStyled = styled(TooltipContent)`
+  font-size: 12px;
+  min-width: 200px;
+  max-width: 300px;
+`;
+
+const TooltipText = styled.p`
+  margin: 0;
 `;
 
 const revalidateActions = (form, rule) => {
@@ -109,6 +127,7 @@ const ActionBuilder = ({
   onSortValueOptions,
   actionParams: { field, fieldLabel, tooltipContent, valuesParams, valuesQuery, actionLabel },
 }) => {
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const isMobile = useMediaQuery({
     query: MOBILE.query,
   });
@@ -196,6 +215,7 @@ const ActionBuilder = ({
       optionValue: "label",
       optionKey: "key",
       children: actionList,
+      "aria-labelledby": "rule-then-text",
     };
     return (
       <>
@@ -217,18 +237,50 @@ const ActionBuilder = ({
           {renderDropdownField(options, element, null)}
         </ActionElementWrapper>
         {!!tooltipContent && (
-          <HelpTooltip
-            getPopupContainer={containerId ? () => document.getElementById(containerId) : undefined}
-            title={tooltipContent}
-          >
-            <Icon data-testid="rule-action-help-message" type="question-circle" />
-          </HelpTooltip>
+          <TooltipProvider delayDuration={300}>
+            <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
+              <TooltipTrigger asChild>
+                <HelpTooltipButton
+                  type="button"
+                  aria-label="Information about rule action"
+                  data-testid="rule-action-help-message"
+                  onMouseEnter={() => setTooltipOpen(true)}
+                  onMouseLeave={() => setTooltipOpen(false)}
+                  onFocus={() => setTooltipOpen(true)}
+                  onBlur={() => setTooltipOpen(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setTooltipOpen(!tooltipOpen);
+                    } else if (e.key === "Escape") {
+                      setTooltipOpen(false);
+                    }
+                  }}
+                >
+                  <Icon type="question-circle" />
+                </HelpTooltipButton>
+              </TooltipTrigger>
+              <TooltipContentStyled
+                side="top"
+                align="start"
+                sideOffset={5}
+                // eslint-disable-next-line unicorn/prefer-query-selector
+                container={containerId ? document.getElementById(containerId) : undefined}
+              >
+                <TooltipText>{tooltipContent}</TooltipText>
+              </TooltipContentStyled>
+            </Tooltip>
+          </TooltipProvider>
         )}
       </>
     );
   };
 
-  const renderHeading = () => <Heading as="h5">Then {renderActionList()}</Heading>;
+  const renderHeading = () => (
+    <Heading as="h5" id="rule-then-label">
+      <span id="rule-then-text">Then</span> {renderActionList()}
+    </Heading>
+  );
 
   const renderRemove = (action) => {
     if (!canRemove) return null;

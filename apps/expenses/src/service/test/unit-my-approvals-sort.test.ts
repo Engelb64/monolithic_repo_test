@@ -186,7 +186,7 @@ describe("Expense My Approvals Tests On Sort ", { timeout: 60000 }, () => {
         pageName: NextExpensesRequestPage.MyApprovals,
         limit: 1,
         searchParams: {
-          prioritizerole: RoleCode.EA,
+          prioritizeRole: RoleCode.EA,
           sort,
         },
       };

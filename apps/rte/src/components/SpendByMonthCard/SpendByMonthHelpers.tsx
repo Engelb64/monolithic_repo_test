@@ -1,3 +1,4 @@
+import React from "react";
 import dayjs from "dayjs";
 
 import { Text } from "@core/ui";
@@ -59,18 +60,41 @@ type CustomTooltipProps = {
   value: number;
 };
 
-export const CustomTooltip = ({ id, value }: CustomTooltipProps) => (
-  <div
-    style={{
-      padding: "12px 16px",
-      background: "white",
-      border: "1px solid #f0f0f0",
-      borderRadius: 6.25,
-      color: "#001c3d",
-    }}
-  >
-    <Text weight="bold">
-      {id}: ${value.toLocaleString()}
-    </Text>
-  </div>
-);
+export const CustomTooltip = ({ id, value }: CustomTooltipProps) => {
+  const announcementText = `${id}: $${value.toLocaleString()}`;
+
+  // Update the live region for screen readers
+  React.useEffect(() => {
+    // Try to find the appropriate live region based on context
+    const liveRegion =
+      document.querySelector("#spend-by-month-announcements") ||
+      document.querySelector("#pie-chart-announcements");
+    if (liveRegion) {
+      liveRegion.textContent = announcementText;
+    }
+  }, [announcementText]);
+
+  return (
+    <div
+      role="tooltip"
+      aria-label={announcementText}
+      style={{
+        padding: "12px 16px",
+        background: "white",
+        border: "1px solid #f0f0f0",
+        borderRadius: 6.25,
+        color: "#001c3d",
+        lineHeight: "1.4",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        // Ensure text scales with user font size preferences
+        fontSize: "clamp(12px, 1rem, 16px)",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+        zIndex: 1000,
+      }}
+    >
+      <Text weight="bold" style={{ fontSize: "inherit" }}>
+        {announcementText}
+      </Text>
+    </div>
+  );
+};

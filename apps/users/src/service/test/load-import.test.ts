@@ -254,29 +254,27 @@ describe("Test User Imports", { timeout: 50000 }, () => {
         .filter((row) => row.length > 0);
 
       expect(fileDataArray.length).to.equal(11);
-      expect(fileDataArray[1]).to.include(
-        "Address will not be created - Address 1 is not provided",
-      );
+      expect(fileDataArray[1]).to.include("User will not be created - Address 1 is not provided");
       expect(fileDataArray[2]).to.include("no error");
       expect(fileDataArray[3]).to.include(
-        "Address will not be created - Address 1 has over 30 characters",
+        "User will not be created - Address 1 has over 30 characters",
       );
       expect(fileDataArray[4]).to.include(
-        'Address will not be created - Country is not provided,"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        'User will not be created - Country is not provided,"User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
-      expect(fileDataArray[5]).to.include("Address will not be created - City is not provided");
+      expect(fileDataArray[5]).to.include("User will not be created - City is not provided");
       expect(fileDataArray[6]).to.include(
-        "Address will not be created - State must be a valid 2 letter code",
+        "User will not be created - State must be a valid 2 letter code",
       );
-      expect(fileDataArray[7]).to.include("Address will not be created - Zip Code must be numeric");
+      expect(fileDataArray[7]).to.include("User will not be created - Zip Code must be numeric");
       expect(fileDataArray[8]).to.include(
-        '"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        '"User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
       expect(fileDataArray[9]).to.include(
-        'Address will not be created - Address 1 has over 30 characters,Address will not be created - State must be a valid 2 letter code,"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        'User will not be created - Address 1 has over 30 characters,User will not be created - State must be a valid 2 letter code,"User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
       expect(fileDataArray[10]).to.include(
-        'Address will not be created - Address 1 is not provided,Address will not be created - City is not provided,Address will not be created - State is not provided,Address will not be created - State must be a valid 2 letter code,Address will not be created - Zip Code is not provided,Address will not be created - Country is not provided,"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        'User will not be created - Address 1 is not provided,User will not be created - City is not provided,User will not be created - State is not provided,User will not be created - State must be a valid 2 letter code,User will not be created - Zip Code is not provided,User will not be created - Country is not provided,"User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
 
       let importResponse = await callAPI({
@@ -327,32 +325,32 @@ describe("Test User Imports", { timeout: 50000 }, () => {
         .filter((row) => row.length > 0);
       expect(importFileDataArray.length).to.equal(11);
       expect(importFileDataArray[1]).to.include(
-        '"Address will not be created - Address 1 is not provided"',
+        '"User will not be created - Address 1 is not provided"',
       );
       expect(importFileDataArray[2]).to.include("no error");
       expect(importFileDataArray[3]).to.include(
-        '"Address will not be created - Address 1 has over 30 characters"',
+        '"User will not be created - Address 1 has over 30 characters"',
       );
       expect(importFileDataArray[4]).to.include(
-        '"Address will not be created - Country is not provided","Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        '"User will not be created - Country is not provided","User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
       expect(importFileDataArray[5]).to.include(
-        '"Address will not be created - City is not provided"',
+        '"User will not be created - City is not provided"',
       );
       expect(importFileDataArray[6]).to.include(
-        '"Address will not be created - State must be a valid 2 letter code"',
+        '"User will not be created - State must be a valid 2 letter code"',
       );
       expect(importFileDataArray[7]).to.include(
-        '"Address will not be created - Zip Code must be numeric"',
+        '"User will not be created - Zip Code must be numeric"',
       );
       expect(importFileDataArray[8]).to.include(
-        '"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        '"User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
       expect(importFileDataArray[9]).to.include(
-        '"Address will not be created - Address 1 has over 30 characters","Address will not be created - State must be a valid 2 letter code","Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        '"User will not be created - Address 1 has over 30 characters","User will not be created - State must be a valid 2 letter code","User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
       expect(importFileDataArray[10]).to.include(
-        '"Address will not be created - Address 1 is not provided","Address will not be created - City is not provided","Address will not be created - State is not provided","Address will not be created - State must be a valid 2 letter code","Address will not be created - Zip Code is not provided","Address will not be created - Country is not provided","Address will not be created - Country must be US, USA, Canada, CA, United States"',
+        '"User will not be created - Address 1 is not provided","User will not be created - City is not provided","User will not be created - State is not provided","User will not be created - State must be a valid 2 letter code","User will not be created - Zip Code is not provided","User will not be created - Country is not provided","User will not be created - Country must be US, USA, Canada, CA, United States"',
       );
     });
     // Andrii this test is flaky

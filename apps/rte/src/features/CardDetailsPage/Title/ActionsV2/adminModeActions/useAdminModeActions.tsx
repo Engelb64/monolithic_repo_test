@@ -251,6 +251,7 @@ const useAdminModeActions = (
               iconPosition="only"
               size="large"
               disabled={!hasEditAccess}
+              aria-label="More options"
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-40 px-0 py-3">

@@ -116,7 +116,7 @@ describe("Match and Merge Bookings", () => {
     } as unknown as IOrganization);
 
     context.expenseGetByIDStub = vi.spyOn(ExpenseService, "getByID").mockImplementation(() => {
-      throw new Error("unit test failed to implement expenseGetByIDStub");
+      throw new Error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
     });
 
     context.spenderUserID = context.ctx.user.ID;

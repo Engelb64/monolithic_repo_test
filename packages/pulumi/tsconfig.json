@@ -1,0 +1,9 @@
+{
+  "extends": "@core/tsconfig/base.json",
+  "include": ["."],
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "target": "ES2022"
+  }
+}

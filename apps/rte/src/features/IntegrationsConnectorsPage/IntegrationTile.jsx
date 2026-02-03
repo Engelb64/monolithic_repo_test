@@ -40,6 +40,7 @@ const IntegrationTile = ({ connected, logoUri, shortName, onClick }) => (
     extra={connected && <ConnectedLabel>Connected</ConnectedLabel>}
     actions={connected && ["Configure settings"]}
     onClick={onClick}
+    aria-label={`Configure integration with ${shortName}`}
   >
     <Logo alt={shortName} src={logoUri} />
   </CardStyled>

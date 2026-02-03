@@ -10,7 +10,7 @@ import { cardStatusCodesEnums as CARD_STATUS } from "../../../../utils";
 import { useCardPermissions } from "../../../../utils/entitlements";
 import { ADMIN_CARD_DETAILS, constructRoute } from "../../../../utils/routes";
 import type { RefetchCard } from "../../types";
-import { EditCardButton, IconStyled, MenuItemStyled, MenuStyle } from "../styles";
+import { AccessibleEditButton, IconStyled, MenuItemStyled, MenuStyle } from "../styles";
 import type { ModalType } from "../types";
 import AdminModeModals from "./AdminModeModals";
 
@@ -23,10 +23,12 @@ const useAdminModeActions = (
   const history = useHistory();
   const [visible, setVisible] = useState(false);
   const [activeModal, setActiveModal] = useState<ModalType | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
   const isOneTimeCardEnabled = useFlag("release-one-time-card");
   const handleActionClick = useCallback((modalType: ModalType) => {
     setVisible(false);
     setActiveModal(modalType);
+    setFocusedIndex(-1);
   }, []);
 
   const cardPermissions = useCardPermissions(card);
@@ -127,13 +129,54 @@ const useAdminModeActions = (
   }, [actionMap, card, isOneTimeCardEnabled]);
 
   const handleOk = useCallback(() => {
-    refetchCard();
+    void refetchCard();
     setActiveModal(null);
   }, [refetchCard]);
 
   const handleCancel = useCallback(() => {
     setActiveModal(null);
   }, []);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent, index: number) => {
+      if (!visible) return;
+
+      switch (e.key) {
+        case "Enter":
+        case " ":
+          e.preventDefault();
+          if (index >= 0 && index < menuItems.length && !menuItems[index]?.disabled) {
+            menuItems[index]?.onClick();
+          }
+          break;
+        case "Escape":
+          e.preventDefault();
+          setVisible(false);
+          setFocusedIndex(-1);
+          break;
+        default:
+          break;
+      }
+    },
+    [visible, menuItems],
+  );
+
+  const handleMenuKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (!visible) return;
+
+      switch (e.key) {
+        case "Escape":
+          e.preventDefault();
+          setVisible(false);
+          setFocusedIndex(-1);
+          break;
+        default:
+          break;
+      }
+    },
+    [visible],
+  );
 
   const actions = useMemo(
     () => [
@@ -147,35 +190,73 @@ const useAdminModeActions = (
           {...{
             disabled: card.isProvisioning,
             overlay: (
-              <Menu {...{ style: MenuStyle }}>
-                {menuItems.map((item) => (
-                  <MenuItemStyled
-                    {...{
-                      key: item.key,
-                      onClick: item.onClick,
-                      disabled: item.disabled,
-                    }}
-                  >
-                    {item.label}
-                  </MenuItemStyled>
-                ))}
-              </Menu>
+              <div onKeyDown={handleMenuKeyDown} tabIndex={-1} role="menu">
+                <Menu {...{ style: MenuStyle }}>
+                  {menuItems.map((item, index) => (
+                    <MenuItemStyled
+                      key={item.key}
+                      {...{
+                        onClick: item.onClick,
+                        disabled: item.disabled,
+                      }}
+                      tabIndex={item.disabled ? -1 : 0}
+                      onKeyDown={(e) => handleKeyDown(e, index)}
+                      $isFocused={focusedIndex === index}
+                    >
+                      {item.label}
+                    </MenuItemStyled>
+                  ))}
+                </Menu>
+              </div>
             ),
             visible,
-            onVisibleChange: setVisible,
+            onVisibleChange: (newVisible) => {
+              setVisible(newVisible);
+              if (!newVisible) {
+                setFocusedIndex(-1);
+              }
+            },
             trigger: ["click"],
             placement: "bottomRight",
             getPopupContainer: (trigger) => trigger.parentNode as HTMLElement,
           }}
         >
-          <EditCardButton {...{ type: "quaternary", $isUserDetailsPage: isUserDetailsPage }}>
-            Edit
+          <AccessibleEditButton
+            type="button"
+            disabled={card.isProvisioning}
+            aria-label="More options"
+            $isUserDetailsPage={isUserDetailsPage}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setVisible(!visible);
+                if (!visible) {
+                  setFocusedIndex(0);
+                }
+              } else if (e.key === "Escape" && visible) {
+                e.preventDefault();
+                setVisible(false);
+                setFocusedIndex(-1);
+              }
+            }}
+            onClick={() => setVisible(!visible)}
+          >
+            <span>Edit</span>
             <IconStyled {...{ type: "down", dropdownVisible: visible }} />
-          </EditCardButton>
+          </AccessibleEditButton>
         </Dropdown>
       ),
     ],
-    [card.isProvisioning, card.statusCode, isUserDetailsPage, menuItems, visible],
+    [
+      card.isProvisioning,
+      card.statusCode,
+      isUserDetailsPage,
+      menuItems,
+      visible,
+      focusedIndex,
+      handleKeyDown,
+      handleMenuKeyDown,
+    ],
   );
 
   const Modals = useCallback(

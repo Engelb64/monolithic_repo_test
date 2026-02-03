@@ -1,5 +1,6 @@
 import type { IContext } from "@core/common";
 
+import { UserUtilities } from "../../utils";
 import CognitoCreateUserContext from "./cognitoCreateUserContext";
 import CombinedCreateUserContext from "./combinedCreateUserContext";
 import FronteggCreateUserContext from "./fronteggCreateUserContext";
@@ -10,18 +11,9 @@ export default class AuthProviderCreateUserContextFactory {
     ctx: IContext,
     input: InitializeCreateUserContextInput,
   ): Promise<CreateUserContext> {
-    const featureFlagsClient = ctx.params?.featureFlags;
-    if (!featureFlagsClient) {
-      throw new Error("Feature flags client is missing");
-    }
-
-    const migrationStatus = await featureFlagsClient.getFlagValue(
-      {
-        organization: { key: ctx.user.orgID },
-        user: { key: ctx.user.ID, email: ctx.user.emailAddress },
-      },
-      "migration-cognito-to-frontegg",
-    );
+    const migrationStatus = await UserUtilities.getMigrationStatus(ctx, {
+      orgID: input.orgID,
+    });
 
     if (migrationStatus === "off") {
       return await CognitoCreateUserContext.initialize(ctx, input);
@@ -43,12 +35,12 @@ export default class AuthProviderCreateUserContextFactory {
     if (migrationStatus === "live") {
       return new CombinedCreateUserContext(ctx, [
         {
-          context: await CognitoCreateUserContext.initialize(ctx, input),
-          ignoreErrors: true,
-        },
-        {
           context: await FronteggCreateUserContext.initialize(ctx, input),
           ignoreErrors: false,
+        },
+        {
+          context: await CognitoCreateUserContext.initialize(ctx, input),
+          ignoreErrors: true,
         },
       ]);
     }

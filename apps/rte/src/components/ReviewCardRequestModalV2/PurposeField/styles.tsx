@@ -34,7 +34,6 @@ export const SeeMoreButton = styled.button`
   font-weight: 350;
   line-height: 1.5rem;
   background-color: transparent;
-  border-color: transparent;
   cursor: pointer;
   padding: 0;
   margin: 0;

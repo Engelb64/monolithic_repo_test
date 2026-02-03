@@ -54,7 +54,7 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         queryParams: { nowelcomeemail: true },
         body,
       });
-      expect(response.statusCode).to.equal(200);
+      expect(response.statusCode).toEqual(200);
 
       const {
         ID,
@@ -85,18 +85,18 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       userData.TEST_SPENDER_ID = ID;
       expect(cards).to.exist;
       expect(orgID).to.exist;
-      expect(orgID).to.equal(userData.TEST_USER_ORG);
+      expect(orgID).toEqual(userData.TEST_USER_ORG);
       expect(archived).to.exist;
       expect(emailAddress).to.exist;
-      expect(emailAddress).to.equal(userData.TEST_USER_EMAIL);
+      expect(emailAddress).toEqual(userData.TEST_USER_EMAIL);
       expect(emailVerified).to.exist;
       expect(emailStatus).to.exist;
       expect(firstName).to.exist;
-      expect(firstName).to.equal(userData.TEST_USER_NAME);
+      expect(firstName).toEqual(userData.TEST_USER_NAME);
       expect(lastName).to.exist;
-      expect(lastName).to.equal(userData.TEST_USER_SURNAME);
+      expect(lastName).toEqual(userData.TEST_USER_SURNAME);
       expect(loginID).to.exist;
-      expect(loginID).to.equal(userData.TEST_USER_LOGIN.toLowerCase());
+      expect(loginID).toEqual(userData.TEST_USER_LOGIN.toLowerCase());
       expect(billingAddress).to.exist;
       expect(_.isEqual(billingAddress, userData.TEST_USER_BILLING_ADDRESS)).to.be.true;
       expect(roles).to.exist;
@@ -114,7 +114,7 @@ describe("Check user object structure", { timeout: 50000 }, () => {
           ID: allOrgCostCenters[1]!.ID,
         }),
       ).to.be.true;
-      expect(costCenters.length).to.equal(2);
+      expect(costCenters.length).toEqual(2);
       expect(defaultCostCenter).to.exist;
       expect(
         _.isEqual(defaultCostCenter, {
@@ -129,8 +129,8 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(toggles).to.exist;
       expect(integrationInfo).to.exist;
       expect(createdAt).to.exist;
-      expect(sanctionStatus).to.equal(SanctionStatus.Screened);
-      expect(Object.keys(rest).length).to.equal(0);
+      expect(sanctionStatus).toEqual(SanctionStatus.Screened);
+      expect(rest).toEqual({ loginDecommissioned: false, permissions: [] });
     });
 
     it("GET /users/{userID} should contain all necessary fields", async () => {
@@ -139,7 +139,7 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         url: "/v3.0/{userID}",
         pathParams: { userID: userData.TEST_SPENDER_ID },
       });
-      expect(response.statusCode).to.equal(200);
+      expect(response.statusCode).toEqual(200);
 
       const {
         ID,
@@ -176,13 +176,13 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         ...rest
       } = response.body;
       expect(ID).to.exist;
-      expect(orgID).to.equal(userData.TEST_USER_ORG);
-      expect(emailAddress).to.equal(userData.TEST_USER_EMAIL);
-      expect(loginID).to.equal(userData.TEST_USER_LOGIN.toLowerCase());
-      expect(lastName).to.equal(userData.TEST_USER_SURNAME);
-      expect(firstName).to.equal(userData.TEST_USER_NAME);
+      expect(orgID).toEqual(userData.TEST_USER_ORG);
+      expect(emailAddress).toEqual(userData.TEST_USER_EMAIL);
+      expect(loginID).toEqual(userData.TEST_USER_LOGIN.toLowerCase());
+      expect(lastName).toEqual(userData.TEST_USER_SURNAME);
+      expect(firstName).toEqual(userData.TEST_USER_NAME);
       expect(emailVerified).to.be.true;
-      expect(emailStatus).to.equal("uncheck");
+      expect(emailStatus).toEqual("uncheck");
       expect(cards).to.exist;
       expect(billingAddress).to.exist;
       expect(_.isEqual(billingAddress, userData.TEST_USER_BILLING_ADDRESS)).to.be.true;
@@ -201,7 +201,7 @@ describe("Check user object structure", { timeout: 50000 }, () => {
           ID: allOrgCostCenters[1]!.ID,
         }),
       ).to.be.true;
-      expect(costCenters.length).to.equal(2);
+      expect(costCenters.length).toEqual(2);
       expect(defaultCostCenter).to.exist;
       expect(
         _.isEqual(defaultCostCenter, {
@@ -212,8 +212,8 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(insightsViewerOf).to.exist;
       expect(defaultCostCenterID).to.exist;
       expect(defaultCostCenterName).to.exist;
-      expect(defaultApproverID).to.be.null;
-      expect(defaultApproverName).to.equal("!");
+      expect(defaultApproverID).to.be.undefined;
+      expect(defaultApproverName).toEqual("!");
       expect(fullName).to.exist;
       expect(loginRestricted).to.be.false;
       expect(toggles).to.exist;
@@ -223,8 +223,8 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(featureFlags).to.exist;
       expect(integrationInfo).to.exist;
       expect(createdAt).to.exist;
-      expect(sanctionStatus).to.equal(SanctionStatus.Screened);
-      expect(Object.keys(rest).length).to.equal(0);
+      expect(sanctionStatus).toEqual(SanctionStatus.Screened);
+      expect(rest).toEqual({ loginDecommissioned: false, permissions: [] });
     });
 
     it("User DB record should contains all required fields after creation", async () => {
@@ -264,23 +264,23 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         sanctionStatus: sanctionStatusRoot,
         ...rootRest
       } = userObject;
-      expect(keyRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(keyRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(timeStampRoot).to.exist;
       expect(orgIDRoot).to.exist;
-      expect(orgIDRoot).to.equal(userData.TEST_USER_ORG);
+      expect(orgIDRoot).toEqual(userData.TEST_USER_ORG);
       expect(loginIDRoot).to.exist;
-      expect(loginIDRoot).to.equal(userData.TEST_USER_LOGIN.toLowerCase());
-      expect(IDRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(loginIDRoot).toEqual(userData.TEST_USER_LOGIN.toLowerCase());
+      expect(IDRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(cardsRoot).to.exist;
       expect(archivedRoot).to.exist;
       expect(emailAddressRoot).to.exist;
-      expect(emailAddressRoot).to.equal(userData.TEST_USER_EMAIL);
+      expect(emailAddressRoot).toEqual(userData.TEST_USER_EMAIL);
       expect(emailVerifiedRoot).to.exist;
       expect(emailStatusRoot).to.exist;
       expect(firstNameRoot).to.exist;
-      expect(firstNameRoot).to.equal(userData.TEST_USER_NAME);
+      expect(firstNameRoot).toEqual(userData.TEST_USER_NAME);
       expect(lastNameRoot).to.exist;
-      expect(lastNameRoot).to.equal(userData.TEST_USER_SURNAME);
+      expect(lastNameRoot).toEqual(userData.TEST_USER_SURNAME);
       expect(billingAddressRoot).to.exist;
       expect(_.isEqual(billingAddressRoot, userData.TEST_USER_BILLING_ADDRESS)).to.be.true;
       expect(rolesRoot).to.exist;
@@ -310,13 +310,13 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(togglesRoot).to.exist;
       expect(defaultCostCenterIDRoot).to.exist;
       expect(defaultCostCenterNameRoot).to.exist;
-      expect(defaultApproverIDRoot).to.be.null;
-      expect(defaultApproverNameRoot).to.equal("!");
+      expect(defaultApproverIDRoot).to.be.undefined;
+      expect(defaultApproverNameRoot).toEqual("!");
       expect(fullNameRoot).to.exist;
       expect(integrationInfoRoot).to.exist;
       expect(createdAtRoot).to.exist;
-      expect(sanctionStatusRoot).to.equal(SanctionStatus.Screened);
-      expect(Object.keys(rootRest).length).to.equal(0);
+      expect(sanctionStatusRoot).toEqual(SanctionStatus.Screened);
+      expect(rootRest).toEqual({ loginDecommissioned: false, permissions: [] });
     });
 
     it("User DB record should contains all required fields after updating", async () => {
@@ -336,7 +336,7 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         pathParams: { userID: userData.TEST_SPENDER_ID },
         body,
       });
-      expect(response.statusCode).to.equal(204);
+      expect(response.statusCode).toEqual(204);
 
       const dbClient = dynamoHelper.DBClientFactory();
       dbClient.setCtx(ctx);
@@ -374,23 +374,23 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         sanctionStatus: sanctionStatusRoot,
         ...rootRest
       } = userObject;
-      expect(keyRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(keyRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(timeStampRoot).to.exist;
       expect(orgIDRoot).to.exist;
-      expect(orgIDRoot).to.equal(userData.TEST_USER_ORG);
+      expect(orgIDRoot).toEqual(userData.TEST_USER_ORG);
       expect(loginIDRoot).to.exist;
-      expect(loginIDRoot).to.equal(userData.TEST_USER_LOGIN.toLowerCase());
-      expect(IDRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(loginIDRoot).toEqual(userData.TEST_USER_LOGIN.toLowerCase());
+      expect(IDRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(cardsRoot).to.exist;
       expect(archivedRoot).to.exist;
       expect(emailAddressRoot).to.exist;
-      expect(emailAddressRoot).to.equal(userData.TEST_USER_EMAIL);
+      expect(emailAddressRoot).toEqual(userData.TEST_USER_EMAIL);
       expect(emailVerifiedRoot).to.exist;
       expect(emailStatusRoot).to.exist;
       expect(firstNameRoot).to.exist;
-      expect(firstNameRoot).to.equal(userData.TEST_USER_NAME);
+      expect(firstNameRoot).toEqual(userData.TEST_USER_NAME);
       expect(lastNameRoot).to.exist;
-      expect(lastNameRoot).to.equal(userData.TEST_USER_SURNAME);
+      expect(lastNameRoot).toEqual(userData.TEST_USER_SURNAME);
       expect(billingAddressRoot).to.exist;
       expect(_.isEqual(billingAddressRoot, userData.TEST_USER_BILLING_ADDRESS)).to.be.true;
       expect(rolesRoot).to.exist;
@@ -421,12 +421,12 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(togglesRoot).to.exist;
       expect(defaultCostCenterIDRoot).to.exist;
       expect(defaultCostCenterNameRoot).to.exist;
-      expect(defaultApproverIDRoot).to.be.null;
-      expect(defaultApproverNameRoot).to.equal("!");
+      expect(defaultApproverIDRoot).to.be.undefined;
+      expect(defaultApproverNameRoot).toEqual("!");
       expect(fullNameRoot).to.exist;
       expect(createdAtRoot).to.exist;
-      expect(sanctionStatusRoot).to.equal(SanctionStatus.Screened);
-      expect(Object.keys(rootRest).length).to.equal(0);
+      expect(sanctionStatusRoot).toEqual(SanctionStatus.Screened);
+      expect(rootRest).toEqual({ loginDecommissioned: false, permissions: [] });
     });
 
     it("User DB record should contains all required fields after transformUser", async () => {
@@ -470,23 +470,23 @@ describe("Check user object structure", { timeout: 50000 }, () => {
         sanctionStatus: sanctionStatusRoot,
         ...rootRest
       } = userObject;
-      expect(keyRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(keyRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(timeStampRoot).to.exist;
       expect(orgIDRoot).to.exist;
-      expect(orgIDRoot).to.equal(userData.TEST_USER_ORG);
+      expect(orgIDRoot).toEqual(userData.TEST_USER_ORG);
       expect(loginIDRoot).to.exist;
-      expect(loginIDRoot).to.equal(userData.TEST_USER_LOGIN.toLowerCase());
-      expect(IDRoot).to.equal(userData.TEST_SPENDER_ID);
+      expect(loginIDRoot).toEqual(userData.TEST_USER_LOGIN.toLowerCase());
+      expect(IDRoot).toEqual(userData.TEST_SPENDER_ID);
       expect(cardsRoot).to.exist;
       expect(archivedRoot).to.exist;
       expect(emailAddressRoot).to.exist;
-      expect(emailAddressRoot).to.equal(userData.TEST_USER_EMAIL);
+      expect(emailAddressRoot).toEqual(userData.TEST_USER_EMAIL);
       expect(emailVerifiedRoot).to.exist;
       expect(emailStatusRoot).to.exist;
       expect(firstNameRoot).to.exist;
-      expect(firstNameRoot).to.equal(userData.TEST_USER_NAME);
+      expect(firstNameRoot).toEqual(userData.TEST_USER_NAME);
       expect(lastNameRoot).to.exist;
-      expect(lastNameRoot).to.equal(userData.TEST_USER_SURNAME);
+      expect(lastNameRoot).toEqual(userData.TEST_USER_SURNAME);
       expect(billingAddressRoot).to.exist;
       expect(_.isEqual(billingAddressRoot, userData.TEST_USER_BILLING_ADDRESS)).to.be.true;
       expect(rolesRoot).to.exist;
@@ -516,13 +516,13 @@ describe("Check user object structure", { timeout: 50000 }, () => {
       expect(togglesRoot).to.exist;
       expect(defaultCostCenterIDRoot).to.exist;
       expect(defaultCostCenterNameRoot).to.exist;
-      expect(defaultApproverIDRoot).to.be.null;
-      expect(defaultApproverNameRoot).to.equal("!");
+      expect(defaultApproverIDRoot).to.be.undefined;
+      expect(defaultApproverNameRoot).toEqual("!");
       expect(fullNameRoot).to.exist;
       expect(integrationInfoRoot).to.exist;
       expect(createdAtRoot).to.exist;
-      expect(sanctionStatusRoot).to.equal(SanctionStatus.Screened);
-      expect(Object.keys(rootRest).length).to.equal(0);
+      expect(sanctionStatusRoot).toEqual(SanctionStatus.Screened);
+      expect(rootRest).toEqual({ loginDecommissioned: false, permissions: [] });
     });
   });
 });

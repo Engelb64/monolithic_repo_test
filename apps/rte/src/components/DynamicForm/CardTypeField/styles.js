@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 import Colors from "@core/ui-legacy/themes/colors";
 
-export const CardTypeChoiceContainer = styled.div`
+export const CardTypeChoiceContainer = styled.button`
   background-color: ${Colors.white};
   width: 100%;
   padding: 1rem 0.75rem;
@@ -10,6 +10,7 @@ export const CardTypeChoiceContainer = styled.div`
   transition: border 150ms ease-out;
   cursor: pointer;
   border: 0.094rem solid ${({ selected }) => (selected ? Colors.link_blue : Colors.lunar_gray)};
+  text-align: left;
 
   h3 {
     font-size: 1rem;

@@ -229,13 +229,9 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
     setDeactivateItemsCheckbox,
   } = useImportCSV();
   const [validationError, setValidationError] = useState(null);
-  const [downloadErrorData] = useState({ error: null });
-  const [cardPopupStatus] = useState({
-    status: false,
-  });
-  const setCardPopupStatus = (status) => {
-    cardPopupStatus.status = status;
-  };
+  const [downloadErrorData, setDownloadErrorData] = useState(null);
+  const [cardPopupStatus, setCardPopupStatus] = useState(false);
+
   const searchKey = "users-search";
   const sortKey = "users-sorter";
   const defaultSorter = { columnKey: "fullName", order: "ascend" };
@@ -252,10 +248,6 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
   );
 
   const [userType, setUserType] = useState("");
-
-  const setImportDownloadErrorData = (errorData) => {
-    downloadErrorData.error = errorData;
-  };
 
   const [isKeyPressed, setIsKeyPressed] = usePersistentCache("UsersPageSearch", {
     searchPrefix: searchVal || undefined, // undefined is not passed as variable prefix
@@ -351,7 +343,7 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
         }
       }
 
-      if (!cardPopupStatus.status) {
+      if (!cardPopupStatus) {
         Notifier.notification({
           type: isError ? "error" : "plain",
           onClose: () => setCardPopupStatus(true),
@@ -426,7 +418,7 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
   const [importUsers, { loading: isLoadingUsers }] = useMutation(IMPORT_USERS, {
     onCompleted: async (res) => {
       setManualImportLoadingState(true);
-      setImportDownloadErrorData(null);
+      setDownloadErrorData(null);
       const jobID = get(res, "importUsers.ID");
       await API.checkImportUsersJobStatus({
         jobID,
@@ -438,10 +430,10 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
           setManualImportLoadingState(false);
           setValidationError(null);
           setShowImportModal(false);
-          if (downloadErrorData.error?.downloadURI) {
-            if (downloadErrorData.error?.criticalErrRawCount)
-              errorImportNotifier(downloadErrorData.error.downloadURI);
-            else warnImportNotifier(downloadErrorData.error.downloadURI);
+          if (downloadErrorData?.downloadURI) {
+            if (downloadErrorData?.criticalErrRawCount)
+              errorImportNotifier(downloadErrorData.downloadURI);
+            else warnImportNotifier(downloadErrorData.downloadURI);
           } else {
             Notifier.notification({
               type: "success",
@@ -454,7 +446,7 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
           setImportError(err);
           setManualImportLoadingState(false);
         },
-        setValidationError: setImportDownloadErrorData,
+        setValidationError: setDownloadErrorData,
         checkCardOrderingProcess: getCardOrderingProcess,
       });
     },
@@ -556,7 +548,7 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
     Notifier.notification({
       type: "success",
       message: `Replacement card issued`,
-      description: `${name}’s new CenterCard is on its way.`,
+      description: `${name}'s new CenterCard is on its way.`,
     });
   };
 
@@ -576,7 +568,7 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
     Notifier.notification({
       type: "success",
       message: "Card limit changed",
-      description: `${name}’s card limit has been changed successfully.`,
+      description: `${name}'s card limit has been changed successfully.`,
     });
   };
 
@@ -797,9 +789,12 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
           virtualMultiCardEnabled={virtualMultiCardEnabled}
           hasPagination={get(data, "users.pagination.pages", 1) > 1}
           data-testid="toggle-showing-users"
+          id="show-deactivated-users-checkbox"
           defaultChecked={showDeactivated}
           onChange={(e) => handleDeactivationToggle(e.target.checked)}
           checked={showDeactivated}
+          aria-label="Show deactivated users"
+          aria-checked={showDeactivated}
         >
           Show deactivated users
         </CheckboxStyled>
@@ -906,6 +901,10 @@ const UsersPage = ({ authUser, isInSandboxTools, history }) => {
                 setSelectedItems(items);
               },
               onReset: () => setSelectedItems([]),
+              getCheckboxProps: (record) => ({
+                "aria-label": `Select user ${record.fullName || record.emailAddress || ""}`,
+                id: `user-select-checkbox-${record.ID}`,
+              }),
             },
             paginationParams: {
               pagination: {

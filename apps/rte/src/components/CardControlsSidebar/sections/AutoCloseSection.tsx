@@ -50,7 +50,7 @@ export const AutoCloseSection = ({
     <div className="flex flex-col items-start gap-3.5 self-stretch rounded-lg border border-solid border-neutrals-300 bg-neutrals-100 px-4 py-3">
       <div className="flex items-center justify-between self-stretch">
         <div className="flex items-center gap-1">
-          <Text>Auto-close</Text>
+          <Text id="auto-close-label">Auto-close</Text>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -67,23 +67,24 @@ export const AutoCloseSection = ({
             </Tooltip>
           </TooltipProvider>
         </div>
-        <Switch checked={open} onCheckedChange={onOpenChange} />
+        <Switch checked={open} onCheckedChange={onOpenChange} aria-labelledby="auto-close-label" />
       </div>
       {open && (
         <>
           <div className="flex flex-col items-start gap-[1.125rem] self-stretch rounded-lg border border-solid border-neutrals-300 bg-neutrals-100 px-4 py-[1.125rem]">
             <div className="flex w-[18.75rem] flex-col items-start">
-              <Label text="Effective date" required />
-
+              <Label text="Effective date" required htmlFor="effective-date-input" />
               <DatePicker
+                id="effective-date-input"
                 placeholder="Add date"
                 onChange={onDateChange}
                 disableSelection={disableSelection}
                 initialDate={initialDate}
                 error={Boolean(error)}
+                aria-label="Effective date – Add date"
               />
               {error && (
-                <Text variant="subtext" color="danger-600">
+                <Text variant="subtext" color="danger-600" role="alert" aria-live="polite">
                   {error}
                 </Text>
               )}

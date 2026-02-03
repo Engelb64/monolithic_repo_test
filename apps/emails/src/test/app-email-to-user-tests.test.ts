@@ -1,7 +1,9 @@
 import _ from "lodash";
 import { describe, expect, vi } from "vitest";
 
+import { notificationRecipientKeys } from "@core/center-sdk";
 import { ApiResponse, Utils } from "@core/common";
+import { Expect } from "@core/test-utils";
 
 import * as helpers from "../service/helpers";
 import { isTestEmail } from "../service/helpers";
@@ -56,7 +58,7 @@ describe("EmailToUser service", () => {
       getCtx(),
     );
     request.body = {
-      user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+      user: _.pick(user, notificationRecipientKeys),
       link,
     };
 
@@ -65,6 +67,7 @@ describe("EmailToUser service", () => {
     expect(response.body.messageID).to.equal("welcome1");
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Your New CenterCard is Here - Get Started");
     expect(email.text).to.equal("Your New CenterCard is Here - Get Started");
   });
@@ -89,7 +92,7 @@ describe("EmailToUser service", () => {
 
     request.body = [
       {
-        user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+        user: _.pick(user, notificationRecipientKeys),
         link,
       },
     ];
@@ -99,6 +102,7 @@ describe("EmailToUser service", () => {
     expect(response.statusCode).to.equal(200);
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Your New CenterCard is Here - Get Started");
     expect(email.text).to.equal("Your New CenterCard is Here - Get Started");
   });
@@ -122,14 +126,16 @@ describe("EmailToUser service", () => {
     );
 
     request.body = {
-      user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+      user: _.pick(user, notificationRecipientKeys),
       link,
     };
     const response = await request.send();
+    Expect.exists(response?.body);
 
     expect(response.body).to.include({ messageId: "reset1" });
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Password Reset Link");
     expect(email.text).to.equal(
       "Here is the link you requested to access your new CenterCard account. Click it to sign in to the CenterCard mobile app, where you'll be prompted to create a new password.",
@@ -156,13 +162,14 @@ describe("EmailToUser service", () => {
     );
 
     request.body = {
-      user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+      user: _.pick(user, notificationRecipientKeys),
     };
     const response = await request.send();
 
     expect(response.body.messageID).to.equal("change1");
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("CenterCard Account Notification");
     expect(email.text).to.equal("Your CenterCard account password was recently changed.");
     expect(email.html).to.equal(
@@ -189,7 +196,7 @@ describe("EmailToUser service", () => {
     );
 
     request.body = {
-      user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+      user: _.pick(user, notificationRecipientKeys),
       emailSubject: "emailSubject",
     };
     const response = await request.send();
@@ -197,6 +204,7 @@ describe("EmailToUser service", () => {
     expect(response.body.messageID).to.equal("receipt1");
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Receipt Forwarding Notification");
     expect(email.text).to.equal("We were unable to forward the emailed receipts to the recipient.");
   });
@@ -227,7 +235,7 @@ describe("EmailToUser service", () => {
       getCtx(),
     );
     request.body = {
-      user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+      user: _.pick(user, notificationRecipientKeys),
       fields,
       template: testTemplate,
       cc,
@@ -237,6 +245,7 @@ describe("EmailToUser service", () => {
     expect(response.body.messageID).to.equal("tpl1");
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Test subject SF");
     expect(email.text).to.equal(`${user.firstName}-${user.loginID}-CONTENT-TFO-TFT`);
     expect(email.cc).to.equal("test@example.com, test2@example.com");
@@ -321,6 +330,7 @@ describe("EmailToUser service", () => {
     expect(response.body.messageID).to.equal("tpl1");
     expect(email.to).to.equal(`${user.firstName} ${user.lastName} <${user.emailAddress}>`);
     expect(email.from).to.equal(`${smtp.serviceName} <${smtp.fromEmailAddress}>`);
+    expect(email.headers["reply-to"]).to.equal("support@getcenter.com");
     expect(email.subject).to.equal("Test subject SF");
     expect(email.text).to.equal(`${user.firstName}-${user.loginID}-CONTENT-TFO-TFT`);
     expect(email.html).to.equal(`${user.firstName}/${user.loginID}/{{ raw link }}/TFO/TFT`);
@@ -486,7 +496,7 @@ describe("EmailToUser service", () => {
         getCtx(),
       );
       request.body = {
-        user: _.pick(user, ["ID", "loginID", "firstName", "lastName", "emailAddress"]),
+        user: _.pick(user, notificationRecipientKeys),
       };
       await request.send();
     } catch (err) {

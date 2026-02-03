@@ -1,77 +1,89 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["**/.env.*local"],
-  "pipeline": {
+  "tasks": {
     "build": {
+      "env": ["*"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
     "dev": {
+      "env": ["*"],
       "cache": false,
       "persistent": true
     },
     "docker:build": {
+      "env": ["*"],
       "dependsOn": ["build"],
       "cache": false
     },
     "docker:push": {
+      "env": ["*"],
       "cache": false
     },
     "pulumi:deploy:shared": {
+      "env": ["*"],
       "dependsOn": ["build"],
       "cache": false
     },
     "pulumi:deploy": {
+      "env": ["*"],
       "dependsOn": ["build", "pulumi:deploy:shared"],
       "cache": false
     },
     "pulumi:ci:shared": {
+      "env": ["*"],
       "cache": false
     },
     "pulumi:ci": {
+      "env": ["*"],
       "cache": false,
       "dependsOn": ["pulumi:ci:shared"]
     },
-    "format-docs": {
-      "dependsOn": ["topo"]
-    },
     "format": {
       "outputs": ["node_modules/.cache/.prettiercache"],
-      "outputMode": "new-only",
-      "dependsOn": ["format-docs"]
+      "outputLogs": "new-only"
     },
     "lint": {
+      "env": ["*"],
       "outputs": ["node_modules/.cache/.eslintcache"],
-      "outputMode": "new-only"
+      "outputLogs": "new-only"
     },
     "lint:all": {
+      "env": ["*"],
       "outputs": ["node_modules/.cache/.eslintcache"],
-      "outputMode": "new-only"
+      "outputLogs": "new-only"
     },
     "lint:styles": {
+      "env": ["*"],
       "outputs": ["node_modules/.cache/.stylelintcache"],
-      "outputMode": "new-only"
+      "outputLogs": "new-only"
     },
     "topo": {
       "dependsOn": ["^topo"]
     },
     "test:ci": {
+      "env": ["*"],
       "outputs": ["coverage/**"],
-      "outputMode": "new-only",
-      "dependsOn": ["topo"]
+      "dependsOn": ["topo"],
+      "outputLogs": "new-only"
     },
     "test:integration:ci": {
+      "env": ["*"],
       "dependsOn": ["topo"]
     },
     "test": {
+      "env": ["*"],
       "outputs": ["coverage/**"],
-      "outputMode": "new-only",
-      "dependsOn": ["topo"]
+      "dependsOn": ["topo"],
+      "outputLogs": "new-only"
     },
     "test:integration": {
+      "env": ["*"],
       "dependsOn": ["topo"]
     },
     "test:unit": {
+      "env": ["*"],
       "dependsOn": ["topo"]
     },
     "typecheck": {
@@ -79,6 +91,7 @@
       "outputs": ["node_modules/.cache/tsbuildinfo.json"]
     },
     "upload-sourcemaps": {
+      "env": ["*"],
       "dependsOn": ["topo"]
     }
   }

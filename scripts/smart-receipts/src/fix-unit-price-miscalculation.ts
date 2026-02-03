@@ -1,10 +1,9 @@
 import { readFileSync } from "fs";
 import * as fileLogger from "@scripts/file-logger";
 import * as AWS from "aws-sdk";
-import axios from "axios";
 
 import type { IExpense, IOrganization, ISmartReceiptsRecord } from "@core/center-sdk";
-import { getCtx, loadConfig, Services, Utils, type IContext } from "@core/common";
+import { getCtx, HttpClient, loadConfig, Services, Utils, type IContext } from "@core/common";
 import { CenterLogger, type ILogger } from "@core/logger";
 import { MongoInstance, toDate, toMongoUUID } from "@core/mongo";
 
@@ -50,7 +49,7 @@ const main = async () => {
   process.env.TSID_ENVIRONMENT = env;
   const ctx: IContext = getCtx(undefined, logger, loadConfig(env), {
     dbClient: new DynamoDBClient(),
-    axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+    httpClient: new HttpClient({ validateStatus: (status) => status < 500 }),
     SecretsManager: AWS.SecretsManager,
     LambdaServiceRequest: Services.LambdaServiceRequest,
   });

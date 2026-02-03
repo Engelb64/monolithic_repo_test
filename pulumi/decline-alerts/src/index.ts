@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValue, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -15,15 +14,11 @@ const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
+
   const { lambda, lambdaRole } = await createServiceLambdaResources({
     swagger: null,
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -37,15 +32,15 @@ export = async () => {
     slot: env.PULUMI_STAGE,
     slotDomain,
     code: "decline-alerts",
-    lambdaMemorySize: 512,
+    lambdaMemorySize: 1024,
     lambdaTimeout: 60,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-decline-topic", {
-    topic: `arn:aws:sns:${region}:${accountId}:card-transaction-declined-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-declined-${environment}`,
     protocol: "lambda",
     redrivePolicy: JSON.stringify({
-      deadLetterTargetArn: `arn:aws:sqs:${region}:${accountId}:card-transaction-declined-${environment}-dlq`,
+      deadLetterTargetArn: `arn:aws:sqs:${awsRegion}:${accountId}:card-transaction-declined-${environment}-dlq`,
     }),
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -55,7 +50,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:card-transaction-declined-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-declined-${environment}`,
   });
 
   new aws.iam.RolePolicy("invoke-users-lambda-policy", {
@@ -67,12 +62,12 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:emails-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:notifications-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:communicationpreferences-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:emails-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:notifications-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:communicationpreferences-v3-0-${environment}*`,
           ],
         },
       ],

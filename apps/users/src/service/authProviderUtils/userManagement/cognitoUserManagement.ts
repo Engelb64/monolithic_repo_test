@@ -1,10 +1,11 @@
 import { randomBytes } from "crypto";
 
-import { FeatureTogglesV2, type IContext } from "@core/common";
+import { FeatureTogglesV2, type IContext, type IUserWithData } from "@core/common";
 
 import { Cognito } from "../../cognito";
 import { UserUtilities } from "../../utils";
 import type {
+  SyncUserOrganizationsResults,
   UpdateUserEmailInput,
   UpdateUserNameInput,
   UpdateUserStatusInput,
@@ -48,7 +49,8 @@ export default class CognitoUserManagement implements UserManagementService {
           lastName: input.lastName,
           loginID: input.email,
           // Generate a completely random password. New users should use "forgot password" workflow to set their password.
-          password: randomBytes(24).toString("base64"),
+          // add some arbitrary characters to ensure it complies with password policy
+          password: "aA1#" + randomBytes(24).toString("base64"),
         },
       };
 
@@ -95,7 +97,9 @@ export default class CognitoUserManagement implements UserManagementService {
 
   public async disableUser(input: UpdateUserStatusInput): Promise<void> {
     const users = await UserUtilities.getUsersByLoginID(this.ctx, input.email);
-    const nonCurrentUser = users.find((user) => user.ID !== input.orgUserID);
+    const nonCurrentUser = users.find(
+      (user) => user.ID !== input.orgUserID && !user.loginDecommissioned && !user.loginRestricted,
+    );
     const hasMultiEntityFeatureFlag = this.ctx.user.hasToggle("multiEntity");
 
     // Don’t need to deactivate the Cognito user if there is at least one active user with the same email
@@ -124,8 +128,7 @@ export default class CognitoUserManagement implements UserManagementService {
     try {
       await Cognito.blockUser(input.email, this.ctx);
     } catch (error) {
-      // @ts-expect-error error is unknown
-      if (error.code === "UserNotFoundException") {
+      if ((error as { code: unknown }).code === "UserNotFoundException") {
         this.ctx.logger.verbose(
           "Error on updating email in Cognito, but this user probably exists only in Auth0",
         );
@@ -135,6 +138,52 @@ export default class CognitoUserManagement implements UserManagementService {
 
       throw error;
     }
+  }
+
+  public async syncUserOrganizations(email: string): Promise<SyncUserOrganizationsResults> {
+    const existingCognitoUser = await Cognito.getUser(email, this.ctx);
+    if (!existingCognitoUser || !existingCognitoUser.Enabled) {
+      return "user not in cognito or disabled";
+    }
+    const cognitoOrgID = existingCognitoUser.UserAttributes?.find(
+      (attr) => attr.Name === "custom:orgid",
+    )?.Value;
+    const cognitoUserID = existingCognitoUser.UserAttributes?.find(
+      (attr) => attr.Name === "custom:userid",
+    )?.Value;
+
+    const userLogins: IUserWithData[] = [];
+    const users = await UserUtilities.getUsersByLoginID(this.ctx, email);
+    for (const user of users) {
+      if (user.loginDecommissioned || user.loginRestricted || user.archived) {
+        // Skip user records that can't log in
+        continue;
+      }
+      if (user.orgID === cognitoOrgID && user.ID === cognitoUserID) {
+        // No need to update anything if the current cognito orgID matches an existing active one.
+        return { [user.orgID]: "up-to-date" };
+      }
+      userLogins.push(user);
+    }
+
+    // This user has no active orgs to sync
+    if (!userLogins.length) {
+      return "no active orgs found in cognito";
+    }
+
+    const newOrgID = userLogins[0]?.orgID;
+    const newUserID = userLogins[0]?.ID;
+
+    if (newOrgID && newUserID) {
+      await Cognito.updateUserOrgIDAndUserID(this.ctx, {
+        username: email,
+        newOrgID,
+        newUserID,
+      });
+      return { [newOrgID]: newUserID };
+    }
+
+    return `no valid orgID or userID found to sync: ${JSON.stringify(userLogins[0])}`;
   }
 
   public async updateUserName(input: UpdateUserNameInput): Promise<void> {

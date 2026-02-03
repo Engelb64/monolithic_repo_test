@@ -1,4 +1,4 @@
-import type { IIntergrationInfo } from "@core/common";
+import type { TIntegrationInfo } from "@core/common";
 
 import type { ICostCenter } from "../Types";
 
@@ -54,7 +54,7 @@ export type UpdateCostCenterSpendersInput = {
 
 export type UpdateCostCenterIntegrationInfoInput = {
   costCenterID: string;
-  integrationInfo: IIntergrationInfo;
+  integrationInfo: TIntegrationInfo;
   orgID: string;
 };
 

@@ -25,17 +25,21 @@ export const CardHolderSelection = ({
 }: CardHolderSelectionProps) => {
   const hasAdvancedCardControls = useFlag("release-advanced-card-controls-and-templates");
   const cardholderFullName = getCardHolderFullName(cardHolder);
+
   return (
     <div className="flex w-[18.75rem] flex-col items-start">
       {!hasAdvancedCardControls && (
-        <Text className="text-sm/5" weight="bold" color="text-500">
+        <label htmlFor="cardholder-select" className="text-sm/5 font-bold text-text-500">
           Cardholder*
-        </Text>
+        </label>
       )}
       {isCardholderEditable ? (
         <Select
+          id="cardholder-select"
+          inputId="cardholder-select-input"
           placeholder="Select user"
-          loading={isLoading}
+          aria-label={hasAdvancedCardControls ? "Select cardholder" : "Cardholder"}
+          isLoading={isLoading}
           options={options}
           styles={getSelectStyles(Boolean(errorMessage))}
           components={{
@@ -57,12 +61,14 @@ export const CardHolderSelection = ({
               billingAddress,
             });
           }}
+          tabSelectsValue={false}
+          openMenuOnFocus={false}
         />
       ) : (
         <Text>{cardholderFullName}</Text>
       )}
       {errorMessage && (
-        <Text variant="subtext" color="danger-600">
+        <Text variant="subtext" color="danger-600" role="alert" aria-live="polite">
           {errorMessage}
         </Text>
       )}

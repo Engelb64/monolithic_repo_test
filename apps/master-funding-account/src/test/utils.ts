@@ -1,5 +1,3 @@
-import axios from "axios";
-
 import type { IContext } from "@core/common";
 import { getTestAPI, LocalDynamoDBHelper, Mocks } from "@core/test-utils";
 
@@ -17,7 +15,6 @@ export function getAPI(useI2c: boolean, ctx: IContext) {
           ProcessorProxyClientFactory: Mocks.ProcessorProxyClientFactory,
         },
         LambdaServiceRequest: LambdaRequest,
-        axios,
         dbClient: dynamoHelper.DBClientFactory(),
       }
     : {

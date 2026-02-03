@@ -1,7 +1,7 @@
 import type * as AWS from "aws-sdk";
 
 import type { IOrganization } from "@core/center-sdk";
-import type { IEventContext, IUser } from "@core/common";
+import { CIDError, type IContext, type IEventContext, type IUser } from "@core/common";
 
 export type UserInfo = Pick<IUser, "ID" | "firstName" | "lastName" | "orgID" | "roles" | "loginID">;
 export type OrgInfo = Pick<IOrganization, "ID" | "name" | "sandbox">;
@@ -57,6 +57,7 @@ export type UpdateEventParams = {
 };
 
 type InvokeLambdaParams = {
+  ctx: IContext;
   env: string;
   functionName: string;
   lambda: AWS.Lambda;
@@ -102,9 +103,9 @@ export class Service {
     return event.request.userAttributes["custom:tokenuserid"] || null;
   }
 
-  static async invokeLambda<T extends { body?: unknown }>({
-    lambda,
+  static async invokeLambda<T extends { body?: unknown; statusCode?: number }>({
     env,
+    lambda,
     functionName,
     lambdaAPIRequest,
   }: InvokeLambdaParams): Promise<T> {
@@ -121,11 +122,27 @@ export class Service {
 
     const payload = data.Payload as string;
     const statusCode = data.StatusCode;
-    if (statusCode !== 200) throw `Error ${statusCode} invoking lambda.`;
+    if (statusCode !== 200) {
+      // This is an error response from the lambda system itself
+      throw new CIDError(`Error ${statusCode} invoking lambda.`, { details: { statusCode, data } });
+    }
 
     const response = JSON.parse(payload) as T;
 
-    if (response.body) response.body = JSON.parse(response.body as string) as keyof T;
+    if (response.body) {
+      response.body = JSON.parse(response.body as string) as keyof T;
+    }
+
+    // A successful lambda response can still contain an HTTP error from the service that was called.
+    // See proxiedApiError() and proxiedApiResponse() in @core/service#ApiGateway.ts
+    if (response.statusCode && response.statusCode !== 200) {
+      const errorMessage =
+        (response.body as { errorMessage?: string })?.errorMessage ?? "unknown error";
+      throw new CIDError(
+        `Error ${response.statusCode} from lambda ${fullFunctionName}: ${errorMessage}`,
+        { details: { response } },
+      );
+    }
 
     return response;
   }
@@ -139,18 +156,18 @@ export class Service {
     event.response = {
       claimsOverrideDetails: {
         claimsToAddOrOverride: {
-          "custom:orgname": orgInfo.name,
-          "custom:roles": userInfo.roles.toString(),
-          "custom:sandbox": orgInfo.sandbox === true,
+          "custom:orgname": orgInfo?.name,
+          "custom:roles": userInfo?.roles.toString(),
+          "custom:sandbox": orgInfo?.sandbox === true,
         },
       },
     };
 
     if (parallelSessionsData) {
       event.response.claimsOverrideDetails.claimsToAddOrOverride["custom:orgid"] =
-        parallelSessionsData.orgID;
+        parallelSessionsData?.orgID;
       event.response.claimsOverrideDetails.claimsToAddOrOverride["custom:userid"] =
-        parallelSessionsData.userID;
+        parallelSessionsData?.userID;
     }
 
     return event;

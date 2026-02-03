@@ -135,7 +135,13 @@ const FormActions = ({ actions, obj, showIcons, refetchQueries, successMessage }
       placement="bottomRight"
       disabled={loading}
     >
-      <IconStyled disabled={loading} type="ellipsis" role="img" data-testid="receipt-actions" />
+      <IconStyled
+        disabled={loading}
+        type="ellipsis"
+        role="img"
+        data-testid="receipt-actions"
+        aria-label="More options"
+      />
     </Dropdown>
   );
 };

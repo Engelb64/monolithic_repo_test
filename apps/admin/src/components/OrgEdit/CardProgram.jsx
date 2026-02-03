@@ -26,7 +26,7 @@ export default function CardProgram(props) {
 
     // For unclear reason Center ID's own account code (AG847)
     // does not match format that all other account codes seem to follow.
-    const acValid = /^[A-Z]-[0-9][0-9][0-9A-Z]$|^AG847$/.test(accountCode);
+    const acValid = /^[A-Z]-[0-9A-Z][0-9A-Z][0-9A-Z]$|^AG847$/.test(accountCode);
     const ciValid = /^[A-Z0-9]{5}$/.test(customerID);
     const dlpValid = /^[\d]{3}$/.test(defaultLimitProfile);
 

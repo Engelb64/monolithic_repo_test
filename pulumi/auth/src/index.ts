@@ -1,7 +1,6 @@
-import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { env } from "@core/pulumi";
+import { awsRegion, env } from "@core/pulumi";
 
 import { createAuthorizerResources, type AuthorizerProps } from "./authorizer";
 import {
@@ -11,10 +10,6 @@ import {
 
 const cfg = new pulumi.Config();
 
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
-const { region } = aws.config;
 const slot = env.PULUMI_STAGE;
 const code = "auth";
 const accountId = cfg.require("accountId") as string;
@@ -29,7 +24,7 @@ const cognitoStack = new pulumi.StackReference(`center/Cognito/${stack}`);
 
 export = async () => {
   const authorizerConfig: AuthorizerProps = {
-    region,
+    region: awsRegion,
     accountId,
     code,
     devServiceAccountId,
@@ -44,7 +39,7 @@ export = async () => {
   const { authorizerArn } = await createAuthorizerResources(authorizerConfig);
 
   const preTokenGenerationConfig: PreTokenGenerationProps = {
-    region,
+    region: awsRegion,
     accountId,
     code,
     serviceName,

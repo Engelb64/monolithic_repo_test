@@ -1,5 +1,5 @@
 import { MockedProvider } from "@apollo/react-testing";
-import { fireEvent, render, wait } from "@testing-library/react";
+import { fireEvent, render, screen, wait } from "@testing-library/react";
 import { BrowserRouter as Router } from "react-router-dom";
 
 import { RoleCode } from "@core/access-checker";
@@ -725,20 +725,18 @@ describe("CustomApprovalRulesPage component", () => {
       },
     };
 
-    const { getByText, getByRole, queryByRole, findByText, queryByText } = render(
+    const { getByText, findByText, queryByText } = render(
       <TestComponent mocks={[...getRulesSuccessMock, ...getRulesMock, deleteRuleSuccessMock]} />,
     );
 
     const modalHeading = "Delete rule?";
     const modalBody =
       "Deleting a rule may change how expenses are routed for approval. Are you sure you want to delete this rule?";
-    const altTextPreamble = "Actions menu for rule";
     const targetDescription = policyRulesMock[0].description;
-    const altText = `${altTextPreamble} ${targetID}`;
 
     const openModal = () => {
       // Find action from table
-      const targetActions = getByRole("img", { name: altText });
+      const targetActions = screen.getByTestId(`invoke-actions-btn-${targetID}`);
 
       expect(targetActions).toBeInTheDocument();
 
@@ -782,14 +780,14 @@ describe("CustomApprovalRulesPage component", () => {
 
     checkClosedModal();
     expect(queryByText(targetDescription)).not.toBeInTheDocument();
-    expect(queryByRole("img", { name: altText })).not.toBeInTheDocument();
+    expect(screen.queryByTestId(`invoke-actions-btn-${targetID}`)).not.toBeInTheDocument();
 
     // expect other items to still exist
     policyRulesMock
       .filter((rule) => rule.description !== targetDescription)
       .forEach((rule) => {
         expect(getByText(rule.description)).toBeInTheDocument();
-        expect(getByRole("img", { name: `${altTextPreamble} ${rule.ID}` })).toBeInTheDocument();
+        expect(screen.getByTestId(`invoke-actions-btn-${rule.ID}`)).toBeInTheDocument();
       });
   });
 
@@ -805,7 +803,7 @@ describe("CustomApprovalRulesPage component", () => {
       },
     };
 
-    const { getByText, getByRole } = render(
+    const { getByText } = render(
       <TestComponent
         mocks={[...getRulesSuccessMock, ...getRulesMockWithoutUsers, deleteRuleFailureMock]}
       />,
@@ -817,11 +815,9 @@ describe("CustomApprovalRulesPage component", () => {
     const modalHeading = "Delete rule?";
     const modalBody =
       "Deleting a rule may change how expenses are routed for approval. Are you sure you want to delete this rule?";
-    const altTextPreamble = "Actions menu for rule";
-    const altText = `${altTextPreamble} ${targetID}`;
     const openModal = () => {
       // Find action from table
-      const targetActions = getByRole("img", { name: altText });
+      const targetActions = screen.getByTestId(`invoke-actions-btn-${targetID}`);
 
       expect(targetActions).toBeInTheDocument();
 

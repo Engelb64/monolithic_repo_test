@@ -43,15 +43,6 @@ export class ExpensesExports {
     ctx: IContext,
     { snsMessage, message }: HandleSNSMessageInput,
   ): Promise<void> {
-
-    ctx.logger.info("Processing SNS message for expense export", { 
-      jobID: message.data.ID, 
-      status: message.data.status,
-      progress: message.data.progress,
-      error: message.data.error,
-      failedExpenses: message.data.failedExpenses 
-    });
-
     ctx.logger.verbose("jobStatusUpdate EventBus event arrived", { snsMessage });
     const jobID = message.data.ID;
     const jobRecord = await JobUtils.getJobByID(ctx, jobID, message.data.childID);
@@ -92,15 +83,6 @@ export class ExpensesExports {
         uri: "",
       };
 
-      if (jobRecord.data.failedExpensesCount > 0) {
-        results.failedExpensesCount = jobRecord.data.failedExpensesCount;
-        results.warning = `Export completed but ${jobRecord.data.failedExpensesCount} expenses were excluded due to errors`;
-        
-        if (jobRecord.data.failedExpenses) {
-          results.excludedExpenseIDs = jobRecord.data.failedExpenses.map((exp: any) => exp.expenseID);
-        }
-      }
-
       if (jobRecord.data.warning) {
         results.warning = jobRecord.data.warning;
       }
@@ -113,22 +95,13 @@ export class ExpensesExports {
       results.uri = uri;
       return ApiResponse.ok(results);
     } else if (jobRecord.status === JobStatus.completeWithWarning) {
-      
-      const response: any = {
+      return ApiResponse.ok({
         ID: jobRecord.key,
         timeStamp: jobRecord.timeStamp,
         jobType: jobRecord.type,
         status: jobRecord.status,
         warning: jobRecord.data.warning,
-      };
-
-      if (jobRecord.data.failedExpensesCount > 0) {
-        response.failedExpensesCount = jobRecord.data.failedExpensesCount;
-        response.excludedExpenseIDs = jobRecord.data.failedExpenses?.map((exp: any) => exp.expenseID) || [];
-      }
-
-      return ApiResponse.ok(response);
-      
+      });
     } else if (jobRecord.status === JobStatus.pending) {
       return ApiResponse.ok({
         ID: jobRecord.key,
@@ -537,103 +510,57 @@ export class ExpensesExports {
     jobData: IExportJobResults,
     jobRecord: IJobRecord,
   ): Promise<void> {
+    delete jobRecord.data.changeReports;
 
-    try {
-      delete jobRecord.data.changeReports;
+    ctx.logger.verbose("Altering job record...", { jobRecord });
 
-      ctx.logger.verbose("Altering job record...", { jobRecord });
+    switch (jobData.status) {
+      case JobStatus.pending: {
+        jobRecord.data.progress = jobData.progress;
 
-      switch (jobData.status) {
-        case JobStatus.pending: {
-          jobRecord.data.progress = jobData.progress;
-
-          break;
-        }
-        case JobStatus.failed: {
-          jobRecord.error = jobData.error;
-
-          if (jobData.failedExpenses && jobData.failedExpenses.length > 0) {
-            jobRecord.data.failedExpenses = jobData.failedExpenses;
-            jobRecord.data.failedExpensesCount = jobData.failedExpenses.length;
-
-            jobData.failedExpenses.forEach((failedExpense: any) => {
-              ctx.logger.error("Expense export failed", {
-                expenseID: failedExpense.expenseID,
-                error: failedExpense.error,
-                reason: failedExpense.reason,
-                jobID: jobRecord.key
-              });
-            });
-          }
-
-          break;
-        }
-        case JobStatus.completeWithWarning: {
-          jobRecord.data.warning = jobData.warning;
-
-          if (jobData.failedExpenses && jobData.failedExpenses.length > 0) {
-            jobRecord.data.failedExpenses = jobData.failedExpenses;
-            jobRecord.data.failedExpensesCount = jobData.failedExpenses.length;
-            jobRecord.data.warning += ` | ${jobData.failedExpenses.length} expenses were excluded due to errors`;
-          }
-
-          break;
-        }
-        case JobStatus.complete: {
-          switch (jobRecord.subType) {
-            case "expenses": {
-              jobRecord.data.result = jobData.path;
-              jobRecord.data.changeCount = jobData.changeCount;
-
-              if (jobData.failedExpenses && jobData.failedExpenses.length > 0) {
-                jobRecord.data.failedExpenses = jobData.failedExpenses;
-                jobRecord.data.failedExpensesCount = jobData.failedExpenses.length;
-                jobRecord.data.warning = `${jobData.failedExpenses.length} expenses were excluded due to errors`;
-              }
-
-              break;
-            }
-            case "test": {
-              break;
-            }
-          }
-
-          break;
-        }
+        break;
       }
+      case JobStatus.failed: {
+        jobRecord.error = jobData.error;
 
-      jobRecord.status = jobData.status;
-      jobRecord.compositeKey = JobUtils.getCompositeKey(
-        jobRecord.status,
-        jobRecord.type,
-        jobRecord.subType,
-      );
-
-      ctx.logger.verbose("Adding updates...", { jobRecord });
-
-      if (jobData.childID) {
-        await JobUtils.updateJobParent(ctx, jobData);
+        break;
       }
+      case JobStatus.completeWithWarning: {
+        jobRecord.data.warning = jobData.warning;
 
-      await getDBClient(ctx).write({ tableName: "Jobs", itemToPut: jobRecord });
-    
-      ctx.logger.info("Job record updated successfully", {
-        jobID: jobRecord.key,
-        finalStatus: jobRecord.status,
-        totalExpenses: jobRecord.data.changeCount || 0,
-        failedExpenses: jobRecord.data.failedExpensesCount || 0,
-        hasWarnings: !!jobRecord.data.warning
-      });
+        break;
+      }
+      case JobStatus.complete: {
+        switch (jobRecord.subType) {
+          case "expenses": {
+            jobRecord.data.result = jobData.path;
+            jobRecord.data.changeCount = jobData.changeCount;
 
-    } catch (error) {
-      ctx.logger.error("Error updating export job record", {
-        error,
-        jobID: jobRecord.key,
-        jobData
-      });
-      throw error;
+            break;
+          }
+          case "test": {
+            break;
+          }
+        }
+
+        break;
+      }
     }
-  
+
+    jobRecord.status = jobData.status;
+    jobRecord.compositeKey = JobUtils.getCompositeKey(
+      jobRecord.status,
+      jobRecord.type,
+      jobRecord.subType,
+    );
+
+    ctx.logger.verbose("Adding updates...", { jobRecord });
+
+    if (jobData.childID) {
+      await JobUtils.updateJobParent(ctx, jobData);
+    }
+
+    await getDBClient(ctx).write({ tableName: "Jobs", itemToPut: jobRecord });
   }
 
   private static async asyncPersistExportJob(ctx: IContext, job: IExportJob) {

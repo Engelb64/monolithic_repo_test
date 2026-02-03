@@ -29,5 +29,5 @@ It is important to make sure any newly added packages have the proper linting co
 - Include the format script and adjust file extensions as needed
 
 ```json
-"format": "prettier --check \"**/*.{js,cjs,mjs,jsx,ts,tsx,md,json}\" \"!**/*.d.ts\" --ignore-path ../../.gitignore",
+"format": "prettier --check \"**/*.{js,cjs,mjs,jsx,ts,tsx,md,json}\" \"!**/*.d.ts\" --ignore-path ../../.gitignore  --ignore-path ../../.prettierignore",
 ```

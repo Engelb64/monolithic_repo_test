@@ -10,7 +10,6 @@ import "dd-trace/init";
 
 import type { SNSEvent } from "aws-lambda";
 import { S3, SecretsManager, SNS, SQS } from "aws-sdk";
-import axios from "axios";
 
 import { Services, Utils, type IDependencies, type Lambda } from "@core/common";
 import { DynamoDBClient } from "@core/dynamodb";
@@ -34,7 +33,6 @@ const metricEvents = new MetricEventsClient(process.env.METRICS_API_KEY);
 // file descriptor leak described at https://bahr.dev/2021/06/03/lambda-emfile/
 export type ICardDependencies = IDependencies & { CardsProcessorSQS: ISQSClient };
 const dependencies: ICardDependencies = {
-  axios,
   S3,
   SecretsManager,
   SNS,

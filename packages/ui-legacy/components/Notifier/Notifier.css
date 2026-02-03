@@ -1,0 +1,44 @@
+.toast-notification-success::before {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 5px;
+  background-color: #008c73;
+  top: 0;
+  left: 0;
+}
+
+.toast-notification-success > div:first-of-type > div:first-of-type {
+  background-color: #008c73;
+}
+
+.toast-notification-error::before {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 5px;
+  background-color: #af2712;
+  top: 0;
+  left: 0;
+}
+
+.toast-notification-error > div:first-of-type > div:first-of-type {
+  background-color: #af2712;
+}
+
+.toast-notification-warning::before {
+  content: '';
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 5px;
+  background-color: #fdb913;
+  top: 0;
+  left: 0;
+}
+
+.toast-notification-warning > div:first-of-type > div:first-of-type {
+  background-color: #fdb913;
+}

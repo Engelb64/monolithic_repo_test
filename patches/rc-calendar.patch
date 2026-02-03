@@ -1,0 +1,55 @@
+diff --git a/HISTORY.md b/HISTORY.md
+deleted file mode 100644
+index 90f09a35be1c3470647b0454045b3a07b9ff5f85..0000000000000000000000000000000000000000
+diff --git a/es/date/DateTBody.js b/es/date/DateTBody.js
+index 464f696c615db8d2ffb008f6b5d02a708bfa843b..ccd8dc2ba075f666a447c9b8134a7ec4bc04ce28 100644
+--- a/es/date/DateTBody.js
++++ b/es/date/DateTBody.js
+@@ -211,9 +211,7 @@ var DateTBody = function (_React$Component) {
+             'div',
+             {
+               key: getIdFromDate(current),
+-              className: dateClass,
+-              'aria-selected': selected,
+-              'aria-disabled': disabled
++              className: dateClass
+             },
+             content
+           );
+@@ -227,7 +225,10 @@ var DateTBody = function (_React$Component) {
+             onMouseEnter: disabled ? undefined : props.onDayHover && props.onDayHover.bind(null, current) || undefined,
+             role: 'gridcell',
+             title: getTitleString(current),
+-            className: cls
++            className: cls,
++            // Only add ARIA when true so we avoid aria-selected="false"
++            'aria-selected': selected,
++            'aria-disabled': disabled
+           },
+           dateHtml
+         ));
+diff --git a/lib/date/DateTBody.js b/lib/date/DateTBody.js
+index 3ec75d8bfd2f6dd8bf4f833b613ba2aa15956ce9..d2cbbe26b61b6dae9ed716aeac96a0fd51752459 100644
+--- a/lib/date/DateTBody.js
++++ b/lib/date/DateTBody.js
+@@ -238,8 +238,6 @@ var DateTBody = function (_React$Component) {
+             {
+               key: getIdFromDate(current),
+               className: dateClass,
+-              'aria-selected': selected,
+-              'aria-disabled': disabled
+             },
+             content
+           );
+@@ -253,7 +251,10 @@ var DateTBody = function (_React$Component) {
+             onMouseEnter: disabled ? undefined : props.onDayHover && props.onDayHover.bind(null, current) || undefined,
+             role: 'gridcell',
+             title: (0, _util.getTitleString)(current),
+-            className: cls
++            className: cls,
++            // Only add ARIA when true so we avoid aria-selected="false"
++            'aria-selected': selected || undefined,
++            'aria-disabled': disabled || undefined
+           },
+           dateHtml
+         ));

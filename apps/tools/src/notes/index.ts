@@ -1,9 +1,10 @@
 import { Octokit } from "@octokit/core";
 import * as aws from "aws-sdk";
-import axios from "axios";
 import * as xl from "excel4node";
 import _ from "lodash";
 import * as semver from "semver";
+
+import { HttpClient } from "@core/common";
 
 import { fetchK8sVersions } from "./k8s";
 import * as services from "./services.json";
@@ -46,7 +47,7 @@ async function getConfig(): Promise<string> {
   const s3 = new aws.S3({ region: "us-west-2" });
 
   const data = await s3.getObject(params).promise();
-  if (!data.Body) throw new Error("Cannot get confing");
+  if (!data.Body) throw new Error("Cannot get config");
   const jiraConfig: string = JSON.parse((data.Body as Buffer).toString());
 
   return jiraConfig;
@@ -346,8 +347,10 @@ export async function saveNotesToConfluence(name?: string) {
 
   let latestVersion = 0;
 
+  const httpClient = new HttpClient();
+
   try {
-    const response = await axios.get(
+    const response = await httpClient.get(
       `https://centerid.atlassian.net/wiki/rest/api/content/${config.releaseNotesPageId}?expand=version`,
       axiosConfig,
     );
@@ -380,7 +383,7 @@ export async function saveNotesToConfluence(name?: string) {
         },
       };
 
-      await axios.post(
+      await httpClient.post(
         "https://centerid.atlassian.net/wiki/rest/api/content/?expand=body.storage",
         data,
         axiosConfig,
@@ -407,7 +410,7 @@ export async function saveNotesToConfluence(name?: string) {
         },
       };
 
-      await axios.put(
+      await httpClient.put(
         `https://centerid.atlassian.net/wiki/rest/api/content/${config.releaseNotesPageId}?expand=body.storage`,
         data,
         axiosConfig,

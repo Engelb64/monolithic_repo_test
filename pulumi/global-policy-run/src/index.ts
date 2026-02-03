@@ -3,7 +3,7 @@ import * as k8s from "@pulumi/kubernetes";
 import * as kx from "@pulumi/kubernetesx";
 import * as pulumi from "@pulumi/pulumi";
 
-import { commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
+import { awsRegion, commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
 
 import { getIamPolicy, getSqsPolicyJson } from "./iam-policy";
 
@@ -13,7 +13,6 @@ export = async () => {
 
   const config = new pulumi.Config();
   const env = config.require("env");
-  const region = config.require("region");
 
   const serviceName = `global-policy-run-${env}`;
 
@@ -36,7 +35,7 @@ export = async () => {
     context: clusterName,
   });
 
-  const policy = getIamPolicy({ serviceName, env, accountId, region, configBucketArn });
+  const policy = getIamPolicy({ serviceName, env, accountId, configBucketArn });
 
   const user = new aws.iam.User(`cid-${serviceName}`, {
     name: `cid-global-policy-run-${env}`,
@@ -89,7 +88,7 @@ export = async () => {
       visibilityTimeoutSeconds: 360,
       name: queueName,
       redrivePolicy,
-      policy: getSqsPolicyJson({ env, accountId, region }),
+      policy: getSqsPolicyJson({ env, accountId }),
     },
     {
       protect: true,
@@ -146,7 +145,7 @@ export = async () => {
         name: serviceName,
         env: [
           { name: "TSID_ENVIRONMENT", value: env },
-          { name: "AWS_DEFAULT_REGION", value: region },
+          { name: "AWS_DEFAULT_REGION", value: awsRegion },
           { name: "AWS_ACCESS_KEY_ID", value: accessKey.id },
           { name: "AWS_SECRET_ACCESS_KEY", value: accessKey.secret },
         ],
@@ -162,12 +161,18 @@ export = async () => {
         },
         terminationMessagePath: "/dev/termination-log",
         terminationMessagePolicy: "File",
+        securityContext: {
+          seccompProfile: { type: "RuntimeDefault" },
+          runAsNonRoot: true,
+          runAsUser: 1337,
+          readOnlyRootFilesystem: true,
+          allowPrivilegeEscalation: false,
+        },
       },
     ],
     dnsPolicy: "ClusterFirst",
     restartPolicy: "Always",
     schedulerName: "default-scheduler",
-    securityContext: {},
     terminationGracePeriodSeconds: 30,
   });
 

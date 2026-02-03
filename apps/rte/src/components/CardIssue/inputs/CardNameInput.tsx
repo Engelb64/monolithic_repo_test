@@ -16,8 +16,8 @@ export const CardNameInput = ({ errorMessage, value, setValue, label }: CardName
       <Input
         placeholder={label}
         className={`focus:border-text-500 ${
-          errorMessage ? "border-danger-600" : "border-neutrals-200"
-        } rounded-[0.25rem] border border-solid bg-neutrals-50 outline-none placeholder:text-text-300`}
+          errorMessage ? "border-danger-600" : "border-neutrals-300"
+        } rounded-[0.25rem] border border-solid bg-neutrals-50 outline-none placeholder:!text-[color:var(--cen-colors-placeholder-500)]`}
         defaultValue={value}
         onChange={(e) => setValue(e.target.value)}
       />

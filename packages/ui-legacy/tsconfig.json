@@ -1,0 +1,8 @@
+{
+  "extends": "@core/tsconfig/react-library.json",
+  "include": ["index.d.ts"],
+  "compilerOptions": {
+    "skipLibCheck": false,
+    "noImplicitAny": true
+  }
+}

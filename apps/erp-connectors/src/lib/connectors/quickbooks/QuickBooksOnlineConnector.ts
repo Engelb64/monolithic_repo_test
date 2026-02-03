@@ -1,5 +1,4 @@
 import assert from "assert";
-import type { AxiosRequestConfig } from "axios";
 import Tokens from "csrf";
 import _ from "lodash";
 
@@ -7,6 +6,7 @@ import {
   Utils as CIDUtils,
   Time,
   type Api,
+  type AxiosRequestConfig,
   type IAddress,
   type IContext,
   type IUser,
@@ -31,8 +31,20 @@ import { State } from "../base/State";
 
 const csrf = new Tokens();
 
-const QBO_INVALID_CHARACTERS_REGEX = /[^a-z^A-Z^0-9[^\[\](),.?@&!#'~*_\-;+ ]+/gi;
+const QBO_INVALID_CHARACTERS_REGEX = /[^a-z^A-Z^0-9[^[\](),.?@&!#'~*_\-;+ ]+/gi;
 const EMPTY_CHAR = "";
+
+type IQBOCompanyInfo = {
+  CompanyInfo: {
+    NameValue: Record<
+      string,
+      {
+        Name: string;
+        Value: string;
+      }
+    >;
+  };
+};
 
 type UpsertVendorInput = {
   companyID: string;
@@ -198,7 +210,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     return this.getConfig().companyID;
   }
 
-  async getCompanyConfig(companyID: string, ctx: IContext) {
+  async getCompanyConfig(companyID: string, ctx: IContext): Promise<IQBOCompanyInfo> {
     const response = await this.callAPI(
       {
         method: "GET",
@@ -212,7 +224,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       throw new Error("Error getting company information.");
     }
 
-    return response.data;
+    return response.data as IQBOCompanyInfo;
   }
 
   async getCostCenters(ctx: IContext, queryParams?: Record<string, string>) {
@@ -423,8 +435,8 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     ctx.logger.verbose("Connector instance saved successfully.");
   }
 
-  static isModuleEnabled(companyInfo: any, moduleName: string): boolean {
-    const feature = _.find(companyInfo.CompanyInfo.NameValue, (o) => {
+  static isModuleEnabled(companyInfo: IQBOCompanyInfo | null, moduleName: string): boolean {
+    const feature = _.find(companyInfo!.CompanyInfo.NameValue, (o) => {
       return o.Name.trim().toLowerCase() === moduleName.trim().toLowerCase();
     });
 
@@ -472,7 +484,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
 
   static async refreshToken(
     connectorInfo: IConnectorInfo,
-    token: any,
+    token: IAccessToken,
     ctx: IContext,
   ): Promise<IAccessTokenQBO> {
     //Mask the passed string array parameters
@@ -503,7 +515,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
       },
       data: {
         grant_type: "refresh_token",
-        refresh_token: token.refresh_token,
+        refresh_token: (token as IAccessTokenQBO).refresh_token,
       },
     };
 
@@ -524,7 +536,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     }
   }
 
-  // TODO: QBO should be refactored to once again rely on the base connector's implementation of this function.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async saveConnectorInstanceConfig(orgID: string, config: any, ctx: IContext) {
     try {
       //Look for an existing instance before creating a new one.
@@ -683,7 +695,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     return response.data;
   }
 
-  async upsertEmployee(user: any, companyID: string, ctx: IContext) {
+  async upsertEmployee(user: IUser, companyID: string, ctx: IContext) {
     //Check if an employee with the specified info exists.
     //If it does, then we're done. We could update the customer in QBO, but won't for now.
     //If it doesn't exist, then we'll create one.
@@ -699,7 +711,7 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     if (QuickBooksOnlineConnector.isModuleEnabled(companyConfig, "PayrollFeature")) {
       ctx.logger.info("Payroll feature is enabled in this company.");
 
-      let address: IAddress = user.shippingAddress;
+      let address: IAddress | undefined = user.billingAddress;
       if (!address) {
         ctx.logger.info(
           `User does not have an address. Getting the address for organization ${ctx.user.orgID}...`,
@@ -1013,15 +1025,14 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
     if (costCenterExternalID)
       _.set(debitLine, "JournalEntryLineDetail.ClassRef.value", costCenterExternalID);
 
-    // Validate split expenses - Following reviewer recommendations
     if (change.data?.splitID) {
       // Validate expense account exists for splits
       if (!expenseAccount?.externalID) {
         ctx.logger.error("Split expense missing expense account mapping", {
           splitID: change.data.splitID,
           expenseAccount,
-          userID: userID,
-          expenseID: change.data?.expenseID
+          userID,
+          expenseID: change.data?.expenseID,
         });
         throw new Error(`Split ${change.data.splitID} is missing expense account mapping`);
       }
@@ -1031,10 +1042,9 @@ export class QuickBooksOnlineConnector extends OAuthConnector {
         amount: change.data.amount / 100,
         expenseAccount: expenseAccount?.externalID,
         costCenter: costCenterExternalID,
-        userID: userID,
-        expenseID: change.data?.expenseID
+        userID,
+        expenseID: change.data?.expenseID,
       });
-      
     }
 
     //Finally, add the debit line to the journal entry. We're ready to send it to QuickBooks.

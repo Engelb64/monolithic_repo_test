@@ -203,6 +203,7 @@ export type UserType = {
   delegateOf?: UserReference[];
   insightsViewerOf?: { costCenters: CostCenterReference[] };
   integrationInfo?: { spotnana?: { persona: unknown } };
+  loginDecommissioned?: boolean;
   travelArrangerOf?: UserReference[];
   travelArrangerOfInfo?: TravelArrangerOfInfo;
 };

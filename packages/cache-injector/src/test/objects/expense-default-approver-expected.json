@@ -1,0 +1,63 @@
+{
+  "purpose": "multi-approver rules testing",
+  "costCenterName": "Drone",
+  "receiptAffidavit": {
+    "receiptAffidavitAvailable": true
+  },
+  "dateTime": "2020-07-22T04:18:49.000Z",
+  "isApproved": false,
+  "customFields": {
+    "distanceUnits": "mi"
+  },
+  "hasReceipts": false,
+  "status": "submitted",
+  "requiresAttention": false,
+  "isPersonal": false,
+  "isMileage": false,
+  "updatedDateTime": "2020-07-22T04:20:53.327Z",
+  "policyID": "c58b51f8-cb5c-456c-bc14-d936c4daef9f",
+  "isOOP": true,
+  "isTransactionSettled": true,
+  "submittedDateTime": "2020-07-22T04:19:20.504Z",
+  "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+  "expenseTypeID": "cc738657-bdb7-4d5f-9e22-45c8a1bbd779",
+  "splits": [],
+  "ID": "68228241-826a-43b2-b0e4-0d0fe4a1ddc4",
+  "flags": [],
+  "hasSplits": false,
+  "merchant": {
+    "name": "Katrina Test",
+    "rawName": "Katrina Test",
+    "ID": "9ef7ead9-b180-4317-898c-9e65d8e11fe2"
+  },
+  "expenseTypeName": "Advertising Services",
+  "attendees": null,
+  "costCenterID": "6cd69139-9990-4a8d-a306-3789fb0dfe08",
+  "currentApprover": {
+    "user": {
+      "name": "Android Spender Six",
+      "ID": "5c2ec9ed3598bf227f190b27"
+    }
+  },
+  "userID": "5c2ec93ff7c9b913e782cdcf",
+  "userFullName": "Number One",
+  "postedDateTime": "2020-07-22T04:18:49.000Z",
+  "amount": 2500,
+  "isASplit": false,
+  "currencyCode": "USD",
+  "approvers": [
+    {
+      "dateTime": "2020-07-22T04:20:26.415Z",
+      "userID": "5c2ec956dda146475826cb1e",
+      "status": "approved"
+    },
+    {
+      "userFullName": "wrong",
+      "dateTime": "2020-07-22T04:19:09.760Z",
+      "userID": "5c2ec9ed3598bf227f190b27",
+      "status": "pending"
+    }
+  ],
+  "lastEventTimeStamp": "2020-07-22T04:20:50.915Z",
+  "approvals": []
+}

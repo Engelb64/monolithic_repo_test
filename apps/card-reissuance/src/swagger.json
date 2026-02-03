@@ -123,8 +123,8 @@
             "required": true,
             "in": "path",
             "description": "expiration for card program in the YYMM format, ex. 2712",
-            "example": "3012",
             "schema": {
+              "example": "3012",
               "type": "string"
             }
           }
@@ -171,8 +171,8 @@
             "required": true,
             "in": "path",
             "description": "programID to be deleted, pipe char ( | ) should be encoded as %7C",
-            "example": "abc|a-123",
             "schema": {
+              "example": "abc|a-123",
               "type": "string"
             }
           }
@@ -217,8 +217,8 @@
             "required": true,
             "in": "path",
             "description": "programID to be updated, pipe char ( | ) should be encoded as %7C",
-            "example": "abc|a-123",
             "schema": {
+              "example": "abc|a-123",
               "type": "string"
             }
           }
@@ -276,8 +276,8 @@
             "required": true,
             "in": "path",
             "description": "programID to be updated, pipe char ( | ) should be encoded as %7C",
-            "example": "abc|a-123",
             "schema": {
+              "example": "abc|a-123",
               "type": "string"
             }
           }

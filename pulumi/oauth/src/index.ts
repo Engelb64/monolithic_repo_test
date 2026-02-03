@@ -1,14 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValues, env } from "@core/pulumi";
 
 import swagger from "../../../apps/oauth/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
 const accountId = cfg.require("accountId") as string;
-const { region } = aws.config;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
 const configBucket = cfg.require("configBucket") as string;
@@ -26,28 +25,17 @@ export = async () => {
     FRONTEGG_JWT_PUBLIC_KEY,
     FRONTEGG_API_KEY,
     FRONTEGG_API_GATEWAY_URL,
-  } = process.env;
-
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (
-    !FRONTEGG_BASE_URL ||
-    !FRONTEGG_API_CLIENT_ID ||
-    !FRONTEGG_JWT_PUBLIC_KEY ||
-    !FRONTEGG_API_GATEWAY_URL ||
-    !FRONTEGG_API_KEY
-  ) {
-    throw new Error(
-      "FRONTEGG_BASE_URL, FRONTEGG_API_CLIENT_ID, FRONTEGG_JWT_PUBLIC_KEY, FRONTEGG_API_GATEWAY_URL, FRONTEGG_API_KEY environment variables are not set. These should come from doppler",
-    );
-  }
+  } = dopplerValues(
+    "FEATURE_FLAGS_SDK_KEY",
+    "FRONTEGG_BASE_URL",
+    "FRONTEGG_API_CLIENT_ID",
+    "FRONTEGG_JWT_PUBLIC_KEY",
+    "FRONTEGG_API_KEY",
+    "FRONTEGG_API_GATEWAY_URL",
+  );
 
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -78,8 +66,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -119,7 +107,7 @@ export = async () => {
           Action: ["secretsmanager:GetSecretValue"],
           Effect: "Allow",
           Resource: [
-            `arn:aws:secretsmanager:${region}:${accountId}:secret:tmc-signing-key.${environment}.*`,
+            `arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:tmc-signing-key.${environment}.*`,
           ],
         },
       ],
@@ -135,7 +123,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },

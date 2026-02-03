@@ -25,7 +25,7 @@ const {
   CompleteWithWarning,
   NoOperation,
   Failed,
-  Error,
+  Error: ErrorStatus,
 } = ASYNC_JOB_STATUS;
 
 export const PERSISTED_ADVANCED_ASYNC_JOB = "persistedAdvancedAsyncJobs";
@@ -91,7 +91,7 @@ const AsyncJobs = ({ match, onAsyncCallback }) => {
   // };
 
   useEffect(() => {
-    const [errorJob] = _filter(jobs, { status: Error });
+    const [errorJob] = _filter(jobs, { status: ErrorStatus });
     if (errorJob) {
       const { ID: jobID } = errorJob;
       handleAsyncJobDelete(jobID);
@@ -153,7 +153,7 @@ const AsyncJobs = ({ match, onAsyncCallback }) => {
             // Fail after 3 polling errors
             handleAsyncJobDelete(jobID);
             handleAsyncJobError({
-              job: { ...job, status: Error },
+              job: { ...job, status: ErrorStatus },
               error: err,
             });
           }

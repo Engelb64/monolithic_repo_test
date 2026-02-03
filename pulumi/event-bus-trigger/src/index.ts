@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/event-bus-trigger/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -19,7 +18,7 @@ const eventStoreStream = cfg.require("eventStoreStream") as string;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -54,9 +53,9 @@ export = async () => {
             "dynamodb:ListStreams",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/EventStore_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/EventStore_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/EventStore_${environment}/stream/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/EventStore_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/EventStore_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/EventStore_${environment}/stream/*`,
           ],
         },
       ],
@@ -71,7 +70,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["sns:CreateTopic", "sns:ListTopics", "sns:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:*`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:*`],
         },
       ],
     },

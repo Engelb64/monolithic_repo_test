@@ -1,0 +1,41 @@
+{
+  "name": "@scripts/decommission-org-users",
+  "version": "1.0.0",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "exec": "doppler run -- ts-node ./src/index",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/auth-provider": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/feature-flags": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/users": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "proxy-from-env": "^1.1.0",
+    "zod": "~3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

@@ -109,6 +109,18 @@ const IconStyled = styled(Icon)`
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
 `;
 
+const MoreActionsButton = styled.button`
+  cursor: pointer;
+  width: 2.5rem;
+  text-align: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const HelperText = styled.span`
   color: ${Colors.monumental};
   font-size: 0.75rem;
@@ -198,7 +210,11 @@ const ExportConfigurationForm = ({
 
   useEffect(() => {
     _.each(activeFormFields, (field) => {
-      field.name = fieldsMap[field?.referenceID || field?.ID]?.name;
+      const fieldName = fieldsMap[field?.referenceID || field?.ID]?.name;
+      if (fieldName) {
+        // eslint-disable-next-line no-param-reassign
+        field.name = fieldName;
+      }
     });
   }, [fieldsMap, activeFormFields]);
 
@@ -273,12 +289,14 @@ const ExportConfigurationForm = ({
   };
 
   const getMenu = (item, index, orderedListLength) => (
-    <MenuStyled>
+    <MenuStyled role="menu" aria-label={`Column ${getFieldDisplayName(item)} actions menu`}>
       <Menu.Item
         onClick={() => {
           onRemoveFieldFromList(item);
         }}
         style={{ color: Colors.danger_red }}
+        role="menuitem"
+        aria-label={`Delete column ${getFieldDisplayName(item)}`}
       >
         Delete column
       </Menu.Item>
@@ -286,6 +304,8 @@ const ExportConfigurationForm = ({
         onClick={() => {
           setColumnToEdit(item);
         }}
+        role="menuitem"
+        aria-label={`Edit column ${getFieldDisplayName(item)}`}
       >
         Edit column
       </Menu.Item>
@@ -295,6 +315,8 @@ const ExportConfigurationForm = ({
             setEditableItemId(item.ID);
           }
         }}
+        role="menuitem"
+        aria-label={`Rename column ${getFieldDisplayName(item)}`}
       >
         Rename column
       </Menu.Item>
@@ -302,6 +324,8 @@ const ExportConfigurationForm = ({
         onClick={() => {
           handleReorder({ index }, { index: 0 });
         }}
+        role="menuitem"
+        aria-label={`Send column ${getFieldDisplayName(item)} to top`}
       >
         Send to top
       </Menu.Item>
@@ -309,6 +333,8 @@ const ExportConfigurationForm = ({
         onClick={() => {
           handleReorder({ index }, { index: orderedListLength - 1 });
         }}
+        role="menuitem"
+        aria-label={`Send column ${getFieldDisplayName(item)} to bottom`}
       >
         Send to bottom
       </Menu.Item>
@@ -317,6 +343,8 @@ const ExportConfigurationForm = ({
           onClick={() => {
             setExpenseIdColumn(item);
           }}
+          role="menuitem"
+          aria-label={`Truncate expense ID for column ${getFieldDisplayName(item)}`}
         >
           Truncate expense ID
         </Menu.Item>
@@ -337,6 +365,7 @@ const ExportConfigurationForm = ({
           iconName="Files"
           iconPosition="left"
           color="primary-600"
+          aria-label={`Duplicate column ${getFieldDisplayName(item)}`}
         />
         <Button
           disabled={!hasAdminAccess}
@@ -351,6 +380,7 @@ const ExportConfigurationForm = ({
           }}
           text="Move to"
           color="primary-600"
+          aria-label={`Move column ${getFieldDisplayName(item)} to specific position`}
         />
       </div>
       <Dropdown
@@ -358,23 +388,39 @@ const ExportConfigurationForm = ({
         trigger={["click"]}
         disabled={!hasAdminAccess}
       >
-        <IconStyled role="img" type="more" $disabled={!hasAdminAccess} />
+        <MoreActionsButton
+          type="button"
+          aria-label={`More actions for column ${getFieldDisplayName(item)}`}
+          aria-haspopup="menu"
+          tabIndex={hasAdminAccess ? 0 : -1}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              e.currentTarget.click();
+            }
+          }}
+        >
+          <IconStyled type="more" $disabled={!hasAdminAccess} aria-hidden="true" />
+        </MoreActionsButton>
       </Dropdown>
     </>
   );
 
   const renderFieldDescription = (field) => {
-    const decorationName = field.decorations?.name;
-    const { name } = field;
-    if (field.decorations?.uiType === EXPORT_FIELD_UI_TYPES.emptyField) {
-      return <DecorationInfo>EMPTY</DecorationInfo>;
+    const { decorations, name } = field;
+    const decorationName = decorations?.name;
+    if (decorations?.uiType === EXPORT_FIELD_UI_TYPES.emptyField) {
+      return <DecorationInfo aria-label="Empty column">EMPTY</DecorationInfo>;
     }
-    if (field.decorations?.uiType === EXPORT_FIELD_UI_TYPES.concatenated) {
+    if (decorations?.uiType === EXPORT_FIELD_UI_TYPES.concatenated) {
       return null;
     }
-    if (field.decorations?.subfield || field.decorations?.property) return null;
+    if (decorations?.subfield || decorations?.property) return null;
     return decorationName && decorationName !== name ? (
-      <DecorationInfo>{`Renamed from ${name}`.toUpperCase()}</DecorationInfo>
+      <DecorationInfo aria-label={`Column renamed from ${name} to ${decorationName}`}>
+        {`Renamed from ${name}`.toUpperCase()}
+      </DecorationInfo>
     ) : null;
   };
 
@@ -382,9 +428,20 @@ const ExportConfigurationForm = ({
     <>
       <ColumnLetter index={index} handleReorder={handleReorder} disabled={!hasAdminAccess} />
       {hasAdminAccess ? (
-        <FieldNameWrapper onClick={() => setEditableItemId(item.ID)}>
+        <FieldNameWrapper
+          onClick={() => setEditableItemId(item.ID)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setEditableItemId(item.ID);
+            }
+          }}
+          aria-label={`Edit column name: ${getFieldDisplayName(item)}`}
+        >
           <FieldName>{getFieldDisplayName(item)}</FieldName>
-          <EditIconStyled type="edit" />
+          <EditIconStyled type="edit" aria-hidden="true" />
         </FieldNameWrapper>
       ) : (
         <div className="inline-flex items-center">
@@ -394,12 +451,13 @@ const ExportConfigurationForm = ({
       {renderFieldDescription(item)}
     </>
   );
+
   const renderHelper = (direction) => {
     const upperCase = direction.charAt(0).toUpperCase() + direction.slice(1);
     return (
-      <HelperText>
+      <HelperText aria-label={`Use ${upperCase} arrow key to move field ${direction}`}>
         <span>
-          <Icon type={`arrow-${direction}`} /> {upperCase} arrow
+          <Icon type={`arrow-${direction}`} aria-hidden="true" /> {upperCase} arrow
         </span>{" "}
         to move field {direction}
       </HelperText>
@@ -409,12 +467,20 @@ const ExportConfigurationForm = ({
   const renderMainContent = () => {
     if (orderedList.length === 0) {
       return (
-        <Empty description="Start building your export configuration by selecting fields to include from the left menu" />
+        <Empty
+          description="Start building your export configuration by selecting fields to include from the left menu"
+          role="status"
+          aria-live="polite"
+        />
       );
     }
 
     return (
-      <ListDraggable onDragEnd={handleDragEnd} data-testid="draggable-list">
+      <ListDraggable
+        onDragEnd={handleDragEnd}
+        data-testid="draggable-list"
+        aria-label="Export columns list. Use arrow keys to reorder when a column is selected."
+      >
         {orderedList.map((item, index) => (
           <Dropdown
             overlay={getMenu(item, index, orderedList.length)}
@@ -444,7 +510,7 @@ const ExportConfigurationForm = ({
                 }
 
                 if (e.ctrlKey || e.metaKey) {
-                  setSelectedItemsIds(selectedItemsIds.concat(item.ID));
+                  setSelectedItemsIds([...selectedItemsIds, item.ID]);
                 } else if (e.shiftKey) {
                   let lowerIndex;
                   let upperIndex;
@@ -455,9 +521,9 @@ const ExportConfigurationForm = ({
                     lowerIndex = lastSelectedItemIndex;
                     upperIndex = index;
                   }
-                  setSelectedItemsIds(
-                    orderedList.slice(lowerIndex, upperIndex + 1).map((i) => i.ID),
-                  );
+                  setSelectedItemsIds([
+                    ...orderedList.slice(lowerIndex, upperIndex + 1).map((i) => i.ID),
+                  ]);
                 } else {
                   setSelectedItemsIds([item.ID]);
                 }
@@ -465,6 +531,14 @@ const ExportConfigurationForm = ({
                 setLastSelectedItemIndex(index);
               }}
               selected={selectedItemsIds.includes(item.ID)}
+              role="option"
+              aria-selected={selectedItemsIds.includes(item.ID)}
+              aria-label={`Column ${index + 1}: ${getFieldDisplayName(item)}. ${
+                hasAdminAccess
+                  ? "Click to select, drag to reorder, right-click for more options"
+                  : ""
+              }`}
+              tabIndex={hasAdminAccess ? 0 : -1}
             >
               {item.ID === editableItemId ? (
                 <EditableFormField
@@ -483,6 +557,9 @@ const ExportConfigurationForm = ({
                   }
                   isIncorrectValue={errorOnEdit}
                   errorMessage={errorOnEdit}
+                  aria-label="Edit column name"
+                  aria-invalid={!!errorOnEdit}
+                  aria-describedby={errorOnEdit ? "edit-error" : undefined}
                 />
               ) : (
                 <InlineStyled
@@ -506,6 +583,7 @@ const ExportConfigurationForm = ({
       size="large"
       onClick={onDiscardChanges}
       disabled={isLoading}
+      aria-label="Cancel changes"
     >
       Cancel
     </LegacyButton>,
@@ -517,21 +595,26 @@ const ExportConfigurationForm = ({
       size="large"
       htmlType="submit"
       disabled={isLoading}
+      aria-label="Save export configuration changes"
     >
       Save changes
     </LegacyButton>,
   ];
 
   return (
-    <Form onSubmit={handleSave}>
+    <Form onSubmit={handleSave} role="form" aria-label="Export configuration form">
       <FullWidthSection type="flex">
         <MainSection>
           <SubTitleInlineStyled
-            left={<SubTitle as="h6">Export Columns</SubTitle>}
+            left={
+              <SubTitle as="h6" id="export-columns-title">
+                Export Columns
+              </SubTitle>
+            }
             right={
               <>
                 {renderHelper("up")}
-                <DividerStyled type="vertical" />
+                <DividerStyled type="vertical" aria-hidden="true" />
                 {renderHelper("down")}
               </>
             }
@@ -539,12 +622,14 @@ const ExportConfigurationForm = ({
               paddingRight: "2.5rem",
             }}
           />
-          {renderMainContent()}
+          <div role="listbox" aria-labelledby="export-columns-title" aria-multiselectable="true">
+            {renderMainContent()}
+          </div>
         </MainSection>
       </FullWidthSection>
       <FooterToolbarStyled style={{ visibility: isDraftVersion ? "visible" : "hidden" }}>
         {getActions()}
-        {isLoading && <SpinStyled />}
+        {isLoading && <SpinStyled aria-label="Loading" role="status" />}
       </FooterToolbarStyled>
     </Form>
   );

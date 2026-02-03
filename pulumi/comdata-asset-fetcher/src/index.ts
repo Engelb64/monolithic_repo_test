@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -16,11 +15,10 @@ const reportsBucket = cfg.get("reportsBucket")!;
 const slotsCount = Number.parseInt(cfg.require("slotsCount") as string);
 const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
-const catBucket = cfg.require("catACxBucket") as string;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -46,7 +44,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -95,20 +93,6 @@ export = async () => {
             `arn:aws:s3:::${configBucket}/comdata-SFTP-access.json`,
             `arn:aws:s3:::${configBucket}/feature-toggles.json`,
           ],
-        },
-      ],
-    },
-  });
-
-  new aws.iam.RolePolicy("lambda-upload-to-remote-bucket-policy", {
-    role: lambdaRole.id,
-    policy: {
-      Version: "2012-10-17",
-      Statement: [
-        {
-          Effect: "Allow",
-          Action: ["s3:PutObject"],
-          Resource: [`arn:aws:s3:::${catBucket}`],
         },
       ],
     },

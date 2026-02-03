@@ -61,9 +61,9 @@ export const ErrorPage = () => (
     <Wrapper>
       <Heading as="h1">Oh no!</Heading>
       <Emoji alt="Error" src={emoji} />
-      <Text as="h4">Something isn&#39;t working right</Text>
+      <Text as="h2">Something isn&#39;t working right</Text>
       <p>Don&#39;t worry we will put our best team on it.</p>
-      <LogoStyled role="img" aria-label="Center" />
+      <LogoStyled role="img" aria-label="Center logo" />
     </Wrapper>
   </CenteredPageTemplateStyled>
 );

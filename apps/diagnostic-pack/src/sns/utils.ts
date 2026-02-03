@@ -1,6 +1,6 @@
 import { APIGateway } from "aws-sdk";
-import axios from "axios";
 
+import { createAxios } from "@core/common";
 import type { ILogger } from "@core/logger";
 
 import {
@@ -149,7 +149,7 @@ export class Utils {
       ],
     };
 
-    return axios.post(this.slackEmailDeliveryHook, message);
+    return createAxios().post(this.slackEmailDeliveryHook, message);
   }
 
   async processAlarm(trigger: any) {
@@ -189,6 +189,6 @@ export class Utils {
       ],
     };
 
-    return axios.post(this.slackWebHook, message);
+    return createAxios().post(this.slackWebHook, message);
   }
 }

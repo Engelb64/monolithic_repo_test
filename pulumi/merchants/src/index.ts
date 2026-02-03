@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValues, env } from "@core/pulumi";
 
 import swagger from "../../../apps/merchants/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -18,15 +17,10 @@ const slotDomain = cfg.require("slotDomain") as string;
 const merchantLogosBucketName = cfg.get("merchantLogosBucketName");
 
 export = async () => {
-  const { PLAID_CLIENT_ID, PLAID_SECRET } = process.env;
-  if (!PLAID_CLIENT_ID || !PLAID_SECRET) {
-    throw new Error(
-      "PLAID_CLIENT_ID or/and PLAID_SECRET environment variable is not set. This should come from doppler",
-    );
-  }
+  const { PLAID_CLIENT_ID, PLAID_SECRET } = dopplerValues("PLAID_CLIENT_ID", "PLAID_SECRET");
 
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -53,8 +47,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -69,8 +63,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -85,8 +79,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:policies-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:policies-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
           ],
         },
       ],

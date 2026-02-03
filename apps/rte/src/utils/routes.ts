@@ -170,6 +170,10 @@ export const ENTITLEMENTS_ROLE_DETAILS = "/admin/entitlements/roles/:id";
 // Sanction Lock
 export const SANCTION_LOCK_INFO_REQUEST = "/verify-identity";
 export const SANCTION_LOCK_INFO_COLLECTED = "/processing-verification";
+export const SANCTION_LOCK_REGION_BLOCKED = "/access-restricted";
+export const SANCTION_LOCK_REJECTED = "/access-unavailable";
+export const SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED = "/access-processing";
+export const SANCTION_LOCK_VALIDATION_ERROR = "/access-error";
 
 // Construct route with path params
 export const constructRoute = (route: string, params: Record<string, string>) => {

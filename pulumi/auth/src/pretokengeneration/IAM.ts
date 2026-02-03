@@ -1,9 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
+import { awsRegion } from "@core/pulumi";
+
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const environment = cfg.require("env") as string;
 
@@ -16,7 +17,9 @@ export function apply(lambdaRoleId: pulumi.Output<string>) {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -31,7 +34,7 @@ export function apply(lambdaRoleId: pulumi.Output<string>) {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],

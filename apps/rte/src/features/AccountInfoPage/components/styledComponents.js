@@ -89,6 +89,13 @@ export const CellStyled = styled(Radio.Button)`
   border-radius: 50% !important;
   border: none !important;
   background: ${({ background }) => background} !important;
+  cursor: pointer;
+
+  &:focus,
+  &:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+  }
 `;
 export const CheckIcon = styled(Icon)`
   margin-top: 1rem;

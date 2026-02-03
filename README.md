@@ -27,24 +27,9 @@ Welcome to the Core Engineering Monorepo, a unified codebase housing all related
 > The preferred development environment for Center's Gen 2 product is MacOS.
 > You are on your own if you attempt to use other platforms for development.
 
-## Prerequisites
+## Preparing Your Environment
 
-- Install the Xcode Command Line Tools. Open a terminal and type the following:
-  ```sh
-  xcode-select --install
-  ```
-- [Configure the Amex HTTP Proxy](https://github.aexp.com/pages/amex-eng/amexway/docs/paved-roads/getting-started/cold-start#proxy)
-- [Configure homebrew](https://enterprise-confluence.aexp.com/confluence/pages/viewpage.action?spaceKey=ECCS&title=Homebrew+-+Pre-requisites+for+Mac+Self-service+users)
-
-### Fork the Center github repositories
-
-- Our process for creating pull requests will require creating a fork, and making a PR from the fork to the main repo.
-- There will be one `main` branch in the repo, all other branch will be done through your personal fork.
-- [Further instructions and information on the why and how is available here.](./docs/forking.md)
-
-### Preparing Your Environment
-
-Once you have created and cloned your fork, follow the setup instructions:
+To prepare the environment for this project, follow the setup instructions:
 
 - [Developer Setup Instructions](./docs/dev-setup.md)
 
@@ -121,7 +106,7 @@ pnpm format
 If you wish to format all files, run:
 
 ```sh
-pnpm format --check
+pnpm format --write
 ```
 
 #### Syncing Package Versions
@@ -154,17 +139,6 @@ pnpm run build:docker
 pnpm run push:docker
 ```
 
-### Kubernetes Developer Setup
-
-You will need to authenticate with the Kubernetes cluster to run deployments locally to dev/stage. You can do this by running the following command.
-
-cid-dev-facing-2022 is the name of the dev/stage cluster
-this will create a ~/.kube/config file that will allow you to interact with the cluster
-
-```sh
-aws eks update-kubeconfig --region us-west-2 --name core-k8s-stage
-```
-
 #### AWS Docker Registry
 
 Must be authenticated every 24 hours but you can add this to your bash profile to make it easier.
@@ -172,5 +146,3 @@ Must be authenticated every 24 hours but you can add this to your bash profile t
 ```sh
 aws ecr get-login-password --region us-west-2 | docker login -u AWS https://563373298995.dkr.ecr.us-west-2.amazonaws.com --password-stdin
 ```
-"# amex" 
-"# amex" 

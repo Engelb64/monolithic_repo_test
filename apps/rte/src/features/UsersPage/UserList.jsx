@@ -74,6 +74,17 @@ const CellStyled = styled.span`
 
 const LinkStyled = styled.a`
   color: ${Colors.link_blue} !important;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 const IconStyled = styled(Icon)`
@@ -96,12 +107,6 @@ const CardLimit = styled.div`
   font-size: 0.75rem;
   font-weight: 400;
   color: ${Colors.midnight};
-`;
-
-const ActionBtn = styled.div`
-  cursor: pointer;
-  width: 2.5rem;
-  text-align: center;
 `;
 
 const NameTypeWrapper = styled.div`
@@ -145,7 +150,7 @@ const DeactivatedTag = styled(Tag)`
   }
 `;
 
-const P = styled.p`
+const ParagraphStyled = styled.p`
   color: ${Colors.monumental};
   font-size: 0.75rem;
 `;
@@ -245,7 +250,7 @@ const CardInfo = ({ card, record }) => {
       <StyledButton loading={isLoading} type="blue-link" onClick={handleActivateCard}>
         {isLoading ? "" : "Activate Card"}
       </StyledButton>
-      <P>{card?.displayLabel}</P>
+      <ParagraphStyled>{card?.displayLabel}</ParagraphStyled>
     </WrapperDiv>
   );
 };
@@ -411,6 +416,26 @@ const UserList = ({
           className: `${virtualMultiCardEnabled ? "clickable-cell " : ""}wrap-text`,
           width: virtualMultiCardEnabled ? undefined : "30%",
           onCellClick: virtualMultiCardEnabled ? (user) => onViewUser(user.ID) : undefined,
+          onHeaderCell: () => ({
+            tabIndex: 0,
+            role: "button",
+            "aria-label":
+              sorter?.columnKey === "fullName" && sorter.order
+                ? `Sorted by employee ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+                : "Sort by employee",
+            "aria-sort": (() => {
+              if (sorter?.columnKey === "fullName") {
+                return sorter.order === "ascend" ? "ascending" : "descending";
+              }
+              return "none";
+            })(),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.currentTarget.click();
+              }
+            },
+          }),
           render: (val, rec) => {
             const archivedStyleAvatar = rec.archived
               ? {
@@ -469,6 +494,28 @@ const UserList = ({
           className: `${virtualMultiCardEnabled ? "clickable-cell " : ""}wrap-text`,
           hideOnSmall: true,
           onCellClick: virtualMultiCardEnabled ? (user) => onViewUser(user.ID) : undefined,
+          onHeaderCell: () => ({
+            tabIndex: 0,
+            role: "button",
+            "aria-label":
+              sorter?.columnKey === "defaultCostCenter" && sorter.order
+                ? `Sorted by default cost center ${
+                    sorter.order === "ascend" ? "ascending" : "descending"
+                  }. Press Enter or Space to change sort order.`
+                : "Sort by default cost center",
+            "aria-sort": (() => {
+              if (sorter?.columnKey === "defaultCostCenter") {
+                return sorter.order === "ascend" ? "ascending" : "descending";
+              }
+              return "none";
+            })(),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.currentTarget.click();
+              }
+            },
+          }),
           render: (val, rec) => {
             if (rec.archived) {
               return null;
@@ -487,6 +534,28 @@ const UserList = ({
           hideOnSmall: true,
           className: virtualMultiCardEnabled ? "clickable-cell" : undefined,
           onCellClick: virtualMultiCardEnabled ? (user) => onViewUser(user.ID) : undefined,
+          onHeaderCell: () => ({
+            tabIndex: 0,
+            role: "button",
+            "aria-label":
+              sorter?.columnKey === "defaultApprover" && sorter.order
+                ? `Sorted by default approver ${
+                    sorter.order === "ascend" ? "ascending" : "descending"
+                  }. Press Enter or Space to change sort order.`
+                : "Sort by default approver",
+            "aria-sort": (() => {
+              if (sorter?.columnKey === "defaultApprover") {
+                return sorter.order === "ascend" ? "ascending" : "descending";
+              }
+              return "none";
+            })(),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.currentTarget.click();
+              }
+            },
+          }),
           render: (val, rec) => {
             if (rec.archived) {
               return null;
@@ -535,17 +604,19 @@ const UserList = ({
             : (event) => (
                 <ul>
                   {filters.map((item) => (
-                    <li
-                      key={item.index}
-                      className={
-                        statusFilter.includes(item.value) ? "filter-items-active" : "filter-items"
-                      }
-                      onClick={() => {
-                        event.confirm();
-                        onFilterChange(item.value);
-                      }}
-                    >
-                      {item.text}
+                    <li key={item.index}>
+                      <button
+                        type="button"
+                        className={
+                          statusFilter.includes(item.value) ? "filter-items-active" : "filter-items"
+                        }
+                        onClick={() => {
+                          event.confirm();
+                          onFilterChange(item.value);
+                        }}
+                      >
+                        {item.text}
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -644,16 +715,16 @@ const UserList = ({
       <MediaQuery {...TABLET_LANDSCAPE}>
         {(mqMatches) => (
           <TableStyled
-            {...{
-              id: "users-table",
-              dataSource: userData,
-              columns: getColumns(mqMatches),
-              rowKey: "ID",
-              onChange: sortChange,
-              loading: loading || loadingFlags,
-              emptyStateParams: { description: "No users yet" },
-              paginationParams,
-              rowSelection: isInSandboxTools
+            id="users-table"
+            dataSource={userData}
+            columns={getColumns(mqMatches)}
+            rowKey="ID"
+            onChange={sortChange}
+            loading={loading || loadingFlags}
+            emptyStateParams={{ description: "No users yet" }}
+            paginationParams={paginationParams}
+            rowSelection={
+              isInSandboxTools
                 ? undefined
                 : {
                     ...rowSelection,
@@ -661,8 +732,10 @@ const UserList = ({
                       disabled: record.archived || !hasEditAccess, // Column configuration not to be checked
                       style: { display: record.archived && "none" },
                     }),
-                  },
-              multiselectParams: isInSandboxTools
+                  }
+            }
+            multiselectParams={
+              isInSandboxTools
                 ? undefined
                 : {
                     renderActions: (params) => (
@@ -723,9 +796,9 @@ const UserList = ({
                     ),
                     selectedLabelSingular: "employee selected",
                     selectedLabelPlural: "employees selected",
-                  },
-              virtualMultiCardEnabled,
-            }}
+                  }
+            }
+            virtualMultiCardEnabled={virtualMultiCardEnabled}
           />
         )}
       </MediaQuery>
@@ -776,7 +849,6 @@ UserList.propTypes = {
   sorter: PropTypes.object,
   statusFilter: PropTypes.array,
   onFilterChange: PropTypes.func,
-  onReviewCardRequest: PropTypes.func,
   isInSandboxTools: PropTypes.bool,
   virtualMultiCardEnabled: PropTypes.bool,
   cardInfoColumnData: PropTypes.object,

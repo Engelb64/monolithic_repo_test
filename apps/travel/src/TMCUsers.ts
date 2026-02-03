@@ -5,12 +5,12 @@ import {
   CIDError,
   Utils,
   type IContext,
-  type IIntergrationInfo,
   type IUser,
   type IUserEventData,
+  type TIntegrationInfo,
 } from "@core/common";
 import type { SQSClient } from "@core/sqs";
-import { BaseTMC, PersonaType, UserCreateRequestPersonaEnum } from "@core/tmcs";
+import { BaseTMC, PersonaType, type TPersonaType } from "@core/tmcs";
 
 import { UserEventStore } from "./EventStore";
 import { TMCCostCenters, type TMCCostCenter } from "./TMCCostCenters";
@@ -102,22 +102,20 @@ export class TMCUsers {
 
     const { ID } = await tmcClient.createUser(userData).catch(async (err) => {
       // Handle specific TMC user creation errors for splits
-      if (err.message?.includes("User already exists") || err.message?.includes("Usuario ya existe")) {
+      if (err.message?.includes("User already exists")) {
         ctx.logger.warn("TMC user already exists, attempting to find existing user", {
           centerUserID,
           orgID,
           error: err.message,
-          userEmail: userData.emailAddress
-        });
-        
-        // Try to find existing user by email
+          userEmail: userData.emailAddress,
+        }); // Try to find existing user by email
         try {
           const existingUser = await tmcClient.getUserByEmail(orgID, userData.emailAddress!);
           if (existingUser?.id) {
             ctx.logger.info("Found existing TMC user", {
               centerUserID,
               tmcUserID: existingUser.id,
-              userEmail: userData.emailAddress
+              userEmail: userData.emailAddress,
             });
             return { ID: existingUser.id };
           }
@@ -125,25 +123,12 @@ export class TMCUsers {
           ctx.logger.warn("Could not find existing user by email", {
             centerUserID,
             userEmail: userData.emailAddress,
-            error: findErr
+            error: findErr,
           });
-        }
-        
-        // If we can't find the user, return undefined to continue processing
+        } // If we can't find the user, return undefined to continue processing
         return { ID: undefined };
       }
-      
-      // Log specific error for split expense user creation issues
-      if (centerUserID === "67f929dc871446e56e2867ce") {
-        ctx.logger.error("Split expense user creation error for specific user", {
-          userID: centerUserID,
-          error: err,
-          orgID,
-          orgTMCName,
-          userEmail: userData.emailAddress
-        });
-      }
-      
+
       this.handleTMCError(ctx, "Error creating user from TMC", err);
     });
 
@@ -211,54 +196,11 @@ export class TMCUsers {
 
     // If no user found, create one
     if (!externalID) {
-      const userResponse = await tmcClient.createUser(userData).catch(async (err) => {
-        // Handle specific TMC user creation errors for splits
-        if (err.message?.includes("User already exists") || err.message?.includes("Usuario ya existe")) {
-          ctx.logger.warn("TMC user already exists during findOrCreate, attempting to find existing user", {
-            centerUserID,
-            orgID,
-            error: err.message,
-            userEmail: userData.emailAddress
-          });
-          
-          // Try to find existing user by email again
-          try {
-            const existingUser = await tmcClient.getUserByEmail(tmcOrgID, userData.emailAddress);
-            if (existingUser?.id) {
-              ctx.logger.info("Found existing TMC user during findOrCreate", {
-                centerUserID,
-                tmcUserID: existingUser.id,
-                userEmail: userData.emailAddress
-              });
-              return { ID: existingUser.id };
-            }
-          } catch (findErr) {
-            ctx.logger.warn("Could not find existing user by email during findOrCreate", {
-              centerUserID,
-              userEmail: userData.emailAddress,
-              error: findErr
-            });
-          }
-          
-          // If we can't find the user, return undefined
-          return { ID: undefined };
-        }
-        
-        // Log specific error for split expense user creation issues
-        if (centerUserID === "67f929dc871446e56e2867ce") {
-          ctx.logger.error("Split expense user creation error for specific user in findOrCreate", {
-            userID: centerUserID,
-            error: err,
-            orgID,
-            orgTMCName,
-            userEmail: userData.emailAddress
-          });
-        }
-        
+      const userResponse = await tmcClient.createUser(userData).catch((err) => {
         this.handleTMCError(ctx, "Error creating user from TMC", err);
       });
 
-      externalID = userResponse?.ID;
+      externalID = userResponse.ID;
     }
 
     if (!externalID) {
@@ -352,7 +294,7 @@ export class TMCUsers {
     throw new CIDError(errMessage, { cause: err });
   }
 
-  private static determinePersona(personaType?: string): PersonaType {
+  private static determinePersona(personaType?: string) {
     switch (personaType?.toLowerCase()) {
       case "guest":
         return PersonaType.GUEST;
@@ -376,7 +318,7 @@ export class TMCUsers {
     orgTMCName: string;
     skipEvent: boolean;
     tmcUserID: string;
-    persona?: PersonaType;
+    persona?: TPersonaType;
   }) {
     const userUpdate = {
       ID: centerUserID,
@@ -419,8 +361,8 @@ export class TMCUsers {
       }
 
       const userTMCID = userObject.integrationInfo?.[orgTMCName]?.externalID;
-      const userTMCPersona =
-        userObject.integrationInfo?.[orgTMCName]?.persona || UserCreateRequestPersonaEnum.EMPLOYEE;
+      const userTMCPersona = (userObject.integrationInfo?.[orgTMCName]?.persona ||
+        PersonaType.EMPLOYEE) as TPersonaType;
 
       if (userObject?.defaultCostCenter) {
         const tmcCostCenterID = await TMCCostCenters.getTMCCostCenterID({
@@ -660,7 +602,7 @@ export class TMCUsers {
   static async getUserIDsWithPersonaByEmail(
     orgData: IOrganization,
     ctx: IContext,
-  ): Promise<Record<string, { ID: string; persona: PersonaType }> | undefined> {
+  ): Promise<Record<string, { ID: string; persona: TPersonaType }> | undefined> {
     const orgTMCName = TMCOrganizations.getTMCNameFromOrg(orgData);
     if (!orgTMCName) {
       ctx.logger.warn("Invalid TMC name for org:", { orgData });
@@ -677,13 +619,14 @@ export class TMCUsers {
       const tmcUsers = [...(await tmcClient.getUsersList(tmcOrgID))];
       ctx.logger.verbose(`There are ${tmcUsers.length} users in ${tmcOrgID} TMC org`);
 
-      const userIDsWithPersonaByEmail: Record<string, { ID: string; persona: PersonaType }> = {};
+      const userIDsWithPersonaByEmail: Record<string, { ID: string; persona: TPersonaType }> = {};
       for (const tmcUser of tmcUsers) {
         ctx.logger.verbose("userBasicInfo", { tmcUser: tmcUser.userBasicInfo });
         const user = {
           ID: tmcUser.userBasicInfo.userOrgId?.userId.id,
           persona: tmcUser.userBasicInfo.persona,
         };
+        // @ts-expect-error TS2322
         userIDsWithPersonaByEmail[tmcUser.userBasicInfo.email.toLowerCase()] = user;
       }
 
@@ -734,7 +677,7 @@ export class TMCUsers {
     orgID: string;
     orgTMCName: string;
     userTMCID: string;
-    persona?: PersonaType;
+    persona?: TPersonaType;
     skipEvent?: boolean;
   }) {
     ctx.logger.info("Updating integration info for user = ", centerUserID);
@@ -764,7 +707,7 @@ export class TMCUsers {
   }: {
     centerUserID: string;
     ctx: IContext;
-    integrationInfo: IIntergrationInfo;
+    integrationInfo: TIntegrationInfo;
     orgID: string;
     skipEvent: boolean;
   }): Promise<void> {

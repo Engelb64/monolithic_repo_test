@@ -1,10 +1,10 @@
 import { afterAll, describe, expect } from "vitest";
 
+import type { IUserCommunicationPreferences } from "@core/center-sdk";
 import { RoleCode, type IPaginatedResponse, type IUser } from "@core/common";
 import { Expect } from "@core/test-utils";
 
 import { apiBaseURI } from "../config";
-import type { CommunicationPreferences } from "../model";
 import swagger from "../swagger.json";
 import { beforeEach, it, setup, teardown } from "./setup-unit-tests";
 import {
@@ -59,7 +59,7 @@ describe("======= Communication Preferences Unit Tests =======", () => {
       url: apiBaseURI,
       queryParams: { limit: 200 },
     };
-    const response = await callApi<IPaginatedResponse<CommunicationPreferences>>(request);
+    const response = await callApi<IPaginatedResponse<IUserCommunicationPreferences>>(request);
     Expect.validSchema(response.body, swagger.definitions, "CommPrefs");
     expect(response.body.items.length).to.equal(1);
   });
@@ -165,7 +165,7 @@ describe("======= Communication Preferences Unit Tests =======", () => {
       url: apiBaseURI,
       queryParams: { limit: 200 },
     };
-    const response = await callApi<IPaginatedResponse<CommunicationPreferences>>(request);
+    const response = await callApi<IPaginatedResponse<IUserCommunicationPreferences>>(request);
     Expect.validSchema(response.body, swagger.definitions, "CommPrefs");
     expect(response.body.items.length).to.equal(2);
   });
@@ -229,7 +229,7 @@ describe("======= Communication Preferences Unit Tests =======", () => {
       url: apiBaseURI,
       queryParams: { orgid: mockOrgID, limit: 200 },
     };
-    const response = await callApi<IPaginatedResponse<CommunicationPreferences>>(request);
+    const response = await callApi<IPaginatedResponse<IUserCommunicationPreferences>>(request);
     Expect.validSchema(response.body, swagger.definitions, "CommPrefs");
     expect(response.body.items.length).to.equal(1);
   });

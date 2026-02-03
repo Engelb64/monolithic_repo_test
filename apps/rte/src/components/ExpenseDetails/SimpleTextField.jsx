@@ -15,18 +15,21 @@ const SimpleTextField = ({ expense, field, isFieldUpdating }) => {
     return initValue;
   }, [defaultValue, expense, property]);
 
+  const { form, canEdit, updateExpense } = useContext(ExpenseDetailsContext);
+  const { isASplit, ID: expenseID } = expense;
+
+  const fieldID = useMemo(() => {
+    return `${expenseID}_${property}`;
+  }, [expenseID, property]);
+
   useEffect(
     () => {
-      if (initialValue !== form.getFieldValue(property)) {
-        form.setFieldsValue({ [property]: initialValue });
+      if (initialValue !== form.getFieldValue(fieldID)) {
+        form.setFieldsValue({ [fieldID]: initialValue });
       }
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
-    [initialValue, property],
+    [initialValue, fieldID],
   );
-
-  const { form, canEdit, updateExpense } = useContext(ExpenseDetailsContext);
-  // we dont show error in split
-  const { isASplit } = expense;
 
   if (!canEdit) {
     return (
@@ -43,7 +46,7 @@ const SimpleTextField = ({ expense, field, isFieldUpdating }) => {
     <Form.Field
       as={Input}
       options={{
-        id: property,
+        id: fieldID,
         initialValue,
         rules: [
           {
@@ -58,26 +61,19 @@ const SimpleTextField = ({ expense, field, isFieldUpdating }) => {
         form,
       }}
       element={{
+        id: fieldID,
         "data-lpignore": true,
         size: "large",
         placeholder: `Add ${name.toLowerCase()}`,
         onBlur: (e) => {
-          if (
-            form.isFieldTouched(property) &&
-            e.target.value !== initialValue &&
-            !isFieldUpdating
-          ) {
+          if (form.isFieldTouched(fieldID) && e.target.value !== initialValue && !isFieldUpdating) {
             updateExpense(field, expense.ID, {
               [property]: e.target.value,
             });
           }
         },
         onPressEnter: (e) => {
-          if (
-            form.isFieldTouched(property) &&
-            e.target.value !== initialValue &&
-            !isFieldUpdating
-          ) {
+          if (form.isFieldTouched(fieldID) && e.target.value !== initialValue && !isFieldUpdating) {
             updateExpense(field, expense.ID, {
               [property]: e.target.value,
             });

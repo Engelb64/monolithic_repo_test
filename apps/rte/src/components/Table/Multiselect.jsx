@@ -82,7 +82,11 @@ const Multiselect = ({
 
     if (onDeselectAll) {
       return (
-        <CheckboxStyled defaultChecked onChange={onDeselectAll}>
+        <CheckboxStyled
+          defaultChecked
+          onChange={onDeselectAll}
+          aria-label={`Deselect all ${selectedLabelPlural || selectedLabel || "items"}`}
+        >
           {selectedCountLabel}
         </CheckboxStyled>
       );

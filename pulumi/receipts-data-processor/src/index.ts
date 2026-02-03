@@ -2,6 +2,7 @@ import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
 import {
+  awsRegion,
   createServiceLambdaResources,
   DB_ACTION_READ,
   DB_ACTION_WRITE,
@@ -12,11 +13,6 @@ import {
 
 const cfg = new pulumi.Config();
 
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
-
-const { region } = aws.config;
 const accountId = cfg.require("accountId");
 const serviceName = cfg.require("serviceName");
 const environment = cfg.require("env");
@@ -27,7 +23,7 @@ const slotDomain = cfg.require("slotDomain");
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -53,12 +49,12 @@ export = async () => {
           Effect: "Allow",
           Action: ["sqs:SendMessage"],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:receipts-automation-generator_${environment}`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-generator_${environment}`,
           ],
         },
       ],
     },
-    queueUrl: `https://sqs.${region}.amazonaws.com/${accountId}/receipts-automation-generator_${environment}`,
+    queueUrl: `https://sqs.${awsRegion}.amazonaws.com/${accountId}/receipts-automation-generator_${environment}`,
   });
 
   new aws.iam.RolePolicy("sqs-receipts-data-processor-policy", {
@@ -75,8 +71,8 @@ export = async () => {
             "sqs:GetQueueAttributes",
           ],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:receipts-automation-data-processor_${environment}`,
-            `arn:aws:sqs:${region}:${accountId}:receipts-automation-generator_${environment}`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-data-processor_${environment}`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-generator_${environment}`,
           ],
         },
       ],
@@ -86,7 +82,7 @@ export = async () => {
   new aws.lambda.EventSourceMapping(
     `receiptsdata-processor-queue-event-source-mapping_${environment}`,
     {
-      eventSourceArn: `arn:aws:sqs:${region}:${accountId}:receipts-automation-data-processor_${environment}`,
+      eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-data-processor_${environment}`,
       functionName: lambda.arn.apply((v) => `${v}:stable`),
       enabled: true,
       batchSize: 5,
@@ -97,7 +93,7 @@ export = async () => {
   const receiptsAutomationTable = await getTable(
     `receipts-automation_${environment}`,
     "receipts-data-processor",
-    region,
+    awsRegion,
     accountId,
     environment,
   );

@@ -1,6 +1,9 @@
+#!/usr/bin/env ts-node
 import { readFileSync } from "fs";
 import * as AWS from "aws-sdk";
 import * as _ from "lodash";
+
+import { Env } from "@core/common";
 
 import { fileLogger, type FileLogger } from "./utils";
 
@@ -70,18 +73,19 @@ const getForms = async (orgID: string, logger: FileLogger) => {
   await getFormsAndSections(orgID, forms, params);
 };
 
-export const backupForm = async (migrationParams: Record<string, any>) => {
+export const backupForm = async (migrationParams: Record<string, any>): Promise<boolean> => {
+  let hadErrors = false;
   try {
-    const env: string = migrationParams.env || "dev";
+    const env = Env[migrationParams.env];
 
-    if (!migrationParams.env) {
-      console.error(
-        "Please provide env property in input file, default DEV env is used for migration",
-      );
+    if (!env) {
+      console.error("Please provide env property in input file.");
+      process.exit(1);
     }
 
     if (!migrationParams.loggerFileName) {
       console.error("Please provide loggerFileName for better naming");
+      process.exit(1);
     }
     console.log("Starting backup...");
 
@@ -101,19 +105,18 @@ export const backupForm = async (migrationParams: Record<string, any>) => {
         await getForms(orgID, logger);
         logger.infoLog("======= Finish writing backup form =======");
       } catch (err) {
-        console.log(err);
         logger.errorLog(`Failed processing organization with id = ${orgID}`);
+        console.error(`Failed processing organization with id = ${orgID}`, { error: err });
+        hadErrors = true;
       }
     }
-
-    console.log("===================");
-    console.log("Backup finished!");
-    return;
   } catch (err) {
-    console.log("Backup failed:", err);
-    console.error("Backup failed:", err);
+    console.error("Backup failed:", { error: err });
     throw err;
   }
+  console.log("===================");
+  console.log("Backup finished!");
+  return hadErrors;
 };
 
 const main = async () => {

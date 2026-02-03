@@ -3,12 +3,12 @@ import _ from "lodash";
 import { FlagSourceEnum, type IBatchEvent, type IExpense, type IFlag } from "@core/center-sdk";
 import { Utils, type IContext } from "@core/common";
 import type { IAction as IRuleAction } from "@core/rule-builder";
-import { ensureFlagHasTitle } from "./utils/flagTitleFix";
 import type { PolicyAction, PolicyActions } from "@core/tmcs";
 
 import { sendToSlack } from "./actions/slack";
 import { Expenses } from "./Expenses";
 import type { IAction, RuleType } from "./Types";
+import { ensureFlagHasTitle } from "./utils/flagTitleFix";
 
 const allActions: IAction[] = [];
 

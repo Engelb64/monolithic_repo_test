@@ -2,7 +2,7 @@
   "name": "core",
   "private": true,
   "scripts": {
-    "build": "turbo run build --concurrency=3 --filter=!rte --filter=!admin",
+    "build": "turbo run build --concurrency=3 --filter=!@core/rte --filter=!@core/admin",
     "typecheck": "turbo run typecheck --continue",
     "turbo:login": "turbo login",
     "turbo:link": "turbo link",
@@ -10,29 +10,31 @@
     "lint:ci": "turbo lint:all --continue -- --format json --output-file eslint-report.json ; pnpm -F @core/eslint-config lint-report",
     "lint": "turbo lint --continue",
     "lint:styles": "turbo lint:styles --continue",
+    "preformat": "pnpm run format-docs",
     "format": "turbo format --continue -- --write",
+    "format:fix": "turbo run format -- --write",
     "format:ci": "turbo format --continue -- --cache --cache-location='node_modules/.cache/.prettiercache'",
-    "format-docs": "prettier --ignore-path .gitignore --check *.md \"**/*.{md,json,yaml}\" \"!pnpm-lock.yaml\"",
+    "format-docs": "prettier --write *.md '**/*.{md,json,yaml}' '!pnpm-lock.yaml'",
     "package-sync": "sherif --fix -i winston",
     "package-sync:ci": "sherif -i winston",
-    "dev:pulumi": "doppler run turbo run pulumi:deploy -- --continue --filter=!rte --filter=!admin",
-    "deploy:pulumi": "turbo run pulumi:ci --continue --filter=!rte --filter=!admin --filter=!pulumi-image-converter",
-    "build:docker": "turbo run docker:build --continue --filter=!rte --filter=!admin",
-    "push:docker": "turbo run docker:push --continue --filter=!rte --filter=!admin",
+    "dev:pulumi": "doppler run turbo run pulumi:deploy -- --continue --filter=!@core/rte --filter=!@core/admin",
+    "deploy:pulumi": "turbo run pulumi:ci --continue --filter=!@core/rte --filter=!@core/admin --filter=!@core/pulumi-image-converter",
+    "build:docker": "turbo run docker:build --continue --filter=!@core/rte --filter=!@core/admin",
+    "push:docker": "turbo run docker:push --continue --filter=!@core/rte --filter=!@core/admin",
     "dev": "doppler run sst dev",
     "deploy": "doppler run sst deploy",
     "deploy:ci": "sst deploy",
     "destroy": "doppler run sst remove",
     "destroy:ci": "sst remove",
     "diff": "doppler run sst diff",
-    "test:ci": "turbo run test --continue --concurrency=4 --filter=!image-converter",
+    "test:ci": "turbo run test --continue --concurrency=4 --filter=!@core/image-converter",
     "test:integration:ci": "turbo run test:integration --continue --concurrency=1",
     "test": "AWS_SDK_LOAD_CONFIG=1 turbo run test --continue --concurrency=4",
     "test:unit": "AWS_SDK_LOAD_CONFIG=1 turbo run test:unit --continue --concurrency=4",
     "test:integration": "AWS_SDK_LOAD_CONFIG=1 turbo run test:integration --continue --concurrency=1",
     "upload-sourcemaps": "turbo run upload-sourcemaps"
   },
-  "packageManager": "pnpm@8.9.0",
+  "packageManager": "pnpm@10.17.1",
   "prettier": "@core/prettier-config",
   "manypkg": {
     "ignoredRules": [
@@ -44,33 +46,73 @@
     "@core/prettier-config": "workspace:*",
     "@core/stylelint-config": "workspace:*",
     "@core/tsconfig": "workspace:*",
-    "@datadog/datadog-ci": "^2.44.0",
+    "@datadog/datadog-ci": "^2.48.0",
     "@types/node": "^20.17.47",
+    "aws-cdk-lib": "~2.161.1",
     "constructs": "10.3.0",
     "esbuild": "^0.19.9",
+    "global-agent": "^3.0.0",
     "sherif": "^0.8.1",
     "sst": "^2.36.5",
-    "turbo": "^1.11.3",
+    "turbo": "^2.5.8",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9",
-    "zod": "~3.24.4",
-    "aws-cdk-lib": "~2.161.1"
+    "zod": "~3.24.4"
   },
   "engines": {
-    "pnpm": ">=8.9.0 <9",
+    "pnpm": ">=10.17.1 <11",
     "node": "~20.19",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"
   },
   "pnpm": {
     "overrides": {
+      "path-to-regexp@0.1.10": "0.1.12",
+      "react-dev-utils>recursive-readdir": "2.2.3",
+      "rc-menu@~7": "8.0.1",
+      "rc-trigger@4.4.x": "4.3.5",
       "xpath@0.0.5": "0.0.32",
-      "react-dev-utils>recursive-readdir": "2.2.3"
+      "rollup@2.79.1": "2.79.2",
+      "rollup@3.29.4": "3.29.5",
+      "@types/estree": "1.0.8",
+      "webpack": ">=5.94.0",
+      "tar": "^6.2.1",
+      "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz",
+      "node-notifier": "^10.0.0",
+      "ws": "8.17.1",
+      "send": "0.19.0"
     },
     "patchedDependencies": {
-      "samlp@7.0.2": "patches/samlp@7.0.2.patch"
-    }
+      "samlp@7.0.2": "patches/samlp@7.0.2.patch",
+      "rc-calendar": "patches/rc-calendar.patch"
+    },
+    "onlyBuiltDependencies": [
+      "@datadog/native-appsec",
+      "@datadog/native-iast-taint-tracking",
+      "@datadog/native-metrics",
+      "@datadog/pprof",
+      "@nestjs/core",
+      "@pulumi/archive",
+      "@pulumi/aws-apigateway",
+      "@pulumi/aws-native",
+      "@pulumi/aws",
+      "@pulumi/awsx",
+      "@pulumi/command",
+      "@pulumi/datadog",
+      "@pulumi/docker-build",
+      "@pulumi/docker",
+      "@pulumi/eks",
+      "@pulumi/kubernetes-cert-manager",
+      "@pulumi/kubernetes",
+      "@pulumi/kubernetesx",
+      "@pulumi/mongodbatlas",
+      "@pulumi/pulumi",
+      "@pulumi/query",
+      "dd-trace",
+      "protobufjs"
+    ]
   },
   "dependencies": {
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   }
 }

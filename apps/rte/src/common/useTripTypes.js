@@ -71,8 +71,7 @@ export const GET_CATEGORY_VALUES = gql`
   }
 `;
 
-const getActionTripType = ({ query, fieldID, getParam }) => {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
+const useActionTripType = ({ query, fieldID, getParam }) => {
   const [actionTripType, { loading }] = useMutation(query, {
     awaitRefetchQueries: true,
     refetchQueries: [
@@ -113,14 +112,14 @@ const getActionTripType = ({ query, fieldID, getParam }) => {
 };
 
 export const useUpdateTripType = (fieldID) =>
-  getActionTripType({
+  useActionTripType({
     query: UPDATE_EXPENSE_FIELD_ITEM_VALUES,
     fieldID,
     getParam: "updateExpenseFieldItemValues",
   });
 
 export const useAddTripType = (fieldID) =>
-  getActionTripType({
+  useActionTripType({
     query: ADD_EXPENSE_FIELD_VALUE,
     fieldID,
     getParam: "addExpenseFieldValue",

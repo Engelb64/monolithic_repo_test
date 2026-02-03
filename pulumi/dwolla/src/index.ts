@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/dwolla/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -20,7 +19,7 @@ const reimbursementScheduleExpression = cfg.get("reimbursementScheduleExpression
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -59,7 +58,7 @@ export = async () => {
     batchSize: 1,
     enabled: true,
     functionResponseTypes: ["ReportBatchItemFailures"],
-    eventSourceArn: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-org-sub-batch`,
+    eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-org-sub-batch`,
     functionName: lambda.arn.apply((v) => `${v}:stable`),
   });
 
@@ -67,7 +66,7 @@ export = async () => {
     batchSize: 5,
     enabled: true,
     functionResponseTypes: ["ReportBatchItemFailures"],
-    eventSourceArn: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-transfer`,
+    eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-transfer`,
     functionName: lambda.arn.apply((v) => `${v}:stable`),
   });
 
@@ -85,10 +84,10 @@ export = async () => {
             "sqs:GetQueueAttributes",
           ],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-transfer-dlq`,
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-transfer`,
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-org-sub-batch-dlq`,
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-org-sub-batch`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-transfer-dlq`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-transfer`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-org-sub-batch-dlq`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-org-sub-batch`,
           ],
         },
       ],
@@ -103,7 +102,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -117,7 +118,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["sns:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:dwolla-event-${environment}`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:dwolla-event-${environment}`],
         },
       ],
     },
@@ -156,7 +157,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -172,7 +173,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -187,7 +188,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["sns:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:dwolla-event-${environment}.fifo`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:dwolla-event-${environment}.fifo`],
         },
       ],
     },
@@ -202,7 +203,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["secretsmanager:*"],
           Resource: [
-            `arn:aws:secretsmanager:${region}:${accountId}:secret:${environment}-dwolla-api-*`,
+            `arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:${environment}-dwolla-api-*`,
           ],
         },
       ],

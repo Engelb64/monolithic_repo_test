@@ -1,0 +1,9 @@
+{
+  "env": "stage",
+  "dryRun": true,
+  "orgIDs": "all",
+  "frontegg": {
+    "clientID": "",
+    "secret": ""
+  }
+}

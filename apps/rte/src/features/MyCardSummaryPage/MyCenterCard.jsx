@@ -56,7 +56,7 @@ class MyCenterCard extends PureComponent {
 
     return (
       <Card title={this.renderTitle(last4, statusCode)} loading={loading}>
-        <CardImageStyled role="img" aria-label="My Center Card" />
+        <CardImageStyled role="img" aria-label="CenterCard illustration" />
         <MyCenterCardStatus
           statusLabel={statusLabel || "No Card Issued"}
           statusCode={statusCode || "NoCardIssued"}

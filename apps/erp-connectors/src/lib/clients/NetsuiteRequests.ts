@@ -1,9 +1,8 @@
 import assert from "assert";
 import querystring from "querystring";
-import type { AxiosResponse } from "axios";
 import _ from "lodash";
 
-import { Time } from "@core/common";
+import { Time, type AxiosResponse } from "@core/common";
 
 import type { IChange } from "../changelist/ChangeList";
 import type { ISourceType } from "../connectors/base/ISourceType";

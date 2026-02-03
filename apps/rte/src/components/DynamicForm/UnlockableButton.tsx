@@ -9,7 +9,22 @@ export const LockedIconButton = styled(LockedIcon)`
 `;
 
 const UnlockableButton = ({ unlocked, unlock }: { unlock: () => void; unlocked: boolean }) => {
-  return unlocked ? <UnlockedIcon /> : <LockedIconButton role="button" onClick={unlock} />;
+  return unlocked ? (
+    <UnlockedIcon aria-label="Section is unlocked" />
+  ) : (
+    <LockedIconButton
+      role="button"
+      onClick={unlock}
+      aria-label="Unlock section to edit"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          unlock();
+        }
+      }}
+    />
+  );
 };
 
 export default memo(UnlockableButton);

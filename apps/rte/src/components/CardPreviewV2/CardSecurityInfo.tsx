@@ -27,25 +27,29 @@ export const CardSecurityInfo = ({ securityInfo, isVirtual, name }: CardSecurity
             </Text>
           ))}
           <div className="flex cursor-pointer items-center justify-center">
-            <CopyToClipboard {...{ text: unmaskedCardNumber }} />
+            <CopyToClipboard {...{ text: unmaskedCardNumber, ariaLabel: "Copy card number" }} />
           </div>
         </div>
         <div data-private className="flex items-center gap-16 self-stretch">
           <div className="flex flex-col items-start justify-center">
-            <Text variant="subtext" className="uppercase opacity-90">
+            <Text variant="subtext" className="uppercase opacity-90" aria-hidden="true">
               VALID THRU
             </Text>
-            <Text variant="large" color="primary-600">
-              {cardExpiration}
-            </Text>
+            <span aria-label={`Valid through ${cardExpiration}`}>
+              <Text variant="large" color="primary-600">
+                {cardExpiration}
+              </Text>
+            </span>
           </div>
           <div data-private className="flex flex-col items-start justify-center">
-            <Text variant="subtext" className="uppercase opacity-90">
+            <Text variant="subtext" className="uppercase opacity-90" aria-hidden="true">
               CVC
             </Text>
-            <Text variant="large" color="primary-600">
-              {securityCode}
-            </Text>
+            <span aria-label={`CVC ${securityCode}`}>
+              <Text variant="large" color="primary-600">
+                {securityCode}
+              </Text>
+            </span>
           </div>
         </div>
       </div>

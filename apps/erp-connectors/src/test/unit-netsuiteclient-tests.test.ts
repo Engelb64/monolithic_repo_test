@@ -1,8 +1,8 @@
-import axios from "axios";
-import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { IContext } from "@core/common";
+import { type IContext } from "@core/common";
 import { Mocks } from "@core/test-utils";
+import { MockHttpClient } from "@core/test-utils/src/Mocks/HttpClient";
 
 import { NetsuiteClient } from "../lib/clients/NetsuiteClient";
 import { AuthError } from "../lib/connectors/errors/AuthError";
@@ -13,7 +13,7 @@ const ctx: IContext = Mocks.getMockContext({
   useLogger: true,
   params: {
     IsUnitTest: true,
-    axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+    httpClient: new MockHttpClient(),
   },
 });
 ctx.user.orgID = "MOCK_ORG";
@@ -52,17 +52,13 @@ describe("NetSuiteClient", () => {
       tokensecret: "tokensecret",
     });
 
-    let requestSpy: MockInstance;
-
     afterEach(() => {
-      requestSpy.mockReset();
-      requestSpy.mockRestore();
+      vi.restoreAllMocks();
     });
 
     it("should return auth error when get auth error code", async () => {
-      // @ts-expect-error TS2345
-      requestSpy = vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => {
-        return { data: new AuthError() };
+      vi.spyOn(ctx.params!.httpClient!, "request").mockResolvedValue({
+        data: new AuthError(),
       });
 
       try {
@@ -77,9 +73,8 @@ describe("NetSuiteClient", () => {
     });
 
     it("should return permission error when get permission error code", async () => {
-      // @ts-expect-error TS2345
-      requestSpy = vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => {
-        return { data: new PermissionError() };
+      vi.spyOn(ctx.params!.httpClient!, "request").mockResolvedValue({
+        data: new PermissionError(),
       });
 
       try {
@@ -95,8 +90,7 @@ describe("NetSuiteClient", () => {
 
     it("should return regular error when get unknown error code", async () => {
       const errorMessage = "Some unexpected error";
-      // @ts-expect-error TS2345
-      requestSpy = vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => {
+      vi.spyOn(ctx.params!.httpClient!, "request").mockImplementation(() => {
         throw new Error(errorMessage);
       });
 

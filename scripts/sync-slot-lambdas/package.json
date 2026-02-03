@@ -6,7 +6,7 @@
     "typecheck": "tsc",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "sync-slot-lambdas": "AWS_SDK_LOAD_CONFIG=1 ts-node src"
   },
   "license": "UNLICENSED",
@@ -16,13 +16,14 @@
     "@scripts/mock": "workspace:*",
     "aws-sdk": "2.1502.0",
     "dotenv": "^16.3.1",
-    "minimist": "~1.2.5"
+    "minimist": "~1.2.5",
+    "proxy-agent": "^6.5.0"
   },
   "devDependencies": {
     "@types/minimist": "^1.2.5",
     "@types/node": "^20.17.47",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

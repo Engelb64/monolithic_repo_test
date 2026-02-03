@@ -35,6 +35,7 @@ export type ImportListItemsInput = {
   isDeactivateRules: boolean;
   isListItemDescriptionEnabled: boolean;
   orgID: string;
+  shouldExtractExternalIDFromValue: boolean;
 };
 
 export type ImportListItemsResult = {

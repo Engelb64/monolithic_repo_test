@@ -14,7 +14,7 @@ import { browserDetection } from "../../utils";
 import featureFlags from "../../utils/featureFlags";
 import { constructRoute, MY_APPROVALS, MY_APPROVALS_EXPENSE_DETAILS } from "../../utils/routes";
 
-const Wrapper = styled.div`
+const Wrapper = styled.main`
   ${(props) =>
     !props.$isSafari &&
     `
@@ -75,8 +75,17 @@ const MyApprovals = ({ history }) => {
   const pageTitle = history.location.pathname.endsWith("expenses") ? "Expenses" : "My Approvals";
 
   return (
-    <Wrapper $isSafari={isSafari}>
-      <PageTitle>{pageTitle}</PageTitle>
+    <Wrapper $isSafari={isSafari} role="main" aria-label="My Approvals Page">
+      <PageTitle
+        role="heading"
+        aria-level="1"
+        aria-label="My Approvals - Main Heading"
+        tabIndex={-1}
+        id="page-title"
+      >
+        {pageTitle}
+      </PageTitle>
+
       <ExpenseTabs
         showKpiTile
         onExpenseClick={handleExpenseClick}
@@ -85,7 +94,10 @@ const MyApprovals = ({ history }) => {
         showNewTabsName
         orgDwollaCustomerData={orgDwollaCustomerData}
       />
-      {renderModals()}
+
+      <div role="region" aria-label="Approval Modals" aria-live="polite" aria-atomic="true">
+        {renderModals()}
+      </div>
     </Wrapper>
   );
 };

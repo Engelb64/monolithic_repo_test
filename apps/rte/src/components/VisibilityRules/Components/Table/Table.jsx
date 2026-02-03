@@ -92,8 +92,14 @@ const Table = ({
         getPopupContainer={() => document.querySelector("#expense-fields-table")}
         disabled={mode === "view"}
       >
-        <ActionBtn data-testid={`invoke-actions-btn-${rec.ID}`} $disabled={mode === "view"}>
-          <EllipsisImage role="img" aria-label={`Actions menu for list item ${rec.ID}`} />
+        <ActionBtn
+          type="button"
+          data-testid={`invoke-actions-btn-${rec.ID}`}
+          $disabled={mode === "view"}
+          aria-label="More options"
+          aria-haspopup="menu"
+        >
+          <EllipsisImage role="img" />
         </ActionBtn>
       </Dropdown>
     );
@@ -217,8 +223,11 @@ const Table = ({
           selectedItems,
           onChange: (keys, items) => setSelectedItems(items),
           onReset: deselectAll,
-          getCheckboxProps: () => ({
+          getCheckboxProps: (record) => ({
             disabled: mode === "view",
+            "aria-label": record
+              ? `Select ${itemString} ${record.name || record.ID}`
+              : "Select all items",
           }),
         }}
         multiselectParams={{

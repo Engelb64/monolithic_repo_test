@@ -288,11 +288,14 @@ describe("CostCentersPage component", () => {
   it("should redirect to edit page when clicking on flyout menu", async () => {
     const history = createMemoryHistory();
     jest.spyOn(history, "push");
-    const { getAllByRole, getByText } = render(
+    const { getAllByTestId, getByText } = render(
       <TestComponent mocks={getCostCentersSuccessMock} history={history} />,
     );
-    await wait();
-    const flyouts = getAllByRole("img", { name: /actions menu/i });
+    await waitFor(() => {
+      const flyouts = getAllByTestId(/invoke-actions-btn-/);
+      expect(flyouts.length).toBeGreaterThan(0);
+    });
+    const flyouts = getAllByTestId(/invoke-actions-btn-/);
     fireEvent.click(flyouts[0]);
 
     fireEvent.click(getByText("Edit cost center"));
@@ -427,7 +430,7 @@ describe("CostCentersPage component", () => {
     await wait();
 
     const toggle = getByTestId("toggle-showing-cost-centers");
-    let flyouts = getAllByRole("img", { name: /actions menu/i });
+    let flyouts = getAllByTestId(/invoke-actions-btn-/);
     let links = getAllByTestId("cost-center-link");
     expect(flyouts.length).toEqual(notArchivedCostCentersMock.length);
     expect(links.length).toEqual(notArchivedCostCentersMock.length);
@@ -438,7 +441,7 @@ describe("CostCentersPage component", () => {
 
     await wait();
 
-    flyouts = getAllByRole("img", { name: /actions menu/i });
+    flyouts = getAllByTestId(/invoke-actions-btn-/);
     links = getAllByTestId("cost-center-link");
     expect(toggle).toBeChecked();
     expect(flyouts.length).toEqual(notArchivedCostCentersMock.length);
@@ -446,7 +449,7 @@ describe("CostCentersPage component", () => {
   });
 
   it("should deactivate cost center successfully", async () => {
-    const { findByText, getAllByRole, getByText, queryByText, getByTestId } = render(
+    const { findByText, getAllByTestId, getByText, queryByText, getByTestId } = render(
       <TestComponent
         mocks={[
           ...getCostCentersSuccessMock,
@@ -468,7 +471,7 @@ describe("CostCentersPage component", () => {
     expect(queryByText(modalBody)).not.toBeInTheDocument();
 
     // Open Modal
-    const flyouts = getAllByRole("img", { name: /actions menu/i });
+    const flyouts = getAllByTestId(/invoke-actions-btn-/);
     fireEvent.click(flyouts[2]);
     expect(getByText(deactivateMenuItem)).toBeInTheDocument();
 
@@ -489,7 +492,7 @@ describe("CostCentersPage component", () => {
   });
 
   it("should not deactivate cost center with spenders", async () => {
-    const { getAllByRole, getByText, queryByText } = render(
+    const { getAllByTestId, getByText, queryByText } = render(
       <TestComponent
         mocks={[...getCostCentersSuccessMock, ...getDeactivateCostCenterSuccessMock]}
       />,
@@ -505,7 +508,7 @@ describe("CostCentersPage component", () => {
     expect(queryByText(modalHeading)).not.toBeInTheDocument();
 
     // Open Modal
-    const flyouts = getAllByRole("img", { name: /actions menu/i });
+    const flyouts = getAllByTestId(/invoke-actions-btn-/);
     fireEvent.click(flyouts[3]);
     expect(getByText(deactivateMenuItem)).toBeInTheDocument();
 
@@ -525,7 +528,7 @@ describe("CostCentersPage component", () => {
       },
     };
 
-    const { getByText, getAllByRole, getByTestId } = render(
+    const { getByText, getAllByTestId, getByTestId } = render(
       <TestComponent mocks={[...getCostCentersSuccessMock, deactivateCostCenterFailureMock]} />,
     );
 
@@ -537,7 +540,7 @@ describe("CostCentersPage component", () => {
 
     expect(getByText(targetCostCenterName)).toBeInTheDocument();
 
-    const flyouts = getAllByRole("img", { name: /actions menu/i });
+    const flyouts = getAllByTestId(/invoke-actions-btn-/);
     fireEvent.click(flyouts[2]);
 
     expect(getByText(deactivateMenuItem)).toBeInTheDocument();

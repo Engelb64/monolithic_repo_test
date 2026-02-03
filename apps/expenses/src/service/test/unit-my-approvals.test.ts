@@ -1,4 +1,3 @@
-import _ from "lodash";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { IExpense } from "@core/center-sdk";
@@ -43,22 +42,6 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
           !!expense.currentApprover &&
           expense.currentApprover.user.ID === approverID &&
           expense.status === expenseStatus)
-      )
-        // @ts-expect-error TS2345
-        result.push(expense);
-    }
-
-    return result;
-  };
-
-  const getExpenseBySingleApproverID = (approverID: string, expenseStatus: string) => {
-    const result = [];
-    for (const expense of expensesData) {
-      if (
-        !expense.approvers &&
-        !!expense.currentApprover &&
-        expense.currentApprover.user.ID === approverID &&
-        expense.status === expenseStatus
       )
         // @ts-expect-error TS2345
         result.push(expense);
@@ -432,7 +415,7 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
     );
   });
 
-  describe("Load Next Expenses on My Approvals", function () {
+  describe("Load Next Expenses on My Approvals", () => {
     const queryParams = {
       filter: "status[eq]:submitted",
       prioritizerole: RoleCode.EA,
@@ -448,7 +431,9 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
         getExpenseByApproverID(testUsers.approver1.ID, "pending", "submitted").length,
       );
     });
-    it("should return next expense > To Do Tab", async function () {
+
+    it("should return next expense > To Do Tab", async () => {
+      ctx.user = testUsers.approver1;
       const firstExpenseID = expenses[0]!.ID;
       const secondExpenseID = expenses[1]!.ID;
 
@@ -464,17 +449,16 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
       expect(response.body[0]?.ID).to.equal(secondExpenseID);
     });
 
-    it("should not return next expense for last expense > To Do Tab", async function () {
+    it("should not return next expense for last expense > To Do Tab", async () => {
+      ctx.user = testUsers.approver1;
       const lastExpenseID = expenses.pop()!.ID;
+      Expect.exists(lastExpenseID);
 
       const nextExpensesRequestBody: NextExpenseIDsRequestParams = {
         expenseID: lastExpenseID,
-        pageName: NextExpensesRequestPage.ExpenseHub,
+        pageName: NextExpensesRequestPage.MyApprovals,
         limit: 1,
-        searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-unsubmitted",
-        },
+        searchParams: queryParams,
       };
       const response = await Expenses.getNextExpenseIDs(nextExpensesRequestBody);
       expect(response.body).to.have.lengthOf(0);
@@ -643,11 +627,11 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
     expect(response.body.amount).to.equal(amount);
   });
 
-  describe("Load next page on My Approvals", function () {
+  describe("Load next page on My Approvals", () => {
     beforeAll(() => {
       ctx.user = testUsers.approver1;
     });
-    it("should return next page", async function () {
+    it("should return next page", async () => {
       let response = await Expenses.getExpenses({ prioritizerole: RoleCode.EA, limit: 2 });
 
       expectItemsSortedByPostedDateTime(response.body.items, true);
@@ -659,7 +643,7 @@ describe("My Approval scenarios", { timeout: 60000, sequential: true }, () => {
       expectItemsSortedByPostedDateTime(response.body.items, true);
     });
 
-    it("should return paginated response with sort parameter", async function () {
+    it("should return paginated response with sort parameter", async () => {
       const sort = "amount|desc";
       let response = await Expenses.getExpenses({ prioritizerole: RoleCode.EA, limit: 2, sort });
 

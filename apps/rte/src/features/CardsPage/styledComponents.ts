@@ -137,11 +137,17 @@ export const TableStyled = styled(Table)<{ virtualMultiCardsEnabled: boolean }>`
   }
 `;
 
-export const ActionBtn = styled.div<{ $disabled: boolean }>`
+export const ActionBtn = styled.button<{ $disabled: boolean }>`
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.4 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 export const CardInfoSectionStyled = styled.div`

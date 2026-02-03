@@ -275,8 +275,6 @@
       "items": {
         "type": "string",
         "enum": [
-          "sp-todo",
-          "sp-done",
           "ea-todo",
           "ea-done",
           "fm-unsubmitted",
@@ -5469,8 +5467,6 @@
               "description": "View name from Expense Hub page",
               "type": "string",
               "enum": [
-                "sp-todo",
-                "sp-done",
                 "ea-todo",
                 "ea-done",
                 "fm-unsubmitted",

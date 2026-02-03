@@ -39,19 +39,35 @@ const Text = styled(Heading)`
 
 const AnchorStyled = styled.a`
   color: ${Colors.link_blue};
+  text-decoration: underline;
 
   :hover {
     color: ${Colors.link_blue};
     opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 `;
 
 const LinkStyled = styled(RouteLink)`
   color: ${Colors.link_blue};
+  text-decoration: underline;
 
   :hover {
     color: ${Colors.link_blue};
     opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 
   display: block;
@@ -102,7 +118,7 @@ const NotFoundPage = (props) => {
       <Wrapper>
         <Heading as="h1">Oops!</Heading>
         <Emoji alt="Page not found" src={emoji} />
-        <Text as="h4">Page not found</Text>
+        <Text as="h2">Page not found</Text>
         <p>We can’t seem to find the page you are looking for. Try one of these helpful links.</p>
         {renderLinks()}
         <LogoStyled role="img" aria-label="Center" />

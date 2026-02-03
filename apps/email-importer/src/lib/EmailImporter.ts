@@ -1,7 +1,7 @@
 import type { S3Event } from "aws-lambda";
 import type { GetObjectOutput } from "aws-sdk/clients/s3";
 
-import { UtilsService } from "@core/center-sdk";
+import { UtilsService, type DirectoryEntry } from "@core/center-sdk";
 import {
   CIDError,
   RoleCode,
@@ -30,7 +30,7 @@ const ACCEPTED_CONTENT_TYPES = new Set([
 ]);
 const MIN_SIZE = 70000; // min size in bytes for image attachment to be parsed
 
-export type DirectoryEntry = Awaited<ReturnType<typeof DirectoryClient.findUserByEmail>>[number];
+const emailValidator = /^[\w-+.]+@([\w-]+\.)+[\w-]{2,}$/i;
 
 export default class EmailImporter extends MicroService {
   constructor(packageJSON: unknown, dependencies: IDependencies) {
@@ -54,7 +54,9 @@ export default class EmailImporter extends MicroService {
 
   static hasPDFAttachment(attachments: IAttachment[]): boolean {
     for (const attachment of attachments) {
-      if (attachment.contentType.toLowerCase() === PDF_CONTENT_TYPE) return true;
+      if (attachment.contentType.toLowerCase() === PDF_CONTENT_TYPE) {
+        return true;
+      }
     }
 
     return false;
@@ -69,13 +71,13 @@ export default class EmailImporter extends MicroService {
     //We want to ignore it since we don't want to try and import emails that have already been imported.
     const [record] = event.Records;
     if (!record) {
-      ctx.logger.info(`No records found in event. Bailing out.`);
+      ctx.logger.info("No records found in event. Bailing out.");
       return;
     }
 
     ctx.logger.info(`${record.eventName} event received.`, event);
     if (record.eventName !== "ObjectCreated:Put") {
-      ctx.logger.info(`Nothing to do. Bailing out.`);
+      ctx.logger.info("Nothing to do. Bailing out.");
       return;
     }
 
@@ -140,111 +142,96 @@ export default class EmailImporter extends MicroService {
       return;
     }
 
+    const emailSubject = email.subject?.toLowerCase().trim() || "";
     const senderEmail = email.from.value[0]?.address.toLowerCase();
-    const subjectEmail = email.subject ? email.subject.toLowerCase().trim() : "";
-
     if (!senderEmail) {
       ctx.logger.info("Email has no sender. Skipping...");
       return;
     }
 
     let html = Message.getHTML(email);
-    if (html) ctx.logger.info(`Email has HTML content.`);
-
-    let attachments: IAttachment[] = Message.getAttachments(email);
-    if (attachments && attachments.length !== 0)
-      ctx.logger.info(`Email has ${attachments.length} attachments.`);
-
-    if (!html) {
+    if (html) {
+      ctx.logger.verbose("Email has HTML content.");
+    } else {
       html = Message.getTextAsHtml(email);
     }
 
-    if (!html && attachments.length === 0) {
+    let attachments: IAttachment[] = Message.getAttachments(email);
+    if (attachments.length > 0) {
+      ctx.logger.info(`Email has ${attachments.length} attachments.`);
+    } else if (!html) {
       ctx.logger.info("Nothing to process. Skipping...");
       return;
     }
 
-    //Since we have data we can possibly work with, no we can take the performance hit
-    //and look for a user with the sender's email address.
-    let directoryEntries: DirectoryEntry[] | null = null;
-    let isCenterUser = false;
+    // Since we have data we can possibly work with, now we can take the performance
+    // hit and look for a user with the sender's email address.
+    let directoryEntries: DirectoryEntry[] = [];
     try {
       directoryEntries = await DirectoryClient.findUserByEmail(senderEmail, ctx);
     } catch (err) {
-      ctx.logger.error("Failed to find a sender-user:", err);
-      isCenterUser = false;
+      ctx.logger.error("Error attempting to find a sender-user:", { senderEmail, error: err });
     }
 
-    if (directoryEntries?.length) {
-      isCenterUser = true;
-      directoryEntries = directoryEntries.map((item) => ({
-        ...item,
-        emailAddress: senderEmail,
-      }));
+    const isCenterUser = Boolean(directoryEntries.length);
 
+    if (isCenterUser) {
       for (const item of directoryEntries) {
         const fullName = EmailImporter.getFullName(item);
         const envName = item.env.toUpperCase();
-        ctx.logger.info(
-          `Sender is ${fullName} in ${envName} with email subject: ${subjectEmail}...`,
-        );
+        ctx.logger.info(`Sender is ${fullName} in ${envName} with email subject: ${emailSubject}`);
       }
     } else {
-      ctx.logger.warn(`Sender is not a center user with email subject: ${subjectEmail}...`);
-    }
+      ctx.logger.warn(`Sender is not a center user, with email subject: ${emailSubject}`);
 
-    let receiverAddress = "";
-    const arrayFromSubject = subjectEmail.split(" ");
-    const emailValidator = new RegExp(/^[\w-+\.]+@([\w-]+\.)+[\w-]{2,}$/i);
-    let hasEmailSubject = false;
-    let countEmails = 0;
-    arrayFromSubject.forEach((subjectAddress) => {
-      if (emailValidator.test(subjectAddress)) {
-        hasEmailSubject = true;
-        receiverAddress = subjectAddress;
-        countEmails++;
+      // If this is an unrecognized sender, check if they are in the block list
+      const emailInBlackList = await EmailImporter.isNotValidEmail(ctx, senderEmail);
+      if (emailInBlackList) {
+        ctx.logger.info(`Sender ${senderEmail} is in a black list.`);
+        return;
       }
-    });
-
-    // Check if sender is not in black list
-    const emailInBlackList = await EmailImporter.isNotValidEmail(ctx, senderEmail);
-    if (emailInBlackList && !(directoryEntries?.length && senderEmail === receiverAddress)) {
-      ctx.logger.info(`Sender ${senderEmail} is in a black list.`);
-      return;
     }
 
-    if (countEmails !== 1) {
-      hasEmailSubject = false;
+    let emailAddressFromSubject = "";
+    for (const subjectAddress of emailSubject.split(" ")) {
+      if (emailValidator.test(subjectAddress)) {
+        if (emailAddressFromSubject) {
+          ctx.logger.info(`Multiple email addresses found in subject: ${emailSubject}`);
+          emailAddressFromSubject = "";
+          break;
+        }
+        emailAddressFromSubject = subjectAddress;
+      }
     }
 
     // If email has a valid email address in subject line and the email address is from the same org as a sender,
     // route the receipts into the subject-email receipt bin; otherwise, send email notification to the sender
     // to check the email address from the subject line
-    if (hasEmailSubject) {
-      const subjectEntries = await DirectoryClient.findUserByEmail(receiverAddress, ctx).catch(
-        (ex) => {
-          ctx.logger.error("failed to find a subject-user", ex);
-        },
-      );
+    if (emailAddressFromSubject) {
+      const subjectEntries = await DirectoryClient.findUserByEmail(
+        emailAddressFromSubject,
+        ctx,
+      ).catch((err) => {
+        ctx.logger.error("Error attempting to find a subject-user", {
+          emailAddressInSubject: emailAddressFromSubject,
+          error: err,
+        });
+      });
 
       if (subjectEntries?.length) {
-        directoryEntries = subjectEntries.map((item) => ({
-          ...item,
-          emailAddress: receiverAddress,
-        }));
-
+        directoryEntries = subjectEntries;
         for (const item of directoryEntries) {
           const fullName = EmailImporter.getFullName(item);
           ctx.logger.info(`The receipt is being forwarded to ${fullName} receipt bin...`);
         }
       } else {
-        if (isCenterUser && directoryEntries?.length) {
+        if (isCenterUser) {
           const errors: unknown[] = [];
           for (const directoryEntry of directoryEntries) {
             try {
-              await EmailImporter.sendReceiptEmail({
+              await EmailImporter.sendInvalidReceiptRecipientEmail({
                 directoryEntry,
-                receiverAddress,
+                emailAddressFromSubject,
                 senderEmail,
                 ctx,
               });
@@ -260,21 +247,27 @@ export default class EmailImporter extends MicroService {
           if (errors.length) {
             throw new CIDError("Error forwarding receipt notification", {
               cause: errors[0],
-              details: { errors },
+              details: { errors, senderEmail, emailAddressFromSubject },
             });
           }
         } else {
-          ctx.logger.warn("Recipient is not a center user.");
+          ctx.logger.warn(
+            "Neither sender nor email-subject recipient is not a center user. Skipping...",
+            { senderEmail, emailAddressFromSubject },
+          );
         }
+        // There is nothing else for us to attempt.
+        return;
       }
     } else {
-      ctx.logger.info(`Subject ${receiverAddress} doesn't contain a valid email address`);
+      ctx.logger.info(`Subject ${emailAddressFromSubject} doesn't contain a valid email address`);
     }
 
-    //If the email has embedded HTML, then convert it to PDF and add it as an attachment to
-    //make subsequent processing easier.
+    // If the email has embedded HTML, then convert it to PDF and add it as an attachment to
+    // make subsequent processing easier.
+    // Note: `html` should always hve a true value because we converted any text-only emails
+    //       to HTML above. This check is just to keep the linter happy.
     if (html) {
-      // this check is always true
       if (EmailImporter.shouldConvertHTMLtoPDF(html, attachments)) {
         // check whether attachments are images embedded in the HTML
         // or images from sender's email signature
@@ -282,7 +275,9 @@ export default class EmailImporter extends MicroService {
         attachments = EmailImporter.findPossibleReceipts(html, attachments);
 
         // TODO: is there value in processing attachments AND html content?
-        if (attachments.length === 0) {
+        if (attachments.length) {
+          ctx.logger.info("Parsing attachments");
+        } else {
           ctx.logger.info("Converting HTML to PDF....");
 
           const content = await UtilsService.createFromHTML({
@@ -303,8 +298,6 @@ export default class EmailImporter extends MicroService {
               filename: Utils.newID() + ".pdf",
             });
           }
-        } else {
-          ctx.logger.info("Parsing attachments");
         }
       } else {
         ctx.logger.info(
@@ -313,7 +306,7 @@ export default class EmailImporter extends MicroService {
       }
     }
 
-    if (directoryEntries?.length) {
+    if (directoryEntries.length) {
       let attachmentsSaved = 0;
       for (const attachment of attachments) {
         //Create a fully-qualified file name to prevent overwrites.
@@ -382,20 +375,23 @@ export default class EmailImporter extends MicroService {
     });
   }
 
-  static async sendReceiptEmail({
+  static async sendInvalidReceiptRecipientEmail({
     directoryEntry,
-    receiverAddress,
+    emailAddressFromSubject,
     senderEmail,
     ctx,
   }: {
     ctx: IContext;
     directoryEntry: DirectoryEntry;
-    receiverAddress: string;
+    emailAddressFromSubject: string;
     senderEmail: string;
   }) {
     ctx.logger.info(
-      `${receiverAddress} isn't a valid user in the same org, attaching receipts to the sender ${senderEmail} and notifying them`,
+      `${emailAddressFromSubject} isn't a valid user in the same org; attaching receipts to the sender ${senderEmail} and notifying them`,
     );
+    if (!directoryEntry) {
+      return;
+    }
 
     const request = Utils.getLambdaServiceRequest(
       "emails",
@@ -406,23 +402,14 @@ export default class EmailImporter extends MicroService {
       ctx,
     );
 
-    const userData = {
-      orgID: directoryEntry?.orgID,
-      firstName: directoryEntry?.firstName,
-      lastName: directoryEntry?.lastName,
-      emailAddress: directoryEntry?.emailAddress,
-    };
-
     request.checkOrg = true; // force receiver to use our provided orgid
     request.queryParams = { orgid: directoryEntry?.orgID };
     request.body = {
-      user: {
-        ID: directoryEntry?.userID,
-        ...userData,
-      },
-      emailSubject: receiverAddress,
+      user: directoryEntry,
+      emailSubject: emailAddressFromSubject,
     };
-    return await request.send();
+    await request.send();
+    return;
   }
 
   static shouldConvertHTMLtoPDF(html, attachments) {

@@ -1,11 +1,13 @@
 import dayjs from "dayjs";
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import minMax from "dayjs/plugin/minMax";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import minMax from "dayjs/plugin/minMax";
 
 dayjs.extend(timezone);
 dayjs.extend(utc);
 dayjs.extend(minMax);
+dayjs.extend(isSameOrBefore);
 
 /**
  * Splits a date range into smaller chunks to prevent timeout issues
@@ -19,10 +21,7 @@ export const splitDateRangeIntoChunks = (startDate, endDate, maxMonths = 12) => 
   let currentStart = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
   const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
   while (currentStart.isSame(end) || currentStart.isBefore(end)) {
-    const currentEnd = dayjs.min(
-      currentStart.add(maxMonths, "months").subtract(1, "day"),
-      end,
-    );
+    const currentEnd = dayjs.min(currentStart.add(maxMonths, "months").subtract(1, "day"), end);
     chunks.push({
       start: currentStart.clone(),
       end: currentEnd.clone(),
@@ -51,8 +50,8 @@ export const createChunkedExportJobs = async (
   // Convert to dayjs if they are moment objects
   const start = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
   const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
-  
   const chunks = splitDateRangeIntoChunks(start, end, 12);
+
   const jobPromises = chunks.map(async (chunk, i) => {
     const chunkName = `${baseVariables.name} (Part ${i + 1}/${chunks.length})`;
     const chunkVariables = {
@@ -86,14 +85,14 @@ export const createChunkedExportJobs = async (
  * Checks if a date range should be chunked
  * @param {dayjs.Dayjs} startDate - Start date
  * @param {dayjs.Dayjs} endDate - End date
- * @param {number} thresholdMonths - Threshold in months (default: 3)
+ * @param {number} thresholdMonths - Threshold in months (default: 12)
  * @returns {boolean} True if should be chunked
  */
-export const shouldChunkDateRange = (startDate, endDate, thresholdMonths = 3) => {
+export const shouldChunkDateRange = (startDate, endDate, thresholdMonths = 12) => {
   // Convert to dayjs if they are moment objects
   const start = dayjs.isDayjs(startDate) ? startDate : dayjs(startDate);
   const end = dayjs.isDayjs(endDate) ? endDate : dayjs(endDate);
-  
   const monthsDiff = Math.abs(start.diff(end, "month"));
+
   return monthsDiff >= thresholdMonths;
 };

@@ -1,4 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
+/* eslint-disable id-length */
+/* eslint-disable promise/prefer-await-to-then */
+/* eslint-disable no-param-reassign */
+/* eslint-disable react/jsx-props-no-spreading */
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { InMemoryCache } from "apollo-cache-inmemory";
 import { ApolloClient } from "apollo-client";
@@ -42,7 +46,7 @@ import Storage from "./utils/storage";
 
 import "simplebar-react/dist/simplebar.min.css";
 
-import { ContextHolder } from "@frontegg/react";
+import { ContextHolder, useAuth } from "@frontegg/react";
 import { enableMapSet } from "immer";
 import LogRocket from "logrocket";
 
@@ -156,14 +160,13 @@ const fetch = (...args) => {
     if (parsedBody) {
       const { operationName, query } = parsedBody;
       const [operationType] = query.split(" ");
-      // eslint-disable-next-line no-param-reassign
+
       args[0] += `?operationName=${operationName}&operationType=${operationType}`;
     }
   } catch {
     // Do nothing
   }
   if (recordingURL && args[1]?.headers) {
-    // eslint-disable-next-line no-param-reassign
     args[1].headers["X-LogRocket-URL"] = recordingURL;
   }
   return window.fetch(...args);
@@ -190,7 +193,8 @@ const refreshTokenLink = new TokenRefreshLink({
 
     return !authObj || !moment.utc().isAfter(authObj.expires_on);
   },
-  fetchAccessToken: () => API.refreshToken(),
+  // Return raw Response object, without checking status or parsing body
+  fetchAccessToken: () => API.refreshToken(true),
   handleFetch: (accessTokenObj) => {
     authObj = accessTokenObj;
     Storage.setItem("auth", JSON.stringify(authObj));
@@ -320,6 +324,13 @@ const CreatePasswordPage = routerData[Routes.CREATE_PASSWORD].component;
 
 const App = (props) => {
   const { isAuthenticated, loading } = props;
+  const [sanctionData, setSanctionData] = useState({
+    sanctionStatus: undefined,
+    userScreenedTimestamp: undefined,
+    DOB: undefined,
+    homeAddress: undefined,
+  });
+
   const [setAuthMutation] = useMutation(SET_AUTH, {
     ignoreResults: true,
   });
@@ -344,6 +355,44 @@ const App = (props) => {
     if (isAuthenticated) ensureUserAccessBlackoutOrSanctionLock();
   }, [shouldApplyAccessBlackout, shouldSanctionLock, isAuthenticated]);
 
+  useEffect(() => {
+    if (isAuthenticated && client) {
+      const GET_SANCTION_DATA = gql`
+        query GetSanctionData {
+          me {
+            ID
+            sanctionStatus
+            userScreenedTimestamp
+            DOB
+            homeAddress {
+              country
+            }
+          }
+        }
+      `;
+
+      client
+        .query({
+          query: GET_SANCTION_DATA,
+          fetchPolicy: "no-cache",
+        })
+        .then(({ data }) => {
+          if (data?.me) {
+            setSanctionData({
+              sanctionStatus: data.me.sanctionStatus,
+              userScreenedTimestamp: data.me.userScreenedTimestamp,
+              DOB: data.me.DOB,
+              homeAddress: data.me.homeAddress,
+            });
+          }
+        })
+        .catch(() => {
+          // eslint-disable-next-line no-console
+          console.error("Error fetching sanction data");
+        });
+    }
+  }, [isAuthenticated]);
+
   const queryString = useMemo(() => {
     const queryParams = new URLSearchParams(window.location.search);
     const orgID = queryParams.get("orgid");
@@ -357,27 +406,15 @@ const App = (props) => {
     setAuthMutation({ variables: { isAuthenticated: true } });
     return null;
   }
-  const GET_ME = gql`
-    query {
-      me {
-        sanctionStatus
-      }
-    }
-  `;
-  let sanctionStatus;
-  try {
-    ({
-      me: { sanctionStatus },
-    } = client.readQuery({ query: GET_ME }));
-  } catch {
-    window.console.error("Failed to read sanction status from cache");
-  }
   const routesProps = {
     exact: true,
     redirectTo: Routes.LOGIN,
     component: DashboardLayout,
     authenticated: isAuthenticated,
-    sanctionStatus,
+    sanctionStatus: sanctionData.sanctionStatus,
+    userScreenedTimestamp: sanctionData.userScreenedTimestamp,
+    DOB: sanctionData.DOB,
+    homeAddress: sanctionData.homeAddress,
   };
   if (queryString) {
     routesProps.search = queryString;
@@ -839,6 +876,26 @@ const App = (props) => {
           />
           <AuthRoute
             {...routesProps}
+            path={Routes.SANCTION_LOCK_REGION_BLOCKED}
+            component={BlankLayout}
+          />
+          <AuthRoute
+            {...routesProps}
+            path={Routes.SANCTION_LOCK_REJECTED}
+            component={BlankLayout}
+          />
+          <AuthRoute
+            {...routesProps}
+            path={Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED}
+            component={BlankLayout}
+          />
+          <AuthRoute
+            {...routesProps}
+            path={Routes.SANCTION_LOCK_VALIDATION_ERROR}
+            component={BlankLayout}
+          />
+          <AuthRoute
+            {...routesProps}
             path={Routes.EXPENSE_FORMS_EDIT}
             showSideNav
             authority={{
@@ -1175,6 +1232,11 @@ const WithAuthentication = graphql(GET_AUTH, {
   },
 })(App);
 
+const WithFronteggAuthentication = (props) => {
+  useAuth();
+  return <WithAuthentication {...props} />;
+};
+
 const ONE_MINUTE = 1000 * 60;
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -1194,7 +1256,7 @@ const WithProvider = () => (
             {slot && <SlotIndicator>{slot.slice(0, 3)}</SlotIndicator>}
             {aSlot && <AppSlotIndicator>{aSlot.slice(0, 3)}</AppSlotIndicator>}
             <GlobalStyles />
-            <WithAuthentication />
+            <WithFronteggAuthentication />
             <Toaster position="top-right" />
             <Suspense fallback={null}>
               <ReactQueryDevtools

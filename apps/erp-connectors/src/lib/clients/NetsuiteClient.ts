@@ -1,10 +1,9 @@
 import assert from "assert";
 import crypto from "crypto";
-import type { AxiosResponse } from "axios";
 import _ from "lodash";
 import OAuth from "oauth-1.0a";
 
-import type { IContext } from "@core/common";
+import type { AxiosResponse, IContext } from "@core/common";
 
 import type { IDimensionValue } from "../connectors/base/CenterDataFormat";
 import type { IAccount } from "../connectors/base/IAccount";
@@ -107,7 +106,7 @@ export class NetsuiteClient {
    */
   async getAccounts(ctx: IContext): Promise<IAccount[]> {
     assert(ctx, "Missing ctx.");
-    assert(ctx?.params?.axiosInstance, "Missing axios dependency.");
+    assert(ctx?.params?.httpClient, "Missing httpClient dependency.");
     const query = "SELECT * FROM account WHERE isinactive = 'F'";
     return this.getCollection(ctx, query, NetsuiteDataConverter.convertAccount);
   }
@@ -298,7 +297,7 @@ export class NetsuiteClient {
     dataConverter?: (item) => T,
   ): Promise<T[]> {
     assert(ctx, "Missing ctx.");
-    assert(ctx?.params?.axiosInstance, "Missing axios dependency.");
+    assert(ctx?.params?.httpClient, "Missing httpClient dependency.");
     assert(query, "Missing query.");
     assert(dataConverter, "Missing dataConverter.");
 
@@ -334,8 +333,8 @@ export class NetsuiteClient {
    * @private
    */
   async callAPI(ctx: IContext, { method, url, body }: CallAPIInput): Promise<AxiosResponse> {
-    if (typeof ctx?.params?.axiosInstance !== "function") {
-      throw new Error("Missing axios dependency in ctx.");
+    if (typeof ctx?.params?.httpClient?.request !== "function") {
+      throw new Error("Missing httpClient dependency in ctx.");
     }
 
     const token: OAuth.Token = {
@@ -364,7 +363,7 @@ export class NetsuiteClient {
     const request = { method, url, data: body, headers };
 
     try {
-      const response = await ctx.params.axiosInstance(request);
+      const response = await ctx.params.httpClient!.request(request);
 
       ctx.logger.info(`NetSuite Response ${response.status}: ${request.method} ${request.url}`, {
         request,

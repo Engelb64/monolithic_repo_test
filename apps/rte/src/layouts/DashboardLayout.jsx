@@ -428,6 +428,26 @@ const genRoutes = () => [
     path: Routes.SANCTION_LOCK_INFO_COLLECTED,
     exact: true,
   },
+  {
+    component: routerData[Routes.SANCTION_LOCK_REGION_BLOCKED].component,
+    path: Routes.SANCTION_LOCK_REGION_BLOCKED,
+    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_REJECTED].component,
+    path: Routes.SANCTION_LOCK_REJECTED,
+    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED].component,
+    path: Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED,
+    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_VALIDATION_ERROR].component,
+    path: Routes.SANCTION_LOCK_VALIDATION_ERROR,
+    exact: true,
+  },
 ];
 
 export const SIDER_COLLAPSED_WIDTH_PX = 54;

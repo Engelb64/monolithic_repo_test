@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { kebabCase } from "lodash";
 
 import { Permissions } from "@core/access-checker";
@@ -41,6 +42,18 @@ type ActionsProps = {
   virtualMultiCardEnabled: boolean;
 };
 
+function escapeForCss(str: string): string {
+  // prefer modern CSS.escape when available; call it with optional chaining
+  const escaped = globalThis.CSS?.escape?.(str);
+  if (escaped) return escaped;
+
+  // fallback: escape every character that would break a CSS id selector
+  return str.replace(/(^-?\d)|[^a-zA-Z0-9\-_]/g, (ch) => {
+    // codePointAt may be undefined, so coalesce to replacement char U+FFFD (0xFFFD)
+    const cp = ch.codePointAt(0) ?? 0xfffd;
+    return `\\${cp.toString(16).padStart(6, "0")} `;
+  });
+}
 const Actions = ({
   user,
   onSendWelcomeEmail,
@@ -58,6 +71,13 @@ const Actions = ({
   onDeactivate,
   authUser,
 }: ActionsProps) => {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open && menuRef.current) {
+      menuRef.current.focus();
+    }
+  }, [open]);
   const { ID, fullName, archived, loginRestricted, cardItems } = user;
 
   const canEditUser = useHasAccessToUser(Permissions.users.edit, user);
@@ -66,7 +86,21 @@ const Actions = ({
   if (archived) {
     return null;
   }
-
+  const createItemKeyDownHandler =
+    (item: { disabled?: boolean; onClick?: () => void }) =>
+    (e: React.KeyboardEvent<HTMLLIElement>) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault(); // avoid scrolling on Space
+        if (!item.disabled) {
+          item.onClick?.();
+        }
+      }
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        e.preventDefault();
+        setOpen(false); // <-- you just need a function reference to close the menu
+      }
+    };
   const getActionItems = () => {
     const menuItems: {
       actionLabel: string;
@@ -201,7 +235,14 @@ const Actions = ({
     return menuItems.map((item) => {
       const id = `${kebabCase(item.actionLabel)}-${ID}`;
       return (
-        <Menu.Item key={id} id={id} disabled={item.disabled} onClick={item.onClick}>
+        <Menu.Item
+          key={id}
+          id={id}
+          disabled={item.disabled}
+          onClick={item.onClick}
+          onKeyDown={createItemKeyDownHandler(item)}
+          tabIndex={0}
+        >
           {item.render ? item.render() : item.actionLabel}
         </Menu.Item>
       );
@@ -209,8 +250,16 @@ const Actions = ({
   };
 
   const actionItems = getActionItems();
-  const actionsMenu = <MenuStyled {...{ virtualMultiCardEnabled }}>{actionItems}</MenuStyled>;
-
+  const actionsMenu = (
+    <MenuStyled
+      {...{ virtualMultiCardEnabled }}
+      onClick={() => {
+        setOpen(false);
+      }}
+    >
+      {actionItems}
+    </MenuStyled>
+  );
   return (
     <Dropdown
       {...{
@@ -219,22 +268,34 @@ const Actions = ({
         overlay: actionsMenu,
         trigger: ["click"],
         placement: "bottomRight",
-        getPopupContainer: () => document.querySelector("#users-table")!,
+        getPopupContainer: () => {
+          const rawId = `invoke-actions-btn-${ID}`;
+          const selector = `#${globalThis.CSS?.escape?.(rawId) ?? escapeForCss(rawId)}`;
+          const btn = document.querySelector(selector);
+          // find the <tr> that contains the button, or fallback to the table container
+          return btn?.closest("tr") ?? document.querySelector("#users-table") ?? document.body;
+        },
       }}
+      visible={open}
+      onVisibleChange={setOpen}
     >
-      <ActionBtn {...{ "data-testid": `invoke-actions-btn-${ID}` }}>
+      <ActionBtn
+        {...{ "data-testid": `invoke-actions-btn-${ID}`, id: `invoke-actions-btn-${ID}` }}
+        aria-label="More options"
+        aria-haspopup="menu"
+        type="button"
+        tabIndex={0}
+      >
         {virtualMultiCardEnabled ? (
           <EllipsisImage
             {...{
               role: "img",
-              "aria-label": `Actions menu for user ${fullName}`,
             }}
           />
         ) : (
           <EllipsisImageOld
             {...{
               role: "img",
-              "aria-label": `Actions menu for user ${fullName}`,
             }}
           />
         )}

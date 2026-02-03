@@ -10,9 +10,9 @@ let mongoInstance: MongoInstance;
 
 type GetExpensesParams = {
   executionStartDate: string;
-  sinceDate: string;
   limit: number;
   orgID: string;
+  sinceDate: string;
   skip: number;
 };
 

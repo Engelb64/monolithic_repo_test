@@ -157,7 +157,12 @@ const ReceiptStatusBar = ({
           />
         )}
         {dataReady && receipts.length > 0 && showReceiptModal && (
-          <TooltipIcon component={ExpandSvg} onClick={showReceiptModal} title="Fullscreen" />
+          <TooltipIcon
+            component={ExpandSvg}
+            onClick={showReceiptModal}
+            title="Fullscreen"
+            aria-label="View receipt in full screen"
+          />
         )}
         {noReceipts && (
           <TooltipIcon

@@ -308,10 +308,13 @@ export class ChangeList {
             expenseTypeID: item.expenseTypeID,
             userID: item.userID,
             error: (err as Error).message,
-            availableExpenseTypes: this.allExpenseTypes?.map(et => ({ID: et.ID, name: et.name}))
+            availableExpenseTypes: this.allExpenseTypes?.map((et) => ({
+              ID: et.ID,
+              name: et.name,
+            })),
           });
         }
-        
+
         this.addError(changeSet, item.splitID, (err as Error).message);
         continue;
       }

@@ -24,7 +24,11 @@ export const PieChartCard = ({ data, total, size, title, isLoading }: PieChartCa
         <div className="flex w-full items-center justify-center">
           {total ? (
             <>
-              <div className="flex h-[18.5rem] w-[55%] justify-center [&&_svg]:overflow-visible">
+              <div
+                className="flex h-[18.5rem] w-[55%] justify-center [&&_svg]:overflow-visible"
+                role="img"
+                aria-label={`${title} pie chart showing spending breakdown by category`}
+              >
                 <ResponsivePie
                   data={dataWithPercentage.map(({ label, value, color }) => ({
                     id: label,
@@ -46,9 +50,12 @@ export const PieChartCard = ({ data, total, size, title, isLoading }: PieChartCa
                         y={centerY}
                         textAnchor="middle"
                         dominantBaseline="central"
+                        aria-label={`Total: $${totalInDollars.toLocaleString()}`}
                         style={{
-                          fontSize: "1.75rem",
+                          fontSize: "clamp(1.25rem, 1.75rem, 2rem)",
                           fontWeight: "600",
+                          fontFamily:
+                            "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                         }}
                       >
                         ${totalInDollars.toLocaleString()}
@@ -61,6 +68,14 @@ export const PieChartCard = ({ data, total, size, title, isLoading }: PieChartCa
               <div className="ml-2 flex w-[45%]">
                 <CustomLegend data={dataWithPercentage} />
               </div>
+              {/* Accessible live region for screen readers */}
+              <div
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                className="sr-only"
+                id="pie-chart-announcements"
+              />
             </>
           ) : (
             <div className="flex h-[18.5rem] w-full">

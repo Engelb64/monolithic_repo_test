@@ -18,6 +18,7 @@ export const ConditionalCollapsableSection = ({ title, children, condition }) =>
               iconName="ChevronUp"
               iconPosition="only"
               onClick={() => setIsExpanded(false)}
+              aria-label={`Collapse ${title}`}
             />
           ) : (
             <Button
@@ -26,6 +27,7 @@ export const ConditionalCollapsableSection = ({ title, children, condition }) =>
               iconName="ChevronDown"
               iconPosition="only"
               onClick={() => setIsExpanded(true)}
+              aria-label={`Expand ${title}`}
             />
           )}
           <Text variant="body" color="text-500">

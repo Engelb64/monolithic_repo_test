@@ -184,7 +184,7 @@ const ReviewCardStep = forwardRef(
                   <ReviewCardLabel>
                     Address
                     <Tooltip html={tooltipTitle()} position="top" trigger="mouseenter">
-                      <TooltipIcon />
+                      <TooltipIcon role="img" aria-label="Help" />
                     </Tooltip>
                   </ReviewCardLabel>
                   <div>{address}</div>

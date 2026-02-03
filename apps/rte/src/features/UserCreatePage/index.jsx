@@ -647,6 +647,8 @@ const UserCreatePage = (props) => {
                     type: "quaternary",
                     size: "large",
                     onClick: handleRedirectAllUsers,
+                    role: "button",
+                    "aria-label": "Cancel creating user",
                   }}
                 >
                   Cancel
@@ -661,6 +663,8 @@ const UserCreatePage = (props) => {
                     loading: createUserLoading || isUserOrgsLoading || areSchedulesLoading,
                     onClick: handleSubmit,
                     disabled: hasErrors,
+                    role: "button",
+                    "aria-label": "Create new user",
                   }}
                 >
                   Create user
@@ -704,6 +708,8 @@ const UserCreatePage = (props) => {
                 type: "cancel",
                 size: "large",
                 onClick: handleRedirectAllUsers,
+                role: "button",
+                "aria-label": "Cancel creating user",
               }}
             >
               Cancel
@@ -718,6 +724,8 @@ const UserCreatePage = (props) => {
                 loading: createUserLoading,
                 htmlType: "submit",
                 disabled: hasErrors,
+                role: "button",
+                "aria-label": "Save new user",
               }}
             >
               Save

@@ -158,10 +158,9 @@ export class Cognito {
       Session: session,
     };
 
-    // @ts-expect-error TS18048
-    return await ctx.params.CognitoClient.adminRespondToAuthChallenge(
-      adminRespondToAuthChallengeParams,
-    ).promise();
+    return await ctx
+      .params!.CognitoClient.adminRespondToAuthChallenge(adminRespondToAuthChallengeParams)
+      .promise();
   }
 
   static async getTokenByUserLoginID(
@@ -179,9 +178,9 @@ export class Cognito {
       },
     };
 
-    const adminInitiateAuthResponse =
-      // @ts-expect-error TS18048
-      await ctx.params.CognitoClient.adminInitiateAuth(adminInitiateAuthParams).promise();
+    const adminInitiateAuthResponse = await ctx
+      .params!.CognitoClient.adminInitiateAuth(adminInitiateAuthParams)
+      .promise();
 
     const authChallengeData = await Mongo.getAuthChallengeByEmail(ctx, loginID);
     await Mongo.removeAllAuthChallengesByEmail(ctx, loginID);
@@ -197,10 +196,9 @@ export class Cognito {
       Session: adminInitiateAuthResponse.Session,
     };
 
-    // @ts-expect-error TS18048
-    return await ctx.params.CognitoClient.adminRespondToAuthChallenge(
-      adminRespondToAuthChallengeParams,
-    ).promise();
+    return await ctx
+      .params!.CognitoClient.adminRespondToAuthChallenge(adminRespondToAuthChallengeParams)
+      .promise();
   }
 
   static async initiateMagicLinkAuthChallenge(ctx: IContext, loginID: string) {
@@ -234,8 +232,8 @@ export class Cognito {
 
     await Utils.retry(
       async () => {
-        // @ts-expect-error TS18048
-        await ctx.params.CognitoClient.adminUpdateUserAttributes(payload)
+        await ctx
+          .params!.CognitoClient.adminUpdateUserAttributes(payload)
           .promise()
           .catch((err) => {
             if (
@@ -285,8 +283,8 @@ export class Cognito {
     };
     await Utils.retry(
       async () => {
-        // @ts-expect-error TS18048
-        await ctx.params.CognitoClient.adminUpdateUserAttributes(payload)
+        await ctx
+          .params!.CognitoClient.adminUpdateUserAttributes(payload)
           .promise()
           .catch((err) => {
             ctx.logger.error(`Error on updating magiclinkattempts ${email}`, {
@@ -325,8 +323,8 @@ export class Cognito {
 
     await Utils.retry(
       async () => {
-        // @ts-expect-error TS18048
-        await ctx.params.CognitoClient.adminUpdateUserAttributes(payload)
+        await ctx
+          .params!.CognitoClient.adminUpdateUserAttributes(payload)
           .promise()
           .catch((err) => {
             ctx.logger.error(`Error on updating orgID and userID for user ${usernameLowerCase}`, {
@@ -355,8 +353,8 @@ export class Cognito {
 
     await Utils.retry(
       async () => {
-        // @ts-expect-error TS18048
-        await ctx.params.CognitoClient.adminUpdateUserAttributes(payload)
+        await ctx
+          .params!.CognitoClient.adminUpdateUserAttributes(payload)
           .promise()
           .catch((err) => {
             ctx.logger.error(`Error on updating refreshTokenUserID for user ${usernameLowerCase}`, {

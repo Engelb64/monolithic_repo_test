@@ -21,7 +21,6 @@ This folder contains scripts developed to access the ERP systems Intacct, NetSui
 
 8. **fixExternalIDs.ts**: Script to adds the `externalID` property in identified item list with the script `findFieldsWithoutExternalIDs`.
 
-
 ## Usage:
 
 Before using each respective script, make sure to set the `env`, `loginID`, and `orgID` in the `inputs/base.json` file.

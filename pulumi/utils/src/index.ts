@@ -1,14 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValues, env } from "@core/pulumi";
 
 import swagger from "../../../apps/utils/src/swagger.json";
 
 const stack = pulumi.getStack();
 const cfg = new pulumi.Config();
 const current = aws.getCallerIdentity({});
-const { region } = aws.config;
 const serviceName = cfg.get("serviceName")!;
 const environment = cfg.require("env") as string;
 const configBucket = cfg.require("configBucket") as string;
@@ -26,21 +25,13 @@ const cardTransactionDLQ = cfg.get("cardTransactionDLQ")!;
 export = async () => {
   const accountId = await current.then((curr) => curr.accountId);
 
-  const { FEATURE_FLAGS_API_KEY } = process.env;
-  if (!FEATURE_FLAGS_API_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const { FEATURE_FLAGS_API_KEY, FEATURE_FLAGS_SDK_KEY } = dopplerValues(
+    "FEATURE_FLAGS_API_KEY",
+    "FEATURE_FLAGS_SDK_KEY",
+  );
 
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -91,7 +82,7 @@ export = async () => {
             Effect: "Allow",
             Action: ["lambda:InvokeFunction"],
             Resource: [
-              `arn:aws:lambda:${region}:${accountID}:function:${lambdaName}-v3-0-${environment}*`,
+              `arn:aws:lambda:${awsRegion}:${accountID}:function:${lambdaName}-v3-0-${environment}*`,
             ],
           },
         ],
@@ -111,7 +102,7 @@ export = async () => {
         Statement: [
           {
             Action: ["sqs:SendMessage"],
-            Resource: [`arn:aws:sqs:${region}:${accountID}:${queueName}`],
+            Resource: [`arn:aws:sqs:${awsRegion}:${accountID}:${queueName}`],
             Effect: "Allow",
             Sid: "",
           },
@@ -137,7 +128,7 @@ export = async () => {
               "sqs:DeleteMessage",
               "sqs:GetQueueAttributes",
             ],
-            Resource: [`arn:aws:sqs:${region}:${accountID}:${queueName}`],
+            Resource: [`arn:aws:sqs:${awsRegion}:${accountID}:${queueName}`],
             Effect: "Allow",
             Sid: "",
           },
@@ -193,7 +184,7 @@ export = async () => {
           ],
           Effect: "Allow",
           Resource: [
-            userPoolID.apply((v) => `arn:aws:cognito-idp:${region}:${accountId}:userpool/${v}`),
+            userPoolID.apply((v) => `arn:aws:cognito-idp:${awsRegion}:${accountId}:userpool/${v}`),
           ],
         },
       ],
@@ -255,7 +246,7 @@ export = async () => {
   const transactionRestoreEventTarget = new aws.cloudwatch.EventTarget(
     `transactionRestoreEventTarget_${environment}`,
     {
-      arn: `arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}:stable`,
+      arn: `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}:stable`,
       input: '{ "action": "restoreTransactions" }',
       rule: `TransactionsRestore_${environment}`,
       targetId: `TransactionsRestore_${environment}`,
@@ -290,7 +281,7 @@ export = async () => {
           {
             Effect: "Allow",
             Action: ["SNS:Publish"],
-            Resource: [`arn:aws:sns:${region}:${accountId}:card-transaction-${environment}`],
+            Resource: [`arn:aws:sns:${awsRegion}:${accountId}:card-transaction-${environment}`],
           },
         ],
       },
@@ -304,9 +295,9 @@ export = async () => {
   new aws.sns.TopicSubscription(
     "sns-subscription-patch-toggle",
     {
-      endpoint: `arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}:stable`,
+      endpoint: `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}:stable`,
       protocol: "lambda",
-      topic: `arn:aws:sns:${region}:${accountId}:eventbus-toggle-patch-${environment}`,
+      topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-toggle-patch-${environment}`,
     },
     {
       protect: true,
@@ -315,18 +306,18 @@ export = async () => {
 
   new aws.lambda.Permission("sns-lambda-invoke-permission-patch-toggle", {
     action: "lambda:InvokeFunction",
-    function: `arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}`,
+    function: `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}`,
     principal: "sns.amazonaws.com",
     qualifier: "stable",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-toggle-patch-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-toggle-patch-${environment}`,
   });
 
   new aws.sns.TopicSubscription(
     "sns-subscription-create-toggle",
     {
-      endpoint: `arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}:stable`,
+      endpoint: `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}:stable`,
       protocol: "lambda",
-      topic: `arn:aws:sns:${region}:${accountId}:eventbus-toggle-create-${environment}`,
+      topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-toggle-create-${environment}`,
     },
     {
       protect: true,
@@ -335,10 +326,10 @@ export = async () => {
 
   new aws.lambda.Permission("sns-lambda-invoke-permission-create-toggle", {
     action: "lambda:InvokeFunction",
-    function: `arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}`,
+    function: `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}`,
     principal: "sns.amazonaws.com",
     qualifier: "stable",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-toggle-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-toggle-create-${environment}`,
   });
 
   new aws.iam.RolePolicy("ModifyFeatureTogglesTable", {
@@ -358,8 +349,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -384,8 +375,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],

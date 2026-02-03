@@ -14,7 +14,7 @@ const PermissionsSection = ({ tabKey, sectionKey }: PermissionsSectionProps) => 
   return (
     <div className="rounded-lg border border-solid border-neutrals-200 bg-[#F8F8FA] px-6 py-4">
       {sectionConfig.title && (
-        <Text variant="small" weight="bold" className="mb-4 leading-[0.625rem] text-[#849099]">
+        <Text variant="small" weight="bold" className="mb-4 leading-[0.625rem] text-[#5C6B7A]">
           {sectionConfig.title}
         </Text>
       )}

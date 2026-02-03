@@ -90,8 +90,8 @@ describe("Expense Correlator", function () {
     mockLevel2AirfareData2ZeroTotalFare?.level2Data?.airfare?.map(
       (airfare) => (airfare.totalFare = 0),
     );
-    it("should filter multi-match expenses properly", async function () {
-      const result = await ExpenseMatcher.matchExpenses({
+    it("should filter multi-match expenses properly", function () {
+      const result = ExpenseMatcher.matchExpenses({
         ctx,
         summary: mockLevel2AirfareData,
         expenses: mockAirfareExpenses,
@@ -100,8 +100,8 @@ describe("Expense Correlator", function () {
       expect(result.length).to.equal(3);
     });
 
-    it("should split multi airfare expenses", async function () {
-      const result = await consolidateMatchedExpenses({
+    it("should split multi airfare expenses", function () {
+      const result = consolidateMatchedExpenses({
         expenseSummary: mockLevel2AirfareData,
         expenses: mockAirfareExpenses,
         allExpenses: mockAirfareExpenses,
@@ -115,8 +115,8 @@ describe("Expense Correlator", function () {
       expect(result[1]?.level2Data?.airfare).to.not.deep.equal(result[2]?.level2Data?.airfare);
     });
 
-    it("should split multi airfare expenses with different amounts", async function () {
-      const result = await consolidateMatchedExpenses({
+    it("should split multi airfare expenses with different amounts", function () {
+      const result = consolidateMatchedExpenses({
         expenseSummary: mockLevel2AirfareData2,
         expenses: mockAirfareExpenses2,
         allExpenses: mockAirfareExpenses2,
@@ -142,8 +142,8 @@ describe("Expense Correlator", function () {
       });
     });
 
-    it("should filter multi-match expenses properly for expenses with level 2 data total fare of 0", async function () {
-      const result = await ExpenseMatcher.matchExpenses({
+    it("should filter multi-match expenses properly for expenses with level 2 data total fare of 0", function () {
+      const result = ExpenseMatcher.matchExpenses({
         ctx,
         summary: mockLevel2AirfareData,
         expenses: mockAirfareExpenses,
@@ -152,8 +152,8 @@ describe("Expense Correlator", function () {
       expect(result.length).to.equal(3);
     });
 
-    it("should split multi airfare expenses with level 2 data total fare of 0", async function () {
-      const result = await consolidateMatchedExpenses({
+    it("should split multi airfare expenses with level 2 data total fare of 0", function () {
+      const result = consolidateMatchedExpenses({
         expenseSummary: mockLevel2AirfareDataZeroTotalFare,
         expenses: mockAirfareExpenses,
         allExpenses: mockAirfareExpenses,
@@ -167,8 +167,8 @@ describe("Expense Correlator", function () {
       expect(result[1]?.level2Data?.airfare).to.not.deep.equal(result[2]?.level2Data?.airfare);
     });
 
-    it("should split multi airfare expenses with different amounts with level 2 data total fare of 0", async function () {
-      const result = await consolidateMatchedExpenses({
+    it("should split multi airfare expenses with different amounts with level 2 data total fare of 0", function () {
+      const result = consolidateMatchedExpenses({
         expenseSummary: mockLevel2AirfareData2ZeroTotalFare,
         expenses: mockAirfareExpenses2,
         allExpenses: mockAirfareExpenses2,

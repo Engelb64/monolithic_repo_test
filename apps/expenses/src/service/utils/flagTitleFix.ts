@@ -10,7 +10,7 @@ import type { IFlag } from "@core/center-sdk";
 export function ensureFlagHasTitle(flag: IFlag): IFlag {
   return {
     ...flag,
-    title: flag.title || flag.description || "Policy Flag"
+    title: flag.title || flag.description || "Policy Flag",
   };
 }
 
@@ -18,15 +18,15 @@ export function ensureFlagHasTitle(flag: IFlag): IFlag {
  * Processes an array of flags and ensures all have titles
  */
 export function ensureFlagsHaveTitles(flags: IFlag[]): IFlag[] {
-  return flags.map(flag => ensureFlagHasTitle(flag));
+  return flags.map((flag) => ensureFlagHasTitle(flag));
 }
 
 /**
  * Processes flags with filtering logic
  */
 export function processFlagsWithFilter(
-  flags: IFlag[], 
-  filterFn: (flag: IFlag) => boolean
+  flags: IFlag[],
+  filterFn: (flag: IFlag) => boolean,
 ): IFlag[] {
   return ensureFlagsHaveTitles(flags.filter(filterFn));
 }

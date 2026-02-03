@@ -2,7 +2,7 @@
   "name": "@core/pulumi-expense-verifier",
   "main": "src/index.ts",
   "scripts": {
-    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "lint:all": "eslint .",
     "pulumi:deploy": "pulumi up -s prod-stage -y",
@@ -13,11 +13,11 @@
     "@core/eslint-config": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@types/node": "^20.17.47",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "dependencies": {
     "@core/pulumi": "workspace:*",
-    "@pulumi/aws": "^6.81.0",
+    "@pulumi/aws": "^6.83.0",
     "@pulumi/awsx": "^2.21.1",
     "@pulumi/pulumi": "~3.112.0"
   },

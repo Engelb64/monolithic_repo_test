@@ -10,6 +10,10 @@ import type { TNetworkResources } from "./network";
  */
 export type TSecurityGroupResources = {
   /**
+   * This security group is used to grant network access from bastion-host
+   */
+  sgBastionAccess: TOutputResourceRefs;
+  /**
    * This security group is used to grant network access to/from lambdas
    */
   sgLambdaAccess: TOutputResourceRefs;
@@ -23,6 +27,21 @@ export const createSecurityGroupResources = ({
   networkResources: TNetworkResources;
 }): TSecurityGroupResources => {
   const env = config.require("env");
+
+  const sgBastionAccess = new aws.ec2.SecurityGroup(`bastion-host-access-${env}`, {
+    vpcId: networkResources.vpcId,
+    description: "Allows traffic from bastion-host",
+    ingress: [
+      {
+        description: "Allow all inbound traffic from the bastion-host security group",
+        protocol: "-1",
+        fromPort: 0,
+        toPort: 0,
+        // TODO: load bastion-host and its SG into pulumi
+        securityGroups: ["sg-0e5682507cbaa4bba"],
+      },
+    ],
+  });
 
   /*
    * Ideally, we'd set up each lambda stack with its own security group via cloudlambda#createSecurityGroupID
@@ -64,6 +83,10 @@ export const createSecurityGroupResources = ({
     sgLambdaAccess: {
       id: sgLambdaAccess.id,
       arn: sgLambdaAccess.arn,
+    },
+    sgBastionAccess: {
+      id: sgBastionAccess.id,
+      arn: sgBastionAccess.arn,
     },
   };
 };

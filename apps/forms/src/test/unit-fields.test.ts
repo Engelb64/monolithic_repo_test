@@ -6,11 +6,11 @@ import { CanBeUsedOnType } from "../Snapshots";
 import { FieldUIType, type IField } from "../Types";
 import { Fields, Forms, setup } from "./setup-unit-tests";
 
-describe("Fields tests", function () {
+describe("Fields tests", { timeout: 30_000 }, () => {
   beforeAll(setup);
 
-  describe("GET /v3.0/fields", function () {
-    it("should get list of standard fields", async function () {
+  describe("GET /v3.0/fields", () => {
+    it("should get list of standard fields", async () => {
       // @ts-expect-error TS2345
       const response = await Fields.getAll(200, null, "description[asc]");
       expect(response.body).to.be.not.empty;
@@ -29,7 +29,7 @@ describe("Fields tests", function () {
       ).to.be.greaterThan(response.body.length);
     });
 
-    it("should get list of standard fields in 0000 org", async function () {
+    it("should get list of standard fields in 0000 org", async () => {
       const responseWithManaged = await Fields.getAll(
         200,
         null,
@@ -58,14 +58,14 @@ describe("Fields tests", function () {
       ).to.be.greaterThan(response.body.length);
     });
 
-    it("should get paginated list of standard fields", async function () {
+    it("should get paginated list of standard fields", async () => {
       // @ts-expect-error TS2345
       const response = await Fields.getAll(200, null, "description[asc]", "true", "false", "true");
       expect(response.body.pagination).to.exist;
       expect(response.body.items).to.exist;
     });
 
-    it("should get standard field by ID", async function () {
+    it("should get standard field by ID", async () => {
       // @ts-expect-error TS2345
       const response = await Fields.getAll(200, null, "description[asc]");
       expect(response.body.length).to.not.equal(0);
@@ -75,7 +75,7 @@ describe("Fields tests", function () {
       expect(standardField).to.exist;
     });
 
-    it("standard field should have 'canBeUsedOn' property and should be an array", async function () {
+    it("standard field should have 'canBeUsedOn' property and should be an array", async () => {
       // use getAll
 
       // @ts-expect-error TS2345
@@ -96,7 +96,7 @@ describe("Fields tests", function () {
       expect(standardField.canBeUsedOn).to.be.an("array");
     });
 
-    it("standard field should have 'values' and 'defaultValue' properties", async function () {
+    it("standard field should have 'values' and 'defaultValue' properties", async () => {
       const properties = ["paymentType", "fields.mileage.distanceUnits"];
 
       const response = await Fields.getAll(200);
@@ -110,8 +110,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("POST /v3.0/fields", function () {
-    it("should accept the 'values' property when the field is of type 'dropdown'.", async function () {
+  describe("POST /v3.0/fields", () => {
+    it("should accept the 'values' property when the field is of type 'dropdown'.", async () => {
       const fieldBody = {
         values: [
           {
@@ -139,7 +139,7 @@ describe("Fields tests", function () {
       expect(newField.values.length).to.equal(fieldBody.values.length);
     });
 
-    it("should accept the 'values' and 'defaultValues' properties for field", async function () {
+    it("should accept the 'values' and 'defaultValues' properties for field", async () => {
       const fieldBody = {
         name: "Custom field with values",
         uiType: FieldUIType.list,
@@ -166,7 +166,7 @@ describe("Fields tests", function () {
       await Fields.delete(newField.ID, 204);
     });
 
-    it("should return a 400 if duplicate value names are provided", async function () {
+    it("should return a 400 if duplicate value names are provided", async () => {
       const fieldBody = {
         name: "Duplicate Name Values",
         uiType: FieldUIType.list,
@@ -184,7 +184,7 @@ describe("Fields tests", function () {
       expect(response.body.errorMessage).to.include("List items duplicated.");
     });
 
-    it("should return a 400 if duplicate value external IDs are provided", async function () {
+    it("should return a 400 if duplicate value external IDs are provided", async () => {
       const fieldBody = {
         name: "Duplicate Name Values",
         uiType: FieldUIType.list,
@@ -202,7 +202,7 @@ describe("Fields tests", function () {
       expect(response.body.errorMessage).to.include("List items duplicated.");
     });
 
-    it("should not return an error on duplicate name field", async function () {
+    it("should not return an error on duplicate name field", async () => {
       const fieldBody = {
         name: "Cost Center",
         uiType: FieldUIType.textField,
@@ -211,7 +211,7 @@ describe("Fields tests", function () {
       await Fields.create(fieldBody, 200);
     });
 
-    it("should return error on wrong field type", async function () {
+    it("should return error on wrong field type", async () => {
       const fieldBody = {
         name: "Cost Center",
         uiType: "WrongFieldType",
@@ -221,7 +221,7 @@ describe("Fields tests", function () {
       expect(response.body.errorMessage).to.include("is not one of enum values:");
     });
 
-    it("should properly set canBeUsedOn property when uiType is input-dropdown-list-search", async function () {
+    it("should properly set canBeUsedOn property when uiType is input-dropdown-list-search", async () => {
       const fieldBody = {
         name: "Cost Center",
         uiType: "input-dropdown-list-search",
@@ -251,7 +251,7 @@ describe("Fields tests", function () {
       expect(getResponse.body.canBeUsedOn).to.include(CanBeUsedOnType.Insights);
     });
 
-    it("should properly set canBeUsedOn property for free-form text custom field", async function () {
+    it("should properly set canBeUsedOn property for free-form text custom field", async () => {
       const fieldBody = {
         name: "Cost Center",
         uiType: FieldUIType.textField,
@@ -269,7 +269,7 @@ describe("Fields tests", function () {
       expect(getResponse.body.canBeUsedOn).to.not.include(CanBeUsedOnType.Insights);
     });
 
-    it("should sanitize property if name has non-alphanumeric characters", async function () {
+    it("should sanitize property if name has non-alphanumeric characters", async () => {
       const fieldBody = {
         name: "Cost-Center!!!",
         uiType: FieldUIType.textField,
@@ -285,7 +285,7 @@ describe("Fields tests", function () {
       );
     });
 
-    it("should create an error if 'property' is part of the create body", async function () {
+    it("should create an error if 'property' is part of the create body", async () => {
       const fieldBody = {
         property: "Prop",
         name: "Expense Type",
@@ -295,7 +295,7 @@ describe("Fields tests", function () {
       await Fields.create(fieldBody, 400);
     });
 
-    it("should add a new field to all forms of organizations", async function () {
+    it("should add a new field to all forms of organizations", async () => {
       const fieldBody = {
         name: "A dropdown 2",
         uiType: FieldUIType.list,
@@ -322,7 +322,7 @@ describe("Fields tests", function () {
       });
     });
 
-    it("should get values for all list fields", async function () {
+    it("should get values for all list fields", async () => {
       const testValues1 = [];
       for (let i = 0; i < 10; i++) {
         // @ts-expect-error TS2345
@@ -360,7 +360,7 @@ describe("Fields tests", function () {
       });
     });
 
-    it("should accept properties for external ERP.", async function () {
+    it("should accept properties for external ERP.", async () => {
       const fieldBody = {
         name: "A field",
         uiType: FieldUIType.textField,
@@ -382,8 +382,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("POST /v3.0/fields/{fieldID}/values/list", function () {
-    it("should be able to paginate when 'dropdown-list' response is too large and search should work.", async function () {
+  describe("POST /v3.0/fields/{fieldID}/values/list", () => {
+    it("should be able to paginate when 'dropdown-list' response is too large and search should work.", async () => {
       const sheepsArray = [];
       const additionalItems = DEFAULT_SIZE_LIMIT + 20;
       for (let i = 0; i < DEFAULT_SIZE_LIMIT + additionalItems; i++) {
@@ -615,7 +615,7 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("GET /v3.0/fields/{fieldID}/values/{listItemID}", function () {
+  describe("GET /v3.0/fields/{fieldID}/values/{listItemID}", () => {
     it("should return correct list item by ID", async () => {
       const fieldBody = {
         name: "Will be deleted field 2",
@@ -647,7 +647,7 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("PUT /v3.0/fields/{fieldID}/values/{listItemID}", function () {
+  describe("PUT /v3.0/fields/{fieldID}/values/{listItemID}", () => {
     it("should update a list item", async () => {
       // Field to test on
       const fieldBody = {
@@ -753,8 +753,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("DELETE /v3.0/fields/{fieldID}/values/{listItemID}", function () {
-    it("should delete list item by ID", async () => {
+  describe("DELETE /v3.0/fields/{fieldID}/values/{listItemID}", () => {
+    it("should soft delete list item by ID", async () => {
       const fieldBody = {
         name: "Will be deleted field 2",
         uiType: "input-dropdown-list",
@@ -777,15 +777,53 @@ describe("Fields tests", function () {
       expect(createdField.values[1].name).to.equal("Item 2");
       const listItemID = createdField.values[1].ID;
 
-      await Fields.deleteListItemByID(204, fieldID, listItemID);
+      await Fields.deleteListItemByID({ expectedStatusCode: 204, fieldID, listItemID });
       const { body: field } = await Fields.getByID(createResponse.body.ID, 200);
-      expect(field.values.length).to.equal(2);
-      expect(field.values[0].name).to.equal("Item 1");
-      expect(field.values[1].name).to.equal("Item 3");
+      expect(field.values.length).to.equal(3);
+      const values = field.values.filter((value) => !value.isDeleted);
+      expect(values.length).to.equal(2);
+      expect(values[0].name).to.equal("Item 1");
+      expect(values[1].name).to.equal("Item 3");
+    });
+
+    it("should hard delete list item by ID as CR using hardDelete query parameter", async () => {
+      const fieldBody = {
+        name: "Will be deleted field 3",
+        uiType: "input-dropdown-list",
+        values: [
+          {
+            name: "Item 1",
+          },
+          {
+            name: "Item 2",
+          },
+          {
+            name: "Item 3",
+          },
+        ],
+      };
+      const createResponse = await Fields.create(fieldBody, 200);
+      const fieldID = createResponse.body.ID;
+      const { body: createdField } = await Fields.getByID(createResponse.body.ID, 200);
+      expect(createdField.values.length).to.equal(3);
+      expect(createdField.values[1].name).to.equal("Item 2");
+      const listItemID = createdField.values[1].ID;
+
+      await Fields.deleteListItemByID({
+        expectedStatusCode: 204,
+        fieldID,
+        listItemID,
+        hardDelete: true,
+      });
+      const { body: field } = await Fields.getByID(createResponse.body.ID, 200);
+      const { values } = field;
+      expect(values.length).to.equal(2);
+      expect(values[0].name).to.equal("Item 1");
+      expect(values[1].name).to.equal("Item 3");
     });
   });
 
-  describe("GET /v3.0/values/{listItemID}", function () {
+  describe("GET /v3.0/values/{listItemID}", () => {
     it("should return correct list item by item ID", async () => {
       const fieldBody = {
         name: "Get item by itemID",
@@ -823,7 +861,7 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("POST /v3.0/fields/{fieldID}/values", function () {
+  describe("POST /v3.0/fields/{fieldID}/values", () => {
     let testField: IField;
 
     beforeEach(async () => {
@@ -838,7 +876,7 @@ describe("Fields tests", function () {
       testField = createdField;
     });
 
-    it("Add list items into a list field", async function () {
+    it("Add list items into a list field", async () => {
       const valuesToCreate: any = {
         values: [
           {
@@ -860,7 +898,7 @@ describe("Fields tests", function () {
       expect(result.notAppliedChanges.length).to.equal(0);
     });
 
-    it("Should not add list items into a list field if values contain duplicate names", async function () {
+    it("Should not add list items into a list field if values contain duplicate names", async () => {
       const valuesToCreate: any = {
         values: [
           {
@@ -879,7 +917,7 @@ describe("Fields tests", function () {
       expect(result.errorMessage).to.include("List items duplicated");
     });
 
-    it("Should not add list items into a list field if values contain duplicate external IDs", async function () {
+    it("Should not add list items into a list field if values contain duplicate external IDs", async () => {
       // Field to test on
       const valuesToCreate: any = {
         values: [
@@ -903,7 +941,7 @@ describe("Fields tests", function () {
       expect(result.errorMessage).to.include("List items duplicated");
     });
 
-    it("Should add only those elements that do not contain duplicate names in the field", async function () {
+    it("Should add only those elements that do not contain duplicate names in the field", async () => {
       const fieldBody = {
         name: "Coolest field for values, like ever2",
         uiType: "input-dropdown-list-search",
@@ -942,7 +980,7 @@ describe("Fields tests", function () {
       expect(result.notAppliedChanges.length).to.equal(2);
     });
 
-    it("Should add only those elements that do not contain duplicate external IDs in the field", async function () {
+    it("Should add only those elements that do not contain duplicate external IDs in the field", async () => {
       // Field to test on
       const fieldBody = {
         name: "Coolest field for values, like ever2",
@@ -991,8 +1029,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("PUT /v3.0/fields/{fieldID}/values", function () {
-    it("Rename list item in a list field", async function () {
+  describe("PUT /v3.0/fields/{fieldID}/values", () => {
+    it("Rename list item in a list field", async () => {
       const fieldBody = {
         name: "Coolest field, like ever",
         uiType: "input-dropdown-list-search",
@@ -1029,7 +1067,7 @@ describe("Fields tests", function () {
       expect(_.find(updatedField.values, (item) => item.ID === listItemID).name === newName);
     });
 
-    it("Rename list item with changing case of letters", async function () {
+    it("Rename list item with changing case of letters", async () => {
       const fieldBody = {
         name: "Coolest field, like ever",
         uiType: "input-dropdown-list-search",
@@ -1066,7 +1104,7 @@ describe("Fields tests", function () {
       expect(_.find(updatedField.values, (item) => item.ID === listItemID).name === newName);
     });
 
-    it("Rename many list items in a list field", async function () {
+    it("Rename many list items in a list field", async () => {
       const fieldBody = {
         name: "Coolest field, like ever",
         uiType: "input-dropdown-list-search",
@@ -1115,7 +1153,7 @@ describe("Fields tests", function () {
       expect(_.find(updatedField.values, (item) => item.ID === listItem3ID).name === newName3);
     });
 
-    it("Should not apply changes to list items in a list field if changes contain duplicate names", async function () {
+    it("Should not apply changes to list items in a list field if changes contain duplicate names", async () => {
       const fieldBody = {
         name: "Coolest field, like ever",
         uiType: "input-dropdown-list-search",
@@ -1153,7 +1191,7 @@ describe("Fields tests", function () {
       expect(body.errorMessage).to.include("List items duplicated");
     });
 
-    it("Should not apply changes to list items in a list field if changes contain duplicate external IDs", async function () {
+    it("Should not apply changes to list items in a list field if changes contain duplicate external IDs", async () => {
       // Field to test on
       const fieldBody = {
         name: "Coolest field, like ever",
@@ -1191,7 +1229,7 @@ describe("Fields tests", function () {
       expect(body.errorMessage).to.include("List items duplicated");
     });
 
-    it("Should rename only those elements that do not contain duplicates in the field", async function () {
+    it("Should rename only those elements that do not contain duplicates in the field", async () => {
       const fieldBody = {
         name: "Coolest field, like ever",
         uiType: "input-dropdown-list-search",
@@ -1274,7 +1312,7 @@ describe("Fields tests", function () {
       expect(_.find(updatedField.values, (item) => item.ID === listItem3ID).name === newName3);
     });
 
-    it("Should rename default value when the corresponding element is renamed", async function () {
+    it("Should rename default value when the corresponding element is renamed", async () => {
       const fieldBody = {
         name: "Rename default value",
         uiType: "input-dropdown-list-search",
@@ -1315,8 +1353,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("GET /v3.0/values", function () {
-    it("Get items by field property", async function () {
+  describe("GET /v3.0/values", () => {
+    it("Get items by field property", async () => {
       const fieldBody = {
         name: "Get item by field property",
         uiType: "input-dropdown-list",
@@ -1354,7 +1392,7 @@ describe("Fields tests", function () {
       const secondPageListItems = await Fields.getListItemsByProperty(params, 200);
       expect(secondPageListItems.body.items.length).to.equal(1);
     });
-    it("Should get the error with one offset segments", async function () {
+    it("Should get the error with one offset segments", async () => {
       const fieldBody = {
         name: "Get item by field property",
         uiType: "input-dropdown-list",
@@ -1397,8 +1435,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("DELETE /v3.0/fields", function () {
-    it("DELETE fields", async function () {
+  describe("DELETE /v3.0/fields", () => {
+    it("DELETE fields", async () => {
       const fieldBody = {
         name: "Expense Type",
         uiType: FieldUIType.textField,
@@ -1416,7 +1454,7 @@ describe("Fields tests", function () {
       });
     });
 
-    it("a deactivated field should appear with name on an export form", async function () {
+    it("a deactivated field should appear with name on an export form", async () => {
       const fieldBody = {
         name: "A dropdown 3",
         uiType: FieldUIType.list,
@@ -1450,8 +1488,8 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("PUT /v3.0/fields/{fieldID}", function () {
-    it("should update a field", async function () {
+  describe("PUT /v3.0/fields/{fieldID}", () => {
+    it("should update a field", async () => {
       const fieldBody = {
         name: "Notes field",
         uiType: FieldUIType.textField,
@@ -1489,7 +1527,7 @@ describe("Fields tests", function () {
       await Fields.update(newFieldResponse.body.ID, badBody, 400);
     });
 
-    it("Elastic on:should update 'values' properties of field", async function () {
+    it("Elastic on:should update 'values' properties of field", async () => {
       const fieldBody = {
         defaultValue: "mi",
         values: [{ name: "mi" }, { name: "km" }],
@@ -1522,7 +1560,7 @@ describe("Fields tests", function () {
       await Fields.delete(updatedField.ID, 204);
     });
 
-    it("should update 'defaultValue' properties of field", async function () {
+    it("should update 'defaultValue' properties of field", async () => {
       const fieldBody = {
         defaultValue: "mi",
         values: [{ name: "mi" }, { name: "km" }],
@@ -1547,7 +1585,7 @@ describe("Fields tests", function () {
       await Fields.delete(updatedField.ID, 204);
     });
 
-    it("should delete 'defaultValue' properties of field", async function () {
+    it("should delete 'defaultValue' properties of field", async () => {
       const fieldBody = {
         defaultValue: "mi",
         values: [{ name: "mi" }, { name: "km" }],
@@ -1572,7 +1610,7 @@ describe("Fields tests", function () {
       await Fields.delete(updatedField.ID, 204);
     });
 
-    it('should update "canBeUsedOn" property of field, turn on mapping rules', async function () {
+    it('should update "canBeUsedOn" property of field, turn on mapping rules', async () => {
       const fieldBody = {
         name: "Field list",
         uiType: FieldUIType.list,
@@ -1598,7 +1636,7 @@ describe("Fields tests", function () {
       await Fields.delete(updatedField.ID, 204);
     });
 
-    it('should update "canBeUsedOn" property of field, turn off mapping rules', async function () {
+    it('should update "canBeUsedOn" property of field, turn off mapping rules', async () => {
       const fieldBody = {
         name: "Field list",
         uiType: FieldUIType.list,
@@ -1625,7 +1663,7 @@ describe("Fields tests", function () {
     });
   });
 
-  describe("PUT /v3.0/fields/{fieldID}/values/status", function () {
+  describe("PUT /v3.0/fields/{fieldID}/values/status", () => {
     let testField: IField;
 
     beforeEach(async () => {
@@ -1648,7 +1686,7 @@ describe("Fields tests", function () {
       expect(testField.values[2].isDeleted).to.equal(false);
     });
 
-    it("should allow to update status of list items", async function () {
+    it("should allow to update status of list items", async () => {
       const requestedBody = {
         // @ts-expect-error TS18048
         listItemIDs: [testField.values[0].ID, testField.values[2].ID],
@@ -1731,7 +1769,7 @@ describe("Fields tests", function () {
       expect(testField.values[2].isDeleted).to.equal(false);
     });
 
-    it("should not allow to update isDeleted property of list items with invalid body", async function () {
+    it("should not allow to update isDeleted property of list items with invalid body", async () => {
       const requestedBody = {
         // @ts-expect-error TS18048
         listItemIDs: [testField.values[0].ID, testField.values[2].ID],

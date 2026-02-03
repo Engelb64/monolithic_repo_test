@@ -23,6 +23,8 @@ import {
   Utils,
   type IUser,
 } from "@core/common";
+import { fake } from "@core/fake-data";
+import { MockFeatureFlagsClient } from "@core/feature-flags/src/server";
 import { Expect, Mocks } from "@core/test-utils";
 
 import { UserProjector } from "../userProjector";
@@ -70,7 +72,7 @@ const {
   TEST_USER_ROLES,
   TEST_USER_BILLING_ADDRESS,
 } = userData;
-let TEST_SPENDER_ID = null;
+let TEST_SPENDER_ID: string | null = null;
 const testTimeout = 50000;
 
 describe("Users", { timeout: testTimeout }, () => {
@@ -149,6 +151,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response).to.exist;
       expect(response.statusCode).to.equal(200);
       expect(response.body.ID).to.equal(projection.ID);
+      expect(response.body.loginDecommissioned).to.equal(false);
     });
 
     it("should succeed when caller is CR and snapshot exist", async () => {
@@ -173,6 +176,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response).to.exist;
       expect(response.statusCode).to.equal(200);
       expect(response.body.ID).to.equal(projection.ID);
+      expect(response.body.loginDecommissioned).to.equal(false);
     });
 
     it("should project defaultApprover rule when no approver selected", async () => {
@@ -201,6 +205,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response).to.exist;
       expect(response.statusCode).to.equal(200);
       expect(response.body.ID).to.equal(projection.ID);
+      expect(response.body.loginDecommissioned).to.equal(false);
       expect(response.body.defaultApprover).to.exist;
       expect(response.body.defaultApprover.ID).to.be.undefined;
       expect(response.body.defaultApprover.ruleID).to.equal(entity.ID);
@@ -267,6 +272,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response.statusCode).to.equal(200);
       expect(response.body.ID).to.equal(projection.ID);
       expect(response.body.defaultApprover).to.exist;
+      expect(response.body.loginDecommissioned).to.equal(false);
       expect(response.body.defaultApprover.ID).to.be.equal(spender.ID);
       expect(response.body.defaultApprover.name).to.be.equal(
         `${spender.firstName} ${spender.lastName}`,
@@ -685,6 +691,47 @@ describe("Users", { timeout: testTimeout }, () => {
       });
       expect(response.statusCode).to.equal(200);
       expect(response.body.ID).to.exist;
+      expect(response.body.loginDecommissioned, "new users should not be decommissioned").toEqual(
+        false,
+      );
+    });
+
+    it("should decommission even new users", async () => {
+      MockFeatureFlagsClient.overrideFlag(
+        ctx.params!.featureFlags,
+        "kill-switch-decommissioned-org",
+        { enabled: true, message: "decommissioned!" },
+      );
+
+      const body = {
+        orgID: TEST_USER_ORG,
+        loginID: TEST_USER_LOGIN,
+        password: TEST_USER_PWD,
+        emailAddress: TEST_USER_EMAIL,
+        lastName: TEST_USER_SURNAME,
+        firstName: TEST_USER_NAME,
+        roles: TEST_USER_ROLES,
+        costCenterIDs: [
+          "fe056ad4-fef7-453e-aac3-caf679741174",
+          "38609db3-1862-4ac2-b3db-95e8a60f1f77",
+        ],
+        defaultCostCenterID: "fe056ad4-fef7-453e-aac3-caf679741174",
+        billingAddress: TEST_USER_BILLING_ADDRESS,
+      };
+
+      const response = await callAPI({
+        httpMethod: "POST",
+        url: "/v3.0",
+        queryParams: { nowelcomeemail: true },
+        body,
+      });
+      expect(response.statusCode).to.equal(200);
+      expect(response.body.ID).to.exist;
+      expect(response.body.loginDecommissioned, "should decommission when flag is enabled").toEqual(
+        true,
+      );
+
+      MockFeatureFlagsClient.resetOverrides(ctx.params!.featureFlags);
     });
 
     it(`should fail if address exceeds ${CHARACTER_LIMIT.address} characters`, async () => {
@@ -1639,7 +1686,6 @@ describe("Users", { timeout: testTimeout }, () => {
 
   describe("PATCH /users/v3.0/{userID}", () => {
     beforeEach(async () => {
-      // @ts-expect-error TS2322
       TEST_SPENDER_ID = spender.ID;
       await addMockSnapshot(spenderBV);
       await addMockSnapshot(fm);
@@ -2388,7 +2434,6 @@ describe("Users", { timeout: testTimeout }, () => {
 
   describe("PUT /users/v3.0/{userID}", () => {
     beforeEach(async () => {
-      // @ts-expect-error TS2322
       TEST_SPENDER_ID = spender.ID;
       await addMockSnapshot(spenderBV);
       ctx.user = admin;
@@ -2510,7 +2555,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response.statusCode).to.equal(200);
     });
 
-    it("Should fail on update email, when email was exist", async () => {
+    it("Should fail on update email, when email already exists", async () => {
       await addMockSnapshot(spenderEA);
 
       const delegateUser = await callAPI({
@@ -2678,6 +2723,55 @@ describe("Users", { timeout: testTimeout }, () => {
       });
       expect(response.statusCode).to.equal(200);
       expect(response.body.travelArrangerOfInfo).to.exist;
+    });
+
+    it("should automatically decommission users during edits", async () => {
+      await addMockSnapshot(spenderEA);
+
+      let response = await callAPI({
+        httpMethod: "GET",
+        url: "/v3.0",
+      });
+      expect(response.statusCode).to.equal(200);
+      expect(
+        response.body.items[0].loginDecommissioned,
+        "created user should start out not be decommissioned",
+      ).toEqual(false);
+
+      TEST_SPENDER_ID = response.body.items[0].ID;
+
+      MockFeatureFlagsClient.overrideFlag(
+        ctx.params!.featureFlags,
+        "kill-switch-decommissioned-org",
+        { enabled: true, message: "decommissioned!" },
+      );
+
+      const body = {
+        firstName: fake.person.firstName(),
+      };
+
+      response = await callAPI({
+        httpMethod: "PUT",
+        url: "/v3.0/{userID}",
+        pathParams: { userID: TEST_SPENDER_ID },
+        body,
+      });
+
+      expect(response.statusCode).to.equal(204);
+
+      response = await callAPI({
+        httpMethod: "GET",
+        url: "/v3.0/{userID}",
+        pathParams: { userID: TEST_SPENDER_ID },
+      });
+
+      expect(response.statusCode).to.equal(200);
+      expect(response.body.ID).to.exist;
+      expect(response.body.loginDecommissioned, "should decommission when flag is enabled").toEqual(
+        true,
+      );
+
+      MockFeatureFlagsClient.resetOverrides(ctx.params!.featureFlags);
     });
 
     it("Shouldn't return 'syncDefaultApproverId' property for user on update", async () => {
@@ -2861,7 +2955,6 @@ describe("Users", { timeout: testTimeout }, () => {
     });
 
     it("should support removal of a role", async () => {
-      // @ts-expect-error TS2322
       TEST_SPENDER_ID = spenderBV.ID;
 
       let response = await callAPI({
@@ -3037,6 +3130,18 @@ describe("Users", { timeout: testTimeout }, () => {
       });
 
       expect(response.statusCode).to.equal(204);
+
+      response = await callAPI({
+        httpMethod: "GET",
+        url: "/v3.0/{userID}",
+        pathParams: { userID: TEST_SPENDER_ID },
+      });
+
+      expect(response).to.exist;
+      expect(response.statusCode).to.equal(200);
+
+      expect(response.body).to.exist;
+      expect(response.body.firstName).toEqual(body.firstName.trim());
     });
 
     it("should support change to avatar background color", async () => {
@@ -3078,6 +3183,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response.statusCode).to.equal(200);
 
       expect(response.body).to.exist;
+      expect(response.body.loginDecommissioned).toEqual(false);
     });
 
     it("should fail to update if first name is empty", async () => {
@@ -3998,7 +4104,7 @@ describe("Users", { timeout: testTimeout }, () => {
       expect(response).to.exist;
       expect(response.statusCode).to.equal(200);
       expect(response.body).to.exist;
-      expect(response.body.loginID).to.equal(spender.loginID);
+      expect(response.body.loginID).to.equal(spender.loginID.toLowerCase());
     });
 
     it("should succeed for FM", async () => {
@@ -4062,7 +4168,6 @@ describe("Users", { timeout: testTimeout }, () => {
 
   describe("DELETE /users/v3.0/{userID}", () => {
     beforeEach(async () => {
-      // @ts-expect-error TS2322
       TEST_SPENDER_ID = spender.ID;
       await addMockSnapshot(spenderBV);
       ctx.user = admin;
@@ -4365,7 +4470,6 @@ describe("GET /users/v3.0?orgid={orgID}", { skip: true, timeout: testTimeout }, 
 describe("GET /users/v3.0 with 'archived' query parameter", () => {
   // eslint-disable-next-line @typescript-eslint/require-await
   beforeEach(async () => {
-    // @ts-expect-error TS2322
     TEST_SPENDER_ID = spender.ID;
     ctx.user = admin;
   });
@@ -4623,29 +4727,11 @@ describe("usebouncer email validation", { skip: true }, () => {
   });
 
   it("should send validation request to usebouncer", async () => {
-    // @ts-expect-error TS18048
-    mockCtx.params.axios = {
-      // @ts-expect-error TS2322
-      request: (options) => {
-        expect(options).to.exist;
-        expect(options.method).to.equal("get");
-        expect(options.url).to.equal("https://example.com?email=testmail@test.com&timeout=10");
-        expect(options.headers?.["x-api-key"]).to.equal("secret-key");
-        expect(options.timeout).to.equal(10000);
-        return Promise.resolve({ data: { status: "deliverable" } });
-      },
-    };
-
     const result = await UserUtilities.validateEmailAddress(mockCtx, "testmail@test.com");
     expect(result).to.equal("deliverable");
   });
 
   it("should return 'unknown' if failed to validate", async () => {
-    // @ts-expect-error TS18048
-    mockCtx.params.axios = {
-      request: () => Promise.reject("quack"),
-    };
-
     const result = await UserUtilities.validateEmailAddress(mockCtx, "testmail@test.com");
     expect(result).to.equal("unknown");
   });

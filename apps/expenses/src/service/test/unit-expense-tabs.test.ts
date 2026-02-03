@@ -1,10 +1,9 @@
-import _ from "lodash";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { Time, Utils } from "@core/common";
+import { RoleCode, Time, Utils } from "@core/common";
 import { Expect } from "@core/test-utils";
 
-import { NextExpensesRequestPage, type NextExpenseIDsRequestParams } from "../Types";
+import { NextExpensesRequestPage, ViewName, type NextExpenseIDsRequestParams } from "../Types";
 import {
   callAPI,
   mockCtx as ctx,
@@ -21,8 +20,11 @@ import {
 
 describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
   setup(setupExpenses);
+  afterEach(() => {
+    ctx.user = testUsers.spender;
+  });
 
-  describe("Expense Tabs (GET expenses)", function () {
+  describe("Expense Tabs (GET expenses)", () => {
     it("Should get expenses for Expense Hub > Unsubmitted", async () => {
       ctx.user = testUsers.financeManager;
       const response = await callAPI({
@@ -96,17 +98,39 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
   });
 
-  describe("Expense Tabs (GET view)", function () {
+  describe("Expense Tabs (GET view)", () => {
+    afterEach(() => {
+      ctx.user = testUsers.spender;
+    });
     afterAll(async () => {
       await setupBase();
       await setupExpenses();
     });
 
+    it("should fail for Spender trying to access FM views", async () => {
+      ctx.user = testUsers.spender;
+
+      for (const viewName in ViewName) {
+        if (!viewName.startsWith("fm-")) continue;
+
+        const request = {
+          httpMethod: "GET",
+          url: "/v3.0/view/{viewName}",
+          pathParams: { viewName },
+          queryParams: { limit: 1 },
+        };
+
+        const response = await callAPI(request);
+        expect(response.statusCode, `should be denied for viewName: ${viewName}`).to.equal(403);
+      }
+    });
+
     it("should return expenses for Expense Hub > Unsubmitted", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-unsubmitted" },
+        pathParams: { viewName: ViewName.FMUnsubmitted },
         queryParams: { limit: 1 },
       };
 
@@ -118,10 +142,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return default sort result", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-unsubmitted" },
+        pathParams: { viewName: ViewName.FMUnsubmitted },
         queryParams: { limit: 10 },
       };
       const response = await callAPI(request);
@@ -133,10 +158,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by postedDateTime and asc", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-unsubmitted" },
+        pathParams: { viewName: ViewName.FMUnsubmitted },
         queryParams: { limit: 10, sort: "postedDateTime|asc" },
       };
       const response = await callAPI(request);
@@ -148,10 +174,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by postedDateTime and desc", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-unsubmitted" },
+        pathParams: { viewName: ViewName.FMUnsubmitted },
         queryParams: { limit: 10, sort: "postedDateTime|desc" },
       };
       const response = await callAPI(request);
@@ -162,10 +189,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by merchantName and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "merchantName|asc" },
       };
       const response = await callAPI(request);
@@ -181,10 +209,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by merchantName and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "merchantName|desc" },
       };
       const response = await callAPI(request);
@@ -200,10 +229,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by amount and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-unsubmitted" },
+        pathParams: { viewName: ViewName.FMUnsubmitted },
         queryParams: { limit: 10, sort: "amount|asc" },
       };
       const response = await callAPI(request);
@@ -216,10 +246,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by amount and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "amount|desc" },
       };
       const response = await callAPI(request);
@@ -232,10 +263,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by expenseType and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "expenseType|asc" },
       };
       const response = await callAPI(request);
@@ -257,10 +289,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by expenseType and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "expenseType|desc" },
       };
       const response = await callAPI(request);
@@ -283,10 +316,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by costCenter and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "costCenter|asc" },
       };
       const response = await callAPI(request);
@@ -304,10 +338,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by costCenter and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "costCenter|desc" },
       };
       const response = await callAPI(request);
@@ -326,10 +361,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by businessPurpose and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "businessPurpose|asc" },
       };
       const response = await callAPI(request);
@@ -347,10 +383,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by businessPurpose and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "businessPurpose|desc" },
       };
       const response = await callAPI(request);
@@ -369,11 +406,12 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by custom field and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const field = "customFields.seller";
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: field + "|asc" },
       };
       const response = await callAPI(request);
@@ -389,11 +427,12 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by custom field and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const field = "customFields.seller";
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: field + "|desc" },
       };
       const response = await callAPI(request);
@@ -409,10 +448,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by notes and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "notes|asc" },
       };
       const response = await callAPI(request);
@@ -426,10 +466,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by notes and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "notes|desc" },
       };
       const response = await callAPI(request);
@@ -443,10 +484,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should have notes paginateable both ways using asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       let response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|asc" },
       });
 
@@ -457,7 +499,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|asc", offset: pagination.offset },
       });
 
@@ -468,7 +510,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|asc", offset: pagination.offset },
       });
 
@@ -478,7 +520,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "notes|asc",
@@ -493,7 +535,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "notes|asc",
@@ -507,10 +549,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should have notes paginateable both ways using desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       let response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|desc" },
       });
 
@@ -521,7 +564,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|desc", offset: pagination.offset },
       });
 
@@ -532,7 +575,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "notes|desc", offset: pagination.offset },
       });
 
@@ -542,7 +585,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "notes|desc",
@@ -557,7 +600,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "notes|desc",
@@ -571,10 +614,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by attendees and asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "attendees|asc" },
       };
       const response = await callAPI(request);
@@ -607,10 +651,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return sort result by attendees and desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "attendees|desc" },
       };
       const response = await callAPI(request);
@@ -648,7 +693,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       let request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-inreview" },
+        pathParams: { viewName: ViewName.FMInReview },
         queryParams: {
           limit: 10,
           filter: `userFullName[contains]:${testUsers.spender?.lastName?.slice(0, 3)};`,
@@ -667,7 +712,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-inreview" },
+        pathParams: { viewName: ViewName.FMInReview },
         queryParams: {
           limit: 10,
           filter: `approvers[contains]:${testUsers.approver1?.lastName?.slice(0, 3)}`,
@@ -705,7 +750,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 10,
           filter: `expenseID[contains]:${expenseID}`,
@@ -721,7 +766,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 10,
           filter: `expenseID[contains]:${expenseID.slice(0, 15)}`,
@@ -735,7 +780,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
   });
 
-  describe("Sort by isPersonal", function () {
+  describe("Sort by isPersonal", () => {
     beforeAll(async () => {
       await setupBase();
 
@@ -753,8 +798,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
           amount: 990,
           dateTime: Time.now(),
           postedDateTime: Time.now(),
-          // @ts-expect-error TS18047
-          expenseTypeID: testET.fuelExpenseType.ID,
+          expenseTypeID: testET.fuelExpenseType!.ID,
           purpose: "💻",
           isTransactionSettled: true,
         };
@@ -767,8 +811,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
               merchantName: "Arco",
               dateTime: Time.now(),
               amount: 15000,
-              // @ts-expect-error TS18047
-              expenseTypeID: testET.fuelExpenseType.ID,
+              expenseTypeID: testET.fuelExpenseType!.ID,
             },
             {
               ID: Utils.newID(),
@@ -776,8 +819,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
               merchantName: "Arco",
               dateTime: Time.now(),
               amount: 15000,
-              // @ts-expect-error TS18047
-              expenseTypeID: testET.fuelExpenseType.ID,
+              expenseTypeID: testET.fuelExpenseType!.ID,
             },
           ],
         };
@@ -795,11 +837,16 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       await setupExpenses();
     });
 
+    beforeEach(() => {
+      ctx.user = testUsers.spender;
+    });
+
     it("should be sorted in ascending direction", async () => {
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "isPersonal|asc" },
       };
       const response = await callAPI(request);
@@ -814,10 +861,12 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should be sorted in descending direction", async () => {
+      ctx.user = testUsers.financeManager;
+      ctx.user = testUsers.financeManager;
       const request = {
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 10, sort: "isPersonal|desc" },
       };
       const response = await callAPI(request);
@@ -832,10 +881,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should be paginateable both ways using asc direction", async () => {
+      ctx.user = testUsers.financeManager;
       let response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "isPersonal|asc" },
       });
 
@@ -846,7 +896,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|asc",
@@ -861,7 +911,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|asc",
@@ -876,7 +926,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|asc",
@@ -891,7 +941,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|asc",
@@ -905,10 +955,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should be paginateable both ways using desc direction", async () => {
+      ctx.user = testUsers.financeManager;
       let response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: { limit: 2, sort: "isPersonal|desc" },
       });
 
@@ -919,7 +970,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|desc",
@@ -934,7 +985,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|desc",
@@ -949,7 +1000,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|desc",
@@ -964,7 +1015,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
       response = await callAPI({
         httpMethod: "GET",
         url: "/v3.0/view/{viewName}",
-        pathParams: { viewName: "fm-all" },
+        pathParams: { viewName: ViewName.FMAll },
         queryParams: {
           limit: 2,
           sort: "isPersonal|desc",
@@ -979,8 +1030,11 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
   });
 
   describe("Load Next Expenses on Expense Hub", () => {
+    beforeEach(() => {
+      ctx.user = testUsers.financeManager;
+    });
     it("should return next expense > Unsubmitted Tab", async () => {
-      const response = await Expenses.getExpensesByView("fm-unsubmitted");
+      const response = await Expenses.getExpensesByView(ViewName.FMUnsubmitted);
       expect(response.body.items).to.have.length.above(2);
       const { items } = response.body;
       const firstExpenseID = items[0]!.ID;
@@ -991,8 +1045,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-unsubmitted",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMUnsubmitted,
         },
       };
 
@@ -1002,7 +1056,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return correct amount of next expenses > Unsubmitted Tab", async () => {
-      const response = await Expenses.getExpensesByView("fm-unsubmitted");
+      const response = await Expenses.getExpensesByView(ViewName.FMUnsubmitted);
       expect(response.body.items).to.have.length.above(0);
       const { items } = response.body;
       const firstExpenseID = items[0]!.ID;
@@ -1015,8 +1069,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-unsubmitted",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMUnsubmitted,
         },
       };
 
@@ -1027,7 +1081,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should not return next expense for last expense > Unsubmitted Tab", async () => {
-      const response = await Expenses.getExpensesByView("fm-unsubmitted");
+      const response = await Expenses.getExpensesByView(ViewName.FMUnsubmitted);
       expect(response.body.items).to.have.length.above(0);
       const { items } = response.body;
       const lastExpenseID = items.at(-1)!.ID;
@@ -1037,8 +1091,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-unsubmitted",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMUnsubmitted,
         },
       };
       const nextresponse = await Expenses.getNextExpenseIDs(nextExpensesRequestBody);
@@ -1046,7 +1100,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return next expense > InReview Tab", async () => {
-      const response = await Expenses.getExpensesByView("fm-inreview");
+      const response = await Expenses.getExpensesByView(ViewName.FMInReview);
       expect(response.body.items).to.have.length.at.least(2);
       const { items } = response.body;
       const firstExpenseID = items[0]!.ID;
@@ -1057,8 +1111,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-inreview",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMInReview,
         },
       };
 
@@ -1068,7 +1122,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should not return next expense for last expense > InReview Tab", async () => {
-      const response = await Expenses.getExpensesByView("fm-inreview");
+      const response = await Expenses.getExpensesByView(ViewName.FMInReview);
       expect(response.body.items).to.have.length.at.least(2);
       const { items } = response.body;
       const lastExpenseID = items[1]!.ID;
@@ -1078,8 +1132,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-inreview",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMInReview,
         },
       };
       const nextresponse = await Expenses.getNextExpenseIDs(nextExpensesRequestBody);
@@ -1087,7 +1141,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return empty response for non-existing expense", async () => {
-      const response = await Expenses.getExpensesByView("fm-inreview");
+      const response = await Expenses.getExpensesByView(ViewName.FMInReview);
       expect(response.body.items).to.have.length.above(0);
       const wrongExpenseID = Utils.newID();
 
@@ -1096,8 +1150,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-inreview",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMInReview,
         },
       };
       const nextresponse = await Expenses.getNextExpenseIDs(nextExpensesRequestBody);
@@ -1106,7 +1160,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
 
     it("should return next expense according sort value", async () => {
       const sort = "amount|desc";
-      const response = await Expenses.getExpensesByViewAndQuery("fm-all", { sort });
+      const response = await Expenses.getExpensesByViewAndQuery(ViewName.FMAll, { sort });
       expect(response.body.items).to.have.length.at.least(2);
       const { items } = response.body;
       const firstExpenseID = items[0]!.ID;
@@ -1117,8 +1171,8 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
-          viewName: "fm-all",
+          prioritizeRole: RoleCode.FM,
+          viewName: ViewName.FMAll,
           sort,
         },
       };
@@ -1129,22 +1183,28 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
   });
 
-  describe("Load next page on Expense Hub", function () {
+  describe("Load next page on Expense Hub", () => {
+    beforeEach(() => {
+      ctx.user = testUsers.financeManager;
+    });
     it("should return next page", async () => {
-      let response = await Expenses.getExpensesByViewAndQuery("fm-unsubmitted", { limit: 2 });
+      let response = await Expenses.getExpensesByViewAndQuery(ViewName.FMUnsubmitted, { limit: 2 });
 
       expectItemsSortedByPostedDateTime(response.body.items, true);
 
       const { offset } = response.body.pagination;
 
-      response = await Expenses.getExpensesByViewAndQuery("fm-unsubmitted", { limit: 2, offset });
+      response = await Expenses.getExpensesByViewAndQuery(ViewName.FMUnsubmitted, {
+        limit: 2,
+        offset,
+      });
 
       expectItemsSortedByPostedDateTime(response.body.items, true);
     });
 
     it("should return paginated response with sort parameter", async () => {
       const sort = "amount|desc";
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       let response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2, sort });
 
       expectItemsSortedByKey(response.body.items, "amount", true);
@@ -1158,7 +1218,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
 
     it("should return paginated back page response with sort parameter", async () => {
       const sort = "amount|desc";
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       let response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2, sort });
 
       const expenses = response.body.items;
@@ -1194,22 +1254,28 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
   });
 
-  describe("Load next page on Expense Hub", function () {
+  describe("Load next page on Expense Hub", () => {
+    beforeEach(() => {
+      ctx.user = testUsers.financeManager;
+    });
     it("should return next page", async () => {
-      let response = await Expenses.getExpensesByViewAndQuery("fm-unsubmitted", { limit: 2 });
+      let response = await Expenses.getExpensesByViewAndQuery(ViewName.FMUnsubmitted, { limit: 2 });
 
       expectItemsSortedByPostedDateTime(response.body.items, true);
 
       const { offset } = response.body.pagination;
 
-      response = await Expenses.getExpensesByViewAndQuery("fm-unsubmitted", { limit: 2, offset });
+      response = await Expenses.getExpensesByViewAndQuery(ViewName.FMUnsubmitted, {
+        limit: 2,
+        offset,
+      });
 
       expectItemsSortedByPostedDateTime(response.body.items, true);
     });
 
     it("should return paginated response with sort parameter", async () => {
       const sort = "amount|desc";
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       let response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2, sort });
 
       expectItemsSortedByKey(response.body.items, "amount", true);
@@ -1222,7 +1288,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
     });
 
     it("should return paginated back page response", async () => {
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       let response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2 });
 
       const expenses = response.body.items;
@@ -1260,7 +1326,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
 
     it("should return paginated back page response with sort parameter", async () => {
       const sort = "amount|desc";
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       let response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2, sort });
 
       const expenses = response.body.items;
@@ -1297,7 +1363,7 @@ describe("Expense Tabs Tests", { sequential: true, concurrent: false }, () => {
 
     it("should validate sort and offset", async () => {
       let sort = "merchantName|asc";
-      const viewName = "fm-unsubmitted";
+      const viewName = ViewName.FMUnsubmitted;
       const response = await Expenses.getExpensesByViewAndQuery(viewName, { limit: 2, sort });
 
       const { offset } = response.body.pagination;

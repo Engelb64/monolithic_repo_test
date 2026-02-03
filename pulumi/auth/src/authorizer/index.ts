@@ -3,6 +3,7 @@ import type * as pulumi from "@pulumi/pulumi";
 
 import {
   createCloudLambda,
+  dopplerValues,
   lambdaDynamoDBPermission,
   type CloudDynamoTable,
   type Code,
@@ -80,20 +81,14 @@ export const createAuthorizerResources = async (
     FRONTEGG_API_KEY,
     FRONTEGG_API_GATEWAY_URL,
     FEATURE_FLAGS_SDK_KEY,
-  } = process.env;
-
-  if (
-    !FRONTEGG_BASE_URL ||
-    !FRONTEGG_API_CLIENT_ID ||
-    !FRONTEGG_JWT_PUBLIC_KEY ||
-    !FRONTEGG_API_KEY ||
-    !FRONTEGG_API_GATEWAY_URL ||
-    !FEATURE_FLAGS_SDK_KEY
-  ) {
-    throw new Error(
-      "FRONTEGG_BASE_URL, FRONTEGG_API_CLIENT_ID, FRONTEGG_JWT_PUBLIC_KEY, FRONTEGG_API_KEY, FRONTEGG_API_GATEWAY_URL and FEATURE_FLAGS_SDK_KEY are required and should come from Doppler.",
-    );
-  }
+  } = dopplerValues(
+    "FRONTEGG_BASE_URL",
+    "FRONTEGG_API_CLIENT_ID",
+    "FRONTEGG_JWT_PUBLIC_KEY",
+    "FRONTEGG_API_KEY",
+    "FRONTEGG_API_GATEWAY_URL",
+    "FEATURE_FLAGS_SDK_KEY",
+  );
 
   // Lambda
   const authorizerLambda = await createCloudLambda({

@@ -5,6 +5,7 @@ import { CIDError, Utils, type IContext } from "@core/common";
 import type { ICondition } from "@core/rule-builder";
 
 import { Actions } from "./Actions";
+import type { IESListItem } from "./Elastic";
 import { Fields } from "./Fields";
 import { Messages } from "./Messages";
 import { Snapshots, type ISnapshotResponse } from "./Snapshots";
@@ -90,6 +91,21 @@ export const forEachBatch = async (
   }
   return result;
 };
+
+export const applyExternalIDFromValue = (ctx: IContext, items: IESListItem[]) =>
+  items.map((item) => {
+    if (!item.externalID) {
+      const externalID = item.name.includes("-") && item.name.split("-").at(-1)?.trim();
+      const isValidExternalID =
+        !!externalID && typeof Number(externalID) === "number" && externalID.length > 1;
+      if (isValidExternalID) {
+        item.externalID = externalID;
+      } else {
+        ctx.logger.warn(`Invalid externalID for ${item.name}`);
+      }
+    }
+    return item;
+  });
 
 export const flippedMileageDistanceProperties = {
   "fields.mileage.distance": "customFields.distance",

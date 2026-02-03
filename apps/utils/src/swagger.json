@@ -4936,8 +4936,12 @@
               "PrimarySubmitted",
               "Screened",
               "IncrementalInfoRequested",
+              "IncrementalInfoCollected",
               "SecondarySubmitted",
-              "Rejected"
+              "Rejected",
+              "RegionBlocked",
+              "SanctionsAlert",
+              "ValidationError"
             ]
           },
           "ID": {

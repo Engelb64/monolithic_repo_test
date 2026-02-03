@@ -13,7 +13,7 @@ import {
   ValidateNested,
 } from "class-validator";
 
-import { TCardBehavior } from "@core/cards-sdk";
+import { type TCardBehavior } from "@core/cards-sdk";
 
 export class LimitDto {
   @ApiProperty({

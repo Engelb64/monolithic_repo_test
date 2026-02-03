@@ -5,7 +5,7 @@ import { RoleCode, Services, Utils, type IContext } from "@core/common";
 
 import path = require("path");
 
-const DELAY = 400;
+const DELAY = 100;
 
 const migrateRefreshListFields = async (
   ctx: IContext,
@@ -26,7 +26,7 @@ const migrateRefreshListFields = async (
   };
 
   const response = await request.send();
-  console.log(JSON.stringify(response));
+  console.log(`Processed org ${orgid}`, JSON.stringify(response));
 };
 
 const main = async function () {
@@ -47,17 +47,42 @@ const main = async function () {
       LambdaServiceRequest: Services.LambdaServiceRequest,
     };
 
-    const { orgIDs, dryRun } = migrationParams;
+    const { dryRun } = migrationParams;
+    let { orgIDs } = migrationParams;
 
-    console.table(orgIDs);
+    if (orgIDs.length === 0) {
+      console.log("Organizations list is empty, fetching all organizations...");
+      const orgsRequest = Utils.getLambdaServiceRequest(
+        "organizations",
+        3,
+        0,
+        "POST",
+        "/v3.0/search/orgs/private",
+        ctx,
+      );
+      orgsRequest.queryParams = {
+        limit: 9999,
+        orgidsonly: true,
+      };
+      orgIDs = await orgsRequest.send();
+    }
+
+    console.log("Organizations to process:", orgIDs);
 
     for (const orgID of orgIDs) {
       await Utils.wait(DELAY);
-      const response = await migrateRefreshListFields(ctx, orgID, dryRun);
-      console.log(response);
+      try {
+        await Utils.retry(
+          () => migrateRefreshListFields(ctx, orgID, dryRun),
+          () => true,
+          3,
+        );
+      } catch (err) {
+        console.warn("Migration failed with error (skipping):", err);
+        continue;
+      }
     }
   } catch (err) {
-    console.log("Migration failed:", err);
     console.error("Migration failed:", err);
     throw err;
   }

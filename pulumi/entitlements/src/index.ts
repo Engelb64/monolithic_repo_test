@@ -3,6 +3,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 import {
   AWS_API_VERSION,
+  awsRegion,
   createCloudLambda,
   createCloudQueue,
   createDynamoTable,
@@ -10,6 +11,7 @@ import {
   DB_ACTION_DELETE,
   DB_ACTION_READ,
   DB_ACTION_WRITE,
+  dopplerValues,
   dynamoDBPermission,
   env,
   getTable,
@@ -27,7 +29,6 @@ const cfg = new pulumi.Config();
 
 const code = "entitlements";
 const slot = env.PULUMI_STAGE;
-const region = aws.config.region || "us-west-2";
 const accountId = cfg.require("accountId");
 const serviceName = cfg.require("serviceName");
 const environment = cfg.require("env");
@@ -37,23 +38,13 @@ const baseDomain = cfg.require("baseDomain");
 const slotDomain = cfg.require("slotDomain");
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  const { METRICS_API_KEY } = process.env;
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const { FEATURE_FLAGS_SDK_KEY, METRICS_API_KEY } = dopplerValues(
+    "FEATURE_FLAGS_SDK_KEY",
+    "METRICS_API_KEY",
+  );
 
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -81,7 +72,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -95,7 +88,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -111,7 +104,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:costcenters-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:costcenters-v3-0-${environment}*`,
           ],
         },
       ],
@@ -127,8 +120,8 @@ export = async () => {
           Effect: "Allow",
           Action: [...DB_ACTION_READ, ...DB_ACTION_WRITE],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/entitlements-${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/entitlements-${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/entitlements-${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/entitlements-${environment}/index/*`,
           ],
         },
       ],
@@ -139,7 +132,7 @@ export = async () => {
   const entitlementsTable = createDynamoTable({
     serviceName,
     name: "db", // Creates as "${serviceName}-${name}-${environment}"
-    region,
+    region: awsRegion,
     environment,
     accountId,
     gsiCount: 2,
@@ -161,7 +154,7 @@ export = async () => {
   } = await createCloudLambda({
     code,
     codePath: "functions/cdcEntitlements",
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -236,14 +229,14 @@ export = async () => {
     await createCloudLambda({
       codePath: USER_CLEANUP_LISTENER_LAMBDA_CODE_PATH,
       name: USER_CLEANUP_LISTENER_LAMBDA_NAME,
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,
       environmentVariables: {
         ENTITLEMENTS_TABLE: entitlementsTable.name, // double check this name
         ENV: environment,
-        REGION: region || "us-west-2",
+        REGION: awsRegion || "us-west-2",
       },
       handler: "index.handler",
       serviceName: "entitlements-usercleanup",
@@ -260,7 +253,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -276,7 +271,7 @@ export = async () => {
   const userCleanupQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "entitlements-user-cleanup",
   });
@@ -324,14 +319,14 @@ export = async () => {
     await createCloudLambda({
       codePath: USER_ROLES_LISTENER_LAMBDA_CODE_PATH,
       name: USER_ROLES_LISTENER_LAMBDA_NAME,
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,
       environmentVariables: {
         USERS_TABLE: "UsersMapping",
         ENV: environment,
-        REGION: region || "us-west-2",
+        REGION: awsRegion || "us-west-2",
       },
       handler: "index.handler",
       serviceName,
@@ -350,7 +345,13 @@ export = async () => {
   const USERS_TABLE_NAME = `UsersMapping_${environment}`;
 
   // const usersTable = await aws.dynamodb.getTable({ name: USERS_TABLE_NAME });
-  const usersTable = await getTable(USERS_TABLE_NAME, serviceName, region, accountId, environment);
+  const usersTable = await getTable(
+    USERS_TABLE_NAME,
+    serviceName,
+    awsRegion,
+    accountId,
+    environment,
+  );
 
   dynamoDBPermission({
     policyName: "entitlements-user-table-access-policy",
@@ -365,7 +366,7 @@ export = async () => {
   const userUpdatesQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "entitlements-user-changed",
   });
@@ -412,13 +413,13 @@ export = async () => {
     await createCloudLambda({
       codePath: COST_CENTER_LISTENER_LAMBDA_CODE_PATH,
       name: COST_CENTER_LISTENER_LAMBDA_NAME,
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,
       environmentVariables: {
         ENV: environment,
-        REGION: region || "us-west-2",
+        REGION: awsRegion || "us-west-2",
       },
       handler: "index.handler",
       serviceName,
@@ -436,18 +437,18 @@ export = async () => {
 
   const costCenterRenameSNSTopicARN: Pick<CloudTopic, "name" | "arn"> = {
     name: "costCenterRenameSNS",
-    arn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-rename-${environment}`,
+    arn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-rename-${environment}`,
   };
 
   const costCenterUpdateSNSTopicARN: Pick<CloudTopic, "name" | "arn"> = {
     name: "costCenterUpdateSNS",
-    arn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-${environment}`,
+    arn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-${environment}`,
   };
 
   const costCenterUpdatesQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "entitlements-cost-center-changed",
   });
@@ -480,13 +481,13 @@ export = async () => {
     await createCloudLambda({
       codePath: ORG_CREATION_LISTENER_LAMBDA_CODE_PATH,
       name: ORG_CREATION_LISTENER_LAMBDA_NAME,
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,
       environmentVariables: {
         ENV: environment,
-        REGION: region || "us-west-2",
+        REGION: awsRegion || "us-west-2",
       },
       handler: "index.handler",
       serviceName,
@@ -504,13 +505,13 @@ export = async () => {
 
   const orgSNSTopicARN: Pick<CloudTopic, "name" | "arn"> = {
     name: "orgCreationSNS",
-    arn: `arn:aws:sns:${region}:${accountId}:eventbus-organization-upsert-${environment}`,
+    arn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-organization-upsert-${environment}`,
   };
 
   const orgCreationQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "entitlements-org-creation",
   });

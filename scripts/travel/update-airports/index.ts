@@ -1,18 +1,18 @@
 import { writeFileSync } from "fs";
 import path from "path";
 import { promisify } from "util";
-import axios from "axios";
 import parse from "csv-parse";
 import { decode, encode } from "iconv-lite";
 
 import type { TRawAirport } from "@core/center-sdk/src/travel/Airports";
+import { createAxios } from "@core/common";
 
 const parser = promisify(parse);
 
 const downloadCSVData = async () => {
   // This file is referenced at https://ourairports.com/data/ so
   // you may need to update the URL if the source page ever changes.
-  const response = await axios.get(
+  const response = await createAxios().get(
     "https://davidmegginson.github.io/ourairports-data/airports.csv",
   );
   if (response.status != 200 || response.headers["content-type"] !== "text/csv; charset=utf-8") {

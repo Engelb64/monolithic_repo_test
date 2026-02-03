@@ -1,45 +1,37 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/email-importer/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
-const accountId = cfg.require("accountId") as string;
-const serviceName = cfg.require("serviceName") as string;
-const environment = cfg.require("env") as string;
-const configBucket = cfg.require("configBucket") as string;
-const slotsCount = Number.parseInt(cfg.require("slotsCount") as string);
-const baseDomain = cfg.require("baseDomain") as string;
-const slotDomain = cfg.require("slotDomain") as string;
-const expenseEmailsBucket = cfg.get("expenseEmailsBucket")!;
-const puppeteerBucket = cfg.get("puppeteerBucket")!;
-const receiptsBucket = cfg.get("receiptsBucket")!;
-
-const stack = pulumi.getStack();
-const layerStackName = stack.split("-").shift();
-const layersStack = new pulumi.StackReference(`center/LambdaLayers/${layerStackName}`);
-const chromeAwsLambdaLayerArn = layersStack
-  .requireOutput("chromeAwsLambdaLayer")
-  .apply((v) => v.arn) as unknown as string;
-
-const chromiumLayer = new aws.lambda.LayerVersion("chromium-layer", {
-  compatibleRuntimes: ["nodejs"],
-  description: "Chromium for Serverless platforms",
-  layerName: "chromium",
-  licenseInfo: "https://github.com/Sparticuz/chromium/blob/master/LICENSE",
-  s3Bucket: "chromium-bin",
-  s3Key: "chromiumLayers/chromium.zip",
-});
-
-const chromiumLayerArn = chromiumLayer.arn as unknown as string;
+const accountId = cfg.require("accountId");
+const serviceName = cfg.require("serviceName");
+const environment = cfg.require("env");
+const configBucket = cfg.require("configBucket");
+const slotsCount = cfg.requireNumber("slotsCount");
+const baseDomain = cfg.require("baseDomain");
+const slotDomain = cfg.require("slotDomain");
+const expenseEmailsBucket = cfg.require("expenseEmailsBucket");
+const puppeteerBucket = cfg.require("puppeteerBucket");
+const receiptsBucket = cfg.require("receiptsBucket");
 
 export = async () => {
+  const chromiumLayer = new aws.lambda.LayerVersion("chromium-layer", {
+    compatibleRuntimes: ["nodejs"],
+    description: "Chromium for Serverless platforms",
+    layerName: "chromium",
+    licenseInfo: "https://github.com/Sparticuz/chromium/blob/master/LICENSE",
+    s3Bucket: "chromium-bin",
+    s3Key: "chromiumLayers/chromium.zip",
+  });
+
+  const chromiumLayerArn = chromiumLayer.arn as unknown as string;
+
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -57,7 +49,7 @@ export = async () => {
     code: "email-importer",
     lambdaArch: "x86_64",
     lambdaMemorySize: 2048,
-    lambdaLayers: [chromeAwsLambdaLayerArn, chromiumLayerArn],
+    lambdaLayers: [chromiumLayerArn],
     restConfig: {
       apiKeySource: "HEADER",
       endpointConfiguration: {
@@ -84,7 +76,13 @@ export = async () => {
       Statement: [
         {
           Effect: "Allow",
-          Action: ["s3:CopyObject", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+          Action: [
+            "s3:CopyObject",
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:ListBucket",
+          ],
           Resource: [
             `arn:aws:s3:::${expenseEmailsBucket}`,
             `arn:aws:s3:::${expenseEmailsBucket}/*`,
@@ -116,11 +114,11 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:directory-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:receipts-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:spender-agent-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:emails-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:directory-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:receipts-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:spender-agent-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:emails-v3-0-${environment}*`,
           ],
         },
       ],

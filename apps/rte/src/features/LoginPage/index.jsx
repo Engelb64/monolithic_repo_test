@@ -9,6 +9,7 @@ import styled from "styled-components";
 
 import { userAccessBlackoutText } from "@core/common/src/constants";
 import { Form, Input, InputPassword, Notifier, Spin } from "@core/ui-legacy";
+import Colors from "@core/ui-legacy/themes/colors";
 
 import { AppBrandingContext } from "../../AppBranding";
 import asyncProgressSpin from "../../assets/imgs/async-progress-spin.svg?react";
@@ -28,17 +29,120 @@ import {
   EmailText,
   InnerWrapper,
   LinkStyled,
-  LinkStyled2,
   LoginBtn,
   LogoWrapper,
   PenLineButton,
   StyledForm,
-  StyledHelpText,
-  SubTitle,
   Title,
   Version,
+  VisuallyHidden,
   Wrapper,
 } from "./styles";
+
+const LinkA11y = styled.a`
+  display: inline-block;
+  color: #1d4ed8;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-decoration: underline;
+  border-radius: 4px;
+  padding: 0.25em 0.75em;
+  margin-top: 0.8rem;
+  transition: all 0.2s;
+  outline: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    background: #e0e7ff;
+    font-weight: bold;
+    text-decoration: underline;
+    box-shadow: 0 0 0 2px #2563eb;
+  }
+
+  &:focus span {
+    border-bottom: 4px solid #2563eb;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+
+  span {
+    transition:
+      border-bottom 0.2s,
+      font-weight 0.2s;
+    border-bottom: 2px solid #1d4ed8;
+  }
+`;
+
+const LinkStyled2 = styled.a`
+  color: #005a9c;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: inherit;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    border-radius: 2px;
+    text-decoration: underline;
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+`;
+
+const DARK_NEUTRAL_BORDER = Colors.medium_gray; // #838789
+const PLACEHOLDER_COLOR = Colors.dark_gray; // #6C7580
+
+const StyledFormOverride = styled(StyledForm)`
+  input,
+  [type="password"] {
+    border-radius: 0.25rem;
+    border: 1px solid ${DARK_NEUTRAL_BORDER} !important;
+    background: ${Colors.white};
+    color: ${Colors.text};
+    box-shadow: none;
+  }
+
+  input::placeholder,
+  [type="password"]::placeholder {
+    color: ${PLACEHOLDER_COLOR} !important;
+    opacity: 1 !important;
+  }
+
+  input:focus,
+  [type="password"]:focus {
+    border-color: ${Colors.primary} !important;
+    outline: 2px solid ${Colors.primary};
+    outline-offset: 2px;
+  }
+
+  input:disabled,
+  [type="password"]:disabled {
+    background: ${Colors.fog_gray};
+    color: ${Colors.monumental};
+    border-color: ${Colors.fog_gray};
+    opacity: 1;
+  }
+
+  input[aria-invalid="true"],
+  [type="password"][aria-invalid="true"] {
+    border-color: ${Colors.danger_red} !important;
+  }
+`;
 
 const THIRTY_SECONDS = 30;
 const ONE_SECOND_IN_MS = 1_000;
@@ -69,6 +173,7 @@ const SpinStyled = styled(Spin)`
     height: 33px;
   }
 `;
+
 const LinkStyledEmailChange = styled(LinkStyled)`
   margin-top: 0;
   text-align: left;
@@ -79,6 +184,22 @@ const StyledDiv = styled.div`
   grid-template-rows: 1fr auto;
   align-items: center;
 `;
+
+const SubTitle = styled.h4`
+  color: #404040;
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+  text-align: center;
+`;
+
+const StyledHelpText = styled.div`
+  color: #404040;
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: 1rem;
+`;
+
 const LoginPage = ({ form, location, history }) => {
   const { appBrandingLogo, brandingOrgId } = useContext(AppBrandingContext);
   const [loading, setLoading] = useState(false);
@@ -91,6 +212,8 @@ const LoginPage = ({ form, location, history }) => {
   const [countDown, setCountDown] = useState(0);
   const [session, setSession] = useState(null);
   const [username, setUsername] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
   const { state, search } = location;
   const parsed = queryString.parse(search);
   const { email } = parsed;
@@ -131,11 +254,10 @@ const LoginPage = ({ form, location, history }) => {
     setLastUsedEmail(inputValue);
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const onUsernameChange = useCallback(
-    _.debounce((e) => {
-      onUsernameChangeHandler(e.target.value);
-    }, 500),
-    [orgid],
+    _.debounce((e) => onUsernameChangeHandler(e.target.value), 500),
+    [],
   );
 
   useEffect(() => {
@@ -150,9 +272,14 @@ const LoginPage = ({ form, location, history }) => {
     }
   }, [email, search]);
 
-  const handleMagicLinkLogin = async ({ username: usrName }, orgID) => {
+  const handleMagicLinkLogin = async ({ username: usrName }, orgID, isResend = false) => {
     try {
-      setLoading(true);
+      if (isResend) {
+        setResendLoading(true);
+        setStatusMessage("Loading...");
+      } else {
+        setLoading(true);
+      }
       setFormType(FORM_TYPE.MFA);
 
       const data = await API.magicLinkLogin(usrName, orgID);
@@ -175,10 +302,23 @@ const LoginPage = ({ form, location, history }) => {
           }),
         ONE_SECOND_IN_MS,
       );
+
+      if (isResend) {
+        setStatusMessage("Code sent successfully");
+        setTimeout(() => setStatusMessage(""), 3000);
+      }
     } catch (err) {
       setError(err.message);
+      if (isResend) {
+        setStatusMessage(`Error sending code: ${err.message}`);
+        setTimeout(() => setStatusMessage(""), 5000);
+      }
     } finally {
-      setLoading(false);
+      if (isResend) {
+        setResendLoading(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
@@ -279,10 +419,6 @@ const LoginPage = ({ form, location, history }) => {
         const { userInfo, featureFlags } = await fetchUserData(emailSubmitted, orgid);
 
         const shouldApplyAccessBlackout = featureFlags["kill-switch-user-access-blackout"];
-        const shouldSanctionLock =
-          featureFlags["kill-switch-user-sanction-lock"] ||
-          (featureFlags["kill-switch-user-sanction-pending-verification"] &&
-            !featureFlags["release-user-sanction-info-request"]);
         if (shouldApplyAccessBlackout) {
           Notifier.notification({
             type: "info",
@@ -292,9 +428,25 @@ const LoginPage = ({ form, location, history }) => {
 
           return;
         }
+
+        const shouldSanctionLock =
+          featureFlags["kill-switch-user-sanction-lock"] ||
+          (featureFlags["kill-switch-user-sanction-pending-verification"] &&
+            !featureFlags["release-user-sanction-info-request"]);
         if (shouldSanctionLock) {
           setShowSanctionLockScreen({
             isSanctionLocked: featureFlags["kill-switch-user-sanction-lock"],
+          });
+
+          return;
+        }
+
+        const isDecommissionedOrg = featureFlags["kill-switch-decommissioned-org"];
+        if (isDecommissionedOrg && isDecommissionedOrg.enabled && isDecommissionedOrg.message) {
+          Notifier.notification({
+            type: "info",
+            description: isDecommissionedOrg.message,
+            duration: 20,
           });
 
           return;
@@ -442,14 +594,16 @@ const LoginPage = ({ form, location, history }) => {
         <Title as="h4">Welcome</Title>
         {error && <AlertStyled message={error} type="error" showIcon />}
 
-        <StyledForm onSubmit={(e) => handleSubmit(e, setAuth)} hideRequiredMark>
+        <StyledFormOverride onSubmit={(e) => handleSubmit(e, setAuth)} hideRequiredMark>
           {renderUsernameInput()}
           {formType === FORM_TYPE.CREDENTIALS && renderPasswordInput()}
           {renderActionButton()}
-        </StyledForm>
-        <LinkStyled id="forgot-password-link" href={Routes.CX_SUPPORT}>
-          Need help signing in?
-        </LinkStyled>
+        </StyledFormOverride>
+        <div style={{ textAlign: "center" }}>
+          <LinkA11y id="forgot-password-link" tabIndex={0} href={Routes.CX_SUPPORT}>
+            <span>Need help signing in?</span>
+          </LinkA11y>
+        </div>
       </>
     );
   };
@@ -461,22 +615,29 @@ const LoginPage = ({ form, location, history }) => {
       <EmailText>
         {username}
         <PenLineButton
+          aria-label="Change email"
           onClick={() => {
             setFormType(FORM_TYPE.PRELUDE);
             setError(null);
           }}
         >
-          <PenLineIcon className="text-neutrals-600" />
+          <PenLineIcon className="text-neutrals-600" aria-hidden="true" />
         </PenLineButton>
       </EmailText>
       {error === MAX_LOGIN_ATTEMPTS_MESSAGE ? (
         <AlertStyled message={error} type="error" showIcon />
       ) : (
         <>
+          <div aria-busy={loading || resendLoading} aria-live="polite" role="status">
+            <VisuallyHidden>{statusMessage}</VisuallyHidden>
+          </div>
           {loading ? (
-            <SpinStyled {...{ loadingOutlined: asyncProgressSpin }} />
+            <div role="status" aria-label="Loading verification code form">
+              <SpinStyled {...{ loadingOutlined: asyncProgressSpin }} aria-hidden="true" />
+              <VisuallyHidden>Loading...</VisuallyHidden>
+            </div>
           ) : (
-            <StyledForm onSubmit={(e) => e.preventDefault()} hideRequiredMark>
+            <StyledFormOverride onSubmit={(e) => e.preventDefault()} hideRequiredMark>
               <Form.Field
                 as={OTPInput}
                 options={{
@@ -499,15 +660,18 @@ const LoginPage = ({ form, location, history }) => {
                   },
                 }}
               />
-            </StyledForm>
+            </StyledFormOverride>
           )}
           <StyledHelpText>
             <LinkStyled2
               id="resend-mfa-code"
-              disabled={loading || !!countDown}
-              onClick={() => handleMagicLinkLogin({ username }, orgid)}
+              disabled={resendLoading || !!countDown}
+              aria-disabled={resendLoading || !!countDown}
+              onClick={() =>
+                !resendLoading && !countDown && handleMagicLinkLogin({ username }, orgid, true)
+              }
             >
-              Resend code&nbsp;
+              {resendLoading ? "Sending..." : "Resend code"}&nbsp;
               {countDown ? `in ${countDown} second${countDown > 1 ? "s" : ""}` : ""}
             </LinkStyled2>
             &nbsp;|&nbsp;Need help?&nbsp;
@@ -517,6 +681,7 @@ const LoginPage = ({ form, location, history }) => {
       )}
     </>
   );
+
   if (showSanctionLockScreen) {
     return (
       <SanctionLockScreen

@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}} - Card Not Active",
+  "subject": "CenterCard Decline Notification - Card Not Active",
   "plainText": "Hello {{fname}},\n\nWe noticed that your recent transaction of ${{amount}} at {{merchant}} was declined due to your CenterCard being currently inactive or locked.\n\nTo resolve this issue and reattempt this transaction, please see our FAQ page on Troubleshooting Locked Card Issues.\n\nIf you require further assistance, please don’t hesitate to reach out to Center Support at {{supportEmail}} or call us at {{supportPhone}}.\n\nThanks,\nCenter Team",
   "sendCopy": false,
   "notifySupport": true

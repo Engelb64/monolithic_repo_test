@@ -1,6 +1,6 @@
-import type { AxiosResponse } from "axios";
 import { describe, expect, it } from "vitest";
 
+import type { AxiosRequestConfig } from "@core/common";
 import { callAPI, Expect, getAuthToken, Mocks, TestCredentials } from "@core/test-utils";
 
 const environment = "stage";
@@ -15,7 +15,7 @@ describe("Spender Agent Service Integration Tests", { retry: 2, timeout: 30_000 
   it("should succeed", async () => {
     const token = await getAuthToken(ctx, TestCredentials.v3test.SP3);
 
-    const options = {
+    const options: AxiosRequestConfig = {
       method: "POST",
       url: "/spender-agent/v3.0/spend-data",
       headers: {

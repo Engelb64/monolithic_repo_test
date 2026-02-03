@@ -42,14 +42,12 @@ export const Reminders = ({ form, onChangeForm, isChecked, disabled }) => {
   const renderFrequency = (type) => (
     <>
       <RadioStyled
-        name={`${type}-frequency`}
         value={FrequencyEnum.weekly}
         data-testid={`NOTIFICATION_${type}_FREQUENCY_${FrequencyEnum.weekly}`}
       >
         Weekly
       </RadioStyled>
       <RadioStyled
-        name={`${type}-frequency`}
         value={FrequencyEnum.lastWeekOfTheMonth}
         data-testid={`NOTIFICATION_${type}_FREQUENCY_${FrequencyEnum.lastWeekOfTheMonth}`}
       >
@@ -144,6 +142,7 @@ export const Reminders = ({ form, onChangeForm, isChecked, disabled }) => {
               children: renderFrequency(NOTIFICATION_TYPES.SUBMITTAL_REMINDERS),
               disabled: !isChecked(NOTIFICATION_TYPES.SUBMITTAL_REMINDERS) || disabled,
               onChange: onChangeForm,
+              name: `${NOTIFICATION_TYPES.SUBMITTAL_REMINDERS}-frequency`,
             }}
           />
         </RadioWrapperStyled>
@@ -263,6 +262,7 @@ export const Reminders = ({ form, onChangeForm, isChecked, disabled }) => {
               disabled: !isChecked(NOTIFICATION_TYPES.APPROVAL_REMINDERS) || disabled,
               onChange: onChangeForm,
               "data-testid": NOTIFICATION_APR_REMINDERS_FREQUENCY,
+              name: `${NOTIFICATION_TYPES.APPROVAL_REMINDERS}-frequency`,
             }}
           />
         </RadioWrapperStyled>

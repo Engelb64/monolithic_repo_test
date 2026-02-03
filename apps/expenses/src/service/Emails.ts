@@ -11,7 +11,11 @@ import { ExpenseTypes } from "./ExpenseTypes";
 import { getBaseUrl, getUserRoleForExpense } from "./helpers";
 
 export class Emails {
-  static async sendBackExpenseMail(ctx: IContext, expense: IExpense, comment: string) {
+  static async sendBackExpenseMail(
+    ctx: IContext,
+    expense: IExpense,
+    comment: string,
+  ): Promise<void> {
     // get role
     const roleForExpense = getUserRoleForExpense(ctx, expense);
     if (roleForExpense === RoleCode.EA || roleForExpense === RoleCode.FM) {
@@ -24,6 +28,17 @@ export class Emails {
       if (!user) {
         throw new Error(`User with ID ${expense.userID} not found`);
       }
+      const disableNotifications = await ctx.params!.featureFlags!.getFlagValue(
+        {
+          organization: { key: user.orgID },
+          user: { key: user.ID, email: user.emailAddress || user.loginID },
+        },
+        "kill-switch-disable-notifications",
+      );
+      if (disableNotifications) {
+        return;
+      }
+
       // get expense type (for name)
       const expenseType = await ExpenseTypes.getByID(expense.orgID, expense.expenseTypeID, ctx);
       const organization = await Organizations.getOrganization(user.orgID, ctx);

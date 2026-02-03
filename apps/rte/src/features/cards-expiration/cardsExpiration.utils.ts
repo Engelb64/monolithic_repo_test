@@ -12,6 +12,7 @@ import {
   validateAddress,
   validatorToInternalCountryMap,
 } from "../../common/useGooglePlaces";
+import { COUNTRY_LIST } from "../../utils/constants";
 import { statesAndProvincesList } from "../../utils/statesAndProvinces";
 import type { AddressInput, Countries } from "./types";
 
@@ -31,8 +32,17 @@ export type Timelines =
   | "ui-approaching-new-expiration-spender";
 
 export const countryValidation = z.enum(countries, {
-  errorMap: () => ({ message: "Please choose CAN or USA" }),
+  errorMap: () => ({
+    message: "Please choose a valid country",
+  }),
 });
+
+export const expandedCountryValidation = z
+  .string()
+  .refine((value) => COUNTRY_LIST.some((country) => country.value === value), {
+    message: "Please choose a valid country",
+  });
+
 export const statesValidation = z.enum(statesAndProvincesList, {
   errorMap: () => ({ message: "Please choose a valid state or province" }),
 });
@@ -41,6 +51,50 @@ export const VERIFY_ADDRESS = gql`
     verifyAddress(input: $input)
   }
 `;
+
+const AddressRefinement = (validateAllCountries = false) => {
+  return (data: { country: string; zipCode: string; state?: string }, ctx: z.RefinementCtx) => {
+    const { country, zipCode, state } = data;
+
+    if (validateAllCountries && (country === "USA" || country === "CAN")) {
+      if (!state) {
+        ctx.addIssue({
+          path: ["state"],
+          message: "Please choose a valid state or province",
+          code: "custom",
+        });
+      } else if (
+        !statesAndProvincesList.includes(state as (typeof statesAndProvincesList)[number])
+      ) {
+        ctx.addIssue({
+          path: ["state"],
+          message: "Please choose a valid state or province",
+          code: "custom",
+        });
+      }
+    }
+
+    if (country === "USA" && !zipCode) {
+      ctx.addIssue({
+        path: ["zipCode"],
+        message: "Please enter a zip code",
+        code: "custom",
+      });
+    } else if (country === "CAN" && !zipCode) {
+      ctx.addIssue({
+        path: ["zipCode"],
+        message: "Please enter a postal code",
+        code: "custom",
+      });
+    } else if (!country && !zipCode) {
+      ctx.addIssue({
+        path: ["zipCode"],
+        message: "Please enter a zip code",
+        code: "custom",
+      });
+    }
+  };
+};
 
 export const addressSchema = z
   .object({
@@ -51,19 +105,26 @@ export const addressSchema = z
     zipCode: z.string().trim(),
     country: countryValidation,
   })
-  .superRefine(({ country, zipCode }, ctx) => {
-    if (country === "USA" && !zipCode)
-      ctx.addIssue({ path: ["zipCode"], message: "Please enter a zip code", code: "custom" });
-    if (country === "CAN" && !zipCode)
-      ctx.addIssue({ path: ["zipCode"], message: "Please enter a postal code", code: "custom" });
-    if (!country && !zipCode)
-      ctx.addIssue({ path: ["zipCode"], message: "Please enter a zip code", code: "custom" });
-  });
+  .superRefine(AddressRefinement(false));
 
-export const COUNTRY_OPTIONS: DropdownOption<Countries>[] = [
-  { label: "United States", value: "USA" },
-  { label: "Canada", value: "CAN" },
-];
+export const expandedAddressSchema = z
+  .object({
+    line1: z.string().trim().min(1, "Please enter an address line"),
+    line2: z.string().trim().optional(),
+    city: z.string().trim().min(1, "Please enter a city"),
+    state: z.string().trim(),
+    zipCode: z.string().trim(),
+    country: expandedCountryValidation,
+  })
+  .superRefine(AddressRefinement(true));
+
+export const getCountryOptions = (expandedCountryList: boolean): DropdownOption<Countries>[] =>
+  expandedCountryList
+    ? (COUNTRY_LIST as DropdownOption<Countries>[])
+    : [
+        { label: "United States", value: "USA" },
+        { label: "Canada", value: "CAN" },
+      ];
 
 export const EXPIRATION_BANNER_TEXT: Record<CardFormat, string> = {
   physical:
@@ -85,8 +146,9 @@ export const VC_AUTORENEWAL_BANNER_DETAILS = {
   },
 } as const;
 
-export const validateInternally = (formData: AddressInput) => {
-  const result = addressSchema.safeParse(formData);
+export const validateInternally = (formData: AddressInput, useExpandedValidation = false) => {
+  const schema = useExpandedValidation ? expandedAddressSchema : addressSchema;
+  const result = schema.safeParse(formData);
 
   if (result.success) return { hasErrors: false };
 
@@ -115,10 +177,19 @@ export const useStepEndDate = ({
   return endDate;
 };
 
-export const countriesMap = {
-  Canada: "CAN",
-  USA: "USA",
-} as const;
+export const getCountriesMap = (expandedCountryList: boolean): Record<string, string> =>
+  expandedCountryList
+    ? COUNTRY_LIST.reduce(
+        (acc, country) => {
+          acc[country.label] = country.value;
+          return acc;
+        },
+        {} as Record<string, string>,
+      )
+    : ({
+        Canada: "CAN",
+        USA: "USA",
+      } as const);
 
 export const shippingPreferencesSchema = z.enum(shippingPreferences);
 
@@ -151,12 +222,18 @@ export const cardProgramSchema = z.array(
 );
 
 export const checkSuggestions = async (formData: AddressInput): Promise<AddressInput | null> => {
+  const supportedCountries = Object.keys(internalToValidatorCountryMap);
+  if (!formData.country || !supportedCountries.includes(formData.country)) {
+    return null;
+  }
+
   const {
     result: {
       address: { postalAddress },
     },
   } = await validateAddress({
-    regionCode: internalToValidatorCountryMap[formData.country!], // Zod validates there's a country input
+    regionCode:
+      internalToValidatorCountryMap[formData.country as keyof typeof internalToValidatorCountryMap],
     locality: formData.city,
     addressLines: [formData.line1],
   });

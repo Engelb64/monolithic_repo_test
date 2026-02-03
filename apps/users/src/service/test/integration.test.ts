@@ -1,5 +1,4 @@
 import _ from "lodash";
-import moment from "moment";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { type ICostCenter } from "@core/center-sdk";
@@ -11,7 +10,7 @@ import {
   type IUserExternal,
 } from "@core/common";
 import * as Test from "@core/test-utils";
-import { Expect } from "@core/test-utils";
+import { apiCallWithTestAndRetry, Expect } from "@core/test-utils";
 import { authTestUser, TestCredentials, type TTestAuth } from "@core/test-utils/src/Credentials";
 import { OAuth } from "@core/test-utils/src/OAuth";
 
@@ -48,34 +47,6 @@ function uniqueRandomInts(upperLimit) {
   const possibleNumbers = _.range(upperLimit + 1);
   const shuffled = _.shuffle(possibleNumbers);
   return shuffled.join("");
-}
-
-async function apiCallWithTestAndRetry(checkResponse: () => Promise<boolean>): Promise<boolean> {
-  const maxRetry = 5;
-  let isAsExpected = false;
-
-  const startTime = Date.now();
-  for (let retryCount = 0; retryCount < maxRetry; retryCount++) {
-    isAsExpected = await checkResponse();
-
-    if (isAsExpected) {
-      break;
-    }
-
-    const delay = retryCount + 1;
-    const jitter = _.random(0.1, 2);
-    const waitTime = (delay + jitter) * 1000;
-    console.log(`retry ${retryCount} wait ${waitTime}`);
-    await Utils.wait(waitTime);
-  }
-
-  if (!isAsExpected) {
-    const diff = moment.duration(Date.now() - startTime);
-    const ms = diff.asMilliseconds();
-    throw new Error(`Giving up on calling endpoint after ${ms} ms`);
-  }
-
-  return isAsExpected;
 }
 
 const verifyCards = (cards: any[]) => {
@@ -559,15 +530,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       Expect.axiosNoContent(response);
 
       let updatedUser: IUserExternal;
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          modified.ID,
-          caller.accessToken,
-        );
-        return updatedUser.phone == phoneNumber;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            modified.ID,
+            caller.accessToken,
+          );
+          return updatedUser.phone == phoneNumber;
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(user.loginID);
@@ -614,16 +588,19 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify cost center updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          spender.ID,
-          caller.accessToken,
-          spender.orgID,
-        );
-        return updatedUser.defaultCostCenter?.ID == modified.defaultCostCenterID;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            spender.ID,
+            caller.accessToken,
+            spender.orgID,
+          );
+          return updatedUser.defaultCostCenter?.ID == modified.defaultCostCenterID;
+        },
+        { maxRetry: 5 },
+      );
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(spender.loginID);
       expect(updatedUser.firstName).to.equal("Spender");
@@ -664,10 +641,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify cost center updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(environment, "v3.0", spender.ID, caller.accessToken);
-        return updatedUser.costCenters?.length == modified.costCenterIDs.length;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            spender.ID,
+            caller.accessToken,
+          );
+          return updatedUser.costCenters?.length == modified.costCenterIDs.length;
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(spender.loginID);
@@ -695,15 +680,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify user updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          modified.ID,
-          caller.accessToken,
-        );
-        return updatedUser.lastName == newName;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            modified.ID,
+            caller.accessToken,
+          );
+          return updatedUser.lastName == newName;
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(user.loginID);
@@ -730,15 +718,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify user updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          modified.ID,
-          caller.accessToken,
-        );
-        return updatedUser.roles.includes(RoleCode.SP);
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            modified.ID,
+            caller.accessToken,
+          );
+          return updatedUser.roles.includes(RoleCode.SP);
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(user.loginID);
@@ -768,15 +759,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify user updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          modified.ID,
-          caller.accessToken,
-        );
-        return updatedUser.roles.includes(RoleCode.SP);
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            modified.ID,
+            caller.accessToken,
+          );
+          return updatedUser.roles.includes(RoleCode.SP);
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(user.loginID);
@@ -813,21 +807,24 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       // verify user updated as expected
       let updatedUser: IUserExternal;
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          user.userID,
-          caller.accessToken,
-        );
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            user.userID,
+            caller.accessToken,
+          );
 
-        // @ts-expect-error TS18047
-        const viewerCostCenters: IUserCostCenters[] = updatedUser.insightsViewerOf.costCenters;
-        return (
-          viewerCostCenters.length == data.insightsViewerOf.costCenterIDs.length &&
-          updatedUser.roles.length == 3
-        );
-      });
+          // @ts-expect-error TS18047
+          const viewerCostCenters: IUserCostCenters[] = updatedUser.insightsViewerOf.costCenters;
+          return (
+            viewerCostCenters.length == data.insightsViewerOf.costCenterIDs.length &&
+            updatedUser.roles.length == 3
+          );
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.roles.length).to.equal(3);
@@ -855,21 +852,24 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
 
       await Test.callAPI<void>(environment, caller.accessToken, updateRequest);
 
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          user.userID,
-          caller.accessToken,
-        );
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            user.userID,
+            caller.accessToken,
+          );
 
-        return (
-          // @ts-expect-error TS18047
-          updatedUser.insightsViewerOf.costCenters.length == 0 &&
-          !updatedUser.roles.includes(RoleCode.insightsViewer) &&
-          updatedUser.roles.length == 2
-        );
-      });
+          return (
+            // @ts-expect-error TS18047
+            updatedUser.insightsViewerOf.costCenters.length == 0 &&
+            !updatedUser.roles.includes(RoleCode.insightsViewer) &&
+            updatedUser.roles.length == 2
+          );
+        },
+        { maxRetry: 5 },
+      );
 
       expect(updatedUser.roles.length).to.equal(2);
       expect(updatedUser.roles).to.not.include(RoleCode.insightsViewer);
@@ -1071,15 +1071,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       Expect.axiosNoContent(response);
 
       let updatedUser: IUserExternal;
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          user.userID,
-          caller.accessToken,
-        );
-        return updatedUser.phone == phoneNumber;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            user.userID,
+            caller.accessToken,
+          );
+          return updatedUser.phone == phoneNumber;
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.loginID).to.equal(user.loginID);
@@ -1344,15 +1347,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
         Expect.axiosNoContent(response);
 
         let updatedUser: IUserExternal;
-        await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-          updatedUser = await Test.Users.getByID(
-            environment,
-            "v3.0",
-            modified.ID,
-            caller.accessToken,
-          );
-          return updatedUser.emailAddress == newUserMultiEntity1.emailAddress;
-        });
+        await apiCallWithTestAndRetry(
+          async (): Promise<boolean> => {
+            updatedUser = await Test.Users.getByID(
+              environment,
+              "v3.0",
+              modified.ID,
+              caller.accessToken,
+            );
+            return updatedUser.emailAddress == newUserMultiEntity1.emailAddress;
+          },
+          { maxRetry: 5 },
+        );
 
         Expect.exists(updatedUser!);
         expect(updatedUser.firstName).to.equal(newUserMultiEntity2.firstName);
@@ -1616,15 +1622,18 @@ describe("Users integration tests", { timeout: testTimeout, retry: 2 }, () => {
       Expect.axiosNoContent(response);
 
       let updatedUser: IUserExternal;
-      await apiCallWithTestAndRetry(async (): Promise<boolean> => {
-        updatedUser = await Test.Users.getByID(
-          environment,
-          "v3.0",
-          modified.ID,
-          caller.accessToken,
-        );
-        return updatedUser.emailAddress == newUserMultiEntity1.emailAddress;
-      });
+      await apiCallWithTestAndRetry(
+        async (): Promise<boolean> => {
+          updatedUser = await Test.Users.getByID(
+            environment,
+            "v3.0",
+            modified.ID,
+            caller.accessToken,
+          );
+          return updatedUser.emailAddress == newUserMultiEntity1.emailAddress;
+        },
+        { maxRetry: 5 },
+      );
 
       Expect.exists(updatedUser!);
       expect(updatedUser.firstName).to.equal(newUserMultiEntity2.firstName);

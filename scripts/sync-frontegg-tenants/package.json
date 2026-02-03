@@ -7,7 +7,7 @@
     "typecheck": "tsc",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "sync": "AWS_SDK_LOAD_CONFIG=1 FRONTEGG_API_GATEWAY_URL=https://api.us.frontegg.com ts-node dist/index 2>&1 | tee sync-frontegg-tenants.$(date +%Y-%m-%d_%H:%M:%S).log"
   },
   "dependencies": {
@@ -22,7 +22,7 @@
     "@types/node": "^20.17.47",
     "esbuild": "^0.19.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

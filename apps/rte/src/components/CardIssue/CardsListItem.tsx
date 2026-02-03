@@ -11,6 +11,7 @@ type CardsListItemProps = {
   isVirtual: boolean;
   title: string;
   disabled?: boolean;
+  tabIndex?: number;
   onClick?: ({ isVirtual, cardBehavior }) => void;
   renderLabel?: () => JSX.Element;
 };
@@ -23,6 +24,7 @@ export const CardsListItem = ({
   onClick,
   renderLabel,
   disabled,
+  tabIndex,
 }: CardsListItemProps) => {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const Comp = onClick ? "button" : "div";
@@ -39,6 +41,7 @@ export const CardsListItem = ({
       onClick={onClick && handleClick}
       disabled={disabled}
       style={onClick && { cursor: "pointer" }}
+      tabIndex={tabIndex}
     >
       <CardThumbnail isVirtual={isVirtual} cardBehavior={cardBehavior} />
       <div className="flex flex-[1_0_0] flex-col items-start">

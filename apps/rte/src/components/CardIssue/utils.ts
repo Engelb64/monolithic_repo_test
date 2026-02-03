@@ -21,17 +21,17 @@ export const getCardHolderFullName = (
 
 export const getBorderColor = (isFocused, hasError) => {
   if (hasError) return Colors.danger_red;
-  return isFocused ? text500Color : Colors.lunar_gray;
+  return isFocused ? "#4C7DF0" : "#B9C4D3";
 };
 
 export const getSelectStyles = (isError) => ({
   placeholder: (provided: Record<string, unknown>) => ({
     ...provided,
-    color: "#B2B2B2",
+    color: "var(--cen-colors-placeholder-500)",
   }),
   singleValue: (provided: Record<string, unknown>) => ({
     ...provided,
-    color: text500Color,
+    color: "#000000",
   }),
   control: (provided: Record<string, unknown>, state: Record<string, unknown>) => ({
     ...provided,
@@ -70,7 +70,7 @@ export const getSelectStyles = (isError) => ({
   indicatorsContainer: (provided: Record<string, unknown>) => ({
     ...provided,
     "svg>path": {
-      color: "#B2B2B2",
+      color: "var(--cen-colors-placeholder-500)",
     },
   }),
 });

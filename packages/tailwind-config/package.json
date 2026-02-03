@@ -1,0 +1,11 @@
+{
+  "name": "@core/tailwind-config",
+  "version": "0.0.0",
+  "private": true,
+  "devDependencies": {
+    "@core/tsconfig": "workspace:*",
+    "tailwindcss": "^3.4.1"
+  },
+  "main": "./tailwind.config.ts",
+  "license": "MIT"
+}

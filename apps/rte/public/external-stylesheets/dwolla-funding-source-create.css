@@ -31,17 +31,23 @@
     background-image: none;
     border: 1px solid #e4e7ed;
     border-radius: 1px;
-    color: #0c2b4a;
+    color: #000000;
+    caret-color: #000000;
+}
+
+.dwolla-input-container input::placeholder,
+.dwolla-input-container select::placeholder {
+    color: #000000;
 }
 
 .dwolla-input-container input:hover,
 .dwolla-input-container select:hover {
-    outline: 1px solid #0c2b4a;
+    outline: 1px solid #4C7DF0;
 }
 
 .dwolla-input-container input:focus-visible,
 .dwolla-input-container select:focus-visible {
-    outline: 1px solid #0c2b4a;
+    outline: 1px solid #4C7DF0;
 }
 
 .dwolla-funding-source-submit {

@@ -1,0 +1,49 @@
+{
+  "name": "@core/metric-events",
+  "version": "0.0.0",
+  "description": "A library containing metric events that can be fired",
+  "exports": {
+    "./browser": "./src/browser/index.ts",
+    "./src/server/gateways/legacy": "./src/server/gateways/legacy/index.ts",
+    "./src/server/gateways/nestjs": "./src/server/gateways/nestjs/index.ts"
+  },
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" \"!**/ampli/**\" \"!**/ampli.json\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "typecheck": "tsc",
+    "pull:browser": "cd ./src/browser && ampli pull --path ./ampli --omit-api-keys",
+    "pull:server": "cd ./src/server && ampli pull --path ./ampli --omit-api-keys",
+    "pull:all": "npm run pull:browser && npm run pull:server"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ],
+    "ignorePatterns": [
+      "**/ampli/**",
+      "**/ampli.json"
+    ]
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "^2.9.3",
+    "@amplitude/analytics-core": "^2.3.0",
+    "@amplitude/analytics-node": "^1.3.6",
+    "@codegenie/serverless-express": "^4.14.1",
+    "@core/logger": "workspace:*",
+    "@nestjs/common": "^10.4.17",
+    "@nestjs/config": "^3.3.0",
+    "@nestjs/core": "^10.4.17",
+    "rxjs": "^7.8.2",
+    "typescript": "~5.3.3",
+    "winston": "^2.4.7"
+  },
+  "devDependencies": {
+    "@amplitude/analytics-types": "^2.6.0"
+  }
+}

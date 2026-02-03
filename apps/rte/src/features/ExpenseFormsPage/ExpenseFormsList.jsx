@@ -56,7 +56,14 @@ const ExpenseFormsList = () => {
           styling: { marginTop: "2rem" },
         }}
         onRow={({ ID }) => ({
+          tabIndex: 0,
           onClick: () => handleFormClick(ID),
+          onKeyDown: (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleFormClick(ID);
+            }
+          },
         })}
       />
     );

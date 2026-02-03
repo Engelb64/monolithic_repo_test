@@ -193,7 +193,7 @@ export const OTPCharacterInput = styled.input<{ $hasError: boolean }>`
   height: 2.1rem;
   user-select: none;
   background-color: white;
-  border: 2px solid darkgray;
+  border: 2px solid ${Colors.medium_gray};
   box-shadow: none;
   font-size: 1.125rem;
   font-style: normal;
@@ -207,7 +207,7 @@ export const OTPCharacterInput = styled.input<{ $hasError: boolean }>`
     border-color: ${primary400};
   }
 
-  ${(input) => `border-color: ${input.$hasError ? danger600 : "darkgray"} !important;`}
+  ${(input) => `border-color: ${input.$hasError ? danger600 : Colors.medium_gray} !important;`}
 `;
 
 export const OTPCharacterContainer = styled.div`
@@ -231,4 +231,16 @@ export const OTPInputContainer = styled.div`
 export const OTPInputWrapper = styled.div`
   display: flex;
   justify-content: center;
+`;
+
+export const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 `;

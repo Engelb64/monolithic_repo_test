@@ -3,6 +3,7 @@ import _compact from "lodash/compact";
 import _get from "lodash/get";
 import PropTypes from "prop-types";
 import styled from "styled-components";
+import { v4 as uuidv4 } from "uuid";
 
 import {
   Alert,
@@ -99,13 +100,14 @@ const InlineStyled = styled(Inline)`
   padding-right: 0.875rem;
 `;
 
-let id = 0;
 const Relationships = {
   Guest: "Business guest",
   Customer: "Customer",
   Employee: "Employee",
   Custom: "Custom",
 };
+
+const hasValue = (obj, value) => Object.values(obj).includes(value);
 
 export const AddAttendeesModal = ({
   attendees: currentAttendees,
@@ -115,7 +117,6 @@ export const AddAttendeesModal = ({
   onClose,
   userFullName,
 }) => {
-  const hasValue = (obj, v) => Object.values(obj).includes(v);
   const [hasError, setHasError] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const [attendees, setAttendees] = useState(() => {
@@ -127,21 +128,23 @@ export const AddAttendeesModal = ({
             relationship: Relationships.Employee,
           },
         ];
-    return attendeesForm.map((a) => ({
-      // eslint-disable-next-line no-plusplus
-      id: id++,
-      fullName: a.fullName,
-      relationship: hasValue(Relationships, a.relationship) ? a.relationship : Relationships.Custom,
-      custom: hasValue(Relationships, a.relationship) ? null : a.relationship,
+    return attendeesForm.map((attendee, index) => ({
+      id: index,
+      uuid: uuidv4(),
+      fullName: attendee.fullName,
+      relationship: hasValue(Relationships, attendee.relationship)
+        ? attendee.relationship
+        : Relationships.Custom,
+      custom: hasValue(Relationships, attendee.relationship) ? null : attendee.relationship,
     }));
   });
 
   useEffect(() => {
-    attendees.forEach((a) => {
+    attendees.forEach((attendee) => {
       form.setFieldsValue({
-        [`attendees[${a.id}].fullName`]: a.fullName,
-        [`attendees[${a.id}].relationship`]: a.relationship,
-        [`attendees[${a.id}].custom`]: a.custom,
+        [`attendees[${attendee.id}].fullName`]: attendee.fullName,
+        [`attendees[${attendee.id}].relationship`]: attendee.relationship,
+        [`attendees[${attendee.id}].custom`]: attendee.custom,
       });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -154,11 +157,11 @@ export const AddAttendeesModal = ({
       if (!err) {
         const atts = _get(values, "attendees", []);
         const newAttendees = _compact(
-          atts.map((a) => {
-            if (!a.fullName || !a.relationship) return null;
+          atts.map((attendee) => {
+            if (!attendee.fullName || !attendee.relationship) return null;
             return {
-              fullName: a.fullName,
-              relationship: a.custom || a.relationship,
+              fullName: attendee.fullName,
+              relationship: attendee.custom || attendee.relationship,
             };
           }),
         );
@@ -170,7 +173,7 @@ export const AddAttendeesModal = ({
 
   const handleDelete = (e, attendee) => {
     e.stopPropagation();
-    setAttendees(attendees.filter((a) => a.id !== attendee.id));
+    setAttendees(attendees.filter((att) => att.id !== attendee.id));
   };
 
   const handleOnRelationshipChanged = (e, attendee) => {
@@ -182,13 +185,12 @@ export const AddAttendeesModal = ({
 
   const handleAdd = () => {
     const attendee = {
-      // eslint-disable-next-line no-plusplus
-      id: id++,
+      uuid: uuidv4(),
       fullName: null,
       relationship: Relationships.Guest,
     };
-    setAttendees([...attendees, attendee]);
-    setActivePanel(`${attendee.id}`);
+    setAttendees((prevAttendees) => [...prevAttendees, { ...attendee, id: prevAttendees.length }]);
+    setActivePanel(`${attendee.uuid}`);
   };
 
   const renderPanel = (attendee) => {
@@ -268,7 +270,7 @@ export const AddAttendeesModal = ({
     );
 
     return (
-      <PanelStyled key={attendee.id} header={header} forceRender>
+      <PanelStyled key={attendee.uuid} header={header} forceRender>
         <Form.Field
           as={Input}
           options={{
@@ -333,7 +335,7 @@ export const AddAttendeesModal = ({
             activeKey={activePanel}
             onChange={(active) => setActivePanel(active)}
           >
-            {attendees.map((a) => renderPanel(a))}
+            {attendees.map((attendee) => renderPanel(attendee))}
           </CollapseStyled>
         </Form>
         <AddAnotherBtn id="add-another-attendee-btn" onClick={handleAdd}>

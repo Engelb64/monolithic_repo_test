@@ -33,9 +33,10 @@ export const Suggestion = ({
           type="radio"
           checked={selection === "original"}
           readOnly
+          aria-labelledby="original-address"
           className="size-4 self-center accent-primary-500"
         />
-        <div>
+        <div id="original-address">
           <Text>Original address</Text>
           <Text variant="medium" color="text-400">
             {originalAddress.line1}
@@ -60,9 +61,10 @@ export const Suggestion = ({
           type="radio"
           checked={selection === "suggested"}
           readOnly
+          aria-labelledby="suggested-address"
           className="size-4 self-center  accent-primary-500"
         />
-        <div>
+        <div id="suggested-address">
           <Text>Suggested address</Text>
           <Text variant="medium" color="text-400">
             {suggestedAddress?.line1}

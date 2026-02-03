@@ -1,6 +1,4 @@
-import type { AxiosRequestConfig } from "axios";
-
-import type { IContext } from "@core/common";
+import type { AxiosRequestConfig, IContext } from "@core/common";
 
 import { BaseURLs } from "./BaseURLs";
 

@@ -243,6 +243,8 @@ const CardDetailsStep = forwardRef(
             type="number"
             addonAfter="$"
             id="amount-add-card-input"
+            aria-label="Monthly card limit – Add amount"
+            tabIndex={0}
             onChange={(e) => {
               setAmount(+e.target.value);
               setTouchedFields((prevState) => ({
@@ -252,7 +254,7 @@ const CardDetailsStep = forwardRef(
             }}
           />
           {validationErrors?.amount && (
-            <ErrorValidationLabel htmlFor="amount-add-card-input">
+            <ErrorValidationLabel htmlFor="amount-add-card-input" role="alert" aria-live="polite">
               {validationErrors.amount}
             </ErrorValidationLabel>
           )}
@@ -270,6 +272,7 @@ const CardDetailsStep = forwardRef(
               defaultValue={formData?.purpose || purpose}
               type="text"
               id="purpose-input"
+              tabIndex={0}
               onChange={(e) => {
                 setPurpose(e.target.value);
                 setTouchedFields((prevState) => ({
@@ -291,6 +294,7 @@ const CardDetailsStep = forwardRef(
             className="tmc-selector"
             isSearchable
             placeholder="Add user"
+            tabIndex={0}
             styles={{
               placeholder: (base) => ({
                 ...base,
@@ -340,7 +344,7 @@ const CardDetailsStep = forwardRef(
           <StyledCardholderP>{formData?.cardHolderFullName}</StyledCardholderP>
         )}
         {validationErrors?.userName && (
-          <ErrorValidationLabel htmlFor="select-user-add-card">
+          <ErrorValidationLabel htmlFor="select-user-add-card" role="alert" aria-live="polite">
             {validationErrors.userName}
           </ErrorValidationLabel>
         )}
@@ -349,6 +353,7 @@ const CardDetailsStep = forwardRef(
             type="checkbox"
             id="checkbox-add-card"
             checked={isChecked}
+            tabIndex={0}
             onChange={() => {
               setIsChecked(!isChecked);
             }}
@@ -374,6 +379,7 @@ const CardDetailsStep = forwardRef(
                   type="text"
                   required
                   id="custom-card-name-first"
+                  tabIndex={0}
                   onChange={(e) => {
                     setCardHolder((prevState) => ({
                       ...prevState,
@@ -387,7 +393,11 @@ const CardDetailsStep = forwardRef(
                   }}
                 />
                 {validationErrors?.firstName && (
-                  <ErrorValidationLabel htmlFor="custom-card-name-first">
+                  <ErrorValidationLabel
+                    htmlFor="custom-card-name-first"
+                    role="alert"
+                    aria-live="polite"
+                  >
                     {validationErrors.firstName}
                   </ErrorValidationLabel>
                 )}
@@ -403,6 +413,7 @@ const CardDetailsStep = forwardRef(
                   type="text"
                   required
                   id="custom-card-name-last"
+                  tabIndex={0}
                   onChange={(e) => {
                     setCardHolder((prevState) => ({
                       ...prevState,
@@ -416,7 +427,11 @@ const CardDetailsStep = forwardRef(
                   }}
                 />
                 {validationErrors?.lastName && (
-                  <ErrorValidationLabel htmlFor="custom-card-name-last">
+                  <ErrorValidationLabel
+                    htmlFor="custom-card-name-last"
+                    role="alert"
+                    aria-live="polite"
+                  >
                     {validationErrors.lastName}
                   </ErrorValidationLabel>
                 )}

@@ -7,7 +7,7 @@ import { getExpenses, type GetExpensesParams } from "../helpers";
 export const getUsersWithExpensesPendingApproval = async (
   orgID: string,
   ctx: IContext,
-  searchBarFilter: string,
+  searchBarFilter?: string,
 ) => {
   ctx.logger.verbose("Getting users with pending approvals");
   const userCounts = {};

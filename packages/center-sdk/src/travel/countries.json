@@ -1,0 +1,1274 @@
+[
+  {
+    "ID": "ce41c5fd-8ffa-44d6-b991-b24f18b85176",
+    "name": "Andorra",
+    "isoCode": "AD",
+    "code": "376"
+  },
+  {
+    "ID": "5ed01eda-c996-487c-947e-60482ae32b68",
+    "name": "United Arab Emirates",
+    "isoCode": "AE",
+    "code": "971"
+  },
+  {
+    "ID": "68430c7d-0c44-4a8a-8e98-bdb56bece0d8",
+    "name": "Afghanistan",
+    "isoCode": "AF",
+    "code": "93"
+  },
+  {
+    "ID": "f0d066a0-fcff-4849-adb1-5f85aab89378",
+    "name": "Antigua and Barbuda",
+    "isoCode": "AG",
+    "code": "1-268"
+  },
+  {
+    "ID": "54532a4b-0e5b-4055-9a90-c9505f09ee01",
+    "name": "Anguilla",
+    "isoCode": "AI",
+    "code": "1-264"
+  },
+  {
+    "ID": "a143b9f1-ce23-4d54-8041-26b6054d9aee",
+    "name": "Albania",
+    "isoCode": "AL",
+    "code": "355"
+  },
+  {
+    "ID": "105ccf01-1ddf-444f-a424-1283e815b907",
+    "name": "Armenia",
+    "isoCode": "AM",
+    "code": "374"
+  },
+  {
+    "ID": "28d19226-05c8-4330-89b5-db0d8c0c5549",
+    "name": "Angola",
+    "isoCode": "AO",
+    "code": "244"
+  },
+  {
+    "ID": "64590213-0766-4421-8b8d-b7285d1e2afc",
+    "name": "Antarctica",
+    "isoCode": "AQ",
+    "code": ""
+  },
+  {
+    "ID": "91280ea9-966e-440e-8a2c-a8df572b6ea0",
+    "name": "Argentina",
+    "isoCode": "AR",
+    "code": "54"
+  },
+  {
+    "ID": "e485d55a-58dc-4395-913f-a365176c97d8",
+    "name": "American Samoa",
+    "isoCode": "AS",
+    "code": "1-684"
+  },
+  {
+    "ID": "46f9abe8-8db3-4e8f-8c4f-ada81daf75cf",
+    "name": "Austria",
+    "isoCode": "AT",
+    "code": "43"
+  },
+  {
+    "ID": "a745c97b-7daa-4b80-a9c9-94e7d6c0f09d",
+    "name": "Australia",
+    "isoCode": "AU",
+    "code": "61"
+  },
+  { "ID": "f4b09761-5b47-4496-8f62-00858ac21007", "name": "Aruba", "isoCode": "AW", "code": "297" },
+  {
+    "ID": "36b22075-b888-4351-9592-f2aa7f4d6222",
+    "name": "Aland Islands",
+    "isoCode": "AX",
+    "code": "358-18"
+  },
+  {
+    "ID": "22130c60-e733-40ed-b3dc-d48cc226b80e",
+    "name": "Azerbaijan",
+    "isoCode": "AZ",
+    "code": "994"
+  },
+  {
+    "ID": "cfbe9f26-77e1-4cbb-a536-938f55a7a40a",
+    "name": "Bosnia and Herzegovina",
+    "isoCode": "BA",
+    "code": "387"
+  },
+  {
+    "ID": "04c9e1d6-7d95-4013-ac0f-630d7e58f9f0",
+    "name": "Barbados",
+    "isoCode": "BB",
+    "code": "1-246"
+  },
+  {
+    "ID": "96d7f3c4-4ac0-45d0-831c-3fb297d5d8bd",
+    "name": "Bangladesh",
+    "isoCode": "BD",
+    "code": "880"
+  },
+  {
+    "ID": "3642b615-27c1-490a-84ce-fcae4004779a",
+    "name": "Belgium",
+    "isoCode": "BE",
+    "code": "32"
+  },
+  {
+    "ID": "99b66e87-382c-46d8-9244-11ac330dc217",
+    "name": "Burkina Faso",
+    "isoCode": "BF",
+    "code": "226"
+  },
+  {
+    "ID": "15f1893e-6b8c-487f-8ba8-b6c28a1017b2",
+    "name": "Bulgaria",
+    "isoCode": "BG",
+    "code": "359"
+  },
+  {
+    "ID": "0c9cb40f-22b3-442c-a0dc-a5b79c758b75",
+    "name": "Bahrain",
+    "isoCode": "BH",
+    "code": "973"
+  },
+  {
+    "ID": "20bf7d43-e162-410f-9a3b-fa981d614c28",
+    "name": "Burundi",
+    "isoCode": "BI",
+    "code": "257"
+  },
+  { "ID": "419c0823-dee5-43a9-a345-849a7d692168", "name": "Benin", "isoCode": "BJ", "code": "229" },
+  {
+    "ID": "1284d660-8118-4f18-9e26-56052a078210",
+    "name": "Saint Barthelemy",
+    "isoCode": "BL",
+    "code": "590"
+  },
+  {
+    "ID": "0029eff0-3bdf-4405-b249-85eb2c06597a",
+    "name": "Bermuda",
+    "isoCode": "BM",
+    "code": "1-441"
+  },
+  {
+    "ID": "e5d27e00-3166-4874-b1dd-403b76595172",
+    "name": "Brunei",
+    "isoCode": "BN",
+    "code": "673"
+  },
+  {
+    "ID": "59ec0a26-7628-4ed0-a584-675e280831d3",
+    "name": "Bolivia",
+    "isoCode": "BO",
+    "code": "591"
+  },
+  {
+    "ID": "7ac60d0e-a50f-47ba-a7be-1e67ad1f70e8",
+    "name": "Bonaire, Saint Eustatius and Saba ",
+    "isoCode": "BQ",
+    "code": "599"
+  },
+  { "ID": "8b5ca3b9-1e85-4876-865b-51915c4fde1d", "name": "Brazil", "isoCode": "BR", "code": "55" },
+  {
+    "ID": "f4085c81-aa15-4902-8363-3bfb462c11c9",
+    "name": "Bahamas",
+    "isoCode": "BS",
+    "code": "1-242"
+  },
+  {
+    "ID": "787a452c-7418-4c6c-b9ec-d28b6fae682c",
+    "name": "Bhutan",
+    "isoCode": "BT",
+    "code": "975"
+  },
+  {
+    "ID": "1dfdf3e7-19ed-450c-8c62-f22a981f08e6",
+    "name": "Bouvet Island",
+    "isoCode": "BV",
+    "code": ""
+  },
+  {
+    "ID": "782726c4-9f09-478e-9130-98291f93dd62",
+    "name": "Botswana",
+    "isoCode": "BW",
+    "code": "267"
+  },
+  {
+    "ID": "56293abd-cf5c-4e15-8bd2-5ac214192768",
+    "name": "Belarus",
+    "isoCode": "BY",
+    "code": "375"
+  },
+  {
+    "ID": "b64e0dc0-2c12-44f0-82e0-a79373f9f28a",
+    "name": "Belize",
+    "isoCode": "BZ",
+    "code": "501"
+  },
+  { "ID": "0cf4a319-c0e4-40d2-9707-de0292973f90", "name": "Canada", "isoCode": "CA", "code": "1" },
+  {
+    "ID": "3bace108-7b6f-4039-9ed9-8d776e33c217",
+    "name": "Cocos Islands",
+    "isoCode": "CC",
+    "code": "61"
+  },
+  {
+    "ID": "6a41c3bf-5671-47eb-8be7-debb623d4b39",
+    "name": "Democratic Republic of the Congo",
+    "isoCode": "CD",
+    "code": "243"
+  },
+  {
+    "ID": "28bb22a2-6e74-463a-99e8-d71941393c05",
+    "name": "Central African Republic",
+    "isoCode": "CF",
+    "code": "236"
+  },
+  {
+    "ID": "b7f9affa-6fba-4bda-b2e5-2088057072fd",
+    "name": "Republic of the Congo",
+    "isoCode": "CG",
+    "code": "242"
+  },
+  {
+    "ID": "30d74def-8061-4b7c-8602-19e8bfa3bfe9",
+    "name": "Switzerland",
+    "isoCode": "CH",
+    "code": "41"
+  },
+  {
+    "ID": "5e3c750f-835d-4047-9426-1a65f0d0bf90",
+    "name": "Ivory Coast",
+    "isoCode": "CI",
+    "code": "225"
+  },
+  {
+    "ID": "34f208ea-7c70-4ca4-b556-fb19832963b6",
+    "name": "Cook Islands",
+    "isoCode": "CK",
+    "code": "682"
+  },
+  { "ID": "0ad12e75-64ae-4e73-8170-e0ed9fa5a6e1", "name": "Chile", "isoCode": "CL", "code": "56" },
+  {
+    "ID": "244fb4bf-49b9-4a12-8046-fb7d7d66cca5",
+    "name": "Cameroon",
+    "isoCode": "CM",
+    "code": "237"
+  },
+  { "ID": "7d0c0681-722f-4bc0-a36e-a2984cee0b62", "name": "China", "isoCode": "CN", "code": "86" },
+  {
+    "ID": "2316fe97-ab73-4be7-ae00-7f1e853a07dc",
+    "name": "Colombia",
+    "isoCode": "CO",
+    "code": "57"
+  },
+  {
+    "ID": "5976237a-65b2-4249-9c3c-0d5ed5cfa8ea",
+    "name": "Costa Rica",
+    "isoCode": "CR",
+    "code": "506"
+  },
+  { "ID": "7e3a465c-e3c7-4b0c-b94e-0a6885df23ac", "name": "Cuba", "isoCode": "CU", "code": "53" },
+  {
+    "ID": "7ede0103-222d-4c87-b9b9-7e23f3aad90c",
+    "name": "Cape Verde",
+    "isoCode": "CV",
+    "code": "238"
+  },
+  {
+    "ID": "48627b4b-6fe2-4a1f-9963-f93d58ade240",
+    "name": "Curacao",
+    "isoCode": "CW",
+    "code": "599"
+  },
+  {
+    "ID": "38c963cd-9356-448f-a349-8f5ce42d123c",
+    "name": "Christmas Island",
+    "isoCode": "CX",
+    "code": "61"
+  },
+  {
+    "ID": "8e165d85-2cc7-4269-b2c8-f99f28988d94",
+    "name": "Cyprus",
+    "isoCode": "CY",
+    "code": "357"
+  },
+  {
+    "ID": "ccc73876-890a-4bcc-8c12-c6ccc041bec9",
+    "name": "Czech Republic",
+    "isoCode": "CZ",
+    "code": "420"
+  },
+  {
+    "ID": "45797a39-a9b5-4da8-8bb7-76264049322d",
+    "name": "Germany",
+    "isoCode": "DE",
+    "code": "49"
+  },
+  {
+    "ID": "7b407e19-661c-4802-a6eb-ef9572d4fff7",
+    "name": "Djibouti",
+    "isoCode": "DJ",
+    "code": "253"
+  },
+  {
+    "ID": "5eb44005-b43b-4e62-89e5-3dcdb7c104b6",
+    "name": "Denmark",
+    "isoCode": "DK",
+    "code": "45"
+  },
+  {
+    "ID": "df72238e-8776-43c3-8be6-1dcdcf636490",
+    "name": "Dominica",
+    "isoCode": "DM",
+    "code": "1-767"
+  },
+  {
+    "ID": "27d63982-e041-4006-aa77-fd17b80167c8",
+    "name": "Dominican Republic",
+    "isoCode": "DO",
+    "code": "1-809"
+  },
+  {
+    "ID": "aa1dafa3-121a-4dbe-a4d5-fdf608e13a2e",
+    "name": "Dominican Republic",
+    "isoCode": "DO",
+    "code": "1-829"
+  },
+  {
+    "ID": "ea6a5839-0182-4942-8551-f8deb16c2588",
+    "name": "Algeria",
+    "isoCode": "DZ",
+    "code": "213"
+  },
+  {
+    "ID": "aee8d510-f5da-42cd-bbcd-7bb48afd2a9f",
+    "name": "Ecuador",
+    "isoCode": "EC",
+    "code": "593"
+  },
+  {
+    "ID": "57dbc29f-9e5a-4efc-8dae-e1b1f6ef161f",
+    "name": "Estonia",
+    "isoCode": "EE",
+    "code": "372"
+  },
+  { "ID": "b2272f2b-7758-45e0-8fd9-8f7d3cf62415", "name": "Egypt", "isoCode": "EG", "code": "20" },
+  {
+    "ID": "6b866cab-12f7-438e-bdc7-c313c4561874",
+    "name": "Western Sahara",
+    "isoCode": "EH",
+    "code": "212"
+  },
+  {
+    "ID": "5a7840db-3ee9-4815-85ed-b369dbb6ff13",
+    "name": "Eritrea",
+    "isoCode": "ER",
+    "code": "291"
+  },
+  { "ID": "51c5c8f2-bbc7-415c-bda4-01f83027f2db", "name": "Spain", "isoCode": "ES", "code": "34" },
+  {
+    "ID": "ab3ab629-42ff-4716-a703-43fadabfb77c",
+    "name": "Ethiopia",
+    "isoCode": "ET",
+    "code": "251"
+  },
+  {
+    "ID": "0a6260d1-204b-43b8-a2e6-fd7cd9e047ad",
+    "name": "Finland",
+    "isoCode": "FI",
+    "code": "358"
+  },
+  { "ID": "6e3c8f9a-2263-4a72-84f0-2a5296b12e82", "name": "Fiji", "isoCode": "FJ", "code": "679" },
+  {
+    "ID": "d074bf0a-a3f9-477b-8e08-e4dd7b9d6d99",
+    "name": "Falkland Islands",
+    "isoCode": "FK",
+    "code": "500"
+  },
+  {
+    "ID": "0b11255d-405e-46c2-9ab3-22fd73062929",
+    "name": "Micronesia",
+    "isoCode": "FM",
+    "code": "691"
+  },
+  {
+    "ID": "44a7b5f7-144d-4a73-a12b-6fef939635c1",
+    "name": "Faroe Islands",
+    "isoCode": "FO",
+    "code": "298"
+  },
+  { "ID": "48f8645e-5a9e-44bb-ba4c-0ba87b653996", "name": "France", "isoCode": "FR", "code": "33" },
+  { "ID": "a042af36-ea50-4a79-9eb5-1e18012c9fc0", "name": "Gabon", "isoCode": "GA", "code": "241" },
+  {
+    "ID": "3b87d50d-312f-4e4e-8bde-4cb07cced975",
+    "name": "United Kingdom",
+    "isoCode": "GB",
+    "code": "44"
+  },
+  {
+    "ID": "5a2a1044-f576-4714-a6f2-4c95b083a3b7",
+    "name": "Grenada",
+    "isoCode": "GD",
+    "code": "1-473"
+  },
+  {
+    "ID": "c35aaf7d-2c73-4642-96ca-8a162bea5f08",
+    "name": "Georgia",
+    "isoCode": "GE",
+    "code": "995"
+  },
+  {
+    "ID": "996a2de7-7fa8-4016-b78c-bbfa7f4cfc31",
+    "name": "French Guiana",
+    "isoCode": "GF",
+    "code": "594"
+  },
+  {
+    "ID": "84656531-7e3c-4577-bd3e-781ad676e346",
+    "name": "Guernsey",
+    "isoCode": "GG",
+    "code": "44-1481"
+  },
+  { "ID": "05c05593-e9d9-440b-b940-65a4610f3095", "name": "Ghana", "isoCode": "GH", "code": "233" },
+  {
+    "ID": "fbfae282-8898-4208-a3da-9e87ce283773",
+    "name": "Gibraltar",
+    "isoCode": "GI",
+    "code": "350"
+  },
+  {
+    "ID": "2f58dc19-0595-4d87-9f6f-d128c7e29a8d",
+    "name": "Greenland",
+    "isoCode": "GL",
+    "code": "299"
+  },
+  {
+    "ID": "aa26de32-175a-4fee-b203-336fb98da7b5",
+    "name": "Gambia",
+    "isoCode": "GM",
+    "code": "220"
+  },
+  {
+    "ID": "041c8e7f-0610-472c-ac61-0e7b06f51a88",
+    "name": "Guinea",
+    "isoCode": "GN",
+    "code": "224"
+  },
+  {
+    "ID": "35ce622b-f2f2-4ae6-90aa-2971bcc2a117",
+    "name": "Guadeloupe",
+    "isoCode": "GP",
+    "code": "590"
+  },
+  {
+    "ID": "7083f05e-a4dd-4403-a1fe-6534d5cadea7",
+    "name": "Equatorial Guinea",
+    "isoCode": "GQ",
+    "code": "240"
+  },
+  { "ID": "edbfad7f-1b6a-409e-9410-a6ec38feb7e7", "name": "Greece", "isoCode": "GR", "code": "30" },
+  {
+    "ID": "45fc00b2-e71a-4870-9f51-84e5982f8bef",
+    "name": "South Georgia and the South Sandwich Islands",
+    "isoCode": "GS",
+    "code": ""
+  },
+  {
+    "ID": "da79962d-30f7-436d-acb4-9732546ee0bd",
+    "name": "Guatemala",
+    "isoCode": "GT",
+    "code": "502"
+  },
+  {
+    "ID": "226fad03-6fc8-4ea9-8f5b-90e92b591501",
+    "name": "Guam",
+    "isoCode": "GU",
+    "code": "1-671"
+  },
+  {
+    "ID": "910db3fa-3199-450c-ae86-bee3c6cffbe9",
+    "name": "Guinea-Bissau",
+    "isoCode": "GW",
+    "code": "245"
+  },
+  {
+    "ID": "7e666104-09ae-453c-a995-bd2e15b92915",
+    "name": "Guyana",
+    "isoCode": "GY",
+    "code": "592"
+  },
+  {
+    "ID": "1fe06730-1dd6-489f-8b8d-5793ac838e2e",
+    "name": "Hong Kong",
+    "isoCode": "HK",
+    "code": "852"
+  },
+  {
+    "ID": "601db837-25ac-4ba6-be5b-a87fa98e4b85",
+    "name": "Heard Island and McDonald Islands",
+    "isoCode": "HM",
+    "code": ""
+  },
+  {
+    "ID": "84ce27da-f8ec-41c5-9f08-5eea45fa6ddc",
+    "name": "Honduras",
+    "isoCode": "HN",
+    "code": "504"
+  },
+  {
+    "ID": "ab16a1e3-844a-4a42-a027-73b7ac4f2649",
+    "name": "Croatia",
+    "isoCode": "HR",
+    "code": "385"
+  },
+  { "ID": "7a370f71-2541-465a-9324-3761adf24cbb", "name": "Haiti", "isoCode": "HT", "code": "509" },
+  {
+    "ID": "8a0139da-50b4-446e-9c08-1ec5e530c4d0",
+    "name": "Hungary",
+    "isoCode": "HU",
+    "code": "36"
+  },
+  {
+    "ID": "435c4aba-6421-48c7-b0bc-9c6c71a7f57f",
+    "name": "Indonesia",
+    "isoCode": "ID",
+    "code": "62"
+  },
+  {
+    "ID": "c963f440-7f36-4ab4-bd93-b923a0da082e",
+    "name": "Ireland",
+    "isoCode": "IE",
+    "code": "353"
+  },
+  {
+    "ID": "7a5bbe4a-8952-4938-8155-fbc83d166851",
+    "name": "Israel",
+    "isoCode": "IL",
+    "code": "972"
+  },
+  {
+    "ID": "eae93b95-8daa-4d9b-86b4-f10fd73da8c3",
+    "name": "Isle of Man",
+    "isoCode": "IM",
+    "code": "44-1624"
+  },
+  { "ID": "ea785b5d-1238-46f4-bf77-aad60856609c", "name": "India", "isoCode": "IN", "code": "91" },
+  {
+    "ID": "12a3fcf4-70e6-4c43-8c52-d4d409619610",
+    "name": "British Indian Ocean Territory",
+    "isoCode": "IO",
+    "code": "246"
+  },
+  { "ID": "07af6b72-dc4f-4a92-a360-073194dc5f69", "name": "Iraq", "isoCode": "IQ", "code": "964" },
+  { "ID": "ec3bc9ca-d3c8-4512-b683-ef25c8f113d8", "name": "Iran", "isoCode": "IR", "code": "98" },
+  {
+    "ID": "96f802d8-84de-41cd-938d-45d8a2c9a5a4",
+    "name": "Iceland",
+    "isoCode": "IS",
+    "code": "354"
+  },
+  { "ID": "ddc46130-a84f-42af-a3f1-a2a1ea9306a1", "name": "Italy", "isoCode": "IT", "code": "39" },
+  {
+    "ID": "84b87e12-6f45-4a60-9b2a-2a3ce354cf6d",
+    "name": "Jersey",
+    "isoCode": "JE",
+    "code": "44-1534"
+  },
+  {
+    "ID": "8439a84e-83b6-4534-a3fd-ec725d12156f",
+    "name": "Jamaica",
+    "isoCode": "JM",
+    "code": "1-876"
+  },
+  {
+    "ID": "eadf2b36-43ac-4c65-947a-40ec0481f69d",
+    "name": "Jordan",
+    "isoCode": "JO",
+    "code": "962"
+  },
+  { "ID": "c07af8b6-5f92-45f4-957b-bfb0c1455b6d", "name": "Japan", "isoCode": "JP", "code": "81" },
+  { "ID": "5e131a23-0a37-437b-ae6e-7111c634cc3c", "name": "Kenya", "isoCode": "KE", "code": "254" },
+  {
+    "ID": "6fbc63d8-fe84-4ef7-aac2-52629f9e06cc",
+    "name": "Kyrgyzstan",
+    "isoCode": "KG",
+    "code": "996"
+  },
+  {
+    "ID": "aa2b4a45-d4dd-48a3-bbf8-ef111c1dd3b6",
+    "name": "Cambodia",
+    "isoCode": "KH",
+    "code": "855"
+  },
+  {
+    "ID": "6e148660-689b-44a5-931d-4175b8a65a27",
+    "name": "Kiribati",
+    "isoCode": "KI",
+    "code": "686"
+  },
+  {
+    "ID": "6a5cd6c5-d740-4f16-85db-83da8713afe7",
+    "name": "Comoros",
+    "isoCode": "KM",
+    "code": "269"
+  },
+  {
+    "ID": "38a76352-8477-4988-b901-c09071cb3e50",
+    "name": "Saint Kitts and Nevis",
+    "isoCode": "KN",
+    "code": "1-869"
+  },
+  {
+    "ID": "423499e4-e76e-4185-b18f-a1fdb9cb438d",
+    "name": "North Korea",
+    "isoCode": "KP",
+    "code": "850"
+  },
+  {
+    "ID": "c8cebc81-ddf8-4fbd-bdbc-5db4009e4314",
+    "name": "South Korea",
+    "isoCode": "KR",
+    "code": "82"
+  },
+  {
+    "ID": "a0eb2a27-2df6-4511-9aa3-0cb9ac194090",
+    "name": "Kuwait",
+    "isoCode": "KW",
+    "code": "965"
+  },
+  {
+    "ID": "56c81671-0504-4079-87b9-8633ce0f865e",
+    "name": "Cayman Islands",
+    "isoCode": "KY",
+    "code": "1-345"
+  },
+  {
+    "ID": "75c4d2cb-dcab-45f1-9ee5-a3e3104c6f1a",
+    "name": "Kazakhstan",
+    "isoCode": "KZ",
+    "code": "7"
+  },
+  { "ID": "2edddd7c-8cfe-438e-a4ed-7c46bb365453", "name": "Laos", "isoCode": "LA", "code": "856" },
+  {
+    "ID": "23732b94-73b2-43eb-85ec-d3dfbe6f36c1",
+    "name": "Lebanon",
+    "isoCode": "LB",
+    "code": "961"
+  },
+  {
+    "ID": "2a0a7768-9482-4d4e-9b49-59afea6dece4",
+    "name": "Saint Lucia",
+    "isoCode": "LC",
+    "code": "1-758"
+  },
+  {
+    "ID": "f66e494c-2b91-4ab1-ac23-7b9bb95320d1",
+    "name": "Liechtenstein",
+    "isoCode": "LI",
+    "code": "423"
+  },
+  {
+    "ID": "96e23854-ab40-432d-9564-a4f07bddb61f",
+    "name": "Sri Lanka",
+    "isoCode": "LK",
+    "code": "94"
+  },
+  {
+    "ID": "2a52ac87-7757-4f6c-bf51-2aab346ad2a3",
+    "name": "Liberia",
+    "isoCode": "LR",
+    "code": "231"
+  },
+  {
+    "ID": "97fef552-ab08-4e38-bb32-ed2389d02195",
+    "name": "Lesotho",
+    "isoCode": "LS",
+    "code": "266"
+  },
+  {
+    "ID": "4c5204ff-43a4-4484-821f-93ddd74df84a",
+    "name": "Lithuania",
+    "isoCode": "LT",
+    "code": "370"
+  },
+  {
+    "ID": "2cb29945-f8ea-4f5f-a01f-2edd86d22425",
+    "name": "Luxembourg",
+    "isoCode": "LU",
+    "code": "352"
+  },
+  {
+    "ID": "109f9abe-ddd8-4c47-9176-b9e82c0946c0",
+    "name": "Latvia",
+    "isoCode": "LV",
+    "code": "371"
+  },
+  { "ID": "9780dff4-2ffa-43de-a783-1e0218a3d1a1", "name": "Libya", "isoCode": "LY", "code": "218" },
+  {
+    "ID": "d7866a36-03b2-4e16-8279-57e87ab5987d",
+    "name": "Morocco",
+    "isoCode": "MA",
+    "code": "212"
+  },
+  {
+    "ID": "63190569-43d4-4732-abc5-e14a3c8c6765",
+    "name": "Monaco",
+    "isoCode": "MC",
+    "code": "377"
+  },
+  {
+    "ID": "33a13fdc-22fe-483e-887c-8c1873db9e5b",
+    "name": "Moldova",
+    "isoCode": "MD",
+    "code": "373"
+  },
+  {
+    "ID": "b1a8ad61-c977-4ab5-a703-4bcde587ab8a",
+    "name": "Montenegro",
+    "isoCode": "ME",
+    "code": "382"
+  },
+  {
+    "ID": "e7bf9dbf-9bc9-4d0e-8882-e7392b19a3ba",
+    "name": "Saint Martin",
+    "isoCode": "MF",
+    "code": "590"
+  },
+  {
+    "ID": "e61eb481-90ab-4b26-a390-52a60be072b9",
+    "name": "Madagascar",
+    "isoCode": "MG",
+    "code": "261"
+  },
+  {
+    "ID": "5260d44f-d32e-4634-84b1-3ca8a45d81c8",
+    "name": "Marshall Islands",
+    "isoCode": "MH",
+    "code": "692"
+  },
+  {
+    "ID": "fb309f5a-af44-430c-89b9-904311ac2d35",
+    "name": "Macedonia",
+    "isoCode": "MK",
+    "code": "389"
+  },
+  { "ID": "93b3c5db-bd28-40f2-9165-f21157ccaddf", "name": "Mali", "isoCode": "ML", "code": "223" },
+  {
+    "ID": "585ce4c0-c840-4ac6-804e-fd1be2f865ac",
+    "name": "Myanmar",
+    "isoCode": "MM",
+    "code": "95"
+  },
+  {
+    "ID": "591d952a-d2eb-4ce6-a93a-73bfc8f4aad9",
+    "name": "Mongolia",
+    "isoCode": "MN",
+    "code": "976"
+  },
+  { "ID": "521b2d9c-05a3-423a-8ca3-169f53fbd5c5", "name": "Macao", "isoCode": "MO", "code": "853" },
+  {
+    "ID": "406f385e-2119-46b4-9017-360d812dcf9c",
+    "name": "Northern Mariana Islands",
+    "isoCode": "MP",
+    "code": "1-670"
+  },
+  {
+    "ID": "3c1c1524-ab91-4678-b48c-e272ef11cf3e",
+    "name": "Martinique",
+    "isoCode": "MQ",
+    "code": "596"
+  },
+  {
+    "ID": "cb03ceed-639a-4bb0-9688-f5f6d93ab77d",
+    "name": "Mauritania",
+    "isoCode": "MR",
+    "code": "222"
+  },
+  {
+    "ID": "b15e98d6-e1a2-476e-b608-3fcf5f3498d2",
+    "name": "Montserrat",
+    "isoCode": "MS",
+    "code": "1-664"
+  },
+  { "ID": "25be5b03-dade-493d-ad03-4f45d895a33d", "name": "Malta", "isoCode": "MT", "code": "356" },
+  {
+    "ID": "22725a7d-8cbb-47df-8f6b-8f0d4553bd26",
+    "name": "Mauritius",
+    "isoCode": "MU",
+    "code": "230"
+  },
+  {
+    "ID": "a2ec9204-ad9f-4b21-a46d-dbaea8e8d848",
+    "name": "Maldives",
+    "isoCode": "MV",
+    "code": "960"
+  },
+  {
+    "ID": "6d00e7d9-ad95-4614-ba9c-69da6035ca12",
+    "name": "Malawi",
+    "isoCode": "MW",
+    "code": "265"
+  },
+  { "ID": "958d308b-46bb-4ee2-ad28-707e6a82cbe7", "name": "Mexico", "isoCode": "MX", "code": "52" },
+  {
+    "ID": "6cd617a2-0213-4782-a43c-9abbe42d4865",
+    "name": "Malaysia",
+    "isoCode": "MY",
+    "code": "60"
+  },
+  {
+    "ID": "5767ec10-d4f8-41f5-b212-1bfb4d4432d2",
+    "name": "Mozambique",
+    "isoCode": "MZ",
+    "code": "258"
+  },
+  {
+    "ID": "0d0bc28d-aa89-45ec-86ac-caa566121fd0",
+    "name": "Namibia",
+    "isoCode": "NA",
+    "code": "264"
+  },
+  {
+    "ID": "a8a9d09b-a05c-4ab3-abc1-8d9f4aee499b",
+    "name": "New Caledonia",
+    "isoCode": "NC",
+    "code": "687"
+  },
+  { "ID": "c4cf4ae1-9ddc-488f-8c97-c63bf445df2f", "name": "Niger", "isoCode": "NE", "code": "227" },
+  {
+    "ID": "8b29c5bb-3bd2-465e-a993-abb03cd7916a",
+    "name": "Norfolk Island",
+    "isoCode": "NF",
+    "code": "672"
+  },
+  {
+    "ID": "7885452d-588f-4bc2-b2b0-1f0ae7a9ef7a",
+    "name": "Nigeria",
+    "isoCode": "NG",
+    "code": "234"
+  },
+  {
+    "ID": "da12483e-7dc7-45b5-b7d6-1edc5285d501",
+    "name": "Nicaragua",
+    "isoCode": "NI",
+    "code": "505"
+  },
+  {
+    "ID": "66654dba-8c54-49e3-ba04-07e0c1697046",
+    "name": "Netherlands",
+    "isoCode": "NL",
+    "code": "31"
+  },
+  { "ID": "9da16dac-cd91-443e-9a4b-1be4adc1d568", "name": "Norway", "isoCode": "NO", "code": "47" },
+  { "ID": "88177383-6d58-4382-95f2-073d1700b8ce", "name": "Nepal", "isoCode": "NP", "code": "977" },
+  { "ID": "ef814c86-3e8c-4e08-9b5b-717833aea8fd", "name": "Nauru", "isoCode": "NR", "code": "674" },
+  { "ID": "3b50e506-6f46-4bc7-8000-9996f2f7c86d", "name": "Niue", "isoCode": "NU", "code": "683" },
+  {
+    "ID": "286aea90-2868-4c46-b5b6-e84c065d258d",
+    "name": "New Zealand",
+    "isoCode": "NZ",
+    "code": "64"
+  },
+  { "ID": "b7f31345-4364-40f0-8757-9ad76ea4240e", "name": "Oman", "isoCode": "OM", "code": "968" },
+  {
+    "ID": "5a2985b9-2599-4174-9304-17bc8282d134",
+    "name": "Panama",
+    "isoCode": "PA",
+    "code": "507"
+  },
+  { "ID": "4bc6497c-5587-4606-945f-144f5b38bf2a", "name": "Peru", "isoCode": "PE", "code": "51" },
+  {
+    "ID": "939d3f76-a8cf-4a6b-8738-c48c603eab45",
+    "name": "French Polynesia",
+    "isoCode": "PF",
+    "code": "689"
+  },
+  {
+    "ID": "5daaac37-3da7-4712-9c63-2ed06aaddf51",
+    "name": "Papua New Guinea",
+    "isoCode": "PG",
+    "code": "675"
+  },
+  {
+    "ID": "4e1d47cb-87de-4222-a422-414a1175abed",
+    "name": "Philippines",
+    "isoCode": "PH",
+    "code": "63"
+  },
+  {
+    "ID": "d2da8a6d-2baf-4713-ab3b-48ad60518cbd",
+    "name": "Pakistan",
+    "isoCode": "PK",
+    "code": "92"
+  },
+  { "ID": "9928c805-1514-4f54-a6d4-2fd86003f285", "name": "Poland", "isoCode": "PL", "code": "48" },
+  {
+    "ID": "410bbd6a-fdc5-4f1b-bc25-44168942e9cf",
+    "name": "Saint Pierre and Miquelon",
+    "isoCode": "PM",
+    "code": "508"
+  },
+  {
+    "ID": "6bb69a7d-a176-4dd1-8ad4-66d3c2856e98",
+    "name": "Pitcairn",
+    "isoCode": "PN",
+    "code": "870"
+  },
+  {
+    "ID": "1fc24561-d10e-44b4-818c-4e9bfabcd391",
+    "name": "Puerto Rico",
+    "isoCode": "PR",
+    "code": "1-787"
+  },
+  {
+    "ID": "1644eaa1-aaa1-4bba-9a32-8b66a13f7d7f",
+    "name": "Puerto Rico",
+    "isoCode": "PR",
+    "code": "1-939"
+  },
+  {
+    "ID": "c54296e6-671e-4b21-af86-882ddd7deeac",
+    "name": "Palestinian Territory",
+    "isoCode": "PS",
+    "code": "970"
+  },
+  {
+    "ID": "145cf74e-d785-48d0-bcb5-c12c2581811a",
+    "name": "Portugal",
+    "isoCode": "PT",
+    "code": "351"
+  },
+  { "ID": "e4340f2c-adeb-43fe-8856-d4f68923ab86", "name": "Palau", "isoCode": "PW", "code": "680" },
+  {
+    "ID": "4b05c01a-991c-43b9-967a-cacd29cd0479",
+    "name": "Paraguay",
+    "isoCode": "PY",
+    "code": "595"
+  },
+  { "ID": "45afe88a-bd0d-473d-bbf3-e91edb1a12af", "name": "Qatar", "isoCode": "QA", "code": "974" },
+  {
+    "ID": "9168fd41-fd12-4064-9d63-1cca9305d4cf",
+    "name": "Reunion",
+    "isoCode": "RE",
+    "code": "262"
+  },
+  {
+    "ID": "8ca2067c-e54c-46f6-83d0-b451f069911b",
+    "name": "Romania",
+    "isoCode": "RO",
+    "code": "40"
+  },
+  {
+    "ID": "a766968a-11dd-4f46-adfa-99ff6b6ea197",
+    "name": "Serbia",
+    "isoCode": "RS",
+    "code": "381"
+  },
+  { "ID": "d35f20e3-dedb-4061-acb7-0dfd783d74e0", "name": "Russia", "isoCode": "RU", "code": "7" },
+  {
+    "ID": "a23b4076-58c6-4195-a7d8-f638811b169e",
+    "name": "Rwanda",
+    "isoCode": "RW",
+    "code": "250"
+  },
+  {
+    "ID": "44d6fc2b-6b7b-4fb7-b99d-d181233e9051",
+    "name": "Saudi Arabia",
+    "isoCode": "SA",
+    "code": "966"
+  },
+  {
+    "ID": "92ffa836-a355-4ee7-99c3-d926759e80c6",
+    "name": "Solomon Islands",
+    "isoCode": "SB",
+    "code": "677"
+  },
+  {
+    "ID": "1d4c0931-3848-4008-a36c-c17ecaebb8ca",
+    "name": "Seychelles",
+    "isoCode": "SC",
+    "code": "248"
+  },
+  { "ID": "62d0de2f-145f-4cef-8632-d91581e6dafd", "name": "Sudan", "isoCode": "SD", "code": "249" },
+  { "ID": "618d48df-a6ff-4187-a341-8a4e95b465bd", "name": "Sweden", "isoCode": "SE", "code": "46" },
+  {
+    "ID": "3aa636f9-4e29-4412-8394-e901955d7d42",
+    "name": "Singapore",
+    "isoCode": "SG",
+    "code": "65"
+  },
+  {
+    "ID": "fcc039d2-c0b3-4e17-874b-15ee6f8a7fe8",
+    "name": "Saint Helena",
+    "isoCode": "SH",
+    "code": "290"
+  },
+  {
+    "ID": "b089d451-d24e-4e92-a3e1-700f706278c0",
+    "name": "Slovenia",
+    "isoCode": "SI",
+    "code": "386"
+  },
+  {
+    "ID": "463e5643-2586-4b9c-8be6-56c93157a3ea",
+    "name": "Svalbard and Jan Mayen",
+    "isoCode": "SJ",
+    "code": "47"
+  },
+  {
+    "ID": "143a6225-f949-4e71-bbda-ff879fcb5a59",
+    "name": "Slovakia",
+    "isoCode": "SK",
+    "code": "421"
+  },
+  {
+    "ID": "5a315398-a3fd-4557-baec-63570e00d948",
+    "name": "Sierra Leone",
+    "isoCode": "SL",
+    "code": "232"
+  },
+  {
+    "ID": "6fa97d17-51b3-4f9e-82bf-d8b12172296b",
+    "name": "San Marino",
+    "isoCode": "SM",
+    "code": "378"
+  },
+  {
+    "ID": "cdc98c6f-c54a-49d2-b9fc-c95c5d870c72",
+    "name": "Senegal",
+    "isoCode": "SN",
+    "code": "221"
+  },
+  {
+    "ID": "d3ac8ba2-41f2-4cb5-ad8b-acfad9180a47",
+    "name": "Somalia",
+    "isoCode": "SO",
+    "code": "252"
+  },
+  {
+    "ID": "ced6fd26-fd32-4ff9-a017-77ddb705d156",
+    "name": "Suriname",
+    "isoCode": "SR",
+    "code": "597"
+  },
+  {
+    "ID": "aa25e448-daaf-4510-a513-b1ca6e5f621a",
+    "name": "South Sudan",
+    "isoCode": "SS",
+    "code": "211"
+  },
+  {
+    "ID": "11a50782-4985-4e0d-8b9f-a36835c60f2e",
+    "name": "Sao Tome and Principe",
+    "isoCode": "ST",
+    "code": "239"
+  },
+  {
+    "ID": "16f23fee-0afb-4c14-957f-ab45f62fd9a3",
+    "name": "El Salvador",
+    "isoCode": "SV",
+    "code": "503"
+  },
+  {
+    "ID": "b0915e57-78dd-4df2-aefe-630fcc862b64",
+    "name": "Sint Maarten",
+    "isoCode": "SX",
+    "code": "599"
+  },
+  { "ID": "54d6dfc0-7842-47e9-a0ea-e802bd0c5152", "name": "Syria", "isoCode": "SY", "code": "963" },
+  {
+    "ID": "1ff30e3c-29ac-4f55-a936-d8e452b02295",
+    "name": "Swaziland",
+    "isoCode": "SZ",
+    "code": "268"
+  },
+  {
+    "ID": "d8b8937d-c6ad-41ac-bfe4-08adc7f47b52",
+    "name": "Turks and Caicos Islands",
+    "isoCode": "TC",
+    "code": "1-649"
+  },
+  { "ID": "779e085e-9be6-4bb9-80e4-d09b6f2ab72e", "name": "Chad", "isoCode": "TD", "code": "235" },
+  {
+    "ID": "8602ac86-fc27-4213-8d67-19b97db4d3d4",
+    "name": "French Southern Territories",
+    "isoCode": "TF",
+    "code": ""
+  },
+  { "ID": "4acf1331-966c-43da-baae-52a860c29b2c", "name": "Togo", "isoCode": "TG", "code": "228" },
+  {
+    "ID": "c91bb8cc-8bf2-4d35-9b8e-cc65809eff26",
+    "name": "Thailand",
+    "isoCode": "TH",
+    "code": "66"
+  },
+  {
+    "ID": "baf1d07c-2738-4626-b034-ba96d0a2fd29",
+    "name": "Tajikistan",
+    "isoCode": "TJ",
+    "code": "992"
+  },
+  {
+    "ID": "adb382ca-23b7-4c87-b39f-ca560329ada1",
+    "name": "Tokelau",
+    "isoCode": "TK",
+    "code": "690"
+  },
+  {
+    "ID": "c72cbf96-6dab-4449-ba7d-780f2c2722e7",
+    "name": "East Timor",
+    "isoCode": "TL",
+    "code": "670"
+  },
+  {
+    "ID": "97ac1b9d-3aa2-4382-9674-30f84e8de69f",
+    "name": "Turkmenistan",
+    "isoCode": "TM",
+    "code": "993"
+  },
+  {
+    "ID": "91cbb2df-1c8d-4af1-b685-3abbc28b7e73",
+    "name": "Tunisia",
+    "isoCode": "TN",
+    "code": "216"
+  },
+  { "ID": "1ecd7439-0e01-4468-bf66-e8bf5b331187", "name": "Tonga", "isoCode": "TO", "code": "676" },
+  { "ID": "144c5ebd-48cf-4ed8-bcda-1775c8f906c5", "name": "Turkey", "isoCode": "TR", "code": "90" },
+  {
+    "ID": "afdd6d02-7ebe-4eb6-8d64-393c37db636a",
+    "name": "Trinidad and Tobago",
+    "isoCode": "TT",
+    "code": "1-868"
+  },
+  {
+    "ID": "0816ff9f-5f24-49db-a11d-f934762d4010",
+    "name": "Tuvalu",
+    "isoCode": "TV",
+    "code": "688"
+  },
+  {
+    "ID": "c3696f5a-5447-48a2-8fc9-776a571c3107",
+    "name": "Taiwan",
+    "isoCode": "TW",
+    "code": "886"
+  },
+  {
+    "ID": "fdd61520-19f4-4f90-a3ab-4a870a033e76",
+    "name": "Tanzania",
+    "isoCode": "TZ",
+    "code": "255"
+  },
+  {
+    "ID": "9913633d-7871-4f69-9e4b-84532bdf4127",
+    "name": "Ukraine",
+    "isoCode": "UA",
+    "code": "380"
+  },
+  {
+    "ID": "cad86c99-28dc-4b27-a340-585714f8ed74",
+    "name": "Uganda",
+    "isoCode": "UG",
+    "code": "256"
+  },
+  {
+    "ID": "574714e2-e229-43b9-bd78-acecd390cc9d",
+    "name": "United States Minor Outlying Islands",
+    "isoCode": "UM",
+    "code": "1"
+  },
+  {
+    "ID": "fbe785a3-19e9-468c-b9b1-d702fcbd61ad",
+    "name": "United States",
+    "isoCode": "US",
+    "code": "1"
+  },
+  {
+    "ID": "0b9d743a-84f4-4465-a4cf-b8206c823eb9",
+    "name": "Uruguay",
+    "isoCode": "UY",
+    "code": "598"
+  },
+  {
+    "ID": "1112e57e-554d-48a5-b564-c0813786aca0",
+    "name": "Uzbekistan",
+    "isoCode": "UZ",
+    "code": "998"
+  },
+  {
+    "ID": "6bcabd11-5726-495b-a677-d3cccdd6908f",
+    "name": "Vatican",
+    "isoCode": "VA",
+    "code": "379"
+  },
+  {
+    "ID": "ce7f0853-4270-43f4-b16b-76be6723e022",
+    "name": "Saint Vincent and the Grenadines",
+    "isoCode": "VC",
+    "code": "1-784"
+  },
+  {
+    "ID": "74dde9c3-1ff6-44f3-8e1d-325931613a01",
+    "name": "Venezuela",
+    "isoCode": "VE",
+    "code": "58"
+  },
+  {
+    "ID": "a2eb77f3-deb6-4d82-bf6e-04810e0c508f",
+    "name": "British Virgin Islands",
+    "isoCode": "VG",
+    "code": "1-284"
+  },
+  {
+    "ID": "c18b14a8-5cab-4faf-b212-775611fff63b",
+    "name": "U.S. Virgin Islands",
+    "isoCode": "VI",
+    "code": "1-340"
+  },
+  {
+    "ID": "8678c9be-b6fc-4887-bdfd-a9a52b410061",
+    "name": "Vietnam",
+    "isoCode": "VN",
+    "code": "84"
+  },
+  {
+    "ID": "88199f3a-5c72-4dd3-8248-9a8acd9b0497",
+    "name": "Vanuatu",
+    "isoCode": "VU",
+    "code": "678"
+  },
+  {
+    "ID": "a5a08818-a0d6-4bbb-91cd-4b08e332e03b",
+    "name": "Wallis and Futuna",
+    "isoCode": "WF",
+    "code": "681"
+  },
+  { "ID": "2cc9f2d8-8486-4ff9-862c-cfbcaf6e0b4d", "name": "Samoa", "isoCode": "WS", "code": "685" },
+  { "ID": "dd1ff48c-263b-4edd-8a37-f4f47f5d56a2", "name": "Kosovo", "isoCode": "XK", "code": "" },
+  { "ID": "9d3ab487-af25-4eeb-9b85-bce35f330dac", "name": "Yemen", "isoCode": "YE", "code": "967" },
+  {
+    "ID": "db143cf9-b570-4734-bf7e-a7ab0cb3dd2e",
+    "name": "Mayotte",
+    "isoCode": "YT",
+    "code": "262"
+  },
+  {
+    "ID": "e392d071-3523-4e68-9cee-546d187a98d8",
+    "name": "South Africa",
+    "isoCode": "ZA",
+    "code": "27"
+  },
+  {
+    "ID": "c3f22083-4689-4d16-bf4b-8d8eebb76697",
+    "name": "Zambia",
+    "isoCode": "ZM",
+    "code": "260"
+  },
+  {
+    "ID": "2c8dc25e-7100-4624-ac1e-1fe986747c5e",
+    "name": "Zimbabwe",
+    "isoCode": "ZW",
+    "code": "263"
+  }
+]

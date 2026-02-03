@@ -1,6 +1,4 @@
-import axios, { type AxiosResponse } from "axios";
-
-import type { IContext } from "@core/common";
+import { getHttpClient, type AxiosResponse, type IContext } from "@core/common";
 
 import sampleData from "./sample-data/sample-data.json";
 import { ToolsRequests } from "./ToolsRequests";
@@ -15,7 +13,7 @@ export class ToolsClient {
 
     let response: AxiosResponse;
     try {
-      response = await axios(request);
+      response = await getHttpClient(ctx).request(request);
     } catch (err) {
       // @ts-expect-error this needs to be looked at
       const { response: errorResponse } = err;

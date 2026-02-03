@@ -1,8 +1,9 @@
 import * as aws from "@pulumi/aws";
 
+import { awsRegion } from "@core/pulumi";
+
 export const getIamPolicy = ({
   env,
-  region,
   serviceName,
   configBucketArn,
   accountId,
@@ -10,7 +11,6 @@ export const getIamPolicy = ({
   accountId: string;
   configBucketArn: string;
   env: string;
-  region: string;
   serviceName: string;
 }) => {
   const policyName = `cid-${serviceName}-service`;
@@ -32,15 +32,15 @@ export const getIamPolicy = ({
             "sqs:GetQueueAttributes",
           ],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
           ],
         },
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction", "lambda:InvokeAsync"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${env}:*`,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${env}:*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${env}:*`,
           ],
         },
         {
@@ -75,8 +75,8 @@ export const getIamPolicy = ({
             "dynamodb:UpdateItem",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${env}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Config_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Config_${env}`,
           ],
         },
         {
@@ -89,15 +89,7 @@ export const getIamPolicy = ({
   });
 };
 
-export const getSqsPolicyJson = ({
-  accountId,
-  env,
-  region,
-}: {
-  accountId: string;
-  env: string;
-  region: string;
-}) => {
+export const getSqsPolicyJson = ({ accountId, env }: { accountId: string; env: string }) => {
   return JSON.stringify({
     Version: "2008-10-17",
     Statement: [
@@ -105,29 +97,29 @@ export const getSqsPolicyJson = ({
         Action: "SQS:*",
         Effect: "Allow",
         Principal: { AWS: `arn:aws:iam::${accountId}:root` },
-        Resource: `arn:aws:sqs:${region}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
+        Resource: `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
       },
       {
         Action: "sqs:SendMessage",
         Condition: {
           ArnEquals: {
-            "aws:SourceArn": `arn:aws:events:${region}:${accountId}:rule/TriggerGlobalPolicyRunSQS_prereview_expenses_${env}`,
+            "aws:SourceArn": `arn:aws:events:${awsRegion}:${accountId}:rule/TriggerGlobalPolicyRunSQS_prereview_expenses_${env}`,
           },
         },
         Effect: "Allow",
         Principal: { Service: "events.amazonaws.com" },
-        Resource: `arn:aws:sqs:${region}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
+        Resource: `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
       },
       {
         Action: "sqs:SendMessage",
         Condition: {
           ArnEquals: {
-            "aws:SourceArn": `arn:aws:events:${region}:${accountId}:rule/TriggerGlobalPolicyRunSQS_postreview_expenses_${env}`,
+            "aws:SourceArn": `arn:aws:events:${awsRegion}:${accountId}:rule/TriggerGlobalPolicyRunSQS_postreview_expenses_${env}`,
           },
         },
         Effect: "Allow",
         Principal: { Service: "events.amazonaws.com" },
-        Resource: `arn:aws:sqs:${region}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
+        Resource: `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${env}-global-policy-run-queue-v3-e427e-8942-4485-b9cd`,
       },
     ],
   });

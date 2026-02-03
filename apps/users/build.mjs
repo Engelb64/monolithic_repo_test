@@ -8,6 +8,7 @@ await esbuild.build({
     "src/service/lambda.ts",
     ...globSync("src/default-approver/cmd/*/main.ts"),
     ...globSync("src/handlers/**/main.ts"),
+    ...globSync("src/sanctions-screening/**/main.ts"),
   ],
   bundle: true,
   minify: true,

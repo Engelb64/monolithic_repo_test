@@ -75,7 +75,7 @@ export const DynamicFormWrapper = styled.div`
   [decorator="disabledColor"] {
     h4,
     div {
-      color: #b2b2b2 !important;
+      color: #586372 !important;
     }
   }
 

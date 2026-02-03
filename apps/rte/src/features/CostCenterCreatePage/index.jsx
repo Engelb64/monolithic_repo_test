@@ -44,7 +44,11 @@ const CostCenterCreatePage = (props) => {
 
   return (
     <SkeletonStyled loading={loading} active paragraph={skeletonProps}>
-      <PageTitle goBack={() => history.replace(Routes.COST_CENTERS)} goBackTitle="Cost Centers">
+      <PageTitle
+        goBack={() => history.replace(Routes.COST_CENTERS)}
+        goBackTitle="Cost Centers"
+        aria-label="Create new cost center"
+      >
         Create new cost center
       </PageTitle>
       <CostCenterCreateForm

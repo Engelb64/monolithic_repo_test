@@ -3,9 +3,11 @@ import * as pulumi from "@pulumi/pulumi";
 
 import {
   AWS_API_VERSION,
+  awsRegion,
   createCloudLambda,
   createServiceLambdaResources,
   dbStreamEventStream,
+  dopplerValues,
   env,
   getOutputValue,
   ProjectName,
@@ -15,19 +17,18 @@ import {
 import swagger from "../../../apps/users/src/service/swagger.json";
 import { createDefaultApproverResources, type DefaultApproverProps } from "./default-approver";
 import { DEFAULT_APPROVER_DYNAMODB_TABLE } from "./default-approver/consts";
+import {
+  createSanctionScreeningResources,
+  type SanctionScreeningProps,
+} from "./sanctions-screening";
 
 const cfg = new pulumi.Config();
-
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
 
 const USERS_LAMBDA_FILE_CODE_PATH = "service";
 const TABLE_NAME_PERMISSIONS = "Permissions";
 const TABLE_NAME_ENTITELMENTS = "entitlements-db";
 
 const accountId = cfg.require("accountId") as string;
-const { region } = aws.config;
 const slot = env.PULUMI_STAGE;
 const code = "users";
 const serviceName = cfg.require("serviceName") as string;
@@ -48,6 +49,7 @@ const fullTableName = `users-${DEFAULT_APPROVER_DYNAMODB_TABLE}`;
 
 export = async () => {
   const {
+    FEATURE_FLAGS_API_KEY,
     FEATURE_FLAGS_SDK_KEY,
     FRONTEGG_API_CLIENT_ID,
     FRONTEGG_API_KEY,
@@ -55,45 +57,25 @@ export = async () => {
     METRICS_API_KEY,
     REACT_APP_DEVELOPER_API: DEVELOPER_API,
     USER_PASSWORD_RESET_KEY,
-  } = process.env;
-
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!FRONTEGG_API_CLIENT_ID || !FRONTEGG_API_KEY || !FRONTEGG_API_GATEWAY_URL) {
-    throw new Error(
-      "FRONTEGG_API_CLIENT_ID, FRONTEGG_API_KEY, and FRONTEGG_API_GATEWAY_URL environment variables are required. These should come from doppler",
-    );
-  }
-
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!DEVELOPER_API) {
-    throw new Error(
-      "REACT_APP_DEVELOPER_API environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!USER_PASSWORD_RESET_KEY) {
-    throw new Error(
-      "USER_PASSWORD_RESET_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  } = dopplerValues(
+    "FEATURE_FLAGS_API_KEY",
+    "FEATURE_FLAGS_SDK_KEY",
+    "FRONTEGG_API_CLIENT_ID",
+    "FRONTEGG_API_KEY",
+    "FRONTEGG_API_GATEWAY_URL",
+    "METRICS_API_KEY",
+    "REACT_APP_DEVELOPER_API",
+    "USER_PASSWORD_RESET_KEY",
+  );
 
   const { lambda, lambdaRole, arn } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
     environmentVariables: {
       CID_ALLOW_SNS_REDIRECT: "true",
+      FEATURE_FLAGS_API_KEY,
       FEATURE_FLAGS_SDK_KEY,
       SERVICE_NAME: serviceName,
       DEFAULT_APPROVER_TABLE_NAME: fullTableName,
@@ -224,7 +206,7 @@ export = async () => {
   } = await createCloudLambda({
     code,
     codePath: "handlers/cdc/cdcUsersMapping",
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -235,6 +217,7 @@ export = async () => {
     slotsCount,
     oldNames: ["dynamo-stream-to-s3"],
     environmentVariables: {
+      FEATURE_FLAGS_API_KEY,
       FEATURE_FLAGS_SDK_KEY,
       CDC_USER_INSERTED_SNS_ARN: pulumi.interpolate`${cdcUserInsertedSNSTopic.arn}`,
       CDC_USER_MODIFIED_SNS_ARN: pulumi.interpolate`${cdcUserModifiedSNSTopic.arn}`,
@@ -345,19 +328,19 @@ export = async () => {
           Effect: "Allow",
           Action: ["sns:CreatePlatformEndpoint"],
           Resource: [
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase`,
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase_Stage`,
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase_Dev`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS_STAGE`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS_DEV`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase_Stage`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase_Dev`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS_STAGE`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS_DEV`,
           ],
         },
       ],
     },
   });
   new aws.sns.TopicSubscription("sns-subscription-add-replacement-card", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -366,10 +349,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-user-card-ordering-status", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-cardorderingstatus-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-cardorderingstatus-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -378,10 +361,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-cardorderingstatus-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-cardorderingstatus-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-add-card", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-card-addcard-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-addcard-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -390,10 +373,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-card-addcard-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-addcard-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-update-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -402,10 +385,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscrition-delete-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-delete-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-delete-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -414,10 +397,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-delete-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-delete-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-patch-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-patch-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-patch-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -426,10 +409,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-patch-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-patch-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-add-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -438,10 +421,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-create-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-add-device-token", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-adddevicetoken-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-adddevicetoken-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -450,10 +433,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-adddevicetoken-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-adddevicetoken-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-remove-device-token", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-removedevicetoken-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-removedevicetoken-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -462,10 +445,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-removedevicetoken-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-removedevicetoken-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-maintain-device-token", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-maintaindevicetoken-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-maintaindevicetoken-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -474,10 +457,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-maintaindevicetoken-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-maintaindevicetoken-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-add-user-to-cost-center", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-adduser-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-adduser-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -486,10 +469,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-adduser-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-adduser-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-remove-user-from-cost-center", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-removeuser-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-removeuser-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -498,22 +481,22 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-removeuser-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-removeuser-${environment}`,
   });
   new aws.lambda.Permission("rename-cost-center-sns-lambda-invoke-permission", {
     action: "lambda:InvokeFunction",
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-rename-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-rename-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-rename-cost-center", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-rename-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-rename-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
   new aws.sns.TopicSubscription("sns-subscription-update-spenders-to-cost-center", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -522,10 +505,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-spenders-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-rule-create", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-rule-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -534,10 +517,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-rule-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-create-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-rule-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-rule-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -546,10 +529,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-rule-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-update-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-email-delivery-failed", {
-    topic: `arn:aws:sns:${region}:${accountId}:email-delivery-failure`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-failure`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -558,10 +541,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:email-delivery-failure`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-failure`,
   });
   new aws.sns.TopicSubscription("sns-subscription-add-dwolla-funding-source", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-addfundingsource-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-addfundingsource-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -570,10 +553,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-addfundingsource-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-addfundingsource-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-remove-dwolla-funding-source", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-removefundingsource-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-removefundingsource-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -582,7 +565,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-removefundingsource-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-removefundingsource-${environment}`,
   });
   new aws.iam.RolePolicy("invoke-card-templates-lambda-policy", {
     role: lambdaRole.id,
@@ -593,7 +576,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:card-templates-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:card-templates-v3-0-${environment}*`,
           ],
         },
       ],
@@ -608,7 +591,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:costcenters-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:costcenters-v3-0-${environment}*`,
           ],
         },
       ],
@@ -623,7 +606,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -637,7 +620,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:travel-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:travel-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -650,7 +635,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -663,7 +650,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:emails-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:emails-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -677,7 +666,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:policies-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:policies-v3-0-${environment}*`,
           ],
         },
       ],
@@ -691,7 +680,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -713,12 +704,12 @@ export = async () => {
             "dynamodb:Scan",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${fullTableName}_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${fullTableName}_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-templates-CardTemplates_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-templates-CardTemplates_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${fullTableName}_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${fullTableName}_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-templates-CardTemplates_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-templates-CardTemplates_${environment}/index/*`,
           ],
         },
       ],
@@ -733,8 +724,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:Query", "dynamodb:Scan"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-reissuance-management_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-reissuance-management_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-reissuance-management_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-reissuance-management_${environment}/index/*`,
           ],
         },
       ],
@@ -757,8 +748,8 @@ export = async () => {
             "dynamodb:Scan",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/AppReviews_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/AppReviews_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/AppReviews_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/AppReviews_${environment}/index/*`,
           ],
         },
       ],
@@ -780,8 +771,8 @@ export = async () => {
             "dynamodb:DeleteItem",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/ResetPasswordTokens_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/ResetPasswordTokens_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ResetPasswordTokens_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ResetPasswordTokens_${environment}/index/*`,
           ],
         },
       ],
@@ -796,10 +787,10 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/${TABLE_NAME_PERMISSIONS}_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${TABLE_NAME_PERMISSIONS}_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${TABLE_NAME_ENTITELMENTS}_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${TABLE_NAME_ENTITELMENTS}_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${TABLE_NAME_PERMISSIONS}_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${TABLE_NAME_PERMISSIONS}_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${TABLE_NAME_ENTITELMENTS}_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${TABLE_NAME_ENTITELMENTS}_${environment}/index/*`,
           ],
         },
       ],
@@ -866,25 +857,40 @@ export = async () => {
             "sqs:DeleteMessage",
             "sqs:GetQueueAttributes",
           ],
-          Resource: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
+          Resource: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
         },
       ],
+    },
+  });
+  new aws.iam.RolePolicy("secret-manager-access", {
+    role: lambdaRole.id,
+    policy: {
+      Statement: [
+        {
+          Action: ["secretsmanager:GetSecretValue"],
+          Effect: "Allow",
+          Resource: [
+            `arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:${environment}-frontegg-api-*`,
+          ],
+        },
+      ],
+      Version: "2012-10-17",
     },
   });
   new aws.lambda.EventSourceMapping("reimbursement-user-event-stream-listener", {
     batchSize: 3,
     enabled: true,
     functionResponseTypes: ["ReportBatchItemFailures"],
-    eventSourceArn: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
+    eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
     functionName: lambda.arn.apply((v) => `${v}:stable`),
   });
   new aws.sns.TopicSubscription("dwolla-event-fifo-subscription", {
-    topic: `arn:aws:sns:${region}:${accountId}:dwolla-event-${environment}.fifo`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:dwolla-event-${environment}.fifo`,
     protocol: "sqs",
-    endpoint: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
+    endpoint: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-user-processor.fifo`,
   });
   new aws.sns.TopicSubscription("sns-subscription-field-delete", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-field-delete-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-field-delete-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -893,10 +899,10 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-field-delete-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-field-delete-${environment}`,
   });
   new aws.sns.TopicSubscription("sns-subscription-update-integration-info", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-updateintegrationinfo-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-updateintegrationinfo-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -905,7 +911,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-updateintegrationinfo-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-updateintegrationinfo-${environment}`,
   });
 
   new aws.lambda.Permission("dev-services-invoke-permission", {
@@ -918,7 +924,7 @@ export = async () => {
   const { id: lambdaRoleId } = lambdaRole;
 
   const defaultApproverConfig: DefaultApproverProps = {
-    region,
+    region: awsRegion,
     accountId,
     code,
     serviceName,
@@ -931,10 +937,32 @@ export = async () => {
     serviceLambdaRoleId: lambdaRoleId,
   };
 
+  const sanctionScreeningConfig: SanctionScreeningProps = {
+    region: awsRegion,
+    accountId,
+    code,
+    serviceName,
+    environment,
+    configBucket,
+    slot,
+    slotsCount,
+    featureFlagsApiKey: FEATURE_FLAGS_API_KEY,
+    featureFlagsSdkKey: FEATURE_FLAGS_SDK_KEY,
+    serviceLambdaRoleId: lambdaRoleId,
+  };
+
   try {
     await createDefaultApproverResources(defaultApproverConfig);
     // cloudDashboardBuilder.build();
   } catch (error) {
     console.error(`Error occurred during bulk actions resources creation: ${String(error)}`);
+  }
+
+  try {
+    await createSanctionScreeningResources(sanctionScreeningConfig);
+  } catch (error) {
+    console.error(
+      `Error occurred during bulk actions resources creation for sanctions screening: ${String(error)}`,
+    );
   }
 };

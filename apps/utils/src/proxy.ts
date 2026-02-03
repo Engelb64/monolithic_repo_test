@@ -1,6 +1,4 @@
-import axios from "axios";
-
-import { ApiResponse, getCtx, Utils, type Api, type IContext } from "@core/common";
+import { ApiResponse, getCtx, getHttpClient, Utils, type Api, type IContext } from "@core/common";
 
 // CV3-6264 adapter until we migrate entire service to cid-common
 const asNewCtx = (ctx: IContext): IContext => {
@@ -51,15 +49,13 @@ export class CreditProxy {
 
     const baseUrl = await CreditProxy.getProxyAddress(asNewCtx(ctx));
     const echoUrl = `${baseUrl}/echo`;
-    return await axios
-      .post(echoUrl, data)
-      .then((res) => {
-        return ApiResponse.ok(res.data);
-      })
-      .catch((error) => {
-        ctx.logger.error(`failed to send echo to ${echoUrl}`, { error });
-        return ApiResponse.serverError(error);
-      });
+    try {
+      const res = await getHttpClient(ctx).post(echoUrl, data);
+      return ApiResponse.ok(res.data);
+    } catch (error) {
+      ctx.logger.error(`failed to send echo to ${echoUrl}`, { error });
+      return ApiResponse.serverError(error);
+    }
   }
 
   static async startPoller(request: Api.IRequest, ctx: IContext) {
@@ -86,15 +82,13 @@ export class CreditProxy {
 
     const baseUrl = await CreditProxy.getProxyAddress(asNewCtx(ctx));
     const serviceUrl = `${baseUrl}/comdata/proxy`;
-    return await axios
-      .post(serviceUrl, data)
-      .then((res) => {
-        ctx.logger.verbose("proxy service response", { res: res.data });
-        return ApiResponse.ok(res.data);
-      })
-      .catch((error) => {
-        ctx.logger.error(`failed to send echo to ${serviceUrl}`, { error });
-        return ApiResponse.serverError(error);
-      });
+    try {
+      const res = await getHttpClient(ctx).post(serviceUrl, data);
+      ctx.logger.verbose("proxy service response", { res: res.data });
+      return ApiResponse.ok(res.data);
+    } catch (error) {
+      ctx.logger.error(`failed to send echo to ${serviceUrl}`, { error });
+      return ApiResponse.serverError(error);
+    }
   }
 }

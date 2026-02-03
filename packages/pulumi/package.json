@@ -1,0 +1,50 @@
+{
+  "name": "@core/pulumi",
+  "version": "0.0.0",
+  "description": "Library to work with pulumi",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@datadog/datadog-ci": "^2.48.0",
+    "@pulumi/archive": "^0.3.3",
+    "@pulumi/aws": "^6.83.0",
+    "@pulumi/aws-native": "^1.28.0",
+    "@pulumi/awsx": "^2.21.1",
+    "@pulumi/command": "^1.0.5",
+    "@pulumi/datadog": "^4.50.0",
+    "@pulumi/pulumi": "~3.112.0",
+    "aws-sdk": "2.1502.0",
+    "dotenv": "^16.3.1",
+    "glob": "^11.0.0",
+    "proxy-agent": "^6.5.0"
+  },
+  "devDependencies": {
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/node": "^20.17.47",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "typescript": "~5.3.3",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

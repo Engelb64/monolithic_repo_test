@@ -74,7 +74,11 @@ export const CardDetails = ({ card, cardSecurityInfo }: CardDetailsProps) => {
       </div>
       {isOneTime && !isPendingClose && (
         <div className="flex items-start gap-1 self-stretch">
-          <img src={InfoIcon} alt="info-icon" className="size-[1.125rem]" />
+          <img
+            src={InfoIcon}
+            alt="Information about one-time virtual card behavior"
+            className="size-[1.125rem]"
+          />
           <Text variant="medium">
             This One-Time Virtual Card will close after a single transaction.
           </Text>

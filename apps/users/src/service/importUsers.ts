@@ -13,6 +13,7 @@ import {
   type TCardBehavior,
 } from "@core/cards-sdk";
 import { Card, Permissions as UserPermissions } from "@core/center-sdk";
+import type { IUserWelcomeEmail, TImportUsersResponse } from "@core/center-sdk/src/users/types";
 import {
   AccessChecker,
   Constraints,
@@ -41,7 +42,6 @@ import AuthProviderCreateUserContextFactory from "./authProviderUtils/createUser
 import AuthProviderUserManagementServiceFactory from "./authProviderUtils/userManagement";
 import Snapshotter from "./snapshotter";
 import { ALLOWED_IMPORT_SERVICES, UserUtilities } from "./utils";
-import type { IUserWelcomeEmail } from "./utils/types";
 
 // NOTE:  v5.5.1 will not build if we use import. It will for 4.x, but then we get
 //        package-sync errors. Using the following allows us to stay on the 5.5.1
@@ -127,6 +127,13 @@ type UpdateUsersFileDataInput = {
   requestedByUser?: string;
 };
 
+type SanctionScreeningMessage = {
+  eventType: "incremental_info_requested";
+  orgID: string;
+  timestamp: string;
+  userID: string;
+};
+
 const REQUIRED_SINGULAR_COLUMNS = [
   "firstName",
   "lastName",
@@ -179,6 +186,20 @@ const CRITICAL_ERRORS = [
   "User will not be created - Duplicate Default Cost Center",
   "User will not be created - Firstname is required field",
   "User will not be created - Lastname is required field",
+  "User will not be created - Country must be US, USA, Canada, CA, United States",
+  "User will not be created - Zip Code must be numeric",
+  "User will not be created - State must be a valid 2 letter code",
+  "User will not be created - Address 1 has over 30 characters",
+  "User will not be created - Address 2 has over 30 characters",
+  "User will not be created - Zip Code has over 30 characters",
+  "User will not be created - City has over 30 characters",
+  "User will not be created - State has over 30 characters",
+  "User will not be created - Country has over 30 characters",
+  "User will not be created - Address 1 is not provided",
+  "User will not be created - Zip Code is not provided",
+  "User will not be created - City is not provided",
+  "User will not be created - State is not provided",
+  "User will not be created - Country is not provided",
 ];
 
 enum CONSTANTS {
@@ -860,7 +881,7 @@ export class ImportUsers {
     for (const [property, value] of Object.entries(addressValues)) {
       if (!value && property !== "address2") {
         errors.push(
-          `Address will not be created - ${ImportUsers.getPropertyText(property)} is not provided`,
+          `User will not be created - ${ImportUsers.getPropertyText(property)} is not provided`,
         );
       }
       switch (property) {
@@ -868,7 +889,7 @@ export class ImportUsers {
         case "address2": {
           value?.length > 30 &&
             errors.push(
-              `Address will not be created - ${ImportUsers.getPropertyText(
+              `User will not be created - ${ImportUsers.getPropertyText(
                 property,
               )} has over 30 characters`,
             );
@@ -880,7 +901,7 @@ export class ImportUsers {
         case "state": {
           const stateRegExp = new RegExp("^[a-zA-Z]{2}$", "g");
           !stateRegExp.test(value) &&
-            errors.push("Address will not be created - State must be a valid 2 letter code");
+            errors.push("User will not be created - State must be a valid 2 letter code");
           break;
         }
         case "zipCode": {
@@ -891,7 +912,7 @@ export class ImportUsers {
           const zipCodeRegExp = new RegExp("^[0-9]{5}$", "g");
           if (isCountryUS && !zipCodeRegExp.test(value)) {
             // zipCode (numbers only - no letters if country = US)
-            errors.push("Address will not be created - Zip Code must be numeric");
+            errors.push("User will not be created - Zip Code must be numeric");
           }
           break;
         }
@@ -901,7 +922,7 @@ export class ImportUsers {
           );
           if (!isCountryValid)
             errors.push(
-              '"Address will not be created - Country must be US, USA, Canada, CA, United States"',
+              '"User will not be created - Country must be US, USA, Canada, CA, United States"',
             );
           break;
         }
@@ -998,7 +1019,7 @@ export class ImportUsers {
   static async importUsers(
     ctx: IContext,
     { orgID, fileName, externalBucket, range, requestedByUser }: ImportUsersInput,
-  ): Promise<any> {
+  ): Promise<TImportUsersResponse> {
     try {
       const bucket = externalBucket || ImportUsers.getBucketName(ctx);
       const extension = ImportUsers.getExtension(fileName);
@@ -1036,7 +1057,7 @@ export class ImportUsers {
       let maxCountErr = 1;
       const strErrorCounter = {};
       const welcomeEmailsUsersList: IUserWelcomeEmail[] = [];
-      const costCentersObject: Record<string, [string]> = {};
+      const costCentersObject: Record<string, string[]> = {};
       const { activeCostCenters, duplicatedCostCenters } = await ImportUsers.getDataByKey(
         ctx,
         "costCenters",
@@ -1287,6 +1308,7 @@ export class ImportUsers {
 
       const result = {
         rowCount: rawCount,
+        totalRows: rawCount,
         hasError: false,
         downloadURI: null,
         criticalErrRawCount,
@@ -1512,6 +1534,18 @@ export class ImportUsers {
         ),
       );
 
+      const isUserScreeningTimestampEnabled = await ctx.params?.featureFlags?.getFlagValue(
+        {
+          organization: { key: orgID },
+        },
+        "release-user-screening-timestamp",
+      );
+
+      let userScreenedTimestamp: string | undefined;
+      if (isUserScreeningTimestampEnabled) {
+        userScreenedTimestamp = new Date().toISOString();
+      }
+
       const newUser: IUser = new UserBase({
         orgID,
         archived: false,
@@ -1525,6 +1559,7 @@ export class ImportUsers {
         ID: "UNSET",
         loginID: record.emailAddress,
         phone: ImportUsers.getPhone(record.phone),
+        // @ts-expect-error TS2741 address1 is not used but this legacy code seems to work as expected
         billingAddress: {
           address: record.address1 || "",
           address2: record.address2 || "",
@@ -1542,7 +1577,15 @@ export class ImportUsers {
         },
         createdAt: Time.now(),
         sanctionStatus: SanctionStatus.Null,
+        userScreenedTimestamp,
       });
+
+      // Do not require screening for support users or in non-prod environments
+      const isSupportUser = UserUtilities.isSupportUser(newUser);
+      if (isSupportUser || ctx.env !== "prod") {
+        newUser.sanctionStatus = SanctionStatus.Screened;
+        newUser.userScreenedTimestamp = undefined;
+      }
 
       const normalizedValue =
         record.reimbursementPolicy?.toLowerCase() as UserReimbursementPolicies;
@@ -1639,6 +1682,35 @@ export class ImportUsers {
         return ["An error occurred while creating a user in the DB. Please try again."];
       }
 
+      // Send SQS message for sanction screening after successful user creation
+      try {
+        const sanctionMessage: SanctionScreeningMessage = {
+          userID: newUser.ID,
+          orgID: newUser.orgID,
+          eventType: "incremental_info_requested",
+          timestamp: new Date().toISOString(),
+        };
+
+        const sqsClient = ctx.params?.SanctionScreeningSQSClient;
+        if (sqsClient) {
+          await sqsClient.send(sanctionMessage);
+
+          ctx.logger.info("Successfully sent sanction screening message to SQS for new user", {
+            userID: newUser.ID,
+            orgID: newUser.orgID,
+            eventType: "incremental_info_requested",
+          });
+        } else {
+          ctx.logger.error("SanctionScreeningSQSClient not available in context parameters");
+        }
+      } catch (queueError) {
+        ctx.logger.error("Failed to notify sanction screening service via SQS for new user", {
+          error: queueError,
+          userID: newUser.ID,
+          orgID: newUser.orgID,
+        });
+      }
+
       //fill users for send welcome email
       if (record.welcomeEmail?.toLowerCase() === CONSTANTS.YES && !_.isEmpty(record.emailAddress)) {
         const welcomeEmailsUser = UserUtilities.getWelcomeEmailToUserBody({
@@ -1649,11 +1721,6 @@ export class ImportUsers {
       }
       // fill cost centers for updateCC
       costCentersObject[newUser.ID] = costCentersForImport.map((item) => item.ID);
-
-      const oldRoles = ctx.user?.roles || [];
-      ctx.user.roles = [RoleCode.CR];
-      await UserUtilities.updateUserSanctionStatus(ctx, record.ID, SanctionStatus.Null);
-      ctx.user.roles = oldRoles;
 
       return errors;
     } catch (err) {
@@ -1746,7 +1813,14 @@ export class ImportUsers {
         event.lastName = record.lastName;
       }
 
-      const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(ctx);
+      const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(
+        ctx,
+        {
+          orgID,
+          ID: userData.ID,
+          emailAddress: record.emailAddress ?? userData.emailAddress,
+        },
+      );
 
       if (
         record?.ID &&
@@ -1996,10 +2070,13 @@ export class ImportUsers {
               25,
             );
 
-            const userAvailableCards = cardsInfo.filter(
-              ({ cardFormat, statusCode }) =>
-                cardFormat !== "virtual" && this.userAvailableCardStatuses.includes(statusCode),
-            );
+            const userAvailableCards = cardsInfo.filter((card) => {
+              const { cardFormat, statusCode } = card;
+              return (
+                String(cardFormat) !== "virtual" &&
+                this.userAvailableCardStatuses.includes(statusCode as CardStatus)
+              );
+            });
 
             if (
               userAvailableCards?.length &&

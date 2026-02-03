@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Env } from "@core/common";
+import { Expect } from "@core/test-utils";
+
 import { backupForm } from "../backup-form";
 import { groupBy, sh } from "../utils";
 
-describe("Form backup testing", { timeout: 80_000, retry: 2 }, () => {
+describe("Form backup testing", { timeout: 80_000 }, () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     // clean up test artifacts
@@ -14,17 +17,20 @@ describe("Form backup testing", { timeout: 80_000, retry: 2 }, () => {
     vi.spyOn(console, "log").mockReturnValue(undefined);
     vi.spyOn(console, "info").mockReturnValue(undefined);
 
-    await backupForm({
-      env: "stage",
+    const hadErrors = await backupForm({
+      env: Env.stage,
       region: "us-west-2",
       loggerFileName: "backup",
       orgIDs: ["0000"],
       dryRun: true,
     });
+    expect(hadErrors, "backup script should run without error").toBeFalsy();
 
     const { stdout } = (await sh("ls ./output")) as { stdout: string };
     const files = stdout.split("\n");
     const copy = files.find((file) => file.includes("json"));
+    Expect.exists(copy, "Expected a JSON file to be created in the output directory.");
+
     const { default: data } = await import(`./output/${copy}`);
 
     const grouped: { Form: object[]; Section: object[] } | undefined = groupBy(data, "type") as

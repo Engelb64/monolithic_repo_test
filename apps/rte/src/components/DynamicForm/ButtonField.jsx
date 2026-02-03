@@ -27,6 +27,7 @@ const ButtonField = ({ field }) => {
         onClick: actionsMap[action],
         disabled: !isEnabled,
         decorator,
+        "aria-label": name || options?.["aria-label"] || "Button",
         ...options,
       }}
     >

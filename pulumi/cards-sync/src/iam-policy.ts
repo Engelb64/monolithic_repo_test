@@ -1,13 +1,13 @@
 import * as aws from "@pulumi/aws";
 
+import { awsRegion } from "@core/pulumi";
+
 export const getIamPolicy = ({
   env,
-  region,
   serviceName,
   sqsQueueArns,
 }: {
   env: string;
-  region: string;
   serviceName: string;
   sqsQueueArns: string[];
 }) => {
@@ -34,7 +34,9 @@ export const getIamPolicy = ({
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction", "lambda:InvokeAsync"],
-          Resource: [`arn:aws:lambda:${region}:563373298995:function:organizations-v3-0-${env}:*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:563373298995:function:organizations-v3-0-${env}:*`,
+          ],
         },
         {
           Effect: "Allow",
@@ -49,12 +51,12 @@ export const getIamPolicy = ({
             "dynamodb:UpdateItem",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:563373298995:table/FeatureToggles_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Config_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Cards_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Cards_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/EventStore_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/EventStore_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/FeatureToggles_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Config_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Cards_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Cards_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/EventStore_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/EventStore_${env}/index/*`,
           ],
         },
         {

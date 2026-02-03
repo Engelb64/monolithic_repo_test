@@ -75,51 +75,63 @@ export const handler = wrapLambdaHandler(
         ctx.logger.verbose("Lambda context created successfully. Single session flow.");
       }
 
-      const { body } = await Service.invokeLambda<LambdaResponse>({
-        lambda,
-        env: ctx.env,
-        functionName: "users-v3-0",
-        lambdaAPIRequest: {
-          httpMethod: "GET",
-          resourcePath: "/v3.0/multientity/pretokengeneration/private",
-          context,
-        },
-      });
+      // Prod CR users are supposed to have an orgID of "CenterID" instead of a UUID. Staging uses an asterisk.
+      if (user.orgID === "CenterID" || user.orgID === "*") {
+        ctx.logger.verbose("Skipping handler for CR user.");
+      } else {
+        const { body } = await Service.invokeLambda<LambdaResponse>({
+          ctx,
+          lambda,
+          env: ctx.env,
+          functionName: "users-v3-0",
+          lambdaAPIRequest: {
+            httpMethod: "GET",
+            resourcePath: "/v3.0/multientity/pretokengeneration/private",
+            context,
+          },
+        });
 
-      const { user: userInfo, org: currentOrg, userOrgs: userOrgsInfo } = body;
+        const { user: userInfo, org: currentOrg, userOrgs: userOrgsInfo } = body;
 
-      ctx.logger.verbose("Organization:", { organization: currentOrg });
-      ctx.logger.verbose("User:", { user: userInfo });
+        ctx.logger.verbose("Organization:", { organization: currentOrg });
+        ctx.logger.verbose("User:", { user: userInfo });
 
-      if (!currentOrg || !userInfo) {
-        ctx.logger.error("Organization or user info not found in the response.", { body });
-      }
+        if (!currentOrg || !userInfo) {
+          ctx.logger.error("Organization or user info not found in the response.", { body });
+        }
 
-      const doesUserBelongToRequestedOrg =
-        isParallelSessionsFlow && userOrgsInfo?.some((org) => org.userID === refreshTokenUserId);
+        const doesUserBelongToRequestedOrg =
+          isParallelSessionsFlow && userOrgsInfo?.some((org) => org.userID === refreshTokenUserId);
 
-      const dataToUpdate: UpdateEventParams = {
-        event,
-        orgInfo: currentOrg,
-        userInfo,
-      };
-
-      if (doesUserBelongToRequestedOrg) {
-        dataToUpdate.parallelSessionsData = {
-          userID: userInfo.ID,
-          orgID: currentOrg.ID,
+        const dataToUpdate: UpdateEventParams = {
+          event,
+          orgInfo: currentOrg,
+          userInfo,
         };
-      }
-      if (isParallelSessionsFlow && !doesUserBelongToRequestedOrg) {
-        ctx.logger.verbose(`User ${userInfo.ID} does not belong to organization ${currentOrg.ID}.`);
-      }
 
-      event = Service.updateEvent(dataToUpdate);
+        if (doesUserBelongToRequestedOrg) {
+          dataToUpdate.parallelSessionsData = {
+            userID: userInfo.ID,
+            orgID: currentOrg.ID,
+          };
+        }
+        if (isParallelSessionsFlow && !doesUserBelongToRequestedOrg) {
+          ctx.logger.verbose(
+            `User ${userInfo.ID} does not belong to organization ${currentOrg.ID}.`,
+          );
+        }
 
-      ctx.logger.verbose("Custom claims added to event response.", { event });
+        event = Service.updateEvent(dataToUpdate);
+
+        ctx.logger.verbose("Custom claims added to event response.", { event });
+      }
     } catch (error) {
-      ctx.logger.error("Unexpected Error!", { error: CIDError.exposeErrorProperties(error) });
+      ctx.logger.error("Unexpected Error!", {
+        error: CIDError.exposeErrorProperties(error),
+        event: event || "<NULL>",
+      });
     }
+
     ctx.logger.verbose("Done.");
     return event;
   },

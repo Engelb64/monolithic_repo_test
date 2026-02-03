@@ -422,7 +422,7 @@ const ThemeConfigurationPage = ({ form }) => {
               Restore to default theme
             </StyledBtn>
             <DetailsCard>
-              <Heading as="h3">Logo</Heading>
+              <Heading as="h2">Logo</Heading>
               <DraggerField
                 onChange={handleImageChange("logo")}
                 isLoading={isLogoLoading}
@@ -442,7 +442,7 @@ const ThemeConfigurationPage = ({ form }) => {
               </ThreeFieldsWrapper>
             </DetailsCard>
             <DetailsCard>
-              <Heading as="h3">Tab</Heading>
+              <Heading as="h2">Tab</Heading>
               <DraggerField
                 isLoading={isFaviconLoading}
                 onChange={handleImageChange("favicon")}
@@ -461,24 +461,24 @@ const ThemeConfigurationPage = ({ form }) => {
               </ThreeFieldsWrapper>
             </DetailsCard>
             <DetailsCard>
-              <Heading as="h3">Theme Colors</Heading>
+              <Heading as="h2">Theme Colors</Heading>
               <CardContent>
-                <StyledHeading as="h5">Primary Color</StyledHeading>
+                <StyledHeading as="h3">Primary Color</StyledHeading>
                 <ColorPickerField form={form} id="primaryColor" details={PRIMARY_COLOR_DETAILS} />
-                <StyledHeading as="h5">Secondary Color</StyledHeading>
+                <StyledHeading as="h3">Secondary Color</StyledHeading>
                 <ColorPickerField
                   form={form}
                   id="secondaryColor"
                   details={SECONDARY_COLOR_DETAILS}
                 />
-                <StyledHeading as="h5">Main Text Color</StyledHeading>
+                <StyledHeading as="h3">Main Text Color</StyledHeading>
                 <ColorPickerField form={form} id="textColor" details={MAIN_TEXT_COLOR} />
-                <StyledHeading as="h5">Link Color</StyledHeading>
+                <StyledHeading as="h3">Link Color</StyledHeading>
                 <ColorPickerField form={form} id="linkColor" details={LINK_COLOR_DETAILS} />
               </CardContent>
             </DetailsCard>
             <DetailsCard>
-              <Heading as="h3">Navigation Bar</Heading>
+              <Heading as="h2">Navigation Bar</Heading>
               <CheckboxWrapper>
                 <Form.Field
                   as={Input}
@@ -491,34 +491,34 @@ const ThemeConfigurationPage = ({ form }) => {
                 />
                 <Text>Use theme colors to set navigation bar</Text>
               </CheckboxWrapper>
-              <StyledHeading as="h5">Background Color</StyledHeading>
+              <StyledHeading as="h3">Background Color</StyledHeading>
               <ColorPickerField
                 form={form}
                 id="backgroundColor"
                 disabled={isThemeColorsForNavBarChecked}
                 details={BACKGROUND_COLOR_DETAILS}
               />
-              <StyledHeading as="h5">Active Color</StyledHeading>
+              <StyledHeading as="h3">Active Color</StyledHeading>
               <ColorPickerField
                 form={form}
                 id="activeColor"
                 disabled={isThemeColorsForNavBarChecked}
                 details={ACTIVE_COLOR_DETAILS}
               />
-              <StyledHeading as="h5">Text/Element Color</StyledHeading>
+              <StyledHeading as="h3">Text/Element Color</StyledHeading>
               <ColorPickerField
                 form={form}
                 id="textElementColor"
                 disabled={isThemeColorsForNavBarChecked}
                 details={TEXT_ELEMENT_COLOR_DETAILS}
               />
-              <Heading as="h5">Navigation Links</Heading>
+              <Heading as="h3">Navigation Links</Heading>
               <StyledListDraggable onDragEnd={handleDragEnd}>
                 {list.map((field, idx) => (
                   <ListItem index={idx} key={field.path}>
                     {field.type === "EXTERNAL" ? (
                       <ExternalLink>
-                        <Heading as="h5">
+                        <Heading as="h4">
                           {field.name}
                           <NavLinkPath>{field.path}</NavLinkPath>
                         </Heading>
@@ -541,7 +541,7 @@ const ThemeConfigurationPage = ({ form }) => {
               </Button>
             </DetailsCard>
             <DetailsCard>
-              <Heading as="h3">Fonts</Heading>
+              <Heading as="h2">Fonts</Heading>
               <Form.Field
                 as={DataSelector}
                 options={{ id: "mainFont" }}

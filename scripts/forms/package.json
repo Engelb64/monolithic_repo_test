@@ -5,16 +5,15 @@
     "build": "esbuild src/*.ts --bundle --minify --sourcemap --platform=node --outdir=dist --entry-names=[name]/index",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "backup": "ts-node ./src/backup-form",
     "test": "vitest",
-    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
     "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
     "test:ui": "vitest --watch --ui",
     "test:watch": "vitest --watch",
     "typecheck": "tsc",
-    "sync-travel-forms": "node --trace-warnings ./dist/batch-form-migration/index > sync_forms.txt",
-    "migrate-refresh-list-fields": "node --trace-warnings ./dist/migrate-refresh-list-fields/index > refresh-list-fields.txt"
+    "sync-travel-forms": "ts-node ./src/batch-form-migration",
+    "migrate-refresh-list-fields": "AWS_PROFILE=core AWS_SDK_LOAD_CONFIG=1 ts-node ./src/migrate-refresh-list-fields"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -33,10 +32,11 @@
     "vitest": "^2.1.9"
   },
   "devDependencies": {
+    "@core/test-utils": "workspace:*",
     "@types/node": "^20.17.47",
     "esbuild": "^0.19.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

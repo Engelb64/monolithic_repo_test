@@ -374,7 +374,15 @@ export class FormsEvaluation {
       createdDateTime: formToUse.createdDateTime,
     };
 
-    if (includeFormRefreshFields) evaluatedForm.formRefreshFields = [...formRefreshFields];
+    if (includeFormRefreshFields) {
+      // Changing distance mode always changes form
+      // Previously mobile clients had to rely on amount change
+      // when distance mode changed to trigger form refresh
+      if (entity.isMileage) {
+        formRefreshFields.add("fields.mileage.distanceMode");
+      }
+      evaluatedForm.formRefreshFields = [...formRefreshFields];
+    }
 
     if (isExpenseReadyToSubmit) {
       ctx.logger.verbose(`The expense ${entity.ID} is ready to be submitted.`);
@@ -415,7 +423,7 @@ export class FormsEvaluation {
         expense,
         propertyToLookAt: distanceField.property,
         propertyToCalculate: "amount",
-        rate: reimbursableRateField.defaultValue || 0,
+        rate: Number(reimbursableRateField.defaultValue) || 0,
         baseCurrencyCode: orgCurrencyCode,
         multiplier: 0.01,
       }); // Think about making this more form controllable

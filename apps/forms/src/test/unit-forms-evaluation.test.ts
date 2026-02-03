@@ -13,7 +13,7 @@ import { Expenses, Users } from "./external-services";
 import { ctx, Fields, Forms, setup, spender, userED, userTA, userTM } from "./setup-unit-tests";
 import { getFieldsMap } from "./utils";
 
-describe("Forms evaluation tests", { sequential: true }, function () {
+describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => {
   beforeAll(setup);
   describe("POST /v3.0/expense/evaluation", { sequential: true }, () => {
     it("should get correct list items inside an evaluated form", async () => {
@@ -2901,7 +2901,7 @@ describe("Forms evaluation tests", { sequential: true }, function () {
     let customFieldID;
     let customFieldProperties;
 
-    beforeAll(async function () {
+    beforeAll(async () => {
       const fieldBody = {
         defaultValue: "value1",
         values: [{ name: "value1" }, { name: "value2" }, { name: "value3" }],
@@ -2915,7 +2915,7 @@ describe("Forms evaluation tests", { sequential: true }, function () {
       customFieldProperties = field.values;
     });
 
-    afterAll(async function () {
+    afterAll(async () => {
       await Fields.delete(customFieldID, 204);
     });
 

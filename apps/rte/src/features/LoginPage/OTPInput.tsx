@@ -60,6 +60,7 @@ const OTPInput = ({
                     references.current[index] = el;
                   }
                 }}
+                aria-label={`Enter verification code – digit ${index + 1}, text field`}
                 onKeyUp={(e) => handleBackspaceAndEnter(e, index)}
                 onPaste={(e) => {
                   e.preventDefault();

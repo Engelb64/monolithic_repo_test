@@ -35,7 +35,7 @@ describe("Mongo Merchants Integration Tests", { retry: 3, timeout: 200_000 }, ()
       expect(fm.ID).to.exist;
     },
     // Long timeout to account for lambda cold starts
-    60_000,
+    30_000,
   );
 
   it("should find Chick-fil-a", async () => {

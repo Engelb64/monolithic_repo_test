@@ -6,7 +6,7 @@ import { SecretsUtils, Services, Utils } from "@core/common";
 import { getAuthToken, Mocks, TestCredentials } from "@core/test-utils";
 
 import type { DwollaSecrets } from "../types";
-import { Dwolla, Organizations, Users } from "./external-services";
+import { Dwolla, Organizations, Users } from "./integration-utils";
 import type { TDwollaCredentials } from "./utils";
 
 const createFundingSourceEvent = (customerID: string, fundingSourceID: string, topic: string) => {

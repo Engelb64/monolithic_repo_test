@@ -1,5 +1,4 @@
 import assert from "assert";
-import type { AxiosRequestConfig } from "axios";
 import ClientOAuth2 from "client-oauth2";
 import _ from "lodash";
 
@@ -12,12 +11,11 @@ import {
   type IGeneralLedgerAccount,
 } from "@core/center-sdk";
 import type { IField, IListItem, IListItemInput } from "@core/center-sdk/src/forms/IField";
-import { Utils as CIDUtils, Time, type IContext } from "@core/common";
+import { Utils as CIDUtils, Time, type AxiosRequestConfig, type IContext } from "@core/common";
 import { getDBClient } from "@core/dynamodb";
 
 import type { IChange } from "../../changelist/ChangeList";
 import { Forms, type IFieldInput, type IFieldValue } from "../../external-services/Forms";
-import Utils from "../../Utils";
 import { AuthError } from "../errors/AuthError";
 import { PermissionError } from "../errors/PermissionError";
 import { CUSTOM_FIELD_TYPE } from "../netsuite/CUSTOM_FIELD_TYPE";
@@ -69,7 +67,7 @@ export abstract class Connector {
     const methodAndUrl = `${params.method} ${params.url}`;
 
     try {
-      const response = await ctx.params?.axiosInstance?.(params);
+      const response = await ctx.params?.httpClient!.request(params);
       if (suppressLogging) {
         //Log the endpoint and response status, but no bodies.
         ctx.logger.verbose(`${response?.status} ${methodAndUrl}`);

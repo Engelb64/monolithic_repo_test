@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValue, env } from "@core/pulumi";
 
 import swagger from "../../../apps/erp-connectors/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -18,15 +17,10 @@ const slotDomain = cfg.require("slotDomain") as string;
 const changeListBucket = cfg.get("changeListBucket")!;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
 
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -77,8 +71,8 @@ export = async () => {
             "dynamodb:Scan",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Connectors_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Connectors_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Connectors_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Connectors_${environment}/index/*`,
           ],
         },
         {
@@ -92,8 +86,8 @@ export = async () => {
             "dynamodb:Scan",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/ConnectorInstances_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/ConnectorInstances_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ConnectorInstances_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ConnectorInstances_${environment}/index/*`,
           ],
         },
       ],
@@ -137,13 +131,13 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:costcenters-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:generalledger-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:forms-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:costcenters-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:generalledger-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:forms-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
           ],
         },
       ],
@@ -158,7 +152,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["secretsmanager:*"],
-          Resource: [`arn:aws:secretsmanager:${region}:${accountId}:secret:connector.*`],
+          Resource: [`arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:connector.*`],
         },
       ],
     },

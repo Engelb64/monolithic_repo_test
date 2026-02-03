@@ -91,7 +91,7 @@ const CardsList = ({
 
   const renderActions = useCallback(
     (rec: CardType) => {
-      const { ID, statusCode, isProvisioning, isPendingClose, cardBehavior, cardholder } = rec;
+      const { ID, statusCode, isProvisioning, isPendingClose, cardBehavior } = rec;
 
       const cardPermissions = getCardPermissions(user, rec);
 
@@ -185,13 +185,15 @@ const CardsList = ({
         >
           <ActionBtn
             {...{
+              type: "button",
               "data-testid": `invoke-actions-btn`,
               $disabled: isProvisioning || Boolean(isPendingClose) || !hasEditAccess,
+              // eslint-disable-next-line unicorn/consistent-destructuring
+              "aria-label": `More options for ${rec.cardholder?.fullName || "card"} (...${rec.last4})`,
+              "aria-haspopup": "menu",
             }}
           >
-            <EllipsisImage
-              aria-label={`Actions menu for user ${cardholder?.firstName} ${cardholder?.lastName}`}
-            />
+            <EllipsisImage aria-hidden="true" />
           </ActionBtn>
         </Dropdown>
       );
@@ -217,6 +219,8 @@ const CardsList = ({
           <CellStyled
             {...{
               onClick: () => onCellClick(rec),
+              role: "gridcell",
+              "aria-label": `Cardholder: ${rec.cardholder?.fullName || "Unnamed card"}`,
             }}
           >
             <CardholderStyled
@@ -238,6 +242,21 @@ const CardsList = ({
             name: "Cardholder Z-A",
           },
         ],
+        onHeaderCell: () => {
+          const isActive =
+            sortingParams.value.fieldId === "cardholderName" ||
+            sortingParams.value.fieldId === "cardName";
+          let fieldName = "";
+          if (sortingParams.value.fieldId === "cardholderName") fieldName = "Cardholder";
+          if (sortingParams.value.fieldId === "cardName") fieldName = "Card name";
+          const { direction } = sortingParams.value;
+          const label = isActive
+            ? `Sorted by ${fieldName} ${direction === "asc" ? "ascending" : "descending"}`
+            : `Sort by ${fieldName}`;
+          return {
+            "aria-label": label,
+          };
+        },
       },
       {
         title: "Card info",
@@ -250,6 +269,8 @@ const CardsList = ({
             {...{
               onClick: () => onCellClick(rec),
               className: "flex flex-[1_0_0] flex-wrap items-center gap-1",
+              role: "gridcell",
+              "aria-label": `Card info: ${getCardTypeText(rec.cardFormat === CARD_TYPE.VIRTUAL, rec.cardBehavior)} ending in ${val}${rec?.templateID ? `, Template: ${rec?.templateName}` : ""}`,
             }}
           >
             <TitleStyled
@@ -277,8 +298,12 @@ const CardsList = ({
         hideOnSmall: true,
         render: (val: number, rec: CardType) => (
           <CellStyled
-            onClick={() => onCellClick(rec)}
-            className="flex flex-[1_0_0] flex-wrap items-center gap-1"
+            {...{
+              onClick: () => onCellClick(rec),
+              className: "flex flex-[1_0_0] flex-wrap items-center gap-1",
+              role: "gridcell",
+              "aria-label": `Card limit: $${convertToDollars(val)}${rec.scheduledEvents?.length ? ", Has scheduled events" : ""}${hasAdvancedMccControlsEnabled ? `, ${capitalize(getCycleFrequencyText(rec as unknown as ICard))}` : ""}`,
+            }}
           >
             <CurrencyStyled
               {...{
@@ -287,6 +312,7 @@ const CardsList = ({
                 decimalPrecision: 0,
                 "data-testid": "card-limit",
                 $isCardProvisioning: rec.isProvisioning,
+                role: "text",
               }}
             />
             {rec.scheduledEvents?.map((event) => {
@@ -314,6 +340,8 @@ const CardsList = ({
           <CellStyled
             {...{
               onClick: () => onCellClick(rec),
+              role: "gridcell",
+              "aria-label": "Available balance",
             }}
           >
             <BalanceStyled {...{ card: rec }} />
@@ -348,13 +376,13 @@ const CardsList = ({
     }
     return cols.filter(({ hideOnSmall = false }) => !(isMobile && hideOnSmall));
   }, [
-    isMobile,
-    renderActions,
-    sortingParams.value.direction,
-    sortingParams.value.fieldId,
-    history,
+    hasAdvancedMccControlsEnabled,
+    sortingParams.value,
     virtualMultiCardsEnabled,
+    history,
     hasCardManagementEnhancements,
+    renderActions,
+    isMobile,
   ]);
 
   const handleChange = useCallback<NonNullable<TableProps<CardType>["onChange"]>>(
@@ -381,6 +409,8 @@ const CardsList = ({
     <TableStyled
       {...{
         id: "card-list-table",
+        role: "grid",
+        "aria-label": "Cards list",
         dataSource: cards,
         columns,
         rowKey: "ID",

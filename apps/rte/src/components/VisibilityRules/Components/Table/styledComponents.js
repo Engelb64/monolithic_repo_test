@@ -77,9 +77,15 @@ export const TableStyled = styled(Table)`
   }
 `;
 
-export const ActionBtn = styled.div`
+export const ActionBtn = styled.button`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;

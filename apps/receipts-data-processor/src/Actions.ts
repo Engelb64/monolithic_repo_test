@@ -19,6 +19,20 @@ type IActionHandler = {
   text: string;
 };
 
+const get = (obj, path) => {
+  const keys = path.split(".");
+  let current = obj;
+
+  for (const key of keys) {
+    if (current == null) {
+      return undefined;
+    }
+    current = current[key];
+  }
+
+  return current;
+};
+
 const set = (obj, path, value) => {
   const keys = path.split(".");
   let current = obj;
@@ -43,7 +57,7 @@ const decrease: IActionHandler = {
     action: IActionDescription;
     entity: ISmartReceiptsRecord;
   }): void => {
-    const currentValue = entity?.[action.property] ?? undefined;
+    const currentValue = get(entity, action.property) ?? undefined;
     const newValue = currentValue - action.value;
     set(entity, action.property, newValue);
   },
@@ -59,11 +73,11 @@ export class ReceiptActions {
     actions: IActionDescription[];
     entity: ISmartReceiptsRecord;
   }): Promise<void> {
-    for await (const action of actions) {
+    for (const action of actions) {
       const fn: IActionHandler = ReceiptActions.getMatchingAction(action);
 
       if (fn) {
-        return await fn.execute({
+        await fn.execute({
           entity,
           action,
         });

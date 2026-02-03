@@ -1,14 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValue, env } from "@core/pulumi";
 
 import swagger from "../../../apps/policies/src/swagger.json";
 import { DEFAULT_APPROVER_DYNAMODB_FULL_TABLE_NAME } from "../../users/src/default-approver/consts";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const devServiceAccountId = cfg.require("devServiceAccountId") as string;
 const serviceName = cfg.require("serviceName") as string;
@@ -21,15 +20,10 @@ const sftpServerUrl = cfg.get("sftpServerUrl")!;
 const sftpRole = cfg.get("sftpRole")!;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
 
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -76,10 +70,10 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${DEFAULT_APPROVER_DYNAMODB_FULL_TABLE_NAME}_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/${DEFAULT_APPROVER_DYNAMODB_FULL_TABLE_NAME}_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${DEFAULT_APPROVER_DYNAMODB_FULL_TABLE_NAME}_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/${DEFAULT_APPROVER_DYNAMODB_FULL_TABLE_NAME}_${environment}/index/*`,
           ],
         },
       ],
@@ -95,8 +89,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -112,8 +106,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/ExpensePolicies_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/ExpensePolicies_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ExpensePolicies_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ExpensePolicies_${environment}/index/*`,
           ],
         },
       ],
@@ -129,8 +123,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/ExpensePolicyMaps_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/ExpensePolicyMaps_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ExpensePolicyMaps_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/ExpensePolicyMaps_${environment}/index/*`,
           ],
         },
       ],
@@ -138,7 +132,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-rule-create", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-rule-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -148,11 +142,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-rule-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-create-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-rule-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-rule-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -162,17 +156,17 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-rule-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-update-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-rule-delete", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-rule-delete-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-delete-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-cost-center-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -182,7 +176,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-costcenter-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-costcenter-update-${environment}`,
   });
 
   new aws.lambda.Permission("rule-delete-lambda-invocation-permission", {
@@ -190,11 +184,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-rule-delete-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-rule-delete-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-list-item-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-listitem-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-listitem-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -204,11 +198,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-listitem-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-listitem-update-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-gl-account-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-generalledgeraccount-upsert-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-generalledgeraccount-upsert-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -218,7 +212,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-generalledgeraccount-upsert-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-generalledgeraccount-upsert-${environment}`,
   });
 
   new aws.iam.RolePolicy("sns-publish-send-notification-to-approver", {
@@ -230,7 +224,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["SNS:Publish"],
           Resource: [
-            `arn:aws:sns:${region}:${accountId}:eventbus-expense-sendnotificationtoapprover-${environment}`,
+            `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-sendnotificationtoapprover-${environment}`,
           ],
         },
       ],
@@ -250,7 +244,9 @@ export = async () => {
             "sqs:DeleteMessage",
             "sqs:GetQueueAttributes",
           ],
-          Resource: [`arn:aws:sqs:${region}:${accountId}:cid-${environment}-dwolla-transfer.fifo`],
+          Resource: [
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-dwolla-transfer.fifo`,
+          ],
         },
       ],
     },
@@ -271,10 +267,10 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Rules_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Rules_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Policies_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Policies_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Rules_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Rules_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Policies_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Policies_${environment}/index/*`,
           ],
         },
       ],
@@ -337,13 +333,13 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-update-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-delete-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-delete-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-delete-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -353,7 +349,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
   });
 
   new aws.lambda.Permission("delete-user-sns-lambda-invoke-permission", {
@@ -361,7 +357,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-delete-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-delete-${environment}`,
   });
 
   new aws.iam.RolePolicy("invoke-forms-lambda-policy", {
@@ -372,7 +368,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:forms-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:forms-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -388,7 +386,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
           ],
         },
       ],
@@ -405,7 +403,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -422,7 +420,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:jobs-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:jobs-v3-0-${environment}*`,
           ],
         },
       ],
@@ -438,7 +436,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],

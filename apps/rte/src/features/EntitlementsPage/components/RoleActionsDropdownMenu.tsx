@@ -65,7 +65,7 @@ const RoleActionsDropdownMenu = ({ role }: RoleActionsDropdownMenuProps) => {
   return (
     <DropdownMenu open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
-        <div className="cursor-pointer text-center">
+        <div className="cursor-pointer text-center" aria-label="More options">
           <EllipsisImage className={hasAdminAccess ? "" : "opacity-30"} />
         </div>
       </DropdownMenuTrigger>

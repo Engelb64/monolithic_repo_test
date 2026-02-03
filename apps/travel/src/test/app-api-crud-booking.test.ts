@@ -46,15 +46,19 @@ describe("API - CRUD Bookings", () => {
 
     // mock some common functionality
     context.expenseGetByIDStub = vi.spyOn(ExpenseService, "getByID").mockImplementation(() => {
-      console.error("unit test failed to implement expenseGetByIDStub");
-      throw new Error("unit test failed to implement expenseGetByIDStub");
+      console.error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
+      throw new Error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
     });
 
     context.getMerchantByKeywordsStub = vi
       .spyOn(MerchantsService, "getMerchantByKeywords")
       .mockImplementation(() => {
-        console.error("unit test failed to implement getMerchantByKeywordsStub");
-        throw new Error("unit test failed to implement getMerchantByKeywordsStub");
+        console.error(
+          `unit test failed to implement getMerchantByKeywordsStub: ${context.task.name}`,
+        );
+        throw new Error(
+          `unit test failed to implement getMerchantByKeywordsStub: ${context.task.name}`,
+        );
       });
 
     vi.spyOn(FeatureTogglesV2, "orgHasToggle").mockResolvedValue(true);

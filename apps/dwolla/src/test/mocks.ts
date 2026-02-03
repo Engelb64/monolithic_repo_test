@@ -2,12 +2,18 @@ import { subDays } from "date-fns";
 import _ from "lodash";
 import { v4 } from "uuid";
 
-import { NotificationType, ScheduleCadence, type IOrganization } from "@core/center-sdk";
+import {
+  NotificationType,
+  ReimbursementStatus,
+  ScheduleCadence,
+  type IOrganization,
+  type ReimbursementStatusType,
+} from "@core/center-sdk";
 import { Utils } from "@core/common";
 
 import {
   DwollaEvent,
-  type DwollaPaymentStatus,
+  type ExpenseFinderResponse,
   type ICustomer,
   type IDwollaPayment,
   type IDwollaTransfer,
@@ -375,73 +381,240 @@ export class MockDwollaClient {
   }
 }
 
-export const expenseFinderMock = {
+export const expenseFinderMock: ExpenseFinderResponse = {
   data: [
     {
-      ID: "62880163157537006e1484f6",
-      fullName: "JM FM",
+      userID: "62880163157537006e1484f6",
+      // fullName: "JM FM",
       orgID: "c4e97eb5-6504-4e77-a341-bf1b9fd3d0cc",
       expenses: [
-        { ID: "52b94772-3f8a-4ca0-b85b-5f46a6102dc3", amount: 113, currencyCode: "USD" },
-        { ID: "0916a70d-fcdf-41e7-baa6-8651581610cd", amount: 565, currencyCode: "USD" },
-        { ID: "17dfccc2-3abf-48c0-a1e4-74e3e67f8946", amount: 916, currencyCode: "USD" },
-        { ID: "ef305743-4a54-4d4e-acd4-3b4315582def", amount: 10000, currencyCode: "USD" },
-        { ID: "68822dc5-8f25-4bd2-9d3b-0a167fe86039", amount: 1111, currencyCode: "USD" },
-        { ID: "0f6b1a42-8244-4b41-b509-3784c3fcd6cb", amount: 100, currencyCode: "USD" },
-        { ID: "d11feb1f-3ba1-47d9-a531-9865212c17ec", amount: 212, currencyCode: "USD" },
-        { ID: "c3807e86-070e-42bf-ba04-b16caad5bcd6", amount: 101, currencyCode: "USD" },
-        { ID: "dabc6c3f-6463-4426-8623-4ddcd4fe884e", amount: 301, currencyCode: "USD" },
-        { ID: "5ad72733-c781-488d-9e29-2901bea94de0", amount: 306, currencyCode: "USD" },
-        { ID: "882a3368-f6d4-4af0-8aab-9f97645460d9", amount: 105, currencyCode: "USD" },
-        { ID: "32e60539-49de-4598-812d-b95a7f057843", amount: 5000, currencyCode: "USD" },
-        { ID: "9dc2475f-e4a4-4d27-9cd1-438a430612ef", amount: 323, currencyCode: "USD" },
-        { ID: "521b8a40-32dc-42d8-9299-933703692b5b", amount: 333, currencyCode: "USD" },
-        { ID: "c73512d2-939d-4736-b99e-b2bdf2a5fca7", amount: 333, currencyCode: "USD" },
-        { ID: "b2e839a3-a70b-43d4-9b1a-4f3c1bf274e0", amount: 333, currencyCode: "USD" },
-        { ID: "1c602b10-4415-4a2c-8d36-ddd0a0784827", amount: 333, currencyCode: "USD" },
-        { ID: "79570bfd-0e13-4e53-a76d-f00148e21d5b", amount: 333, currencyCode: "USD" },
+        {
+          ID: "52b94772-3f8a-4ca0-b85b-5f46a6102dc3",
+          amount: 113,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "0916a70d-fcdf-41e7-baa6-8651581610cd",
+          amount: 565,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "17dfccc2-3abf-48c0-a1e4-74e3e67f8946",
+          amount: 916,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "ef305743-4a54-4d4e-acd4-3b4315582def",
+          amount: 10000,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "68822dc5-8f25-4bd2-9d3b-0a167fe86039",
+          amount: 1111,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "0f6b1a42-8244-4b41-b509-3784c3fcd6cb",
+          amount: 100,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "d11feb1f-3ba1-47d9-a531-9865212c17ec",
+          amount: 212,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "c3807e86-070e-42bf-ba04-b16caad5bcd6",
+          amount: 101,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "dabc6c3f-6463-4426-8623-4ddcd4fe884e",
+          amount: 301,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "5ad72733-c781-488d-9e29-2901bea94de0",
+          amount: 306,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "882a3368-f6d4-4af0-8aab-9f97645460d9",
+          amount: 105,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "32e60539-49de-4598-812d-b95a7f057843",
+          amount: 5000,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "9dc2475f-e4a4-4d27-9cd1-438a430612ef",
+          amount: 323,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "521b8a40-32dc-42d8-9299-933703692b5b",
+          amount: 333,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "c73512d2-939d-4736-b99e-b2bdf2a5fca7",
+          amount: 333,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "b2e839a3-a70b-43d4-9b1a-4f3c1bf274e0",
+          amount: 333,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "1c602b10-4415-4a2c-8d36-ddd0a0784827",
+          amount: 333,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "79570bfd-0e13-4e53-a76d-f00148e21d5b",
+          amount: 333,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
       ],
     },
     {
-      ID: "634f5032f5a5e83529a5e093",
-      fullName: "Delegate One",
+      userID: "634f5032f5a5e83529a5e093",
+      // fullName: "Delegate One",
       orgID: "c4e97eb5-6504-4e77-a341-bf1b9fd3d0cc",
       expenses: [
-        { ID: "f8a7fec3-3583-4923-9b4d-092db7d1ffdb", amount: 100, currencyCode: "USD" },
-        { ID: "6fe81ece-68eb-43f1-be42-930b90a98b16", amount: 1115, currencyCode: "USD" },
-        { ID: "1573ff20-d959-4535-9b14-66440713c0c2", amount: 1116, currencyCode: "USD" },
-        { ID: "8cce42a9-e8a7-42e5-8464-ee1b53effede", amount: 303, currencyCode: "USD" },
+        {
+          ID: "f8a7fec3-3583-4923-9b4d-092db7d1ffdb",
+          amount: 100,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "6fe81ece-68eb-43f1-be42-930b90a98b16",
+          amount: 1115,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "1573ff20-d959-4535-9b14-66440713c0c2",
+          amount: 1116,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "8cce42a9-e8a7-42e5-8464-ee1b53effede",
+          amount: 303,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
       ],
     },
     {
-      ID: "628801bf23520500696fcfaa",
-      fullName: "Spender One",
+      userID: "628801bf23520500696fcfaa",
+      // fullName: "Spender One",
       orgID: "c4e97eb5-6504-4e77-a341-bf1b9fd3d0cc",
       expenses: [
-        { ID: "0080fa65-5f78-4e75-8b4d-0ee2a4e107fa", amount: 1114, currencyCode: "USD" },
-        { ID: "0289febc-2cfe-4388-8cdc-869ec93e097a", amount: 99910, currencyCode: "USD" },
-        { ID: "d8b9c9a7-9b58-4280-a907-25b93128b904", amount: 4025, currencyCode: "USD" },
-        { ID: "24b76361-0532-400a-9148-e1c69c2e9663", amount: 999999, currencyCode: "USD" },
-        { ID: "27afa2a0-b3cf-4a63-b1b1-af1f73e489ab", amount: 7700, currencyCode: "USD" },
-        { ID: "22900e40-7d81-47ef-8e91-a8d412b8795c", amount: 12345, currencyCode: "USD" },
-        { ID: "16527166-1ae8-4633-ad32-5c5cd6a5bf7e", amount: 302, currencyCode: "USD" },
+        {
+          ID: "0080fa65-5f78-4e75-8b4d-0ee2a4e107fa",
+          amount: 1114,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "0289febc-2cfe-4388-8cdc-869ec93e097a",
+          amount: 99910,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "d8b9c9a7-9b58-4280-a907-25b93128b904",
+          amount: 4025,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "24b76361-0532-400a-9148-e1c69c2e9663",
+          amount: 999999,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "27afa2a0-b3cf-4a63-b1b1-af1f73e489ab",
+          amount: 7700,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "22900e40-7d81-47ef-8e91-a8d412b8795c",
+          amount: 12345,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "16527166-1ae8-4633-ad32-5c5cd6a5bf7e",
+          amount: 302,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
       ],
     },
     {
-      ID: "62881b5c9b9ff700677c7b5b",
-      fullName: "Cuba Gooding",
+      userID: "62881b5c9b9ff700677c7b5b",
+      // fullName: "Cuba Gooding",
       orgID: "c4e97eb5-6504-4e77-a341-bf1b9fd3d0cc",
       expenses: [
-        { ID: "2330ae3f-1032-4bbb-9045-0249e228cea6", amount: 12345, currencyCode: "USD" },
-        { ID: "67492255-6831-4062-bb13-1286dac65231", amount: 900, currencyCode: "USD" },
-        { ID: "b58159b8-4e91-4fe6-8e24-3262f0e51084", amount: 1000, currencyCode: "USD" },
+        {
+          ID: "2330ae3f-1032-4bbb-9045-0249e228cea6",
+          amount: 12345,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "67492255-6831-4062-bb13-1286dac65231",
+          amount: 900,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+        {
+          ID: "b58159b8-4e91-4fe6-8e24-3262f0e51084",
+          amount: 1000,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
       ],
     },
     {
-      ID: "630d3c30b0fc901568499f5a",
-      fullName: "David Kahn",
+      userID: "630d3c30b0fc901568499f5a",
+      // fullName: "David Kahn",
       orgID: "c4e97eb5-6504-4e77-a341-bf1b9fd3d0cc",
-      expenses: [{ ID: "47a2dfb7-4ddb-4109-bcb8-5929acea957e", amount: 1200, currencyCode: "USD" }],
+      expenses: [
+        {
+          ID: "47a2dfb7-4ddb-4109-bcb8-5929acea957e",
+          amount: 1200,
+          currencyCode: "USD",
+          reimbursementStatus: ReimbursementStatus.unpaid,
+        },
+      ],
     },
   ],
 };
@@ -682,6 +855,7 @@ export const mockOrganization: IOrganization = {
 export const mockUsers: IUserDetails[] = [
   {
     ID: "mockUsersDetailsID12345",
+    orgID: "mockOrgID12345",
     archived: false,
     avatarBackgroundColor: "#FFC0CB",
     avatarURI: "https://example.com/avatar.jpg",
@@ -717,6 +891,7 @@ export const mockUsers: IUserDetails[] = [
     firstName: "Jane",
     lastName: "Smith",
     emailAddress: "jane.smith@example.com",
+    loginID: "jane.smith@example.com",
   },
 ];
 
@@ -736,7 +911,7 @@ const generateRandomExpenses = () => {
   const expenses: IDwollaPayment[] = [];
   let totalAmount = 0;
   for (let i = 0; i < numExpenses; i++) {
-    const amount = (Math.random() * 1000).toFixed(2);
+    const amount = (Math.random() * 1000 + 0.01).toFixed(2);
     expenses.push({ ID: Utils.newID(), amount: Number.parseFloat(amount) });
     totalAmount += Number.parseFloat(amount);
   }
@@ -810,7 +985,7 @@ export const generateMockTransfers = () => {
 
 export const findTransfersAndSumWithinLast24Hours = (
   transfers: IDwollaTransfer[],
-  statuses?: DwollaPaymentStatus[],
+  statuses?: ReimbursementStatusType[],
 ) => {
   const oneDayAgo = subDays(new Date(), 1);
 

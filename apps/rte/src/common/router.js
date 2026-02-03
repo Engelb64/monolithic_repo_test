@@ -1,5 +1,8 @@
+/* eslint-disable promise/prefer-await-to-then */
+/* eslint-disable @typescript-eslint/no-use-before-define */
+/* eslint-disable function-name/starts-with-verb */
 import { createElement } from "react";
-import { pathToRegexp } from "path-to-regexp";
+import { match } from "path-to-regexp";
 import Loadable from "react-loadable";
 
 import * as Routes from "../utils/routes";
@@ -408,6 +411,24 @@ export const getRouterData = () => {
       component: dynamicWrapper(() => import("../features/SanctionLock/VerificationProcessing")),
       name: "Sanction Lock Info Request",
     },
+    [Routes.SANCTION_LOCK_REGION_BLOCKED]: {
+      component: dynamicWrapper(() => import("../features/SanctionLock/RegionBlockedWrapper")),
+      name: "Sanction Lock Region Blocked",
+    },
+    [Routes.SANCTION_LOCK_REJECTED]: {
+      component: dynamicWrapper(() => import("../features/SanctionLock/SanctionRejectedWrapper")),
+      name: "Sanction Lock Rejected",
+    },
+    [Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED]: {
+      component: dynamicWrapper(
+        () => import("../features/SanctionLock/IncrementalInfoCollectedWrapper"),
+      ),
+      name: "Sanction Lock Incremental Info Collected",
+    },
+    [Routes.SANCTION_LOCK_VALIDATION_ERROR]: {
+      component: dynamicWrapper(() => import("../features/SanctionLock/ValidationErrorWrapper")),
+      name: "Sanction Lock Validation Error",
+    },
   };
 
   // Get name from ./menu.js or just set it in the router data.
@@ -419,8 +440,8 @@ export const getRouterData = () => {
   Object.keys(routerConfig).forEach((path) => {
     // Regular match item name
     // eg.  router /user/:id === /user/chen
-    const pathRegexp = pathToRegexp(path);
-    const menuKey = Object.keys(menuData).find((key) => pathRegexp.test(`${key}`));
+    const matcher = match(path);
+    const menuKey = Object.keys(menuData).find((key) => !!matcher(`${key}`));
     let menuItem = {};
     // If menuKey is not empty
     if (menuKey) {

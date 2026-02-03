@@ -14,7 +14,6 @@ import {
   REVIEWED_NOT_ARCHIVED_STATUSES,
   REVIEWED_STATUSES,
   TravelInsightsViewName,
-  TUserWithReimbursementExpenses,
   type ExpenseStatusType,
   type IAttendee,
   type IDwollaFields,
@@ -24,6 +23,7 @@ import {
   type IParentExpense,
   type ITripExpenses,
   type ITripsRelatedExpenses,
+  type TUserWithReimbursementExpenses,
 } from "@core/center-sdk";
 import {
   AccessChecker,
@@ -35,6 +35,7 @@ import {
   Time,
   Utils,
   type IContext,
+  type IUserCostCenter,
 } from "@core/common";
 import type { IDBEventItem } from "@core/dynamodb";
 import type { IESPagedResponse } from "@core/elastic";
@@ -42,7 +43,6 @@ import { Trace } from "@core/logger";
 import {
   fromDate,
   fromMongoUUID,
-  IMongoConfig,
   isRetryableMongoError,
   MongoInstance,
   NullTransformer,
@@ -51,11 +51,11 @@ import {
   toDate,
   toMongoUUID,
   transformToMongoID,
+  type IMongoConfig,
   type MongoPaths,
   type MongoUUID,
 } from "@core/mongo";
 import { ApiResponse } from "@core/service";
-import { QueueType, SQSClient } from "@core/sqs";
 
 import { EXCLUDED_FIELDS_FROM_CUSTOM_FIELDS } from "../consts";
 import { CostCenters } from "../CostCenters";
@@ -2902,10 +2902,11 @@ export class MongoRepository extends ExpenseRepository {
       ];
 
       if (this.ctx.user.hasRole(RoleCode.insightsViewer) && !this.ctx.user.hasRole(RoleCode.FM)) {
-        const accessibleCCs = _.get(this.ctx.user.insightsViewerOf, "costCenters", []).map(
-          // @ts-expect-error TS2339
-          (cc) => cc.ID,
-        );
+        const accessibleCCs = _.get(
+          this.ctx.user.insightsViewerOf,
+          "costCenters",
+          [] as IUserCostCenter[],
+        ).map((cc) => cc.ID);
 
         notSplits.unshift({
           $match: {
@@ -4264,7 +4265,7 @@ export class MongoRepository extends ExpenseRepository {
     } finally {
       // Revert promotion to FM
       if (!isFM) {
-        this.ctx.user.roles = this.ctx.user.roles.filter((r) => r !== RoleCode.FM);
+        this.ctx.user.roles = this.ctx.user.roles.filter((r) => r !== (RoleCode.FM as string));
       }
     }
   }

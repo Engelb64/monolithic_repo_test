@@ -8,6 +8,7 @@ import {
   ApiResponse,
   CIDError,
   EmailStatus,
+  Env,
   FeatureTogglesV2,
   isValidEmail,
   Permissions,
@@ -35,6 +36,7 @@ import { Cognito } from "./cognito";
 import type { IUserPost } from "./put";
 import Snapshotter from "./snapshotter";
 import {
+  areNotificationsDisabled,
   FRONTEGG_USER_LOCKED,
   FRONTEGG_USER_UNLOCKED,
   UserUtilities,
@@ -54,8 +56,6 @@ import type {
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { ObjectId } = require("bson");
 
-type IRequest = Api.IRequest;
-
 type SanctionScreeningMessage = {
   eventType: "incremental_info_requested";
   orgID: string;
@@ -67,7 +67,92 @@ const RESET_PASSWORD_EXPIRE_DAYS: number =
   Number.parseInt(process.env.CID_RESET_PASSWORD_EXPIRATION_DAYS ?? "") || 2;
 
 export default class PostUser {
-  static async setDeviceToken(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async decommission(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
+      throw ApiResponse.forbidden();
+    }
+
+    const loginID = request.queryParams?.loginid;
+    if (!loginID) {
+      return ApiResponse.parameterRequired("loginid");
+    }
+    const undo = Utils.asBool(request.queryParams?.undo);
+    const forceSync = Utils.asBool(request.queryParams?.force ?? request.queryParams?.forceSync);
+
+    ctx.logger.info(`${undo ? "Undo decommission user" : "Decommission user"} ${loginID}`, {
+      forceSync,
+    });
+    try {
+      const users = await UserUtilities.getUsersByLoginID(ctx, loginID);
+
+      const results: unknown[] = [];
+      let tryForceSync = false;
+
+      for (const user of users) {
+        const decommissionedFlag = await ctx.params?.featureFlags?.getFlagValue(
+          {
+            organization: { key: user.orgID },
+            user: { key: user.ID, email: user.loginID },
+          },
+          "kill-switch-decommissioned-org",
+        );
+        const isDecommissioned = Boolean(decommissionedFlag?.enabled);
+
+        if (undo && !user.loginDecommissioned && isDecommissioned) {
+          throw ApiResponse.invalidRequest(
+            `User ${loginID} is NOT marked as decommissioned but org ${user.orgID} is.`,
+          );
+        } else if (user.loginDecommissioned && !isDecommissioned) {
+          throw ApiResponse.invalidRequest(
+            `User ${loginID} is marked as decommissioned but org ${user.orgID} is not.`,
+          );
+        }
+
+        // Skip users that are already in the desired state
+        if (Boolean(user.loginDecommissioned) === isDecommissioned) {
+          const message = undo
+            ? isDecommissioned
+              ? `orgID ${user.orgID}: org and user are decommissioned`
+              : `orgID ${user.orgID}: user is still active`
+            : isDecommissioned
+              ? `orgID ${user.orgID}: user already decommissioned`
+              : `orgID ${user.orgID}: org and user are still active`;
+
+          results.push(forceSync ? message + " (force sync)" : message);
+
+          // Trigger a forceSync for this loginID?
+          tryForceSync = forceSync;
+
+          // No need to continue and re-decommission this user.
+          continue;
+        }
+
+        await UserUtilities.decommissionUser({ ctx, user, decommissionedFlag });
+        results.push(`orgID ${user.orgID}: user decommissioned successfully`);
+      }
+
+      // If requested, sync the organization list to the auth provider.
+      // This is mostly to recover from earlier implementations that triggered the
+      // sync before dynamodb was updated with the new status.
+      if (tryForceSync) {
+        const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(
+          ctx,
+          users[0],
+        );
+        const syncResults = await authProviderUserManagement.syncUserOrganizations(loginID);
+        results.push(syncResults);
+      }
+
+      return ApiResponse.ok({ results });
+    } catch (error) {
+      if (ApiResponse.isUnexpectedError(error)) {
+        throw ApiResponse.serverError(error);
+      }
+      throw error;
+    }
+  }
+
+  static async setDeviceToken(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const req = request.requestBody;
     const { deviceToken } = req;
     const { platform } = req;
@@ -87,7 +172,7 @@ export default class PostUser {
     }
   }
 
-  static async removeDeviceToken(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async removeDeviceToken(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const req = request.requestBody;
     const userID = request.pathParams?.userID;
     const platformArn = req.platformARN;
@@ -95,7 +180,9 @@ export default class PostUser {
       return ApiResponse.invalidParameter("userID and platformARN required");
     }
 
-    ctx.logger.verbose("remove device token request received", request.requestBody);
+    ctx.logger.verbose("remove device token request received", {
+      requestBody: request.requestBody,
+    });
     try {
       await UserUtilities.disablePush(platformArn, userID, ctx);
       return ApiResponse.noContent();
@@ -109,7 +196,7 @@ export default class PostUser {
     }
   }
 
-  static async setPassword(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async setPassword(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     //For now, user's can only set their own passwords.
     const userID = ctx.user.ID;
     if (request.pathParams?.userID !== ctx.user.ID) {
@@ -139,7 +226,7 @@ export default class PostUser {
   }
 
   // no oauth
-  static async resetPassword(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async resetPassword(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const body = request.requestBody;
 
     try {
@@ -189,13 +276,25 @@ export default class PostUser {
     }
   }
 
-  static async sendReplacementCardEmail(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async sendReplacementCardEmail(
+    request: Api.IRequest,
+    ctx: IContext,
+  ): Promise<ApiResponse> {
     const userID = request.pathParams?.userID;
     if (!userID) {
       return ApiResponse.invalidParameter("userID required");
     }
 
     const user = await UserUtilities.getUserByID(userID, ctx);
+    if (user.loginDecommissioned) {
+      ctx.logger.warn("Skipping issue virtual card email to decommissioned user", { userID });
+      // I don't know what would happen if we return invalidRequest(), so just return noContent
+      return ApiResponse.noContent();
+    }
+    if (await areNotificationsDisabled(ctx, user)) {
+      return ApiResponse.noContent();
+    }
+
     const requestService = Utils.getLambdaServiceRequest(
       "emails",
       3,
@@ -214,7 +313,7 @@ export default class PostUser {
     return await requestService.send();
   }
 
-  static async sendPasswordResetEmail(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async sendPasswordResetEmail(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const loginID = request.requestBody?.loginID?.toLowerCase();
     if (!loginID) {
       return ApiResponse.parameterRequired("loginID");
@@ -226,6 +325,11 @@ export default class PostUser {
       const link = Auth.createPasswordResetLink(ctx, loginID, token, expiresAt);
       // provide a ctx user since this endpoint requires no authorization
       ctx.user = await UserUtilities.getUserByLoginIDWithLastOrgUsed(ctx, loginID);
+
+      if (ctx.user.loginDecommissioned || (await areNotificationsDisabled(ctx, ctx.user))) {
+        return ApiResponse.noContent();
+      }
+
       const redirect = Utils.getLambdaServiceRequest(
         "emails",
         3,
@@ -250,8 +354,14 @@ export default class PostUser {
     if (typeof recipient === "string") {
       recipient = await UserUtilities.getUserByID(recipient, ctx);
     }
+    if (recipient.loginDecommissioned) {
+      return;
+    }
+    if (await areNotificationsDisabled(ctx, recipient)) {
+      return;
+    }
 
-    ctx.logger.verbose("Sending password changed email to user", recipient);
+    ctx.logger.verbose("Sending password changed email to user", { recipient });
     // need a ctx user since this endpoint requires no authorization
     ctx.user = recipient;
     const request = Utils.getLambdaServiceRequest(
@@ -284,7 +394,7 @@ export default class PostUser {
     }
   }
 
-  static async sendWelcomeEmail(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async sendWelcomeEmail(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const userID = request.pathParams?.userID;
     if (!userID) {
       return ApiResponse.invalidParameter("userID required");
@@ -296,19 +406,34 @@ export default class PostUser {
         "Cannot send welcome email to a user with restricted login access",
       );
     }
+    if (user.loginDecommissioned) {
+      return ApiResponse.invalidRequest("Cannot send welcome email to a decommissioned user");
+    }
 
     await UserUtilities.sendWelcomeEmailToUser(ctx, user);
 
     return ApiResponse.noContent();
   }
 
-  static async sendIssueVirtualCardEmail(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async sendIssueVirtualCardEmail(
+    request: Api.IRequest,
+    ctx: IContext,
+  ): Promise<ApiResponse> {
     const userID = request.pathParams?.userID;
     if (!userID) {
       return ApiResponse.invalidParameter("userID required");
     }
 
     const user = await UserUtilities.getUserByID(userID, ctx);
+    if (user.loginDecommissioned) {
+      ctx.logger.warn("Skipping issue virtual card email to decommissioned user", { userID });
+      // I don't know what would happen if we return invalidRequest(), so just return noContent
+      return ApiResponse.noContent();
+    }
+    if (await areNotificationsDisabled(ctx, user)) {
+      return ApiResponse.noContent();
+    }
+
     const requestService = Utils.getLambdaServiceRequest(
       "emails",
       3,
@@ -335,10 +460,7 @@ export default class PostUser {
     // always generate random password
     // unless user been created by CR (they know what they're doing) or in non-prod environment
     const allowSpecifiedPassword =
-      ctx.user.hasRole(RoleCode.CR) ||
-      process.env.TSID_ENVIRONMENT === "qa" ||
-      process.env.TSID_ENVIRONMENT === "dev" ||
-      process.env.TSID_ENVIRONMENT === "stage";
+      ctx.user.hasRole(RoleCode.CR) || process.env.TSID_ENVIRONMENT != Env.prod;
 
     // password never kept so not defined on the profile
     if (!request.requestBody.password || !allowSpecifiedPassword) {
@@ -594,10 +716,13 @@ export default class PostUser {
         isMultiEntityEnabled: ctx.user.hasToggle("multiEntity"),
       });
 
-      // Use authProviderUserManagement instead of authProvider directly to handle multi-entity correctly.
       // authProviderUserManagement.disableUser() ensures users are only disabled for the specific org
       // when they're active in other orgs, and globally disabled when no active users remain.
-      const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(ctx);
+      // Use authProviderUserManagement instead of authProvider directly to handle multi-entity correctly.
+      const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(
+        ctx,
+        centerUser,
+      );
 
       await authProviderUserManagement.disableUser({
         email: requestBody.loginID,
@@ -837,7 +962,7 @@ export default class PostUser {
 
       if (delegateOf) {
         if (requestBody.roles?.includes(RoleCode.expenseDelegate)) {
-          ctx.logger.verbose("user will be expenseDelegate for users", delegateOf);
+          ctx.logger.verbose("user will be expenseDelegate for users", { delegateOf });
           if (delegateOf.length > 0) {
             const delegateReferences = await UserUtilities.getUsersReferences(ctx, {
               orgID,
@@ -961,37 +1086,41 @@ export default class PostUser {
       }
 
       const newUser: IUser = new UserBase({
-        orgID,
-        department: requestBody.department,
         archived: false,
+        billingAddress: requestBody.billingAddress,
+        costCenters,
+        createdAt: new Date().toISOString(),
+        defaultCostCenter,
+        delegateOf: requestBody.delegateOf,
+        department: requestBody.department,
+        DOB: requestBody.DOB,
         emailAddress: requestBody.emailAddress,
         emailStatus: PostUser.getEmailStatusForNewUser(request),
         employeeID: requestBody.employeeID,
         firstName: requestBody.firstName.trim(),
-        lastName: requestBody.lastName.trim(),
+        homeAddress: requestBody.homeAddress,
         ID: "UNSET",
-        loginID: requestBody.loginID.toLowerCase(),
-        phone: requestBody.phone,
-        title: requestBody.title,
-        DOB: requestBody.DOB,
-        billingAddress: requestBody.billingAddress,
-        roles: requestBody.roles,
-        costCenters,
-        defaultCostCenter,
+        // @ts-expect-error TS2740 I think IUser type is incorrect
         insightsViewerOf,
-        delegateOf: requestBody.delegateOf,
+        lastName: requestBody.lastName.trim(),
+        loginID: requestBody.loginID.toLowerCase(),
+        loginRestricted,
+        orgID,
+        phone: requestBody.phone,
+        roles: requestBody.roles,
+        sanctionStatus: SanctionStatus.Null,
+        title: requestBody.title,
         travelArrangerOf: requestBody.travelArrangerOf,
         travelArrangerOfInfo: requestBody.travelArrangerOfInfo,
-        homeAddress: requestBody.homeAddress,
         travelPolicies: requestBody.travelPolicies,
-        loginRestricted,
-        createdAt: new Date().toISOString(),
-        sanctionStatus: SanctionStatus.Null,
         userScreenedTimestamp,
       });
+
+      // Do not require screening for support users or in non-prod environments
       const isSupportUser = UserUtilities.isSupportUser(newUser);
       if (isSupportUser || ctx.env !== "prod") {
         newUser.sanctionStatus = SanctionStatus.Screened;
+        newUser.userScreenedTimestamp = undefined;
       }
 
       const opPermitted = await UserUtilities.editAllowedByConstraints(ctx, {
@@ -1024,6 +1153,16 @@ export default class PostUser {
       // the user from Auth Provider so the FM can try again.
       await authProviderCreateUserContext.createUser();
       newUser.ID = newUserID;
+
+      // This should never be set when creating new users, but let's be safe just in case.
+      const isLoginDecommissioned = await ctx.params?.featureFlags?.getFlagValue(
+        {
+          organization: { key: orgID },
+          user: { key: newUser.ID, email: newUser.loginID },
+        },
+        "kill-switch-decommissioned-org",
+      );
+      newUser.loginDecommissioned = Boolean(isLoginDecommissioned?.enabled);
 
       let tmcDefaultApproverId: string | undefined;
 
@@ -1208,7 +1347,7 @@ export default class PostUser {
     }
   }
 
-  static async getUsersByLoginIDs(request: IRequest, ctx: IContext): Promise<ApiResponse> {
+  static async getUsersByLoginIDs(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const loginIDs: string[] | undefined = request.requestBody?.loginids;
     if (!loginIDs) {
       throw ApiResponse.parameterRequired("loginIDs");
@@ -1328,10 +1467,10 @@ export default class PostUser {
       const { userIDs, orgID, properties, includeArchived = false } = request.requestBody;
       const users = await UserUtilities.getBatchUsersByIDs(ctx, userIDs, includeArchived);
       const formattedUsers: IUserEventData[] = [];
-      users.forEach((user) => {
+      for (const user of users) {
         // We are working with users object that is actually inside data
         formattedUsers.push(UserUtilities.formatUserForReturn(user, properties));
-      });
+      }
       ctx.logger.verbose(`Returning ${users.length} users for orgID=${orgID}`);
 
       return ApiResponse.ok(formattedUsers);

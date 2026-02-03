@@ -220,8 +220,10 @@ const ExpenseReceiptsCarousel = ({
         wrapperClassName="h-200 w-200"
         opts={{ startIndex: activeIndex, loop: false }}
         onChange={handleSetActiveIndex}
-        buttonNextClassName="right-10 bg-neutrals-600 focus:ring-0 focus:ring-offset-0"
-        buttonPreviousClassName="left-10 bg-neutrals-600 focus:ring-0 focus:ring-offset-0"
+        buttonNextClassName="right-10 bg-neutrals-600 focus:ring-2 focus:ring-primary-500"
+        buttonPreviousClassName="left-10 bg-neutrals-600 focus:ring-2 focus:ring-primary-500"
+        aria-label="Receipt images"
+        role="region"
       >
         {receipts.map((receipt) => {
           return (

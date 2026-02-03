@@ -104,6 +104,7 @@ const main = async function () {
       if (!isInSpenders) {
         fileLogger.logger(`User ${user.ID} not in spenders of cc ${ccID}`);
         if (ccToUpdate[ccID]) {
+          // @ts-expect-error TS2532
           ccToUpdate[ccID].spenders.push(user.ID);
         } else {
           ccToUpdate[ccID] = {

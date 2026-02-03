@@ -1,8 +1,7 @@
 import { Client } from "@opensearch-project/opensearch";
 import * as AWS from "aws-sdk";
-import axios from "axios";
 
-import { Time, type Api, type IContext, type ILambdaContext } from "@core/common";
+import { getHttpClient, Time, type Api, type IContext, type ILambdaContext } from "@core/common";
 import {
   CreditAPIBase,
   type ComdataSOAP,
@@ -128,7 +127,7 @@ export class MonitoringService extends MicroService {
     };
 
     try {
-      await axios.post(url, data);
+      await getHttpClient(ctx).post(url, data);
     } catch {
       return ServiceStatus.Down;
     }

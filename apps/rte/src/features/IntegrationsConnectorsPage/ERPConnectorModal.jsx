@@ -148,7 +148,7 @@ const ERPConnectorModal = ({ existingConnector, connector, form, onClose, isUpda
         centered
         title={`${connector.name} setup is disabled`}
         onOk={() => onClose(false)}
-        okButtonProps={{ style: { width: "6.25rem" } }}
+        okButtonProps={{ style: { width: "6.25rem" }, tabIndex: 0 }}
         cancelButtonProps={{ style: { display: "none" } }}
       >
         <WarnBody>
@@ -172,8 +172,9 @@ const ERPConnectorModal = ({ existingConnector, connector, form, onClose, isUpda
         "data-testid": "erp-connect-btn",
         loading: isSubmitLoading,
         href: externalAuth && urlData ? urlData.authorizationURL.URL : undefined,
+        tabIndex: 0,
       }}
-      cancelButtonProps={{ type: "cancel" }}
+      cancelButtonProps={{ type: "cancel", tabIndex: 0 }}
     >
       {error && (
         <AlertStyled

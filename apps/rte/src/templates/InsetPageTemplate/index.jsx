@@ -31,6 +31,7 @@ import {
   ShippingPreferenceSelector,
   SPAddressUpdateSidebar,
 } from "../../features/cards-expiration/sidebar";
+import { ReimbursementRateResetBanner } from "../../features/ExpenseFormEditPage/MileageFieldsEditForm/ReimbursementRateResetBanner";
 
 const media = generateMedia({
   medium: "62.75rem",
@@ -78,9 +79,18 @@ const HamburgerBtn = styled.button`
   border: 0;
   cursor: pointer;
   padding: 0;
+  border-radius: 4px;
+  outline: none;
 
-  :focus {
-    outline: none;
+  &:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff !important;
+    outline-offset: 1px !important;
+    box-shadow: 0 0 0 1px #1890ff !important;
   }
 `;
 
@@ -211,6 +221,12 @@ const InsetPageTemplate = ({
           </Banner>
         )}
         <SetShippingPreferenceBanner />
+        <ReimbursementRateResetBanner
+          startDate="2026-01-01T10:00:00.000Z"
+          endDate="2026-01-31T10:00:00.000Z"
+          userID={me.ID}
+          userRoles={me.roles}
+        />
         <Header>
           <Mobile>
             <MobileNavWrapper>
@@ -225,7 +241,12 @@ const InsetPageTemplate = ({
               {appBrandingLogo ? (
                 <ABLogo src={appBrandingLogo} alt="App Branding Logo" />
               ) : (
-                <CenterLogo size={2} mr={1.5} color={Colors.white} />
+                <CenterLogo
+                  size={2}
+                  mr={1.5}
+                  color={Colors.white}
+                  aria-label="Center logo, go to dashboard"
+                />
               )}
             </a>
             <SandboxIndicator sandbox={me.organization.sandbox} drawer={false} />

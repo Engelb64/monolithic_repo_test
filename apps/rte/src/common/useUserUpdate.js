@@ -43,7 +43,11 @@ export const useUserUpdate = (form, context, getForm, entity) => {
         // because deactivated cost centers doesn't exist in options list
         // after saving of updates all deactivated CCs should disappear
         if (_.has(updates, "costCenters")) {
-          _.set(updates, ["costCenters"], updates.costCenters.filter(isValidUUID));
+          const list = Array.isArray(updates.costCenters) ? updates.costCenters : [];
+          const filtered = list.filter(isValidUUID);
+          if (!_.isEqual(filtered, updates.costCenters)) {
+            _.set(updates, ["costCenters"], filtered);
+          }
         }
 
         const defaultCostCenterFormValue = form.getFieldValue("defaultCostCenter");
@@ -54,12 +58,15 @@ export const useUserUpdate = (form, context, getForm, entity) => {
           defaultCostCenterFormValue;
 
         if (field.property === "costCenters") {
-          const selectedCostCenters = _.get(updates, "costCenters", []);
+          const selectedCostCentersRaw = _.get(updates, "costCenters", []);
+          const selectedCostCenters = Array.isArray(selectedCostCentersRaw)
+            ? selectedCostCentersRaw
+            : [];
+
           if (!selectedCostCenters.includes(defaultCostCenterID)) {
             form.setFieldsValue({ defaultCostCenter: null });
             // eslint-disable-next-line no-param-reassign
             updates.defaultCostCenter = null;
-
             defaultCostCenterID = null;
           }
         }
@@ -78,7 +85,9 @@ export const useUserUpdate = (form, context, getForm, entity) => {
             !permissions.has(Permissions.cards.action.issue) && !canRequestCard;
 
           if (updates.disableCardSection) {
-            form.setFieldsValue({ issueCardSectionToggle: false });
+            if (form.getFieldValue("issueCardSectionToggle") !== false) {
+              form.setFieldsValue({ issueCardSectionToggle: false });
+            }
             // eslint-disable-next-line no-param-reassign
             updates.issueCardSectionToggle = false;
           }
@@ -137,14 +146,14 @@ export const useUserUpdate = (form, context, getForm, entity) => {
         if (field.property === "restriction") {
           switch (updates.restriction) {
             case "noAccess": {
-              _.set(updates, "sendNotification", false);
               form.setFieldsValue({ sendNotification: false });
+              _.set(updates, "sendNotification", false);
               break;
             }
             case "centerAndSpotnana":
             case "center": {
-              _.set(updates, "sendNotification", true);
               form.setFieldsValue({ sendNotification: true });
+              _.set(updates, "sendNotification", true);
               break;
             }
             default:
@@ -154,11 +163,16 @@ export const useUserUpdate = (form, context, getForm, entity) => {
 
         if (field.property === "insightsViewerOfCostCenters" && context?.costCenters) {
           const costCenterIDs = context.costCenters.map((costCenter) => costCenter.ID);
-          const accessToAllCostCenters =
-            difference(costCenterIDs, updates.insightsViewerOfCostCenters, "ID").length === 0;
+          const viewer = Array.isArray(updates.insightsViewerOfCostCenters)
+            ? updates.insightsViewerOfCostCenters
+            : [];
 
-          _.set(updates, "insightsForAllCostCenters", accessToAllCostCenters);
-          form.setFieldsValue({ insightsForAllCostCenters: accessToAllCostCenters });
+          const accessToAllCostCenters = difference(costCenterIDs, viewer).length === 0;
+
+          if (updates.insightsForAllCostCenters !== accessToAllCostCenters) {
+            _.set(updates, "insightsForAllCostCenters", accessToAllCostCenters);
+            form.setFieldsValue({ insightsForAllCostCenters: accessToAllCostCenters });
+          }
         }
 
         if (
@@ -167,9 +181,10 @@ export const useUserUpdate = (form, context, getForm, entity) => {
           context?.costCenters
         ) {
           const costCenterIDs = context.costCenters.map((costCenter) => costCenter.ID);
-
-          _.set(updates, "insightsViewerOfCostCenters", costCenterIDs);
-          form.setFieldsValue({ insightsViewerOfCostCenters: costCenterIDs });
+          if (!_.isEqual(updates.insightsViewerOfCostCenters, costCenterIDs)) {
+            _.set(updates, "insightsViewerOfCostCenters", costCenterIDs);
+            form.setFieldsValue({ insightsViewerOfCostCenters: costCenterIDs });
+          }
         }
 
         const userToUpdate = await optimistResponse(updates);

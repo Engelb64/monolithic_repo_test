@@ -7,7 +7,6 @@ import { Mongo } from "../mongo";
 import { ctx, mongoAfter } from "./setup-unit-tests";
 import { Utils as TestUtils } from "./utils";
 
-let orgID: string;
 let unitTestOrgID: string;
 
 describe("POST /organizations/{organizationID}/cardprograms", () => {
@@ -76,7 +75,7 @@ describe("POST /organizations/{organizationID}/cardprograms", () => {
     let request = TestUtils.postCardPrograms(unitTestOrgID, "Comdata Credit", comdataID);
 
     await request.send();
-    request = TestUtils.getCardPrograms(orgID);
+    request = TestUtils.getCardPrograms(unitTestOrgID);
 
     const response = await request.send();
     expect(response.statusCode).to.equal(200);

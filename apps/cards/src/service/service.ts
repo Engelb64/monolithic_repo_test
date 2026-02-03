@@ -61,6 +61,7 @@ import {
   type IUserBase,
   type IUserWithData,
 } from "@core/common";
+import { SanctionStatus } from "@core/common/src/interfaces/User";
 import { getDBClient, type IAttributeMap } from "@core/dynamodb";
 import {
   getCardStatus,
@@ -195,6 +196,58 @@ export type SecurityInfo = {
 };
 
 export class Service {
+  static async isUserSanctionsRejectedOrRegionBlocked(
+    ctx: IContext,
+    userID: string,
+  ): Promise<boolean> {
+    try {
+      const user = await Users.getByID_private(userID, ctx);
+      if (!user) {
+        return false;
+      }
+
+      return (
+        user.sanctionStatus === SanctionStatus.Rejected ||
+        user.sanctionStatus === SanctionStatus.RegionBlocked
+      );
+    } catch (error) {
+      ctx.logger.error("Failed to check user sanctions status", { error, userID });
+      return false;
+    }
+  }
+
+  static async validateSanctionsForCardOperation(
+    ctx: IContext,
+    userID: string,
+    operation: "issue" | "replace" | "create" | "create-replacement",
+  ): Promise<void> {
+    const isSanctionsRejected: boolean = await Service.isUserSanctionsRejectedOrRegionBlocked(
+      ctx,
+      userID,
+    );
+
+    const isFMOrTravelArranger =
+      ctx.user.hasRole(RoleCode.FM) || ctx.user.hasRole(RoleCode.travelArranger);
+
+    if (isSanctionsRejected && isFMOrTravelArranger) {
+      const logMessage = `Card ${operation} blocked due to sanctions rejection`;
+      ctx.logger.warn(logMessage, {
+        cardholderID: userID,
+        requesterID: ctx.user.ID,
+        requesterRoles: ctx.user.roles,
+      });
+
+      const errorMessages = {
+        issue: "Unable to issue card at this time",
+        replace: "Unable to replace card at this time",
+        create: "Unable to create card at this time",
+        "create-replacement": "Unable to create replacement card at this time",
+      };
+
+      throw ApiResponse.forbidden(errorMessages[operation]);
+    }
+  }
+
   static getCanonicalAddress(org: IOrganization, input: IAddress): IAddress {
     // If an address field is not available we want to pass an empty string
     let address1 = " ";
@@ -294,6 +347,8 @@ export class Service {
       defaultCostCenterID?: string;
     },
   ) {
+    await Service.validateSanctionsForCardOperation(ctx, userID, "create");
+
     const record: Record<string, unknown> = {
       cardReferenceID: cardInfo.cardReferenceID,
       timeStamp: new Date().toISOString(),
@@ -431,6 +486,8 @@ export class Service {
       newCardID?: string;
     },
   ) {
+    await Service.validateSanctionsForCardOperation(ctx, userID, "create-replacement");
+
     const updatedScheduledEvents = cardInfo.scheduledEvents?.map((event) => {
       return event.originalCardId ? event : { ...event, originalCardId: cardInfo.ID };
     });
@@ -935,12 +992,24 @@ export class Service {
 
     const comdataCard = await Service.getRawCardProfileByCard(ctx, internalCard!);
     const client = await Service.getProxyClient(ctx, internalCard!.comdataID);
-
     const data = await client.getCardSecurityCode(
       ctx,
       comdataCard.cardDetails.employeeNumber,
       comdataCard.cardDetails.cardExpiration,
     );
+
+    // If this is a virtual card, now that we retrieved the CVV with the current expiration date,
+    // let's make sure the card's expiration date is up to date in our db. To do the date comparison
+    // we need to convert comdataCard.expirationDate from YYYY-MM-DD to YYMM format.
+    if (internalCard.cardFormat === CardFormat.virtual) {
+      const [year, month] = comdataCard.cardDetails.cardExpiration.split("-");
+      if (year && month) {
+        const expirationYYMM = `${year.slice(-2)}${month}`;
+        if (internalCard.expirationYYMM !== expirationYYMM) {
+          await Service.updateCardExpiration(ctx, internalCard.cardReferenceID, expirationYYMM);
+        }
+      }
+    }
 
     return {
       unmaskedCardNumber: shouldShowVC ? data.cardNumber : "00000000000000000",
@@ -2153,6 +2222,8 @@ export class Service {
       user: IUserBase;
     },
   ): Promise<ComdataSOAP.IAddCardV02Output> {
+    await Service.validateSanctionsForCardOperation(ctx, user.ID, "replace");
+
     await Service.setCtxUser(ctx, { orgID: organization.ID, userID: user.ID, profile: user });
     const client = await Service.getProxyClient(ctx, card.comdataID);
 
@@ -2201,6 +2272,8 @@ export class Service {
       user,
     }: OrderNewSupplementaryCardInput,
   ): Promise<{ cardReferenceID: string; last4: string }> {
+    await Service.validateSanctionsForCardOperation(ctx, user.ID, "issue");
+
     const card: ICardRequest = {
       // card
       startingNumbers: program.startingNumbers,

@@ -9,7 +9,7 @@
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "start:check-arns": "node --trace-warnings ./dist/check-arns",
     "start:cleanup": "node --trace-warnings ./dist/cleanup",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -25,7 +25,7 @@
     "@types/node": "^20.17.47",
     "@types/uuid": "^9.0.7",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

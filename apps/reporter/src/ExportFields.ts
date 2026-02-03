@@ -99,23 +99,17 @@ export class ExportFields {
 
       if (viewName && Object.values(TravelInsightsViewName).includes(viewName)) {
         const travelInsightsFields = TravelInsights.getFormFields(expenseFields, viewName);
-        
-        // Also get custom export form fields (with decorations.property) for Insights exports
-        // These are not included in TravelInsights.getFormFields but should be copied from parent to splits
+
         const exportForms = await this.getExportForms(ctx, orgID);
-        
         ctx.logger.info("Insights export: validating custom export form fields", {
           orgID,
           viewName,
           exportFormsCount: exportForms.length,
           firstFormFieldsCount: exportForms[0]?.fields?.length || 0,
         });
-        
-        const customExportFormFields = exportForms[0]?.fields?.filter(
-          (field) => field.decorations?.property && !field.checkParent,
-        ) || [];
-        
-        // Log details about custom export form fields found
+        const customExportFormFields =
+          exportForms[0]?.fields?.filter((field) => field.decorations?.property) || [];
+
         if (customExportFormFields.length > 0) {
           ctx.logger.info("Insights export: custom export form fields found", {
             orgID,
@@ -125,6 +119,7 @@ export class ExportFields {
               ID: f.ID,
               property: f.decorations?.property,
               name: f.decorations?.name,
+              checkParent: f.checkParent,
             })),
           });
         } else {
@@ -132,16 +127,15 @@ export class ExportFields {
             orgID,
             viewName,
             totalFormFields: exportForms[0]?.fields?.length || 0,
-            fieldsWithDecorations: exportForms[0]?.fields?.filter((f) => f.decorations)?.length || 0,
-            fieldsWithDecorationsProperty: exportForms[0]?.fields?.filter(
-              (f) => f.decorations?.property,
-            )?.length || 0,
+            fieldsWithDecorations:
+              exportForms[0]?.fields?.filter((f) => f.decorations)?.length || 0,
+            fieldsWithDecorationsProperty:
+              exportForms[0]?.fields?.filter((f) => f.decorations?.property)?.length || 0,
           });
         }
-        
+
         // Combine TravelInsights fields with custom export form fields
         exportFields = [...travelInsightsFields, ...customExportFormFields];
-        
         return exportFields;
       }
 
@@ -281,6 +275,29 @@ export class ExportFields {
   ): string {
     const property = this.getExportFieldProperty(field);
     let exportFieldValue = _.get(expense, property) ?? "";
+
+    if (
+      property &&
+      property.includes("[") &&
+      property.includes("]") &&
+      !exportFieldValue &&
+      job?.viewName
+    ) {
+      const [baseProperty] = property.split("[");
+      if (baseProperty) {
+        const baseValue = _.get(expense, baseProperty);
+        ctx.logger.verbose("Custom export field with array notation - empty value", {
+          property,
+          baseProperty,
+          hasBaseValue: !!baseValue,
+          baseValueType: typeof baseValue,
+          baseValueIsArray: Array.isArray(baseValue),
+          baseValueLength: Array.isArray(baseValue) ? baseValue.length : undefined,
+          expenseID: expense?.ID,
+          isInsightsExport: !!job.viewName,
+        });
+      }
+    }
 
     // BY DEFAULT USE only uiType to determine proper value transformation
     const uiType = field.decorations?.uiType || field.uiType;

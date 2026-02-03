@@ -38,8 +38,15 @@ const RangePickerStyled = styled(RangePicker)`
   }
 `;
 
-const DateRangePicker = ({ onChange, dateFormat, defaultValue, ...rest }) => {
+const DateRangePicker = ({
+  onChange,
+  dateFormat,
+  defaultValue,
+  tabIndex: _ignoredTabIndex,
+  ...rest
+}) => {
   const [value, setValue] = useState();
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(
     () => {
@@ -69,15 +76,34 @@ const DateRangePicker = ({ onChange, dateFormat, defaultValue, ...rest }) => {
   };
 
   return (
-    <RangePickerStyled
-      size="large"
-      allowClear
-      format={dateFormat}
-      defaultValue={value}
-      value={value}
-      onChange={handleDateRangeChange}
-      {...rest}
-    />
+    <span
+      // This is the actual focusable trigger
+      role="button"
+      tabIndex={-1}
+      aria-haspopup="dialog"
+      aria-expanded={isOpen}
+      aria-label="Filter by date range"
+      onClick={() => setIsOpen(true)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setIsOpen(true);
+        }
+      }}
+      style={{ display: "inline-block" }} // to avoid weird layout issues
+    >
+      <RangePickerStyled
+        open={isOpen}
+        size="large"
+        allowClear
+        format={dateFormat}
+        defaultValue={value}
+        value={value}
+        onChange={handleDateRangeChange}
+        onOpenChange={setIsOpen}
+        {...rest}
+      />
+    </span>
   );
 };
 

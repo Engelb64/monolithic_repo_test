@@ -40,7 +40,12 @@ const ActivateCard = ({ nextStep, onCancel }) => (
     </div>
     <ModalDescription>You will need your CenterCard nearby to reference.</ModalDescription>
     <Aligner>
-      <CenterCardImg alt="User CenterCard" src={cardImg} width="214" height="133" />
+      <CenterCardImg
+        alt="CenterCard front view for activation reference"
+        src={cardImg}
+        width="214"
+        height="133"
+      />
     </Aligner>
     <ActionsWrapper>
       <Button

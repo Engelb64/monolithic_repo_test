@@ -36,6 +36,7 @@ import {
   type IField,
   type IFieldRecord,
   type IFormField,
+  type IFormMessage,
   type IFormSection,
   type ISectionRecord,
   type IUpdatableFieldsConfig,
@@ -1109,16 +1110,14 @@ export class Forms {
       }
     }
     const fieldsMap = _.keyBy(form.fields, "ID");
-    const fields = uniqFieldIDs.map((id) => {
+    const orderedFields = uniqFieldIDs.map((id) => {
       const field = fieldsMap[id];
       delete fieldsMap[id];
       return field;
     });
     // add fields not in fieldIDS to top of fields list, re-ordering should not be reductive
     const fieldsMapArr = Object.values(fieldsMap);
-    for (const [i, element] of fieldsMapArr.entries()) {
-      fields.splice(i, 0, element);
-    }
+    const fields = [...fieldsMapArr, ...orderedFields];
     return await Forms.updateFormRecord({ orgID, form, updates: { fields }, ctx });
   }
 
@@ -1284,7 +1283,9 @@ export class Forms {
         (f) => createdDateTime && f.createdDateTime === createdDateTime,
       );
       if (currentDraftOrgFormIndex > -1) {
-        [formToUpdate] = draftForms.splice(currentDraftOrgFormIndex, 1);
+        formToUpdate = draftForms[currentDraftOrgFormIndex];
+        // Remove the current draft from the list so it's not deleted later
+        draftForms.splice(currentDraftOrgFormIndex, 1);
       } else if (activeOrgForm) {
         formToUpdate = await Forms.createDraftForm({
           ctx,
@@ -2069,81 +2070,95 @@ export class Forms {
     };
   }
 
-  private static addFieldsWithoutSectionIntoExpenseDetailsSection<T>(
-    formFields: T[],
+  private static addFieldsWithoutSectionIntoExpenseDetailsSection(
+    formFields: IEvaluatedFieldType[],
     isASplit: boolean,
-  ): T[] {
+  ): IEvaluatedFieldType[] {
     if (isASplit) {
       // we dont return a synthetic 'Expense Details' section for splits
       return formFields;
     }
 
-    // @ts-expect-error TS2769
-    const mappedFormFields = formFields.reduce((acc, field) => {
-      // @ts-expect-error TS2769
-      const { type, property } = field;
-      const shouldEmbed = !["fields.travel.isTrip"].includes(property);
+    let mappedFormFields = formFields.reduce<IEvaluatedFieldType[]>((acc, field) => {
+      const fieldType = "type" in field ? field.type : undefined;
+      const fieldProperty = "property" in field ? field.property : undefined;
+      const shouldEmbed = !["fields.travel.isTrip"].includes(fieldProperty ?? "");
 
-      if (type !== "Section") {
+      if (fieldType !== FormFieldItemType.SECTION) {
         // Allow fields to exists outside of section
 
-        // @ts-expect-error TS2345
         if (!shouldEmbed) acc.push(field);
         // Insert "Expense Details" section
         const expenseDetailsSection = acc.find(
-          ({ name: sectionName }) => sectionName === "Expense Details",
+          (item): item is IFormSection =>
+            "type" in item &&
+            item.type === FormFieldItemType.SECTION &&
+            item.name === "Expense Details",
         );
         if (!expenseDetailsSection) {
-          return [
-            ...acc,
-            {
-              ID: "",
-              name: "Expense Details",
-              fields: shouldEmbed ? [field] : [],
-              isInline: false,
-              isRequired: true,
-              isVisible: true,
-              isEnabled: true,
-              type: "Section",
-            },
-          ];
+          // Criar seção sintética "Expense Details"
+          // Usando cast explícito via unknown pois esta é uma seção gerada dinamicamente
+          const newSection = {
+            ID: "",
+            name: "Expense Details",
+            fields: shouldEmbed ? [field as IFormField | IFormSection | IFormMessage] : [],
+            isInline: false,
+            isRequired: true,
+            isVisible: true,
+            isEnabled: true,
+            type: FormFieldItemType.SECTION,
+          } as unknown as IEvaluatedFieldType;
+          return [...acc, newSection];
         }
 
-        // @ts-expect-error TS2339
-        if (shouldEmbed) expenseDetailsSection.fields.push(field);
+        if (shouldEmbed && expenseDetailsSection.fields) {
+          expenseDetailsSection.fields.push(field as IFormField | IFormSection | IFormMessage);
+        }
         return acc;
       }
 
       return [...acc, field];
     }, []);
 
-    // @ts-expect-error TS2339
     const expenseDetailsSectionIndex = mappedFormFields.findIndex(
-      ({ name }) => name === "Expense Details",
+      (item): item is IFormSection =>
+        "type" in item &&
+        item.type === FormFieldItemType.SECTION &&
+        item.name === "Expense Details",
     );
 
     if (expenseDetailsSectionIndex !== -1) {
+      const section = mappedFormFields[expenseDetailsSectionIndex] as IFormSection;
+
       // splits field should be last because of create split/ add split buttons
-      const splitsFieldIndex = mappedFormFields[expenseDetailsSectionIndex]?.fields?.findIndex(
-        ({ property }) => property === "splits",
+      const splitsFieldIndex = section.fields?.findIndex(
+        (f) => "property" in f && f.property === "splits",
       );
 
-      if (splitsFieldIndex !== -1) {
-        const splitsField = mappedFormFields[expenseDetailsSectionIndex].fields.splice(
-          splitsFieldIndex,
-          1,
-        );
-        mappedFormFields[expenseDetailsSectionIndex].fields.push(...splitsField);
+      if (splitsFieldIndex !== undefined && splitsFieldIndex !== -1 && section.fields) {
+        const { fields } = section;
+        const splitsField = fields[splitsFieldIndex];
+        if (splitsField) {
+          // Move splits field to the end
+          section.fields = [
+            ...fields.slice(0, splitsFieldIndex),
+            ...fields.slice(splitsFieldIndex + 1),
+            splitsField,
+          ];
+        }
       }
 
-      // @ts-expect-error TS2339
-      const expenseDetailsSection = mappedFormFields.splice(expenseDetailsSectionIndex, 1);
-
-      // @ts-expect-error TS2339
-      mappedFormFields.push(...expenseDetailsSection);
+      // Move expense details section to the end
+      const expenseDetailsSection = mappedFormFields[expenseDetailsSectionIndex];
+      if (expenseDetailsSection) {
+        mappedFormFields = [
+          ...mappedFormFields.slice(0, expenseDetailsSectionIndex),
+          ...mappedFormFields.slice(expenseDetailsSectionIndex + 1),
+          expenseDetailsSection,
+        ];
+      }
     }
 
-    // @ts-expect-error TS2322
     return mappedFormFields;
   }
 
@@ -2293,7 +2308,9 @@ export class Forms {
 
     // Don't require createdDateTime comparison for standardSectionsSync endpoint - find latest draft
     if (standardSectionsSync) {
-      [newForm] = draftForms.sort((a, b) => b.createdDateTime.localeCompare(a.createdDateTime));
+      [newForm] = [...draftForms].sort((a, b) =>
+        b.createdDateTime.localeCompare(a.createdDateTime),
+      );
     }
 
     if (!newForm) {

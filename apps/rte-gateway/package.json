@@ -3,7 +3,7 @@
   "description": "Center's Real Time Expense Application Gateway",
   "version": "0.0.0",
   "scripts": {
-    "format": "prettier --check \"**/*.{js,ts,json,graphql}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{js,ts,json,graphql}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'"
   },
@@ -11,6 +11,7 @@
     "@core/common": "workspace:*",
     "@core/rule-builder": "workspace:*",
     "axios": "^1.9.0",
+    "cross-spawn": "7.0.6",
     "dayjs": "^1.11.11",
     "lodash": "^4.17.21",
     "promise.allsettled": "1.0.2"

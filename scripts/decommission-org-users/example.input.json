@@ -1,0 +1,9 @@
+{
+  "env": "prod",
+  "dryRun": true,
+  "undo": false,
+  "forceSync": true,
+  "outputPath": "decommission_results.json",
+  "orgIDs": ["orgIDs go here"],
+  "userIDs": ["userIDs go here"]
+}

@@ -56,14 +56,16 @@ export const CardLimitSection = ({
     <div className="flex flex-col items-start gap-[1.125rem] self-stretch rounded-lg border border-solid border-neutrals-200 bg-neutrals-100 px-4 py-[0.875rem]">
       <div className="flex flex-col items-start gap-1 self-stretch">
         <div className="flex flex-col items-start">
-          <Text color="text-500" className="text-sm/5" weight="bold">
+          <label htmlFor="card-limit-input" className="text-sm/5 font-bold text-text-500">
             Card limit*
-          </Text>
+          </label>
           <CardLimitInput
+            id="card-limit-input"
             $isFocused={isFocused}
             $isError={Boolean(errorMessage)}
             placeholder="Add amount"
-            className="rounded-[0.25rem] border border-solid border-neutrals-200 bg-neutrals-50 placeholder:text-text-300 focus:border-text-500"
+            aria-label="Card limit – Add amount"
+            className="rounded-[0.25rem] border border-solid border-neutrals-200 bg-neutrals-50 placeholder:!text-[color:var(--cen-colors-placeholder-500)] focus:border-text-500"
             type="number"
             addonAfter="$"
             defaultValue={limit}
@@ -83,7 +85,7 @@ export const CardLimitSection = ({
             }}
           />
           {errorMessage && (
-            <Text variant="subtext" color="danger-600">
+            <Text variant="subtext" color="danger-600" role="alert" aria-live="polite">
               {errorMessage}
             </Text>
           )}

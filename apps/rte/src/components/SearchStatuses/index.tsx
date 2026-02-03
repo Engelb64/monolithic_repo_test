@@ -226,6 +226,7 @@ const SearchStatuses: FC<ISearchStatuses> = ({
             checked={values[id]}
             onChange={handleCheckboxChange}
             disabled={disabledStatuses[id]}
+            aria-label={`Filter by status ${label}`}
           >
             {label}
           </Checkbox>
@@ -264,6 +265,7 @@ const SearchStatuses: FC<ISearchStatuses> = ({
               id={selectAllCheckboxID}
               checked={isSelectAllChecked}
               onChange={toggleAllCheckboxes}
+              aria-label="Select all statuses"
             >
               Select all
             </Checkbox>

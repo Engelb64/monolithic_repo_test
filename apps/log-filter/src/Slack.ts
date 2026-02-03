@@ -1,7 +1,6 @@
-import axios from "axios";
 import _ from "lodash";
 
-import { loadConfig, S3UtilsV2, type IContext } from "@core/common";
+import { getHttpClient, loadConfig, S3UtilsV2, type IContext } from "@core/common";
 
 import { Jira } from "./Jira";
 
@@ -103,7 +102,7 @@ export class SlackReporter {
     return template;
   }
 
-  private static async sendReport(ctx, event): Promise<void> {
+  private static async sendReport(ctx: IContext, event): Promise<void> {
     const { region } = ctx.config;
 
     const { service, logTime, requestid, status, toHook, logGroup, meta } = event;
@@ -202,7 +201,7 @@ export class SlackReporter {
           fields: template.data,
         });
 
-        await axios.post(hook.url, message);
+        await getHttpClient(ctx).post(hook.url, message);
       }
     }
 

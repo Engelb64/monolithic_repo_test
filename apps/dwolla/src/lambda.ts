@@ -18,7 +18,6 @@ import { MongoInstance } from "@core/mongo";
 import { QueueType, SQSClient } from "@core/sqs";
 
 import { API } from "./api";
-import { MongoDwollaTransfer } from "./MongoDwollaTransfer";
 import OpenAPI from "./swagger.json";
 
 export type IDwollaDependencies = Omit<IDependencies, "SNS"> & {
@@ -55,13 +54,12 @@ const api = new API({
  * @param context { Lambda.ILambdaContext } AWS context passed from Lambda runtime environment
  */
 export const handler = wrapLambdaHandler(async (event: unknown, context: ILambdaContext) => {
-  // Safe to ignore errors. We don't want them to interfere with the return value.
   api.injectDependency<unknown>("MongoInstance", new MongoInstance(undefined, "Center"));
 
   try {
     return await api.invoke(event, context);
   } finally {
     // Safe to ignore errors. We don't want them to interfere with the return value.
-    await Promise.allSettled([MongoDwollaTransfer.closeInstance()]);
+    await MongoInstance.close();
   }
 });

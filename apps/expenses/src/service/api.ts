@@ -25,6 +25,7 @@ import {
   Merchants,
   MILEAGE_MERCHANT_NAME,
   Organizations,
+  ReimbursementStatus,
   removeIgnoredForExportExpenseFields,
   TravelDataUtils,
   TravelInsightsViewName,
@@ -420,7 +421,8 @@ export class API extends LambdaApi {
   static async getReimbursementExpensesByOrgID(request: Api.IRequest, ctx: IContext) {
     const orgID = request.pathParams?.orgID;
     if (!orgID) return ApiResponse.parameterRequired("orgID");
-    const { status = "Unpaid", targetdatetime: targetDateTime = "" } = request.queryParams ?? {};
+    const { status = ReimbursementStatus.unpaid, targetdatetime: targetDateTime = "" } =
+      request.queryParams ?? {};
 
     const userID = request.queryParams?.userid ?? request.queryParams?.userID;
 
@@ -502,15 +504,23 @@ export class API extends LambdaApi {
     try {
       const { orgID } = ctx.user;
 
-      const { viewName } = request.pathParams ?? {};
+      const { viewName } = (request.pathParams as { viewName: ViewName }) ?? {};
       if (_.isEmpty(viewName)) return ApiResponse.parameterRequired("viewName");
 
       const errors = Validators.SchemaValidator.validate(
         viewName,
-        // @ts-expect-error TS18048
-        ctx.params.OpenAPI.parameters.viewName.items,
+        ctx.params!.OpenAPI.parameters.viewName.items,
       );
       if (errors.length !== 0) return ApiResponse.invalidRequest(errors[0].message);
+
+      // See COR-4024
+      if (!(ctx.user.hasRole(RoleCode.FM) || ctx.user.hasRole(RoleCode.CR))) {
+        if (viewName.startsWith("fm-")) {
+          throw ApiResponse.forbidden("This view requires FM permissions");
+        } else if (!ctx.user.hasRole(RoleCode.insightsViewer)) {
+          throw ApiResponse.forbidden("This view requires the insightsViewer permissions");
+        }
+      }
 
       const limit = request.queryParams?.limit
         ? Number.parseInt(request.queryParams.limit)
@@ -520,18 +530,19 @@ export class API extends LambdaApi {
         request.queryParams?.flattenfields || request.queryParams?.flattenFields,
       );
 
-      if (!validateSortAndOffsetValues(sort, offset))
+      if (!validateSortAndOffsetValues(sort, offset)) {
         return ApiResponse.invalidRequest("Sort and offset values don't match types");
+      }
       const returnOnlyIDs: boolean = Utils.asBool(request.queryParams?.returnonlyids);
       await LambdaApi.applyUserContext(request, ctx);
 
       const org = await Organizations.getOrganization(
         orgID,
         ctx,
-        (viewName as ViewName) !== ViewName.InsightsAll,
+        viewName !== ViewName.InsightsAll,
       );
       const expenses: IExpense[] = await RepositoryProvider.getInstance(ctx).getExpenseHubExpenses({
-        view: viewName as ViewName,
+        view: viewName,
         offset,
         limit,
         returnOnlyIDs,
@@ -2126,12 +2137,12 @@ export class API extends LambdaApi {
 
           if (reimbursementField) {
             switch (reimbursementField.status) {
-              case "Paid - Direct":
-              case "Paid - Indirect":
+              case ReimbursementStatus.paidDirect:
+              case ReimbursementStatus.paidIndirect:
                 throw ApiResponse.invalidRequest(
                   "An expense that has been paid cannot be rejected",
                 );
-              case "Pending Payment":
+              case ReimbursementStatus.pendingPayment:
                 throw ApiResponse.invalidRequest(
                   "An expense that is pending payment cannot be rejected",
                 );
@@ -3666,7 +3677,7 @@ export class API extends LambdaApi {
       throw new Error("unable to process i2cNotification - use card-transaction instead");
     }
 
-    const transactionNotification = NotificationConverter.webhookToI2C(ctx, message);
+    const transactionNotification = NotificationConverter.webhookToI2C(message, ctx);
     const transactionHandler = WebHooksTransactionHandler.getInstance();
 
     // Clone the notification and mask the password.

@@ -86,7 +86,9 @@ const CardInfoColumn = ({
           }}
         >
           {cardNumber ?? last4}
-          {cardNumber && <CopyToClipboard {...{ text: cardNumber }} />}
+          {cardNumber && (
+            <CopyToClipboard {...{ text: cardNumber, ariaLabel: "Copy card number" }} />
+          )}
         </CardNumberStyled>
         {cardFormat === CARD_TYPE.VIRTUAL &&
           (card.isProvisioning ? (

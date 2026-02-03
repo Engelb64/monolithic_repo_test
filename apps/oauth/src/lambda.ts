@@ -8,7 +8,6 @@
 import "dd-trace/init";
 
 import * as AWS from "aws-sdk";
-import axios from "axios";
 import _ from "lodash";
 
 import {
@@ -35,7 +34,6 @@ function getEventType(event: any) {
 // Make sure we use only a single instance of our API so we don't trigger the
 // file descriptor leak described at https://bahr.dev/2021/06/03/lambda-emfile/
 const dependencies = {
-  axios,
   S3: AWS.S3,
   SecretsManager: AWS.SecretsManager,
   dbClient: new DynamoDBClient(),

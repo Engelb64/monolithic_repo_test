@@ -1,0 +1,7 @@
+{
+  "extends": "@core/tsconfig/react-library.json",
+  "include": ["."],
+  "compilerOptions": {
+    "allowJs": true
+  }
+}

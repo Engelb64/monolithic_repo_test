@@ -1,0 +1,16 @@
+{
+  "numOfStops": [
+    {
+      "ID": 0,
+      "name": "Non-stop"
+    },
+    {
+      "ID": 1,
+      "name": "1 stop or less"
+    },
+    {
+      "ID": 2,
+      "name": "2 stops"
+    }
+  ]
+}

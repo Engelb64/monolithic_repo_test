@@ -1,14 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/directory/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
 const accountId = cfg.require("accountId") as string;
-const { region } = aws.config;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
 const configBucket = cfg.require("configBucket") as string;
@@ -18,7 +17,7 @@ const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -43,7 +42,7 @@ export = async () => {
     action: "lambda:InvokeFunction",
     function: lambda.arn,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
   });
 
   new aws.iam.RolePolicy("lambda-database-policy", {
@@ -55,12 +54,12 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:Query", "dynamodb:Scan"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_prod`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_prod/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_stage`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_stage/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_dev`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_dev/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_prod`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_prod/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_stage`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_stage/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_dev`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_dev/index/*`,
           ],
         },
       ],

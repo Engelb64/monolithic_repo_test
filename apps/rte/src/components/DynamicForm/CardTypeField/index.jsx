@@ -67,7 +67,11 @@ const CardTypeChoice = ({ icon, label, description, selected, onClick, cardType,
     );
   }
   return (
-    <CardTypeChoiceContainer {...{ selected, onClick }}>
+    <CardTypeChoiceContainer
+      {...{ selected, onClick }}
+      type="button"
+      aria-label={`Select ${label.toLowerCase()}`}
+    >
       <div className="flex flex-wrap items-start justify-between">
         {icon && <IconComponent />}
         {badge && <Badge variant={badge.variant} text={badge.text} />}

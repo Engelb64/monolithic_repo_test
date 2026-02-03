@@ -1,7 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createCloudLambda, createServiceLambdaResources, env } from "@core/pulumi";
+import {
+  awsRegion,
+  createCloudLambda,
+  createServiceLambdaResources,
+  dopplerValues,
+  env,
+} from "@core/pulumi";
 
 import swagger from "../../../apps/analytics/src/swagger.json";
 
@@ -9,7 +15,6 @@ const cfg = new pulumi.Config();
 
 const code = "analytics";
 const slot = env.PULUMI_STAGE;
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -19,20 +24,13 @@ const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
-  const { TINYBIRD_BASE_URL, TINYBIRD_TOKEN } = process.env;
-  if (!TINYBIRD_BASE_URL) {
-    throw new Error(
-      "TINYBIRD_BASE_URL environment variable is not set. This should come from doppler",
-    );
-  }
-  if (!TINYBIRD_TOKEN) {
-    throw new Error(
-      "TINYBIRD_TOKEN environment variable is not set. This should come from doppler",
-    );
-  }
+  const { TINYBIRD_BASE_URL, TINYBIRD_TOKEN } = dopplerValues(
+    "TINYBIRD_BASE_URL",
+    "TINYBIRD_TOKEN",
+  );
 
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -47,6 +45,7 @@ export = async () => {
     slotDomain,
     slot,
     code,
+    codePath: "analytics",
     isSwaggerV3: true,
   });
 
@@ -60,7 +59,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -104,7 +105,7 @@ export = async () => {
         TINYBIRD_TOKEN,
         TINYBIRD_BASE_URL,
       },
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       accountId,
       configBucket,
       environment,

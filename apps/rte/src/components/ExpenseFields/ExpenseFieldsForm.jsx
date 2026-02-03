@@ -264,6 +264,10 @@ const ExpenseFieldsForm = ({
                 whitespace: true,
                 message: "Must enter a valid name.",
               },
+              {
+                max: 1000,
+                message: "Name cannot exceed 1000 characters.",
+              },
             ],
             initialValue: name || undefined,
           }}

@@ -1,5 +1,4 @@
 config:
   aws:region: us-west-2
-  cards-sync:region: us-west-2
   cards-sync:env: prod
   cards-sync:is-trigger-enabled: true

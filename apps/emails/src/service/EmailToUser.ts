@@ -5,7 +5,12 @@ import { promisify } from "util";
 import type { S3 } from "aws-sdk";
 import _ from "lodash";
 
-import { Organizations, Users } from "@core/center-sdk";
+import {
+  notificationRecipientKeys,
+  Organizations,
+  Users,
+  type NotificationRecipient,
+} from "@core/center-sdk";
 import {
   ApiResponse,
   CIDError,
@@ -18,8 +23,9 @@ import {
 } from "@core/common";
 
 import type { IAttachment, ICardBalanceEmail } from "../types";
-import type { EmailRecipient, IReimbursementParams } from "../types/api/ReimbursementEmail";
+import { type IReimbursementParams } from "../types/api/ReimbursementEmail";
 import {
+  areNotificationsDisabled,
   currencyFormat,
   getBaseUrl,
   getCsSignedAttachmentUrl,
@@ -27,7 +33,7 @@ import {
   getSMTPConfig,
   getUserCommPref,
   initializeEmailTransporter,
-  isStatusAllowed,
+  isAllowedToReceiveEmail,
   isTestEmail,
   queryConstructor,
   sendWithRetry,
@@ -59,7 +65,7 @@ const forwardEmailAddress = "support@getcenter.com";
 const supportPhone = "888-355-0887";
 
 export const getTemplate = async (ctx: IContext, templateName: string) => {
-  ctx.logger.info(`Getting Emails ${templateName} template for environment ${ctx.env}`, {
+  ctx.logger.verbose(`Getting Emails ${templateName} template for environment ${ctx.env}`, {
     config: ctx.config,
   });
 
@@ -126,13 +132,28 @@ const prepareTemplate = (text: string, user: any, fields: any): string => {
   return result;
 };
 
-const getEmailAddress = async (ctx, user) => {
+const getEmailAddress = async (ctx, user): Promise<string | undefined> => {
+  if (user.loginDecommissioned) {
+    ctx.logger.verbose("User is decommissioned; treat as having no email address.", {
+      userID: user.ID,
+      email: user.emailAddress,
+    });
+    return undefined;
+  }
+  if (await areNotificationsDisabled(ctx, { user })) {
+    ctx.logger.verbose("User org has notifications disabled; treat as having no email address.", {
+      userID: user.ID,
+      email: user.emailAddress,
+    });
+    return undefined;
+  }
+
   const commPref = await getUserCommPref(ctx, user);
   if (commPref) {
     const {
       emails: { optOut, alternateEmail },
     } = commPref;
-    return !optOut && (alternateEmail || user.emailAddress);
+    return optOut ? undefined : alternateEmail || user.emailAddress;
   } else {
     return user.emailAddress;
   }
@@ -153,6 +174,7 @@ export async function sendLockedCardEmail({
 
   const { transporter, SMTPConfig, template } = await prepareConfiguration(ctx, tplName);
   const fromEmailAddress = supportEmailAddress;
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
 
   let html = template.toString();
 
@@ -162,6 +184,7 @@ export async function sendLockedCardEmail({
   const message = {
     headers: {
       "x-cid-recipient-user": emailAddress,
+      "reply-to": cs,
     },
     to: `<${emailAddress}>`,
     from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -195,6 +218,7 @@ export async function sendFailedTmcSyncEmail({
 
   const { transporter, SMTPConfig, template } = await prepareConfiguration(ctx, tplName);
   const fromEmailAddress = supportEmailAddress;
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   const emailAddress = spotnanaDefaultApproverAvailableEmail || forwardEmailAddress;
 
   let html = template.toString();
@@ -205,6 +229,7 @@ export async function sendFailedTmcSyncEmail({
   const message = {
     headers: {
       "x-cid-recipient-user": emailAddress,
+      "reply-to": cs,
     },
     to: `<${emailAddress}>`,
     from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -275,18 +300,20 @@ export async function sendWelcomeEmail(
     : "email-templates/WelcomeEmail.html";
   const { transporter, SMTPConfig, template } = await prepareConfiguration(ctx, emailTemplate);
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   const emailAddress = await getEmailAddress(ctx, user);
 
   if (emailAddress) {
+    const subject = "Welcome to Center";
     const message = {
       headers: {
         "x-cid-recipient-user": user.ID,
-        "reply-to": fromEmailAddress,
+        "reply-to": cs,
       },
       to: `${user.firstName} ${user.lastName} <${emailAddress}>`,
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
-      subject: "Your New CenterCard is Here - Get Started",
-      text: "Your New CenterCard is Here - Get Started",
+      subject,
+      text: subject + " - Get Started",
       html: template.toString(),
     };
 
@@ -310,6 +337,7 @@ export async function sendReplacementCardEmail(user: any, link: string, ctx: ICo
   const queryString = queryConstructor({ orgid: user.orgID });
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   let html = template.toString();
   html = html.replace(/{{name}}/gi, user.firstName);
   html = html.replace(/{{loginid}}/gi, user.loginID);
@@ -320,6 +348,7 @@ export async function sendReplacementCardEmail(user: any, link: string, ctx: ICo
   const message = {
     headers: {
       "x-cid-recipient-user": user.ID,
+      "reply-to": cs,
     },
     to: `${user.firstName} ${user.lastName} <${user.emailAddress}>`,
     from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -346,6 +375,7 @@ export async function sendIssueNewVirtualCardEmail(user: any, link: string, ctx:
   const queryString = queryConstructor({ orgid: user.orgID });
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   let html = template.toString();
   html = html.replace(/{{name}}/gi, user.firstName);
   html = html.replace(/{{loginid}}/gi, user.loginID);
@@ -356,6 +386,7 @@ export async function sendIssueNewVirtualCardEmail(user: any, link: string, ctx:
   const message = {
     headers: {
       "x-cid-recipient-user": user.ID,
+      "reply-to": cs,
     },
     to: `${user.firstName} ${user.lastName} <${user.emailAddress}>`,
     from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -380,6 +411,7 @@ export async function sendPasswordResetEmail(user: any, link: string, ctx: ICont
   const organization = await Organizations.getOrganization(user.orgID, ctx);
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   let html = template.toString();
   html = html.replace(/{{organization}}/gi, organization.name);
   html = html.replace(/{{ raw link }}/gi, link);
@@ -387,6 +419,7 @@ export async function sendPasswordResetEmail(user: any, link: string, ctx: ICont
   const message = {
     headers: {
       "x-cid-recipient-user": user.ID,
+      "reply-to": cs,
     },
     to: `${user.firstName} ${user.lastName} <${user.emailAddress}>`,
     from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -408,6 +441,7 @@ export async function sendPasswordChangeEmail(user: any, ctx: IContext) {
   );
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   const emailAddress = await getEmailAddress(ctx, user);
 
   const organization = await Organizations.getOrganization(user.orgID, ctx);
@@ -422,6 +456,7 @@ export async function sendPasswordChangeEmail(user: any, ctx: IContext) {
     const message = {
       headers: {
         "x-cid-recipient-user": user.ID,
+        "reply-to": cs,
       },
       to: `${user.firstName} ${user.lastName} <${emailAddress}>`,
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -446,6 +481,7 @@ export async function sendReceiptEmail(user: any, emailSubject: string, ctx: ICo
   );
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   const emailAddress = await getEmailAddress(ctx, user);
   const organization = await Organizations.getOrganization(user.orgID, ctx);
 
@@ -459,6 +495,7 @@ export async function sendReceiptEmail(user: any, emailSubject: string, ctx: ICo
     const message = {
       headers: {
         "x-cid-recipient-user": user.userID,
+        "reply-to": cs,
       },
       to: `${user.firstName} ${user.lastName} <${emailAddress}>`,
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -489,7 +526,7 @@ export async function sendTemplate({
   ctx: IContext;
   fields: any;
   tplName: string;
-  user: any;
+  user: null | NotificationRecipient;
 }) {
   const { transporter, SMTPConfig, template, settings } = await prepareConfiguration(
     ctx,
@@ -505,7 +542,11 @@ export async function sendTemplate({
   const cs = SMTPConfig?.forwardEmailAddress ?? forwardEmailAddress;
   const csPhone = SMTPConfig?.supportPhone?.replace(/\./g, "-") ?? supportPhone;
 
-  let emailAddress = _.get(SMTPConfig, "supportEmailAddress", supportEmailAddress);
+  let emailAddress: string | undefined = _.get(
+    SMTPConfig,
+    "supportEmailAddress",
+    supportEmailAddress,
+  );
   if (user) {
     emailAddress = await getEmailAddress(ctx, user);
   }
@@ -528,6 +569,7 @@ export async function sendTemplate({
       ? {
           headers: {
             "x-cid-recipient-user": user.ID,
+            "reply-to": cs,
           },
         }
       : null;
@@ -583,7 +625,7 @@ export async function sendTemplate({
             message: _.pick(message, ["headers", "to", "from", "subject", "cc"]),
           });
 
-          const result = await sendWithRetry(ctx, transporter, emailAddress, message, 3, true);
+          const result = await sendWithRetry(ctx, transporter, emailAddress!, message, 3, true);
           resultMessageID = returnMessageId(result, items.length + 2);
         },
         48,
@@ -619,6 +661,7 @@ export async function sendMail(
   }
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
 
   const subject = settings?.subject ? prepareTemplate(settings.subject, {}, fields) : "No Subject";
   //Add fromEmailAddress variable
@@ -631,6 +674,9 @@ export async function sendMail(
 
   for (const address of emails) {
     const message = {
+      headers: {
+        "reply-to": cs,
+      },
       to: `${address} <${address}>`,
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
       subject,
@@ -770,8 +816,12 @@ export async function postCardNotReceivedMail({
       billingAddress?.address ?? billingAddress?.address1
     }, ${billingAddress?.city}, ${billingAddress?.state}, ${billingAddress?.postalCode}, ${billingAddress?.country}`,
   );
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
 
   const message = {
+    headers: {
+      "reply-to": cs,
+    },
     to: recipientEmail || SMTPConfig.forwardEmailAddress,
     from: `${SMTPConfig.serviceName} <${SMTPConfig.fromEmailAddress}>`,
     subject,
@@ -794,6 +844,7 @@ export async function sendCardOrderingEmail(
   );
 
   const fromEmailAddress = _.get(SMTPConfig, "fromEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
   const emailAddress = await getEmailAddress(ctx, user);
   // @ts-expect-error TS2345
   const organization = await Organizations.getOrganization(user.orgID, ctx);
@@ -814,7 +865,7 @@ export async function sendCardOrderingEmail(
     const message = {
       headers: {
         "x-cid-recipient-user": user.ID,
-        "reply-to": fromEmailAddress,
+        "reply-to": cs,
       },
       to: `${user.firstName} ${user.lastName} <${emailAddress}>`,
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -854,22 +905,24 @@ export async function sendLowCardBalanceEmail(
     "email-templates/LowCardBalanceEmail.html",
   );
 
-  // @ts-expect-error TS2322
   const targetIDs: string[] = _.map(recipients, (user) => {
-    return user.ID;
-  });
-  const targetUsers: Partial<IUser>[] = await Users.getBatchUsers_private(ctx, {
+    return user.ID!;
+  }).filter(Boolean);
+  const targetUsers: IUser[] = await Users.getBatchUsers_private(ctx, {
     userIDs: targetIDs,
     orgID: additionalData.orgID,
-    properties: ["ID", "emailStatus", "firstName", "lastName", "emailAddress"],
   });
 
   // skip undeliverable emails
-  const toRecipients = _.filter(targetUsers, (user) => {
-    return isStatusAllowed(user.emailStatus);
-  });
+  const toRecipients: IUser[] = [];
+  for (const user of targetUsers) {
+    if (await isAllowedToReceiveEmail(ctx, user)) {
+      toRecipients.push(user);
+    }
+  }
 
   const usersList = _.orderBy(data, ["relativeBalance"], ["asc"]);
+
   // eslint-disable-next-line unicorn/consistent-function-scoping
   const createUsersList = (list) => {
     return list
@@ -887,6 +940,9 @@ export async function sendLowCardBalanceEmail(
   let resultMessageID: any = "";
   const queryString = queryConstructor({ orgid: additionalData.orgID });
 
+  const fromEmailAddress = _.get(SMTPConfig, "supportEmailAddress", supportEmailAddress);
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
+
   await Utils.forEachBatch(
     toRecipients,
     async (items) => {
@@ -902,20 +958,20 @@ export async function sendLowCardBalanceEmail(
         organization: additionalData.orgName,
       };
 
-      const fromEmailAddress = _.get(SMTPConfig, "supportEmailAddress", supportEmailAddress);
-      const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
       const emailAddress = items[0]?.emailAddress;
       const subject = `Company CenterCard Limit Report - ${additionalData.orgName} - ${additionalData.accountCode}`;
       if (emailAddress) {
-        let html = template.toString();
-        html = html.split(/{{hiddenEmail}}/gi).join(items[0].emailAddress);
-        html = html.replace(/{{fromEmailAddress}}/gi, fromEmailAddress);
+        let html = template
+          .toString()
+          .split(/{{hiddenEmail}}/gi)
+          .join(items[0].emailAddress)
+          .replace(/{{fromEmailAddress}}/gi, fromEmailAddress);
         html = replaceFields(html, fields);
 
         const message = {
           headers: {
             "x-cid-recipient-user": items[0].ID,
-            "reply-to": fromEmailAddress,
+            "reply-to": cs,
           },
           to: getRecipientsList(items),
           bcc: cs,
@@ -1019,7 +1075,7 @@ export async function sendLowAccountBalanceEmail(
         const message = {
           headers: {
             "x-cid-recipient-user": items[0].ID,
-            "reply-to": fromEmailAddress,
+            "reply-to": cs,
           },
           to: getRecipientsList(items),
           bcc: cs,
@@ -1076,9 +1132,9 @@ export async function sendReimbursementTemplate(params: IReimbursementParams, ct
 
   await Utils.forEachBatch(
     params.recipients,
-    async (items: EmailRecipient[]) => {
+    async (items: NotificationRecipient[]) => {
       const isTestEmailResults: PromiseSettledResult<boolean>[] = await Promise.allSettled(
-        items.map(async (item: EmailRecipient) => isTestEmail(ctx, item.emailAddress)),
+        items.map(async (item: NotificationRecipient) => isTestEmail(ctx, item.emailAddress)),
       );
 
       const filteredRecipients = items.filter((item, index) => {
@@ -1114,23 +1170,34 @@ export async function sendReimbursementTemplate(params: IReimbursementParams, ct
           text: textEmail,
           html: replaceFields(htmlEmail, fields),
         };
-        ctx.logger.verbose(`Sending reimbursement notification to ${emailAddress}...`);
-        ctx.logger.verbose("Recipients for reimbursement email", { recipients: message.to });
+        ctx.logger.verbose(`Sending reimbursement notification to ${emailAddress}`, {
+          recipients: message.to,
+          orgID: params.orgID,
+          eventType: params.eventType,
+          notificationType: params.notificationType,
+        });
         ctx.logger.verbose("Reimbursements notification email:", { message });
         const result = await sendWithRetry(ctx, transporter, emailAddress, message, 3, true);
         if (result?.messageId) {
-          ctx.logger.verbose(
-            `Message sent for ${filteredRecipients.length + 1} users, messageID: `,
+          ctx.logger.info(
+            `Reimbursement notification sent to ${filteredRecipients.length + 1} users`,
             {
               result,
+              recipients: message.to,
+              orgID: params.orgID,
+              eventType: params.eventType,
+              notificationType: params.notificationType,
             },
           );
           resultMessageID = result.messageId;
         } else {
-          ctx.logger.error("No messageId for reimbursement response");
+          ctx.logger.error("No messageId for reimbursement response", { result });
         }
       } else {
-        ctx.logger.verbose("No email address provided. Sending terminated.");
+        ctx.logger.warn("No email address provided. Sending terminated.", {
+          emailRecipients: items,
+          filteredRecipients,
+        });
       }
     },
     49,
@@ -1164,26 +1231,21 @@ export const sendCardRequestToApproveEmail = async (
   const organization = await Organizations.getOrganization(orgID, ctx);
 
   const { cardholder, requester, recipients } = orgUsers.reduce(
-    (acc, user) => {
+    (acc, user: IUser) => {
       if (user.ID === cardholderID) {
-        acc.cardholder = _.pick(user, ["ID", "firstName", "lastName", "emailAddress"]);
+        acc.cardholder = _.pick(user, notificationRecipientKeys);
       }
       if (user.ID === requesterID) {
-        acc.requester = _.pick(user, ["ID", "firstName", "lastName", "emailAddress"]);
+        acc.requester = _.pick(user, notificationRecipientKeys);
       }
-      if (
-        user.emailStatus !== EmailStatus.undeliverable &&
-        // @ts-expect-error TS2345
-        _.get(user, "roles", []).includes(RoleCode.FM)
-      ) {
-        acc.recipients.push(_.pick(user, ["ID", "firstName", "lastName", "emailAddress"]));
+      if (user.emailStatus !== EmailStatus.undeliverable && user.roles?.includes(RoleCode.FM)) {
+        acc.recipients.push(_.pick(user, notificationRecipientKeys));
       }
       return acc;
     },
-    // @ts-expect-error TS2352
-    { recipients: [] } as {
+    { recipients: [] } as unknown as {
       cardholder: Partial<IUser>;
-      recipients: EmailRecipient[];
+      recipients: NotificationRecipient[];
       requester: Partial<IUser>;
     },
   );
@@ -1197,14 +1259,15 @@ export const sendCardRequestToApproveEmail = async (
 
   const queryString = queryConstructor({ orgid: orgID });
 
-  let resultMessageID: any = "";
+  let resultMessageID = "";
   await Utils.forEachBatch(
     recipients,
-    async (items: EmailRecipient[]) => {
+    async (items: NotificationRecipient[]) => {
       const [firstRecipient] = items;
       if (firstRecipient) {
         const { firstName: recipientFirstName, emailAddress } = firstRecipient;
         const fromEmailAddress = _.get(SMTPConfig, "supportEmailAddress", supportEmailAddress);
+        const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
         const subject = `Card request for ${cardholderFirstName} ${cardholderLastName}`;
 
         const fields = {
@@ -1224,9 +1287,8 @@ export const sendCardRequestToApproveEmail = async (
 
         const message = {
           headers: {
-            // @ts-expect-error TS2532
-            "x-cid-recipient-user": items[0].ID,
-            "reply-to": fromEmailAddress,
+            "x-cid-recipient-user": items[0]!.ID,
+            "reply-to": cs,
           },
           to: getRecipientsList(items),
           from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
@@ -1310,11 +1372,12 @@ export const sendVirtualCardsExport = async (message: any, ctx: IContext): Promi
 
   const { transporter, SMTPConfig } = await prepareConfiguration(ctx);
   const fromEmailAddress = SMTPConfig?.supportEmailAddress ?? supportEmailAddress;
+  const cs = _.get(SMTPConfig, "forwardEmailAddress", forwardEmailAddress);
 
   for (const emailAddress of audience) {
     const emailMessage = {
       headers: {
-        "reply-to": fromEmailAddress,
+        "reply-to": cs,
       },
       from: `${SMTPConfig.serviceName} <${fromEmailAddress}>`,
       to: emailAddress,

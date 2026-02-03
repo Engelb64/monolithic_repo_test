@@ -1,8 +1,8 @@
 import type { FC } from "react";
 import type {
-  TableProps as AntdTableProps,
   ColumnProps as AntdColumnProps,
   PaginationConfig as AntdPaginationConfig,
+  TableProps as AntdTableProps,
 } from "antd/lib/table/interface";
 
 export type SortOption = {
@@ -69,6 +69,6 @@ export type TableProps<T> = Omit<
   paginationParams?: PaginationParams;
 };
 
-const Table: FC<TableProps<T>>;
+declare const Table: FC<TableProps<T>>;
 
 export default Table;

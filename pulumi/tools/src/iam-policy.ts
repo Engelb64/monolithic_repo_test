@@ -1,14 +1,14 @@
 import * as aws from "@pulumi/aws";
 
+import { awsRegion } from "@core/pulumi";
+
 export const getIamPolicy = ({
   env,
-  region,
   serviceName,
   configBucketArn,
 }: {
   configBucketArn: string;
   env: string;
-  region: string;
   serviceName: string;
 }) => {
   const policyName = `cid-${serviceName}-service`;
@@ -26,7 +26,7 @@ export const getIamPolicy = ({
             "lambda:InvokeAsync",
             "lambda:GetFunctionConfiguration",
           ],
-          Resource: [`arn:aws:lambda:${region}:563373298995:function:*`],
+          Resource: [`arn:aws:lambda:${awsRegion}:563373298995:function:*`],
         },
         {
           Effect: "Allow",
@@ -90,31 +90,31 @@ export const getIamPolicy = ({
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:563373298995:table/Config_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Expenses_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Expenses_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/EventStore_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/EventStore_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/UsersMapping_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/UsersMapping_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Cards_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/Cards_${env}/index/*`,
-            `arn:aws:dynamodb:${region}:563373298995:table/FeatureToggles_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/FeatureToggles_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Config_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Expenses_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Expenses_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/EventStore_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/EventStore_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/UsersMapping_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/UsersMapping_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Cards_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/Cards_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/FeatureToggles_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/FeatureToggles_${env}/index/*`,
           ],
         },
         {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:563373298995:table/ToolsJobs_${env}`,
-            `arn:aws:dynamodb:${region}:563373298995:table/ToolsJobs_${env}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/ToolsJobs_${env}`,
+            `arn:aws:dynamodb:${awsRegion}:563373298995:table/ToolsJobs_${env}/index/*`,
           ],
         },
         {
           Effect: "Allow",
           Action: ["*"],
-          Resource: [`arn:aws:eks:${region}:563373298995:cluster/*`],
+          Resource: [`arn:aws:eks:${awsRegion}:563373298995:cluster/*`],
         },
       ],
     },

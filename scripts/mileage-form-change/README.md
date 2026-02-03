@@ -9,12 +9,12 @@ This script is designed to update the default mileage reimbursement rate used in
 ### Prerequisites
 
 - Ensure you have the necessary access to execute the script in the desired environment.
-- Prepare an `input.json` file based on the supplied `input.sample.json`.
+- Prepare an `input.json` file based on the supplied `example.input.json`.
 
 ### Configuration
 
 1. **Create the Input File**:
-   - Copy the provided `input.sample.json` and save it as `input.json`.
+   - Copy the provided `example.input.json` and save it as `input.json`.
    - Update the file with the following fields:
      - `env`: Set this to either `stage` or `prod` based on the target environment.
      - `newRate`: Enter the new mileage reimbursement rate as defined by the IRS.

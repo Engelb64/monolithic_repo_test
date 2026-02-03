@@ -2,11 +2,11 @@ import { HttpService } from "@nestjs/axios";
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { SQSEvent } from "aws-lambda";
-import { AxiosError } from "axios";
 import { plainToClass } from "class-transformer";
 import { catchError, firstValueFrom } from "rxjs";
 
 import { FlagSourceEnum, IExpense } from "@core/center-sdk";
+import { AxiosError } from "@core/common";
 import { AppLogger, ContextDto } from "@core/nestjs-shared";
 
 import { InsightsFilterDto } from "../insights/dto";

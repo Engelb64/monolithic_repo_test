@@ -149,6 +149,30 @@ function getArticle(word: string): string {
   return startsWithVowel ? "an" : "a";
 }
 
+export const areNotificationsDisabled = async (
+  ctx: IContext,
+  {
+    orgID,
+    user,
+  }:
+    | { user: Pick<IUser, "orgID" | "ID" | "loginID">; orgID?: never }
+    | { orgID: string; user?: never },
+): Promise<boolean> => {
+  return (
+    (await ctx.params?.featureFlags?.getFlagValue(
+      user
+        ? {
+            organization: { key: user.orgID },
+            user: { key: user.ID, email: user.loginID },
+          }
+        : {
+            organization: { key: orgID },
+          },
+      "kill-switch-disable-notifications",
+    )) ?? false
+  );
+};
+
 export class Service {
   static async addNotification(record: INotification, ctx: IContext) {
     ctx.logger.verbose("adding notification to the notifications table", { record });
@@ -184,10 +208,16 @@ export class Service {
 
     ctx.logger.info(`Have been found ${card.cardReferenceID} card in ${card.orgID} org.`);
     ctx.user.orgID = card.orgID;
-    const user = await Users.getByID_private(card.cardholderID, ctx, card.orgID);
 
-    if (!user) {
+    const user = await Users.getByID_private(card.cardholderID, ctx, card.orgID);
+    if (!user || user.archived) {
       throw new Error(`User with ID ${card.cardholderID} not found`);
+    }
+    if (user.loginDecommissioned) {
+      return null;
+    }
+    if (await areNotificationsDisabled(ctx, { user })) {
+      return null;
     }
 
     const advancedCardDeclineNotificationsEnabled = await ctx.params?.featureFlags?.getFlagValue(
@@ -275,8 +305,14 @@ export class Service {
     const org = await Organizations.getOrganization(orgID, ctx);
 
     const user = await Users.getByID_private(userID, ctx);
-    if (!user) {
+    if (!user || user.archived) {
       throw new Error(`User with ID ${userID} not found`);
+    }
+    if (user.loginDecommissioned) {
+      return null;
+    }
+    if (await areNotificationsDisabled(ctx, { user })) {
+      return null;
     }
 
     const userFullname = `${user.firstName} ${user.lastName}`;
@@ -375,8 +411,14 @@ export class Service {
     // const org = await Organizations.getOrganization(orgID, ctx);
 
     const user = await Users.getByID_private(userID, ctx);
-    if (!user) {
+    if (!user || user.archived) {
       throw new Error(`User with ID ${userID} not found`);
+    }
+    if (user.loginDecommissioned) {
+      return null;
+    }
+    if (await areNotificationsDisabled(ctx, { user })) {
+      return null;
     }
 
     await Service.addNotification(notification, ctx);
@@ -820,8 +862,7 @@ export class Service {
   ): Promise<string | null> {
     let user: IUser | undefined = recipient;
 
-    // @ts-expect-error this needs to be looked at
-    const sns: SNS = new ctx.params.SNS({ region: ctx.config?.region });
+    const sns: SNS = new ctx.params!.SNS!({ region: ctx.config?.region });
 
     ctx.logger.verbose(`going to fetch user for ${userID}`);
 
@@ -833,8 +874,26 @@ export class Service {
       throw new Error(`User with ID ${userID} not found`);
     }
 
+    if (await areNotificationsDisabled(ctx, { user })) {
+      const message = `Push notification will not be sent because org ${user.orgID} has notifications disabled.`;
+      ctx.logger.verbose(message);
+      return message;
+    }
+
+    if (user.loginDecommissioned) {
+      const message = `Push notification will not be sent because ${user.loginID} is decommissioned.`;
+      ctx.logger.verbose(message);
+      return message;
+    }
+
     if (!user.pushDeviceTokens) {
       const message = `Push notification will not be sent because ${user.loginID} does not have push notifications enabled.`;
+      ctx.logger.verbose(message);
+      return message;
+    }
+
+    if (user.archived) {
+      const message = `Push notification will not be sent because ${user.loginID} is archived.`;
       ctx.logger.verbose(message);
       return message;
     }

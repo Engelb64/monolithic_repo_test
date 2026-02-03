@@ -1,13 +1,19 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import {
+  awsRegion,
+  createServiceLambdaResources,
+  env,
+  ProjectName,
+  requireOutput,
+  type TSharedResourcesOutputs,
+} from "@core/pulumi";
 
 import swagger from "../../../apps/image-converter/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -18,19 +24,17 @@ const slotsCount = Number.parseInt(cfg.require("slotsCount") as string);
 const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
 
-const stack = pulumi.getStack();
-const layerStackName = stack.split("-").shift();
-const layersStack = new pulumi.StackReference(`center/LambdaLayers/${layerStackName}`);
-const imageMagickLayerArn = layersStack
-  .requireOutput("imageMagickLayer")
-  .apply((v) => v.arn) as unknown as string;
-const ghostscriptLayerArn = layersStack
-  .requireOutput("ghostscriptLayer")
-  .apply((v) => v.arn) as unknown as string;
-
 export = async () => {
+  const lambdaLayers = requireOutput<TSharedResourcesOutputs["lambdaLayers"]>(
+    ProjectName.shared,
+    "lambdaLayers",
+    {
+      stackEnv: "prod",
+    },
+  );
+
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -46,7 +50,7 @@ export = async () => {
     code: "image-converter",
     lambdaArch: "x86_64",
     lambdaMemorySize: 2048,
-    lambdaLayers: [imageMagickLayerArn, ghostscriptLayerArn],
+    lambdaLayers: [lambdaLayers.imageMagickLayer, lambdaLayers.ghostscriptLayer],
     lambdaTimeout: 60,
     restConfig: {
       apiKeySource: "HEADER",
@@ -101,7 +105,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-receipt-add", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-add-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-add-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -111,11 +115,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-add-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-add-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-receipt-remove", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-remove-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-remove-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -125,6 +129,6 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-remove-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-remove-${environment}`,
   });
 };

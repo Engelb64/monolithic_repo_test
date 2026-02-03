@@ -1,6 +1,7 @@
 import { describe, expect, vi, beforeEach as viBeforeEach, it as viIt } from "vitest";
 
 import {
+  NotificationRecipient,
   NotificationType,
   ReimbursementEventType,
   type TNotificationType,
@@ -10,7 +11,7 @@ import { Utils } from "@core/common";
 
 import * as helpers from "../service/helpers";
 import type { ISMTPConfig } from "../service/helpers";
-import { type EmailRecipient, type IReimbursementParams } from "../types/api/ReimbursementEmail";
+import { type IReimbursementParams } from "../types/api/ReimbursementEmail";
 import { setup, type EmailsTestContext } from "./setup-unit-tests";
 import { smtpForwardingEnabled } from "./utils";
 
@@ -227,15 +228,19 @@ describe("Reimbursement notification service", () => {
       recipients: [
         {
           ID: "1",
+          orgID: "1a",
           firstName: "Recipient",
           lastName: "One",
           emailAddress: "recipientone@getcenter.com",
+          loginID: "recipientone@getcenter.com",
         },
         {
           ID: "2",
+          orgID: "2b",
           firstName: "Recipient",
           lastName: "two",
           emailAddress: "recipienttwo@getcenter.com",
+          loginID: "recipienttwo@getcenter.com",
         },
       ],
       spenderCustomerName: "Spender",
@@ -420,7 +425,7 @@ describe("Reimbursement notification service", () => {
     );
     // @ts-expect-error TS2790
     delete params.recipients;
-    params.recipients = [{} as EmailRecipient];
+    params.recipients = [{} as NotificationRecipient];
     params.eventType = ReimbursementEventType.PaymentInitiated;
     request.body = params;
 

@@ -618,7 +618,6 @@ const flagResolverBase = {
   title: (flag) => {
     return flag?.title?.trim() || flag?.description || "Policy Flag";
   },
-  
   displayTitle: (flag) => {
     return flag?.title?.trim() || flag?.description || "Policy Flag";
   },

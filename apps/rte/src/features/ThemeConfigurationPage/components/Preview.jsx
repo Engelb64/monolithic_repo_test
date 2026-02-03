@@ -76,7 +76,7 @@ export const Preview = ({ form, faviconURL, logoURL, onDiscard, onSave, navLinks
   const fontUrl = FONT_VALUE_TO_URL[mainFont];
   return (
     <PreviewWrapper>
-      {fontUrl && <style>{`@import url(${fontUrl});`}</style>}
+      {fontUrl && <style>{`@import url("${fontUrl}");`}</style>}
       <HeaderButtons>
         <Button type="quaternary" onClick={onDiscard}>
           Discard Changes

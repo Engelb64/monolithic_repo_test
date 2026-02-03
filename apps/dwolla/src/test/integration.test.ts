@@ -3,10 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { IExpenseMerchant, IExpenseType } from "@core/center-sdk";
 import { Time, Utils, type IPaginatedResponse } from "@core/common";
 import * as Test from "@core/test-utils";
-import { Expect, getAuthToken, Mocks, TestCredentials } from "@core/test-utils";
+import { Expect, getAuthToken, Mocks, TestCredentials, testLog } from "@core/test-utils";
 
-import { Dwolla, Expenses, Organizations, Policies, Users } from "./external-services";
-import { delay, testLog } from "./utils";
+import { Dwolla, Expenses, Organizations, Policies, Users } from "./integration-utils";
 
 const { callAPI, Merchants } = Test;
 
@@ -63,9 +62,9 @@ async function createAndApproveExpense(scheduledPaymentDateTime?) {
     expenseTypeID: expenseType.ID,
   };
   const expenseResponse = await Expenses.create(spToken, request);
-  await delay(500);
+  await Utils.wait(500);
   await Expenses.submit(spToken, expenseResponse?.data.ID);
-  await delay(500);
+  await Utils.wait(500);
   await Expenses.approve(fmToken, expenseResponse?.data.ID);
   let expense = await Expenses.getByID(fmToken, expenseResponse?.data.ID, 200);
   const yesterdayDate = Time.addMilliseconds(Time.now(), -ONE_DAY_IN_MILLIS);
@@ -111,9 +110,9 @@ async function createArchivedExpense() {
     expenseTypeID: expenseType.ID,
   };
   const expenseResponse = await Expenses.create(spToken, request);
-  await delay(500);
+  await Utils.wait(500);
   await Expenses.submit(spToken, expenseResponse?.data.ID);
-  await delay(500);
+  await Utils.wait(500);
   await Expenses.approve(fmToken, expenseResponse?.data.ID);
   let expense = await Expenses.getByID(fmToken, expenseResponse?.data.ID, 200);
   const yesterdayDate = Time.addMilliseconds(Time.now(), -ONE_DAY_IN_MILLIS);
@@ -123,7 +122,7 @@ async function createArchivedExpense() {
   // @ts-expect-error TS2339
   expect(expense.body.fields.reimbursement.scheduledPaymentDateTime).to.exist;
   await Expenses.archive(fmToken, expenseResponse?.data.ID);
-  await delay(500);
+  await Utils.wait(500);
   // @ts-expect-error TS2339
   return expense.body;
 }
@@ -148,7 +147,7 @@ async function waitForStatusChange(token, eventData, expectedResult) {
     const result = await Dwolla.getTransferByID(token, transferID);
     status = result?.data.status;
     maxRetryCount--;
-    await delay(2000);
+    await Utils.wait(2000);
   }
   if (status !== expectedResult) {
     const message = eventRecieved
@@ -205,7 +204,7 @@ async function waitForWebhookEvent(
       testLog(`${eventTopic} event never recieved, Continuing in hopes the test still passes`);
       break;
     }
-    await delay(1000);
+    await Utils.wait(1000);
   }
   return eventRecieved;
 }
@@ -822,7 +821,7 @@ describe(
          * Sometimes we get duplicate events from the dwolla sandbox after 1-2 seconds.
          * Because of this, the status is overwritten again, so a delay is needed here to avoid this.
          */
-        await delay(5000);
+        await Utils.wait(5000);
 
         const updateTransferRequest = {
           status: DwollaTransferStatus.paidIndirect,

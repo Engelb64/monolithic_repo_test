@@ -296,7 +296,7 @@ const CenterLogo = ({ isSmall, noAnimation, ...props }) => {
 
   const Logo = isSmall ? LogoSmallStyled : LogoBigStyled;
 
-  const renderLogo = () => <Logo role="img" aria-label="Center" {...props} />;
+  const renderLogo = () => <Logo role="img" aria-label="Center logo" {...props} />;
 
   if (isSmall) {
     if (useCube && !noAnimation) {

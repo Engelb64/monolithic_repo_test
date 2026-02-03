@@ -130,6 +130,7 @@ const ListItemDropdown = ({
         </div>
         <div className="mt-6">
           <MultiDropdown
+            id={`${fieldId}-multidropdown`}
             options={filteredItems}
             value={selectedItems.map((item) => ({
               value: item,
@@ -137,6 +138,7 @@ const ListItemDropdown = ({
             }))}
             onChange={handleDropdownChange}
             placeholder={fieldName}
+            ariaLabel={`Select ${fieldName}`}
           />
         </div>
       </DropdownMenuContent>

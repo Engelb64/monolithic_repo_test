@@ -204,7 +204,7 @@ class EditableField extends PureComponent {
       values = onChangeValue || values;
       if (isString(values[id])) {
         // trimming only white spaces from the left and right (not trimming \n)
-        values[id] = values[id].replace(/^ +| +$/g, "");
+        values[id] = values[id].replace(/(?:^ +| +$)/g, "");
       }
       // Converting to null if empty string
       if (values[id] === "" && !canBeEmptyStr) {

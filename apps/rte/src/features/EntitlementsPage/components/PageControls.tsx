@@ -33,7 +33,7 @@ const PageControls = ({ viewMode, onViewModeChange, onSearchQueryChange }: PageC
           iconAfter={
             <Icon name="Search" size="small" background="[#F8F8FA]" color="neutrals-400" />
           }
-          className="rounded-[2.75rem] border-0 bg-[#F8F8FA] placeholder:text-neutrals-400"
+          className="rounded-[2.75rem] border-0 bg-[#F8F8FA] placeholder:!text-[color:var(--cen-colors-placeholder-500)]"
           onChange={debouncedSearch}
         />
       </div>

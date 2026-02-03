@@ -67,16 +67,22 @@ const emailData = ({
 export class Recipients {
   static getUsersByID = (userIds: string[], usersMap: Record<string, IUser>) => {
     const uniqueUserIds = new Map<string, IUser>();
-    userIds.forEach((userId) => {
-      if (!usersMap[userId]) throw new Error(`No user found with id ${userId} in the userMap`);
+    for (const userId of userIds) {
+      if (!usersMap[userId]) {
+        throw new Error(`No user found with id ${userId} in the userMap`);
+      }
+      // @ts-expect-error TS2345
       uniqueUserIds.set(userId, usersMap[userId]);
-    });
+    }
     return [...uniqueUserIds.values()];
   };
 
   static getByRole(entity: EnrichedReissuance, role: RoleCode): IUser[] {
     const { usersByRole, userMap } = entity;
-    if (!usersByRole[role]) throw new Error(`No users with a role of ${role} were found found`);
+    if (!usersByRole[role]) {
+      throw new Error(`No users with a role of ${role} were found found`);
+    }
+    // @ts-expect-error TS2345
     return Recipients.getUsersByID(usersByRole[role], userMap);
   }
 

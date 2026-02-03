@@ -1,3 +1,4 @@
+import type { DirectoryEntry } from "@core/center-sdk";
 import type { Api, IContext, IDependencies } from "@core/common";
 import { ApiResponse, LambdaApi } from "@core/service";
 
@@ -18,18 +19,22 @@ async function getUser(request: Api.IRequest, ctx: IContext) {
   const emailAddress = request?.queryParams?.email;
   if (!emailAddress) throw ApiResponse.invalidRequest("Missing email query parameter.");
 
-  const users = await UserDirectory.getUsersByLoginID(ctx.env, emailAddress.toLowerCase(), ctx);
-  const userRecords = users?.map((user) => ({ env: ctx.env, user })) ?? null;
-  if (!userRecords) {
-    throw ApiResponse.notFound();
+  const users = await UserDirectory.getUsersByLoginID(ctx, emailAddress.toLowerCase());
+  if (!users) {
+    return ApiResponse.notFound();
   }
-  return ApiResponse.ok(
-    userRecords.map(({ env, user: { firstName, lastName, orgID, ID } }) => ({
-      env,
-      firstName,
-      lastName,
-      orgID,
-      userID: ID,
+
+  return ApiResponse.ok<DirectoryEntry[]>(
+    users.map((user) => ({
+      env: ctx.env,
+      emailAddress: user.emailAddress,
+      emailStatus: user.emailStatus,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      loginID: user.loginID,
+      loginDecommissioned: user.loginDecommissioned,
+      orgID: user.orgID,
+      userID: user.ID,
     })),
   );
 }

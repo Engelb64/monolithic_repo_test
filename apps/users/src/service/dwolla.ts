@@ -3,7 +3,7 @@ import {
   Utils,
   type Api,
   type IContext,
-  type IDwollaIntegretion,
+  type IDwollaIntegration,
   type IUser,
   type IUserWithData,
 } from "@core/common";
@@ -41,7 +41,7 @@ export class Dwolla {
           user.integrationInfo.dwolla = {
             externalID: customerID,
             fundingSources: [],
-          } as IDwollaIntegretion;
+          } as IDwollaIntegration;
 
           await UserUtilities.updateUserSnapshot(ctx, user, record.timeStamp);
         },
@@ -77,7 +77,7 @@ export class Dwolla {
             id: fundingSourceID,
           };
 
-          const currentDwollaIntegrationInfo = user.integrationInfo.dwolla as IDwollaIntegretion;
+          const currentDwollaIntegrationInfo = user.integrationInfo.dwolla as IDwollaIntegration;
           const updatedFundingSources = [
             ...currentDwollaIntegrationInfo.fundingSources,
             fundingSource,
@@ -87,7 +87,7 @@ export class Dwolla {
           user.integrationInfo.dwolla = {
             ...currentDwollaIntegrationInfo,
             fundingSources: updatedFundingSources,
-          } as IDwollaIntegretion;
+          } as IDwollaIntegration;
 
           await UserUtilities.updateUserSnapshot(ctx, user, record.timeStamp);
         },
@@ -125,13 +125,13 @@ export class Dwolla {
           if (!user.integrationInfo?.dwolla)
             return ApiResponse.conflict("User is missing a Dwolla customerId");
 
-          const currentDwollaIntegrationInfo = user.integrationInfo.dwolla as IDwollaIntegretion;
+          const currentDwollaIntegrationInfo = user.integrationInfo.dwolla as IDwollaIntegration;
 
           // Write updated snapshot to DynamoDB
           user.integrationInfo.dwolla = {
             ...currentDwollaIntegrationInfo,
             fundingSources: [],
-          } as IDwollaIntegretion;
+          } as IDwollaIntegration;
 
           await UserUtilities.updateUserSnapshot(ctx, user, record.timeStamp);
         },
@@ -187,7 +187,7 @@ export class Dwolla {
       if (!user.integrationInfo?.dwolla) return ApiResponse.noContent();
       return ApiResponse.ok({
         customerID: user.integrationInfo.dwolla.externalID,
-        fundingSources: (user.integrationInfo.dwolla as IDwollaIntegretion).fundingSources,
+        fundingSources: (user.integrationInfo.dwolla as IDwollaIntegration).fundingSources,
       });
     } catch (err) {
       ctx.logger.error("Failed to getting Dwolla customer", { userID, err });

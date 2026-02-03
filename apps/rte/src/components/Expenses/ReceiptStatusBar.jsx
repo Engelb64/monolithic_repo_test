@@ -177,6 +177,8 @@ const ReceiptStatusBar = ({
       onClick={openFileDialog}
       inline
       isSmall={isSmall}
+      role="button"
+      aria-label="Upload a receipt"
     >
       {text}
     </StyledSimpleButton>
@@ -184,7 +186,11 @@ const ReceiptStatusBar = ({
 
   const renderReceiptAffidavitInfo = () => {
     if (receiptAffidavitAvailable) {
-      return <span>Marked as missing</span>;
+      return (
+        <span role="status" aria-live="polite">
+          Marked as missing
+        </span>
+      );
     }
 
     return null;
@@ -227,6 +233,8 @@ const ReceiptStatusBar = ({
             <StyledSimpleButton
               inline
               disabled={receiptAffidavitAvailable || !canEdit || receipts.length > 0}
+              role="button"
+              aria-label="Mark receipt as missing"
             >
               Missing receipts?
             </StyledSimpleButton>
@@ -238,7 +246,11 @@ const ReceiptStatusBar = ({
         menuItems.push({
           actionLabel: "Remove this receipt",
           onClick: toggleShowDeleteDetachModal,
-          render: () => <StyledSimpleButton inline>Remove this receipt</StyledSimpleButton>,
+          render: () => (
+            <StyledSimpleButton inline role="button" aria-label="Remove receipt">
+              Remove this receipt
+            </StyledSimpleButton>
+          ),
         });
       }
 
@@ -259,7 +271,12 @@ const ReceiptStatusBar = ({
         trigger={["click"]}
         placement="bottomRight"
       >
-        <IconStyled type="ellipsis" role="img" data-testid="receipt-actions" />
+        <IconStyled
+          type="ellipsis"
+          role="img"
+          data-testid="receipt-actions"
+          aria-label="More options"
+        />
       </Dropdown>
     );
   };
@@ -298,7 +315,7 @@ const ReceiptStatusBar = ({
 
   return (
     <CarouselHeader>
-      <CarouselHeaderTopLabel as="h4">
+      <CarouselHeaderTopLabel as="h4" role="region" aria-label="Receipt management section">
         {isManualDistanceMode || !isMileage ? "Receipts" : "Route"}
         {isManualDistanceMode && canEdit && renderTitleActions(dataReady && receipts.length)}
       </CarouselHeaderTopLabel>
@@ -306,7 +323,19 @@ const ReceiptStatusBar = ({
         dataReady &&
         receipts.length > 0 &&
         !getIsPDF(activeReceipt.type) && (
-          <RotateLeftIcon component={RotateLeftSVG} onClick={handleRotateLeft} />
+          <RotateLeftIcon
+            component={RotateLeftSVG}
+            onClick={handleRotateLeft}
+            role="button"
+            aria-label="Rotate receipt left"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleRotateLeft();
+              }
+            }}
+          />
         )}
       {(isManualDistanceMode || !isMileage) && renderReceiptActions()}
       {dataReady && receipts.length === 0 && renderReceiptAffidavitInfo()}

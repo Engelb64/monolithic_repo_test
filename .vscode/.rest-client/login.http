@@ -1,0 +1,6 @@
+# @name login
+POST https://stage2-api.centercard.com/oauth/v3.0/token
+Center-version: 2023-07-14
+Content-Type: application/json
+Authorization: Basic {{$dotenv AUTH_LOGIN}}
+```

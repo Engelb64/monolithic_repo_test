@@ -368,7 +368,7 @@ export class ImportDefaultApprover {
     ruleID: string | null;
     userID: string;
   }): Promise<string[]> {
-    const errors = [];
+    const errors: string[] = [];
     try {
       const rule: Partial<IPolicyRuleRecord> = ImportDefaultApprover.getRuleObject({
         ctx,
@@ -397,11 +397,11 @@ export class ImportDefaultApprover {
         ctx.logger.verbose(`Conditional check failed ${retry + 1}/10 times.`);
       }
 
-      // @ts-expect-error TS2345
-      retry === 10 ? errors.push("Error creating default user rule") : null;
+      if (retry === 10) {
+        errors.push("Error creating default user rule");
+      }
     } catch (err) {
       ctx.logger.error("Error creating default user rule", { error: err });
-      // @ts-expect-error TS2345
       errors.push("Error creating default user rule");
     }
     return errors;
@@ -501,21 +501,18 @@ export class ImportDefaultApprover {
 
   static async getAllUsersForOrg(ctx: IContext): Promise<object> {
     try {
-      const properties = [
-        "ID",
-        "emailAddress",
-        "firstName",
-        "lastName",
-        "defaultApprover",
-        "roles",
-      ];
-      const users = await Users.getAllInOrgPrivate(ctx, {
+      const users = (await Users.getAllInOrgPrivate(ctx, {
         archived: false,
-        properties,
-      });
-      ctx.logger.verbose("Users retrieved.", users.length);
+        properties: ["ID", "emailAddress", "firstName", "lastName", "defaultApprover", "roles"],
+      })) as Pick<
+        IUser,
+        "ID" | "emailAddress" | "firstName" | "lastName" | "defaultApprover" | "roles"
+      >[];
+      ctx.logger.verbose("Users retrieved.", { length: users.length });
       const usersObj = {};
-      users.forEach((user) => (usersObj[user.emailAddress?.toLocaleLowerCase()] = user));
+      for (const user of users) {
+        usersObj[user.emailAddress?.toLocaleLowerCase()] = user;
+      }
       return usersObj;
     } catch (e) {
       ctx.logger.error("Failed to get users", { error: e });

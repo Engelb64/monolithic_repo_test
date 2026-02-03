@@ -7,7 +7,7 @@
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "regen-smart-receipts": "AWS_SDK_LOAD_CONFIG=1 node ./dist/fix-unit-price-miscalculation",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -19,14 +19,13 @@
     "@core/mongo": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@scripts/file-logger": "workspace:*",
-    "aws-sdk": "2.1502.0",
-    "axios": "^1.9.0"
+    "aws-sdk": "2.1502.0"
   },
   "devDependencies": {
     "@types/node": "^20.17.47",
     "@types/uuid": "^9.0.7",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

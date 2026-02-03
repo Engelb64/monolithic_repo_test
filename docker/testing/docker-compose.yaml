@@ -1,4 +1,3 @@
-version: "3"
 services:
   ddb:
     container_name: dynamodb
@@ -43,8 +42,11 @@ services:
       - transport.host=_local_,_site_
       - network.publish_host=_local_
       - "memlock=-1:-1"
+      # Override default config to allow our tests to pass
+      - "indices.query.bool.max_clause_count=20480"
       # Explicitly disable security for local development
-      - "plugins.security.disabled=true"
+      # See https://github.com/opensearch-project/security/issues/4062
+      - "DISABLE_SECURITY_PLUGIN=true"
     ulimits:
       memlock:
         soft: -1
@@ -63,11 +65,11 @@ services:
     # We have to build our own. See:
     # - https://opensearch.org/docs/latest/security-plugin/configuration/disable#remove-opensearch-dashboards-plugin
     # - https://medium.com/analytics-vidhya/how-to-understand-building-images-with-docker-compose-24cbdbc0641f
-    build: opensearch-dashboards/
+    # build: opensearch-dashboards/
     container_name: opensearch-dashboards
     depends_on:
       - opensearch
-    image: opensearch-dashboards-no-security:2
+    image: wwright/opensearch-dashboards-no-security:latest
     ports:
       - "5601:5601"
     environment:

@@ -208,15 +208,18 @@ const ExpenseTypeList = (props) => {
       {
         actionLabel: "Edit expense type",
         onClick: () => handleEdit(rec.ID),
+        ariaLabel: `Edit expense type ${rec.name}`,
       },
       {
         actionLabel: "Add visibility rule",
         onClick: () => handleAddVisibilityRule([rec], DIALOG_KEY.AddVisibilityRule),
+        ariaLabel: `Add visibility rule to ${rec.name}`,
       },
       {
         actionLabel: "Deactivate",
         onClick: () => onDeactivate(rec),
         render: () => <RedText>Deactivate</RedText>,
+        ariaLabel: `Deactivate expense type ${rec.name}`,
       },
     );
 
@@ -249,6 +252,10 @@ const ExpenseTypeList = (props) => {
           }
           return 0;
         },
+        onCell: (record) => ({
+          "aria-label": `Expense type name: ${record.name}${record.isDeleted ? ", deactivated" : ""}`,
+          role: "cell",
+        }),
         render: (val, rec) => (
           <>
             <DrillDownLink
@@ -256,6 +263,7 @@ const ExpenseTypeList = (props) => {
               onClick={() => {
                 handleEdit(rec.ID);
               }}
+              aria-label={`Edit expense type ${val}${rec.isDeleted ? ", deactivate" : ""}`}
             >
               <HighlighterStyled
                 isDeactivated={rec.isDeleted}

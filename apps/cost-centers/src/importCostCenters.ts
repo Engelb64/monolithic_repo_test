@@ -628,8 +628,7 @@ export class ImportCostCenters {
           !costCentersCantBeDeactivated.some(
             (ccCantBeDeactivate) =>
               ccCantBeDeactivate.ID === ccForDeactivate.ID ||
-              (ccCantBeDeactivate.name === ccForDeactivate.name &&
-                ccCantBeDeactivate.name === ccForDeactivate.name),
+              ccCantBeDeactivate.name === ccForDeactivate.name,
           ),
       );
 

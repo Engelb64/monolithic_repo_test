@@ -1,8 +1,7 @@
 import AWS, { S3 } from "aws-sdk";
-import axios from "axios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { Services } from "@core/common";
+import { HttpClient, Services } from "@core/common";
 import * as Test from "@core/test-utils";
 import { getAuthToken, TestCredentials } from "@core/test-utils";
 
@@ -25,7 +24,7 @@ const ctx = Test.Mocks.getMockContext({
   params: {
     S3,
     LambdaServiceRequest: Services.LambdaServiceRequest,
-    axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+    httpClient: new HttpClient({ validateStatus: (status) => status < 500 }),
     SecretsManager: AWS.SecretsManager,
     IsIntegrationTest: true,
   },

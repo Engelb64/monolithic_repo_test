@@ -24,7 +24,7 @@ const DynamicForm = ({ entity, form: formFromProps, fields, actions, onSubmit })
   if (!form) return null;
 
   return (
-    <Form {...{ onSubmit }}>
+    <Form {...{ onSubmit }} tabIndex={0}>
       <SectionDetails
         {...{
           entity,

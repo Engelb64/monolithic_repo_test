@@ -1,6 +1,10 @@
 import _ from "lodash";
 
-import { Organizations } from "@core/center-sdk";
+import {
+  Organizations,
+  type IUserCommunicationPreferences,
+  type NotificationRecipient,
+} from "@core/center-sdk";
 import {
   ApiResponse,
   EmailStatus,
@@ -12,7 +16,6 @@ import {
 } from "@core/common";
 
 import { reminderTypes, services } from "../consts";
-import { type EmailRecipient } from "../types/api/ReimbursementEmail";
 import {
   constructTemplate,
   getBaseUrl,
@@ -20,7 +23,7 @@ import {
   getRecipientsList,
   getUsers,
   initializeEmailTransporter,
-  isStatusAllowed,
+  isAllowedToReceiveEmail,
   queryConstructor,
   sendWithRetry,
 } from "./helpers";
@@ -29,28 +32,29 @@ import {
   getUsersWithExpensesPendingApproval,
   getUsersWithUnsubmittedExpenses,
 } from "./remindersLogic";
+import type { UserCounts } from "./remindersLogic/delinquent";
 
-const getEmailsConfig = (ctx: any) => {
+const getEmailsConfig = (ctx: IContext) => {
   ctx.logger.verbose(`Getting Emails config for environment ${ctx.env}`);
 
   return ctx.queryConfig("emails-config.json");
 };
 
-const getEmailsTemplates = (ctx: any) => {
+const getEmailsTemplates = async (ctx: IContext) => {
   ctx.logger.verbose(`Getting Emails template snippets for environment ${ctx.env}`);
 
-  return ctx.params.s3UtilsV2.readJSONFile(
-    ctx.config.buckets.config,
+  return (await ctx.params!.s3UtilsV2!.readJSONFile(
+    ctx.config.buckets!.config!,
     "emails-template-snippets.json",
-  );
+  )) as Record<string, any>;
 };
 
 export type IRemindersParams = {
   customMessage: string;
   reminderType: string;
-  replyTo: EmailRecipient[];
-  searchBarFilter: string;
+  replyTo: NotificationRecipient[];
   service: string;
+  searchBarFilter?: string;
 };
 
 export async function sendReminderEmails(
@@ -59,12 +63,16 @@ export async function sendReminderEmails(
   ctx: IContext,
 ): Promise<IApiResponse> {
   try {
-    const [config, templateSnippets]: [any, any] = await Promise.all([
+    const { service, reminderType, customMessage, searchBarFilter, replyTo } = params;
+
+    if (service !== services.EXPENSES) {
+      throw ApiResponse.invalidParameter(`service: ${service}`);
+    }
+
+    const [config, templateSnippets] = await Promise.all([
       getEmailsConfig(ctx),
       getEmailsTemplates(ctx),
     ]);
-    const { DELINQUENT, PENDING_APPROVAL, UNSUBMITTED } = reminderTypes;
-    const { EXPENSES } = services;
     const {
       reminderLabels,
       reminderLabelsSingular,
@@ -83,46 +91,40 @@ export async function sendReminderEmails(
     const { centerAdminEmail, reminderLinkPaths } = config;
     const baseURL = getBaseUrl(ctx.env);
 
-    const { service, reminderType, customMessage, searchBarFilter, replyTo } = params;
-    let aggregateUserCounts = null;
-
-    if (service !== EXPENSES) {
-      throw ApiResponse.invalidParameter(`service: ${service}`);
-    }
     ctx.logger.verbose(`Sending a reminder for ${reminderType} from ${service}`);
 
-    if (service === EXPENSES) {
-      switch (reminderType) {
-        case DELINQUENT:
-          // @ts-expect-error TS2322
-          aggregateUserCounts = await getUsersWithDelinquentExpenses(orgID, ctx, searchBarFilter);
-          break;
-        case PENDING_APPROVAL:
-          // @ts-expect-error TS2322
-          aggregateUserCounts = await getUsersWithExpensesPendingApproval(
-            orgID,
-            ctx,
-            searchBarFilter,
-          );
-          break;
-        case UNSUBMITTED:
-          // @ts-expect-error TS2322
-          aggregateUserCounts = await getUsersWithUnsubmittedExpenses(orgID, ctx, searchBarFilter);
-          break;
-        default:
-          throw ApiResponse.invalidParameter(`reminderType: ${reminderType}`);
-      }
+    let aggregateUserCounts: UserCounts;
+    const { DELINQUENT, PENDING_APPROVAL, UNSUBMITTED } = reminderTypes;
+    switch (reminderType) {
+      case DELINQUENT:
+        aggregateUserCounts = await getUsersWithDelinquentExpenses(orgID, ctx, searchBarFilter);
+        break;
+      case PENDING_APPROVAL:
+        aggregateUserCounts = await getUsersWithExpensesPendingApproval(
+          orgID,
+          ctx,
+          searchBarFilter,
+        );
+        break;
+      case UNSUBMITTED:
+        aggregateUserCounts = await getUsersWithUnsubmittedExpenses(orgID, ctx, searchBarFilter);
+        break;
+      default:
+        throw ApiResponse.invalidParameter(`reminderType: ${reminderType}`);
     }
 
     // Reminders helper methods
-    const augmentWithUserData = (userMap, orgUsers) => {
+    const augmentWithUserData = (
+      userMap: UserCounts,
+      orgUsers: Record<string, IUser>,
+    ): Record<string, IUser & { count: number }> => {
       ctx.logger.verbose("Augmenting users…");
-      const users = {};
-      _.forEach(userMap, (user, userID) => {
-        const userData: IUser = orgUsers[userID];
+      const users: Record<string, IUser & { count: number }> = {};
+      for (const [userID, user] of Object.entries(userMap)) {
+        const userData = orgUsers[userID];
         if (!userData) {
           ctx.logger.warn(`Cannot find active user by ID: ${userID}`, { orgID, userID });
-          return;
+          continue;
         }
         if (userData.emailStatus === EmailStatus.undeliverable) {
           ctx.logger.verbose(
@@ -133,29 +135,38 @@ export async function sendReminderEmails(
               emailAddress: userData.emailAddress,
             },
           );
-          return;
+          continue;
         }
         users[userID] = {
+          ...userData,
           ...user,
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          emailAddress: userData.emailAddress,
         };
-      });
+      }
       return users;
     };
 
-    const augmentWithCommPrefsData = (users, commPrefs) => {
+    const augmentWithCommPrefsData = (
+      users: Record<string, IUser & { count: number }>,
+      commPrefs: Record<string, IUserCommunicationPreferences>,
+    ) => {
       ctx.logger.verbose("Augmenting with comm prefs…");
-      const usersWithCommPrefs = { ...users };
-      _.forEach(commPrefs, (prefs, userID) => {
+      const usersWithCommPrefs: Record<
+        string,
+        IUser & { count: number; htmlEmail?: string; subject?: string; textEmail?: string }
+      > = { ...users };
+      for (const [userID, prefs] of Object.entries(commPrefs)) {
+        if (!usersWithCommPrefs[userID]) {
+          continue;
+        }
         const {
           emails: { optOut, alternateEmail },
         } = prefs;
-        if (!usersWithCommPrefs[userID]) return;
-        if (optOut && !alternateEmail) delete usersWithCommPrefs[userID];
-        else if (alternateEmail) usersWithCommPrefs[userID].emailAddress = alternateEmail;
-      });
+        if (optOut && !alternateEmail) {
+          delete usersWithCommPrefs[userID];
+        } else if (alternateEmail) {
+          usersWithCommPrefs[userID]!.emailAddress = alternateEmail;
+        }
+      }
       return usersWithCommPrefs;
     };
 
@@ -260,10 +271,9 @@ export async function sendReminderEmails(
       const orgUsers = await getUsers(ctx, { orgid: orgID, archived: false, omitprops: true });
       const commPrefs = await getCommPrefs(ctx, { orgid: orgID });
       const org = await Organizations.getOrganization(orgID, ctx);
-      const callerID = _.get(ctx, "user.ID");
+      const callerID = ctx.user.ID;
       // CR is not from same org
-      // @ts-expect-error TS2322
-      let sender: EmailRecipient & Pick<IUser, "orgID"> = ctx.user.hasRole(RoleCode.CR)
+      let sender: NotificationRecipient | undefined = ctx.user.hasRole(RoleCode.CR)
         ? ctx.user
         : orgUsers[callerID];
       const isUserSynthetic =
@@ -272,29 +282,32 @@ export async function sendReminderEmails(
         (!sender.emailAddress && ctx.user.hasRole(RoleCode.CR)) ||
         (sender.orgID === "synthetic" && ctx.user.hasRole(RoleCode.CR));
 
-      if (isUserSynthetic) {
+      if (isUserSynthetic || !sender) {
         sender = {
           ID: "",
+          emailAddress: centerAdminEmail as string,
           firstName: "Center",
           lastName: "Support",
-          emailAddress: centerAdminEmail,
+          loginID: "",
           orgID: "",
         };
       }
+
       const enrichedUsers = augmentWithCommPrefsData(
         augmentWithUserData(aggregateUserCounts, orgUsers),
         commPrefs,
       );
-      _.forEach(enrichedUsers, (user, userID) => {
+
+      for (const [userID, user] of Object.entries(enrichedUsers)) {
         const { htmlEmail, textEmail, subject } = constructReminderEmailTemplate(
           user,
           sender.firstName,
           org.name,
         );
-        enrichedUsers[userID].htmlEmail = htmlEmail;
-        enrichedUsers[userID].textEmail = textEmail;
-        enrichedUsers[userID].subject = subject;
-      });
+        enrichedUsers[userID]!.htmlEmail = htmlEmail;
+        enrichedUsers[userID]!.textEmail = textEmail;
+        enrichedUsers[userID]!.subject = subject;
+      }
 
       if (ctx.dryRun) {
         ctx.logger.verbose("Test reminder bailing out early without sending spam");
@@ -303,10 +316,9 @@ export async function sendReminderEmails(
 
       // CV3-7710: send these in sequence to avoid getting throttled by aws SES service (14/s limit)
       const transporter = await initializeEmailTransporter(ctx);
-      const toSendCount = _.keys(enrichedUsers).length;
+      const toSendCount = Object.keys(enrichedUsers).length;
       let sentCount = 0;
-      for (const userID in enrichedUsers) {
-        const user = enrichedUsers[userID];
+      for (const [userID, user] of Object.entries(enrichedUsers)) {
         const email = {
           headers: {
             "x-cid-recipient-user": userID,
@@ -320,17 +332,19 @@ export async function sendReminderEmails(
           text: user.textEmail,
         };
 
-        const isEmailValid = isStatusAllowed(user.emailStatus);
+        const isEmailAllowed = await isAllowedToReceiveEmail(ctx, user);
 
-        if (isEmailValid) {
+        if (isEmailAllowed) {
           const success = await sendWithRetry(ctx, transporter, user.emailAddress, email, 3);
-          if (success) ++sentCount;
+          if (success) {
+            sentCount++;
+          }
 
           // self-throttle because nodemailer does not do much work before returning (logs show that our calls are 1-10 ms apart)
           await Utils.wait(10);
         } else {
           ctx.logger.verbose(
-            `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+            `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
           );
         }
       }

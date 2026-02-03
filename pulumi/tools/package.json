@@ -2,7 +2,7 @@
   "name": "@core/pulumi-tools",
   "main": "src/index.ts",
   "scripts": {
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "lint:all": "eslint .",
     "pulumi:deploy": "pulumi stack select -s prod-stage -c && pulumi up -s prod-stage -y",
@@ -14,15 +14,15 @@
     "@core/eslint-config": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@types/node": "^20.17.47",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "dependencies": {
     "@core/pulumi": "workspace:*",
-    "@pulumi/aws": "^6.81.0",
+    "@pulumi/aws": "^6.83.0",
     "@pulumi/aws-apigateway": "^2.6.2",
     "@pulumi/awsx": "^2.21.1",
     "@pulumi/command": "^1.0.5",
-    "@pulumi/eks": "^3.9.1",
+    "@pulumi/eks": "^4.0.1",
     "@pulumi/kubernetes": "^4.23.0",
     "@pulumi/kubernetes-cert-manager": "^0.2.0",
     "@pulumi/kubernetesx": "^0.1.6",

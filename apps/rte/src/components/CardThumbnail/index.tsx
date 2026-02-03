@@ -34,14 +34,14 @@ export const CardThumbnail = ({ isVirtual, cardBehavior }: CardThumbnailProps) =
       className={`h-[2.325rem] w-[3.75rem] rounded-sm bg-right ${backgroundColor}`}
       style={{
         boxShadow: "0px 1px 2px 0px rgba(0, 0, 0, 0.30), 0px 1px 3px 1px rgba(0, 0, 0, 0.15)",
-        backgroundImage: `url(${backgroundImage})`,
+        backgroundImage: `url(${JSON.stringify(backgroundImage)})`,
       }}
     >
       <div className="flex h-[2.325rem] w-[3.75rem] shrink-0 flex-col items-start gap-2.5 p-1">
         <div className="flex flex-[1_0_0] flex-col items-end justify-end self-stretch">
           <div className="flex items-end justify-between self-stretch">
-            <CenterLogo />
-            <MasterCardLogo />
+            <CenterLogo role="img" aria-hidden="true" />
+            <MasterCardLogo role="img" aria-hidden="true" />
           </div>
         </div>
       </div>

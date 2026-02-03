@@ -23,13 +23,11 @@ export class ERPConnectors {
     request.queryParams = { connected: true };
     const connectionStates: ConnectionState[] = await request.send();
 
-    if (connectionStates.length > 0) {
-      return connectionStates
-        .filter((state) => !this.ignoreERPConnections.has(state.type))
-        .map((state) => state.orgID);
-    } else {
-      return null;
-    }
+    return connectionStates.length > 0
+      ? connectionStates
+          .filter((state) => !this.ignoreERPConnections.has(state.type))
+          .map((state) => state.orgID)
+      : null;
   }
 
   static async getDimensions(ctx: IContext): Promise<any> {

@@ -329,7 +329,7 @@ export class MongoBookingMetrics {
     this.ctx.logger.verbose("getTMCMatchingMetrics query", { query: stringifyMongo(query) });
 
     const collection = await this.sourceCollection();
-    // eslint-disable-next-line @typescript-eslint/await-thenable
+
     const cursor = await collection.aggregate(query);
 
     // Transform the results.

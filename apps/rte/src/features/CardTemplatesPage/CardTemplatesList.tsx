@@ -155,6 +155,7 @@ const CardTemplatesList = ({ cardTemplates, error, loading, paginationParams, on
               shape="pill"
               size="medium"
               variant="secondary"
+              aria-label="More options"
             />
           </div>
         </Dropdown>

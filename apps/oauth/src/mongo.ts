@@ -74,13 +74,15 @@ export class Mongo {
 
   static async getLoginSettingsByEmailDomain(
     ctx: IContext,
-    emailDomain: string,
-  ): Promise<ILoginSettings> {
+    emailDomain: string | undefined,
+  ): Promise<ILoginSettings | undefined> {
+    if (!emailDomain) {
+      return undefined;
+    }
     const wrapper = await this.getLoginSettingsWrapper(ctx);
-    let data: Document;
+    let data: Document | null;
 
     try {
-      // @ts-expect-error TS2322
       data = await wrapper.findOne({
         allowedDomains: {
           $elemMatch: { domain: emailDomain, isVerified: true },
@@ -93,10 +95,7 @@ export class Mongo {
       throw err;
     }
 
-    // @ts-expect-error TS2322
-    if (!data) return null;
-
-    return data as ILoginSettings;
+    return (data as ILoginSettings) || undefined;
   }
 
   static async getLoginSettingsByOrgId(ctx: IContext, orgID: string): Promise<ILoginSettings> {

@@ -38,9 +38,9 @@ const FormatCardNumber = ({ cardNumber }: FormatCardNumberProps) => {
   return (
     <CardNumberWrapper>
       <GroupCardNumberContainer>
-        {formattedNumber?.map((group) => <div>{group}</div>)}
+        {formattedNumber?.map((group) => <div key={group}>{group}</div>)}
       </GroupCardNumberContainer>
-      <CopyToClipboard {...{ text: cardNumber }} />
+      <CopyToClipboard {...{ text: cardNumber, ariaLabel: "Copy card number" }} />
     </CardNumberWrapper>
   );
 };
@@ -142,12 +142,20 @@ const CardPreview = ({
               </div>
               <CardDetails>
                 <CardDetailsItem>
-                  <CardDetailsLabel isVirtual={isVirtualCardAvailable}>VALID THRU</CardDetailsLabel>
-                  {securityInfo.cardExpiration}
+                  <CardDetailsLabel isVirtual={isVirtualCardAvailable} aria-hidden="true">
+                    VALID THRU
+                  </CardDetailsLabel>
+                  <span aria-label={`Valid through ${securityInfo.cardExpiration}`}>
+                    {securityInfo.cardExpiration}
+                  </span>
                 </CardDetailsItem>
                 <CardDetailsItem>
-                  <CardDetailsLabel isVirtual={isVirtualCardAvailable}>CVC</CardDetailsLabel>
-                  {securityInfo.securityCode}
+                  <CardDetailsLabel isVirtual={isVirtualCardAvailable} aria-hidden="true">
+                    CVC
+                  </CardDetailsLabel>
+                  <span aria-label={`CVC ${securityInfo.securityCode}`}>
+                    {securityInfo.securityCode}
+                  </span>
                 </CardDetailsItem>
               </CardDetails>
             </span>

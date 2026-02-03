@@ -5,10 +5,11 @@ import {
   UserAdapter,
   UserReimbursementPolicies,
   type IContext,
-  type IDwollaIntegretion,
+  type IDwollaIntegration,
   type IUser,
   type IUserEventData,
 } from "@core/common";
+import type { SpotnanaIntegrationInfo } from "@core/common/src/interfaces/User";
 import { EventProjector, type IDBEventItem } from "@core/dynamodb";
 
 import { UserUtilities } from "./utils";
@@ -140,6 +141,7 @@ export class UserProjector extends EventProjector<Partial<IUser>> {
         "travelArrangerOf",
         "travelArrangerOfInfo",
         "travelPolicies",
+        "loginRestricted",
       ].includes(key)
         ? srcValue // replace
         : undefined; // default merge
@@ -217,7 +219,7 @@ export class UserProjector extends EventProjector<Partial<IUser>> {
             ...integrationInfo,
             spotnana: {
               ...spotnana,
-              persona: event.spotnanaPersonaType,
+              persona: event.spotnanaPersonaType as SpotnanaIntegrationInfo["persona"],
             },
           };
         }
@@ -347,7 +349,7 @@ export class UserProjector extends EventProjector<Partial<IUser>> {
   addFundingSource = (event) => {
     const user = this.projection;
     if (user.integrationInfo?.dwolla) {
-      const dwollaInfo: IDwollaIntegretion = user.integrationInfo.dwolla as IDwollaIntegretion;
+      const dwollaInfo: IDwollaIntegration = user.integrationInfo.dwolla as IDwollaIntegration;
 
       if (
         dwollaInfo &&
@@ -361,7 +363,7 @@ export class UserProjector extends EventProjector<Partial<IUser>> {
   removeFundingSource = (event) => {
     const user = this.projection;
     if (user.integrationInfo?.dwolla) {
-      const dwollaInfo: IDwollaIntegretion = user.integrationInfo.dwolla as IDwollaIntegretion;
+      const dwollaInfo: IDwollaIntegration = user.integrationInfo.dwolla as IDwollaIntegration;
 
       if (dwollaInfo) {
         const { id } = event.fundingSource;

@@ -9,7 +9,6 @@
 import "dd-trace/init";
 
 import { CloudWatchEvents, S3, SESV2, SNS, SQS } from "aws-sdk";
-import axios from "axios";
 
 import { Services, type Api, type Lambda } from "@core/common";
 import { DynamoDBClient } from "@core/dynamodb";
@@ -32,10 +31,10 @@ const commonDeps = {
     apiKey: process.env.FEATURE_FLAGS_API_KEY,
   }),
 };
+
 // Make sure we use only a single instance of our API so we don't trigger the
 // file descriptor leak described at https://bahr.dev/2021/06/03/lambda-emfile/
 const api = new API({
-  axios,
   Processor,
   S3,
   OpenAPI,

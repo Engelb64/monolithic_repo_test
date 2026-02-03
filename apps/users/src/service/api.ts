@@ -63,7 +63,7 @@ export class API extends LambdaApi {
     this.on("POST", "/v3.0/batch", PostUser.batchGetUsers.bind(PostUser));
     this.on("POST", "/v3.0/loginids", PostUser.getUsersByLoginIDs.bind(PostUser));
     this.on("POST", "/v3.0/batch/private", PostUser.batchGetUsers_private.bind(PostUser));
-    this.on("POST", "/v3.0/bulk/defaultapprover", API.defaultApproverBulkUpdate.bind(this));
+    this.on("POST", "/v3.0/bulk/defaultapprover", API.defaultApproverBulkUpdate.bind(API));
     this.on("POST", "/v3.0/tmc/private", PostUser.getUsersByTmcIds.bind(PostUser));
     this.on("GET", "/v3.0/private", GetUser.getUsers_private.bind(GetUser));
     this.on("GET", "/v3.0/me", GetUser.getUserMe.bind(GetUser));
@@ -81,14 +81,17 @@ export class API extends LambdaApi {
     this.on("POST", "/v3.0", PostUser.createUser.bind(PostUser));
     this.on("PATCH", "/v3.0/me", PatchUser.handleRequest.bind(PatchUser));
     this.on("PUT", "/v3.0/me/incrementalinfo", PutUser.updateIncrementalInfo.bind(PutUser));
+    this.on("POST", "/v3.0/fronteggwebhook", PostUser.handleFronteggHook.bind(PostUser));
     this.on("PUT", "/v3.0/fraudalert", PutUser.enableFraudAlert.bind(PutUser));
-    this.on("PUT", "/v3.0/updateaddress", PutUser.updateAddress.bind(PostUser));
+    this.on("PUT", "/v3.0/updateaddress", PutUser.updateAddress.bind(PutUser));
     this.on("PATCH", "/v3.0/{userID}", PatchUser.handleRequest.bind(PatchUser));
     this.on("PUT", "/v3.0/{userID}", PutUser.handleRequest.bind(PutUser));
     this.on("PUT", "/v3.0/{userID}/devicetoken", PostUser.setDeviceToken.bind(PostUser));
     this.on("PUT", "/v3.0/{userID}/removedevicetoken", PostUser.removeDeviceToken.bind(PostUser));
     this.on("PUT", "/v3.0/bulk/private", PutUser.bulkUpdate_private.bind(PutUser));
     this.on("PUT", "/v3.0/bulk/removerole/private", PutUser.bulkRemoveRole_private.bind(PutUser));
+
+    this.on("POST", "/v3.0/decommission/private", PostUser.decommission.bind(PostUser));
 
     this.on("GET", "/v3.0/status/{loginID}", GetUser.userStatus.bind(GetUser));
     this.on("POST", "/v3.0/enable", PostUser.enabledUser.bind(PostUser));
@@ -223,16 +226,18 @@ export class API extends LambdaApi {
     //If it's not an event bus event, then it's a normal SNS message from the card processor.
     //
     if (message.entityType && message.eventType) {
-      ctx.logger.verbose("Event bus event received. Determining if we need to act on it.", message);
+      ctx.logger.verbose("Event bus event received. Determining if we need to act on it.", {
+        message,
+      });
       await this.onReceiveEventBusEvent(message, ctx);
       // @ts-expect-error TS2322
       return null;
     }
 
     const topicArn = sns.TopicArn;
-    ctx.logger.verbose("Users get an event from topic arn:", topicArn);
+    ctx.logger.verbose("Users get an event from topic arn:", { topicArn });
 
-    ctx.logger.verbose("Extracted message", message);
+    ctx.logger.verbose("Extracted message", { message });
 
     if (_.includes(topicArn, "email-delivery-failure")) {
       try {

@@ -28,6 +28,17 @@ const SpinStyled = styled(Spin)`
 
 const TemplateLinkStyled = styled.a`
   color: ${Colors.link_blue};
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 const getImportListItemsText = (fieldName, isDownloadingFile) => ({

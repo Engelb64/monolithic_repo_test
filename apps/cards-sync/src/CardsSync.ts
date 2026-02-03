@@ -76,8 +76,9 @@ const processCardProgram = async (
       });
 
       await saveChangesToCenter(ctx, writeItems);
-      if (notificationsToSend?.length)
+      if (notificationsToSend?.length) {
         await informUsersOfNewCardExpiration(ctx, notificationsToSend);
+      }
     }
   } catch (err) {
     ctx.logger.error(`Error processing card program ${cardProgram.ID}`, err);
@@ -230,7 +231,7 @@ const informUsersOfNewCardExpiration = async (
     userMapWithCards[userID]!.push(cardID);
   }
   const usersToInform = new Set(notificationSeed.map((seed) => seed.userID));
-  ctx.logger.info("Informing users of card expiration", { notificationSeed });
+  ctx.logger.info(`Informing ${usersToInform.size} users of card expiration`, { notificationSeed });
   const batchedUsers = [...usersToInform].reduce<string[][]>(
     (acc, item) => {
       const lastBatch = acc.at(-1);
@@ -316,7 +317,7 @@ const updateCenterCard = async (
   ctx: IContext,
   { cardProgram, comdataCard, centerCard }: UpdateCenterCardInput,
 ): Promise<ICard> => {
-  const rawBalance = comdataCard.amountLimits?.cycleAmountLimitAvailable;
+  const rawBalance = comdataCard.amountLimits?.cycleAmountLimitAvailable.toString();
   const shouldUpdateExpiry = Card.shouldUpdateCardExpiration(
     Number(centerCard.expirationYYMM),
     Number(comdataCard.expirationYYMM),

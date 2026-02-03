@@ -16,11 +16,28 @@ const routes = [
   {
     component: routerData[Routes.SANCTION_LOCK_INFO_REQUEST].component,
     path: Routes.SANCTION_LOCK_INFO_REQUEST,
-    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_REGION_BLOCKED].component,
+    path: Routes.SANCTION_LOCK_REGION_BLOCKED,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_REJECTED].component,
+    path: Routes.SANCTION_LOCK_REJECTED,
   },
   {
     component: routerData[Routes.SANCTION_LOCK_INFO_COLLECTED].component,
     path: Routes.SANCTION_LOCK_INFO_COLLECTED,
+    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED].component,
+    path: Routes.SANCTION_LOCK_INCREMENTAL_INFO_COLLECTED,
+    exact: true,
+  },
+  {
+    component: routerData[Routes.SANCTION_LOCK_VALIDATION_ERROR].component,
+    path: Routes.SANCTION_LOCK_VALIDATION_ERROR,
     exact: true,
   },
 ];

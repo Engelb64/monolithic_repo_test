@@ -2,7 +2,7 @@ import moment from "moment";
 
 import apiUrl, { slot } from "./slotConfig";
 
-const CORS_PROXY = "https://cors.centercard.com";
+const CORS_PROXY = "https://cors.app-center.com";
 const API_URL = apiUrl || import.meta.env.REACT_APP_BUILD_API;
 
 export const getUriWithCorsProxy = (uri) => `${CORS_PROXY}/${uri}`;

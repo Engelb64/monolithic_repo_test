@@ -1,3 +1,4 @@
+import type { NotificationRecipient } from "@core/center-sdk";
 import { Utils as CIDUtils } from "@core/common";
 import { ApiResponse } from "@core/service";
 
@@ -32,15 +33,16 @@ export class Emails {
         "/v3.0/cardorderingemail/private",
         ctx,
       );
+      const recipient: NotificationRecipient = {
+        ID: user.ID,
+        loginID: user.loginID,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        emailAddress: user.emailAddress,
+        orgID: user.orgID,
+      };
       request.body = {
-        user: {
-          ID: user.ID,
-          loginID: user.loginID,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          emailAddress: user.emailAddress,
-          orgID: user.orgID,
-        },
+        user: recipient,
         link: errorFile || "",
         status: cardsOperation.status,
       };

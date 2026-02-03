@@ -5,14 +5,13 @@ import { PassThrough } from "stream";
 import { detect } from "chardet";
 import _ from "lodash";
 
-import type { IContext } from "@core/common";
-import { createWritableToNull, startCSVImportToCSVErrorFilePipeline } from "@core/import-csv";
+import { startCSVImportToCSVErrorFilePipeline } from "@core/import-csv";
 import { ApiResponse } from "@core/service";
 
 import { CIDElasticClient, type IESListItem } from "../Elastic";
 import { Fields } from "../Fields";
 import { ImportVisibilityRules } from "../importVisibilityRules";
-import { forEachBatch, getBucketName } from "../utils";
+import { applyExternalIDFromValue, forEachBatch, getBucketName } from "../utils";
 import type {
   ExportListItemsInput,
   ExportListItemsResult,
@@ -125,6 +124,7 @@ class ImportListItems implements ImportCSV {
     externalBucket,
     isDeactivateRules,
     isListItemDescriptionEnabled,
+    shouldExtractExternalIDFromValue,
   }: ImportListItemsInput): Promise<ImportListItemsResult> {
     const bucket: string = externalBucket || getBucketName(ctx);
     const fieldID = field.ID;
@@ -316,6 +316,9 @@ class ImportListItems implements ImportCSV {
       if (_.isEmpty(itemsToUpdate)) {
         ctx.logger.verbose(`No items to update in field ${fieldID}`);
       } else {
+        if (shouldExtractExternalIDFromValue) {
+          itemsToUpdate = applyExternalIDFromValue(ctx, itemsToUpdate);
+        }
         const activeResult = await forEachBatch(
           itemsToUpdate,
           (items) => esClient.PostListItems({ orgID, items, fieldID, refresh: false }),
@@ -354,6 +357,9 @@ class ImportListItems implements ImportCSV {
       if (_.isEmpty(itemsToCreate)) {
         ctx.logger.verbose(`No items to create in field ${fieldID}`);
       } else {
+        if (shouldExtractExternalIDFromValue) {
+          itemsToCreate = applyExternalIDFromValue(ctx, itemsToCreate);
+        }
         const createResult = await forEachBatch(
           itemsToCreate,
           (items) => esClient.PostListItems({ orgID, items, fieldID, refresh: false }),

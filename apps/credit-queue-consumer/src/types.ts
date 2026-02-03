@@ -24,7 +24,9 @@ export class TransactionsConfig {
         "https://sqs.us-west-2.amazonaws.com/563373298995/cid-${env}-processor-card-e427e-8942-4485.fifo",
     };
 
-    return QueueNames[type]?.replace("${env}", env) ?? "";
+    const template = QueueNames[type] ?? "";
+    const envStr = String(env ?? "");
+    return template.replace("${env}", envStr);
   };
 
   static enabledEnvVarName: Record<string, string> = {

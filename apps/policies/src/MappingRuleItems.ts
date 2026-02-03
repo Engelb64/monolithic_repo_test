@@ -172,7 +172,6 @@ export class MappingRuleItems {
       if (ruleItem.conditions?.length) {
         const condition = ruleItem.conditions.find((cond) => cond.property === updatedField);
         if (!_.isNil(condition?.value)) {
-          // @ts-expect-error TS18048
           const listItems = Array.isArray(condition?.value) ? condition.value : [condition.value];
           // @ts-expect-error TS2532
           searchParams[0].listItems = [...searchParams[0].listItems, ...listItems];

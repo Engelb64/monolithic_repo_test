@@ -4,10 +4,10 @@ import type { IExpense, IOrganization, IParentExpense, ISplit } from "@core/cent
 import {
   Time,
   Utils,
-  type IIntergrationInfo,
   type IUser,
   type IUserReference,
   type RoleCode,
+  type TIntegrationInfo,
 } from "@core/common";
 import { PaymentType } from "@core/rule-builder";
 import { ApiResponse } from "@core/service";
@@ -146,7 +146,7 @@ export class Users {
     ID?: string | null;
     defaultApprover?: unknown;
     emailAddress?: string;
-    integrationInfo?: IIntergrationInfo | null;
+    integrationInfo?: TIntegrationInfo | null;
     travelArrangerOf?: { ID: string }[];
   }): IUser {
     // This is missing many properties compared to IUser, but has enough for tests to pass

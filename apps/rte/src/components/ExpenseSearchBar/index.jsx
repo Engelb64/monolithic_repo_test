@@ -337,19 +337,23 @@ const ExpenseSearchBar = ({
       id={id}
       type="flex"
     >
-      <Col md={getSearchCols()} xs={24} className="expense-search-bar">
+      <Col md={getSearchCols()} xs={24} className="expense-search-bar" tabIndex={0}>
         {renderSearchInput()}
       </Col>
-      <Col md={getFlagsFilterCols()} xs={24} className="expense-flag-filter">
+      <Col md={getFlagsFilterCols()} xs={24} className="expense-flag-filter" tabIndex={0}>
         {renderFlagsSearch()}
       </Col>
-      <Col md={getDateFilterCols() * !hideDateFilter} xs={24 * !hideDateFilter}>
+      <Col md={getDateFilterCols() * !hideDateFilter} xs={24 * !hideDateFilter} tabIndex={0}>
         {renderDateSearch()}
       </Col>
-      <Col md={getAmountFilterCols() * !hideAmountFilter} xs={24 * !hideAmountFilter}>
+      <Col md={getAmountFilterCols() * !hideAmountFilter} xs={24 * !hideAmountFilter} tabIndex={0}>
         {renderAmountSearch()}
       </Col>
-      {hasAccessToStatusFilter && <Col md={getStatusFilterCols()}>{renderStatusSearch()}</Col>}
+      {hasAccessToStatusFilter && (
+        <Col md={getStatusFilterCols()} tabIndex={0}>
+          {renderStatusSearch()}
+        </Col>
+      )}
     </StyledRow>
   );
 };

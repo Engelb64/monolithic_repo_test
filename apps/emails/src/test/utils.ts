@@ -6,6 +6,7 @@ import type { AWSError } from "aws-sdk/lib/error";
 import type { Request } from "aws-sdk/lib/request";
 import { expect } from "vitest";
 
+import type { IUserCommunicationPreferences, NotificationRecipient } from "@core/center-sdk";
 import { loadConfig, type Api, type IConfig } from "@core/common";
 import { Mocks } from "@core/test-utils";
 
@@ -55,16 +56,17 @@ const tplNameList = new Set([
 
 export const link = "test-link";
 
-export const testUser = {
+export const testUser: NotificationRecipient = {
+  orgID: "testOrg1",
   ID: "testuserid1",
   loginID: "testuser@example.com",
   firstName: "Test",
   lastName: "User",
   emailAddress: "testuser@example.com",
-  emailStatus: "test",
 };
 
-export const user = {
+export const user: NotificationRecipient = {
+  orgID: "testOrg2",
   ID: "testuserid2",
   loginID: "testuser@realmail.com",
   firstName: "Test",
@@ -241,7 +243,7 @@ export class MockServiceRequest extends Mocks.ServiceRequest {
             pushNotifications: {
               optOut: false,
             },
-          };
+          } as unknown as IUserCommunicationPreferences;
         default:
           return {};
       }

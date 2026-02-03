@@ -1,0 +1,13 @@
+{
+  "extends": "@core/tsconfig/base.json",
+  "include": ["."],
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strictNullChecks": true
+  },
+  "exclude": ["node_modules"]
+}

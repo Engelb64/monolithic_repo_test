@@ -3,6 +3,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 import {
   AWS_API_VERSION,
+  awsRegion,
   createCloudLambda,
   createDynamoTable,
   createServiceLambdaResources,
@@ -10,6 +11,7 @@ import {
   DB_ACTION_READ,
   DB_ACTION_WRITE,
   dbStreamEventStream,
+  dopplerValues,
   dynamoDBPermission,
   env,
   getOutputValue,
@@ -24,7 +26,6 @@ const cfg = new pulumi.Config();
 
 const code = "card-templates";
 const slot = env.PULUMI_STAGE;
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -38,27 +39,10 @@ export = async () => {
     FEATURE_FLAGS_SDK_KEY,
     REACT_APP_DEVELOPER_API: DEVELOPER_API,
     METRICS_API_KEY,
-  } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!DEVELOPER_API) {
-    throw new Error(
-      "REACT_APP_DEVELOPER_API environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  } = dopplerValues("FEATURE_FLAGS_SDK_KEY", "REACT_APP_DEVELOPER_API", "METRICS_API_KEY");
 
   const { lambdaRole: httpRouteLambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -86,7 +70,7 @@ export = async () => {
   const configTable = await getTable(
     `Config_${environment}`,
     serviceName,
-    region || "us-west-2",
+    awsRegion || "us-west-2",
     accountId,
     environment,
   );
@@ -102,7 +86,7 @@ export = async () => {
     deletionProtectionEnabled: true,
     serviceName,
     name: "CardTemplates",
-    region: region ?? "us-west-2",
+    region: awsRegion ?? "us-west-2",
     streamEnabled: true,
     environment,
     accountId,
@@ -137,7 +121,7 @@ export = async () => {
   const { lambda: cdcLambda, role: cdcLambdaRole } = await createCloudLambda({
     code,
     codePath: "functions/cdc-cardtemplates",
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,

@@ -1,6 +1,5 @@
 import { decode } from "jsonwebtoken";
 
-import { FronteggClient } from "@core/auth-provider";
 import { Config, type IContext } from "@core/common";
 import type { ApiGateway } from "@core/service";
 import type { CognitoConfig } from "@core/service/src/classes/Cognito";
@@ -41,15 +40,9 @@ const handleFronteggToken = (
   token: string,
   event: ApiGateway.IAuthorizerEvent,
 ): Promise<UserInfo> => {
-  const authProvider = new FronteggClient({
-    clientID: process.env.FRONTEGG_API_CLIENT_ID,
-    secret: process.env.FRONTEGG_API_KEY,
-    logger: ctx.logger,
-  });
-
   const verifiedPayload = new FronteggTokenVerifier(ctx).verify(token, event);
 
-  return new FronteggTokenUserInfoExtractor(authProvider).extractUserInfo(verifiedPayload);
+  return new FronteggTokenUserInfoExtractor(ctx).extractUserInfo(verifiedPayload);
 };
 
 const handleCognitoToken = async (

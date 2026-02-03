@@ -3,11 +3,13 @@ import * as pulumi from "@pulumi/pulumi";
 
 import {
   AWS_API_VERSION,
+  awsRegion,
   createCloudLambda,
   createCloudQueue,
   createServiceLambdaResources,
   DB_ACTION_READ,
   dbStreamEventStream,
+  dopplerValues,
   env,
   getOutputValue,
   invokeLambdaPermission,
@@ -33,7 +35,6 @@ import swagger from "../../../apps/cards/src/service/swagger.json";
 const CARDS_LAMBDA_FILE_CODE_PATH = "service";
 
 const cfg = new pulumi.Config();
-const { region } = aws.config;
 const code = "cards";
 const current = aws.getCallerIdentity({});
 const configBucket = cfg.require("configBucket") as string;
@@ -54,23 +55,15 @@ type TCardsPulumiOutput = {
 };
 
 export = async (): Promise<TCardsPulumiOutput> => {
-  const { FEATURE_FLAGS_SDK_KEY, METRICS_API_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const { FEATURE_FLAGS_SDK_KEY, METRICS_API_KEY } = dopplerValues(
+    "FEATURE_FLAGS_SDK_KEY",
+    "METRICS_API_KEY",
+  );
 
   const accountId = await current.then((curr) => curr.accountId);
 
   const serviceLambda = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName: "cards",
     environment,
@@ -112,27 +105,27 @@ export = async (): Promise<TCardsPulumiOutput> => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-update-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     protocol: "lambda",
     endpoint: `${serviceLambda.arn}:stable`,
   });
   new aws.sns.TopicSubscription("sns-subscription-card-change", {
-    topic: `arn:aws:sns:${region}:${accountId}:card-change-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:card-change-${environment}`,
     protocol: "lambda",
     endpoint: `${serviceLambda.arn}:stable`,
     redrivePolicy: JSON.stringify({
-      deadLetterTargetArn: `arn:aws:sqs:${region}:${accountId}:card-change-${environment}-dlq`,
+      deadLetterTargetArn: `arn:aws:sqs:${awsRegion}:${accountId}:card-change-${environment}-dlq`,
     }),
   });
   new aws.lambda.Permission("card-change-sns-lambda-invoke-permission", {
     action: "lambda:InvokeFunction",
     function: `${serviceLambda.arn}:stable`,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:card-change-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:card-change-${environment}`,
     qualifier: "stable",
   });
   new aws.sns.TopicSubscription("sns-subscription-patch-user", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-patch-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-patch-${environment}`,
     protocol: "lambda",
     endpoint: `${serviceLambda.arn}:stable`,
   });
@@ -140,11 +133,11 @@ export = async (): Promise<TCardsPulumiOutput> => {
     action: "lambda:InvokeFunction",
     function: `${serviceLambda.arn}:stable`,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-patch-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-patch-${environment}`,
     qualifier: "stable",
   });
   new aws.sns.TopicSubscription("sns-subscription-update-org", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-organization-upsert-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-organization-upsert-${environment}`,
     protocol: "lambda",
     endpoint: `${serviceLambda.arn}:stable`,
   });
@@ -152,14 +145,14 @@ export = async (): Promise<TCardsPulumiOutput> => {
     action: "lambda:InvokeFunction",
     function: `${serviceLambda.arn}:stable`,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-organization-upsert-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-organization-upsert-${environment}`,
     qualifier: "stable",
   });
   new aws.lambda.Permission("update-user-sns-lambda-invoke-permission", {
     action: "lambda:InvokeFunction",
     function: `${serviceLambda.arn}:stable`,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     qualifier: "stable",
   });
   new aws.iam.RolePolicy("invoke-event-scheduler-lambda-policy", {
@@ -171,7 +164,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:event-scheduler-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:event-scheduler-v3-0-${environment}*`,
           ],
         },
       ],
@@ -186,7 +179,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -200,7 +193,9 @@ export = async (): Promise<TCardsPulumiOutput> => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -214,7 +209,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:card-templates-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:card-templates-v3-0-${environment}*`,
           ],
         },
       ],
@@ -229,7 +224,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:cardprograms-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cardprograms-v3-0-${environment}*`,
           ],
         },
       ],
@@ -243,7 +238,9 @@ export = async (): Promise<TCardsPulumiOutput> => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -264,12 +261,12 @@ export = async (): Promise<TCardsPulumiOutput> => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-templates-CardTemplates_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/card-templates-CardTemplates_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-templates-CardTemplates_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/card-templates-CardTemplates_${environment}/index/*`,
           ],
         },
       ],
@@ -284,8 +281,8 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/i2cNotifications`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/i2cNotifications/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/i2cNotifications`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/i2cNotifications/index/*`,
           ],
         },
       ],
@@ -345,19 +342,19 @@ export = async (): Promise<TCardsPulumiOutput> => {
   });
 
   new aws.sns.TopicSubscription("subscribe-to-web-hooks-transaction-event", {
-    endpoint: `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}:stable`,
+    endpoint: `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}:stable`,
     protocol: "lambda",
     redrivePolicy: JSON.stringify({
-      deadLetterTargetArn: `arn:aws:sqs:${region}:${accountId}:card-transaction-balance-update-${environment}-dlq`,
+      deadLetterTargetArn: `arn:aws:sqs:${awsRegion}:${accountId}:card-transaction-balance-update-${environment}-dlq`,
     }),
-    topic: `arn:aws:sns:${region}:${accountId}:card-transaction-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-${environment}`,
   });
 
   new aws.lambda.Permission("invoke-lambda-on-web-hooks-transaction-event", {
     action: "lambda:InvokeFunction",
     function: `${serviceLambda.arn}:stable`,
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:card-transaction-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-${environment}`,
     qualifier: "stable",
   });
 
@@ -503,7 +500,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const { lambda: cdcLambda, role: cdcLambdaRole } = await createCloudLambda({
     code,
     codePath: "handlers/cdc/cdcCards",
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -569,7 +566,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardsTemplateIDChangedQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "template-changed",
   }).attach(
@@ -588,7 +585,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardsCardTemplateChangedQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "cardtemplate-changed",
   }).attach(
@@ -600,7 +597,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardsApplyTemplateChangesQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "apply-template-changes",
   });
@@ -608,7 +605,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardsProcessorQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "processor",
   });
@@ -657,7 +654,9 @@ export = async (): Promise<TCardsPulumiOutput> => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:emails-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:emails-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -751,13 +750,13 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardCleanupLambda = await createCloudLambda({
     codePath: CARD_CLEANUP_LAMBDA_CODE_PATH,
     name: CARD_CLEANUP_LAMBDA_NAME,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
     environmentVariables: {
       ENV: environment,
-      REGION: region || "us-west-2",
+      REGION: awsRegion || "us-west-2",
       FEATURE_FLAGS_SDK_KEY,
     },
     handler: "index.handler",
@@ -771,7 +770,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const cardCleanupQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "card-cleanup",
   });
@@ -804,7 +803,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   invokeLambdaPermission({
     policyName: "invoke-cards-lambda-policy-card-cleanup",
     role: cardCleanupLambda.role,
-    lambdaArn: `arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}`,
+    lambdaArn: `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}`,
   });
 
   const USER_CLEANUP_DATA_GATHERER_LAMBDA_NAME = "user-cleanup-data-gatherer";
@@ -813,13 +812,13 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const userCleanupDataGathererLambda = await createCloudLambda({
     codePath: USER_CLEANUP_DATA_GATHERER_LAMBDA_CODE_PATH,
     name: USER_CLEANUP_DATA_GATHERER_LAMBDA_NAME,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
     environmentVariables: {
       ENV: environment,
-      REGION: region || "us-west-2",
+      REGION: awsRegion || "us-west-2",
     },
     handler: "index.handler",
     serviceName,
@@ -831,7 +830,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   const userDataGathererQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "user-cleanup-data-gatherer",
   });
@@ -856,7 +855,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   invokeLambdaPermission({
     policyName: "invoke-organizations-lambda-policy-user-cleanup-data-gatherer",
     role: userCleanupDataGathererLambda.role,
-    lambdaArn: `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}`,
+    lambdaArn: `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}`,
   });
 
   new aws.iam.RolePolicy("cards-table-policy-user-cleanup-data-gatherer", {
@@ -868,8 +867,8 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: [...DB_ACTION_READ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}/index/*`,
           ],
         },
       ],
@@ -885,8 +884,8 @@ export = async (): Promise<TCardsPulumiOutput> => {
           Effect: "Allow",
           Action: [...DB_ACTION_READ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Config_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Config_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Config_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Config_${environment}/index/*`,
           ],
         },
       ],
@@ -896,7 +895,7 @@ export = async (): Promise<TCardsPulumiOutput> => {
   secretsManagerGetValuePermission({
     policyName: "cards-rest-api-credentials-policy",
     role: serviceLambda.role,
-    secretArn: `arn:aws:secretsmanager:${region}:${accountId}:secret:corpay-cards-api.*`,
+    secretArn: `arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:corpay-cards-api.*`,
   });
 
   return {

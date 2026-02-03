@@ -91,8 +91,10 @@ export const MonthlyFrequencySection = ({
   }, [isActiveSchedule, startDate]);
 
   return (
-    <div className="flex w-[18.75rem] flex-col items-start gap-2">
-      <Label text="Effective" required={false} />
+    <fieldset className="flex w-[18.75rem] flex-col items-start gap-2 border-0 p-0 m-0">
+      <legend className="text-sm/5 font-bold text-text-500">
+        <Label text="Effective" required={false} />
+      </legend>
       <RadioGroup
         onValueChange={handleOptionChange}
         value={option}
@@ -101,7 +103,27 @@ export const MonthlyFrequencySection = ({
         <RadioGroupItem value={options.default} label="Until the end of the current reset cycle" />
         <div className="flex w-full flex-col">
           <div className="flex w-full items-center gap-2 self-stretch">
-            <RadioGroupItem value={options.custom} />
+            <span
+              id="effective-custom-date-range-label"
+              style={{
+                position: "absolute",
+                width: "1px",
+                height: "1px",
+                padding: "0",
+                margin: "-1px",
+                overflow: "hidden",
+                clip: "rect(0, 0, 0, 0)",
+                whiteSpace: "nowrap",
+                borderWidth: "0",
+              }}
+            >
+              Custom date range – Add a date range
+            </span>
+            <RadioGroupItem
+              value={options.custom}
+              id="effective-custom-date-range"
+              aria-labelledby="effective-custom-date-range-label"
+            />
             <DatePickerWithRange
               onChange={handleSelect}
               placeholder={option === options.default ? "Custom date range" : "Add date range"}
@@ -114,6 +136,7 @@ export const MonthlyFrequencySection = ({
               className="w-full"
               disabled={option === options.default}
               error={Boolean(error)}
+              aria-label="Custom date range – Add a date range"
             />
           </div>
           {error && (
@@ -123,6 +146,6 @@ export const MonthlyFrequencySection = ({
           )}
         </div>
       </RadioGroup>
-    </div>
+    </fieldset>
   );
 };

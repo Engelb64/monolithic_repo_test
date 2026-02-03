@@ -582,7 +582,7 @@ export class PreprocessorService {
   projectCurrentTravelData(ctx: ContextDto, data: ISmartReceiptsRecord): ITravelData {
     const { receiptType, travelData, level2Data } = data ?? {};
     const { bookingID, hasLevel2Data, hasTMCData } = travelData ?? {};
-    const hasAirfare = "airfare" in level2Data || "airfare" in level2Data;
+    const hasAirfare = "airfare" in level2Data;
     const hasVehicleRental = "rental" in level2Data;
     const newData: ITravelData = {
       bookingID: bookingID ?? placeholderValueTxt,

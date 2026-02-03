@@ -161,7 +161,13 @@ export const StatusCellStyled = styled.span`
   color: ${({ isDeleted, isStatus = false }) => getStatusCellColor(isDeleted, isStatus)} !important;
 `;
 
-export const ActionBtn = styled.div`
+export const ActionBtn = styled.button`
   cursor: pointer;
   text-align: end;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;

@@ -6,9 +6,9 @@ import {
   Utils,
   type IContext,
   type IDependencies,
-  type IIntergrationInfo,
   type IUser,
   type Lambda,
+  type TIntegrationInfo,
 } from "@core/common";
 import { MicroService } from "@core/service";
 
@@ -129,7 +129,7 @@ export class SNSService extends MicroService {
   }
 
   static async handleCostCenterEventInMongo(
-    event: { data: { ID: string; integrationInfo: IIntergrationInfo; orgID: string } },
+    event: { data: { ID: string; integrationInfo: TIntegrationInfo; orgID: string } },
     ctx: IContext,
   ) {
     try {

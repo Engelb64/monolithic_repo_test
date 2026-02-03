@@ -10,7 +10,6 @@
  *                     as well as to populate named parameters in the request.pathParams.
  */
 import assert from "assert";
-import axios from "axios";
 import _ from "lodash";
 
 import {
@@ -25,6 +24,7 @@ import {
   ApiResponse,
   CIDError,
   Utils as CIDUtils,
+  isAxiosError,
   RoleCode,
   Time,
   type IContext,
@@ -856,33 +856,41 @@ async function postChangeSet(request: IRequest, ctx: IContext) {
     const shouldArchiveExpense = Boolean(config?.exportSettings?.archiveExpenses);
     ctx.logger.verbose(`Connector is ${connector.getName()}.`, { shouldArchiveExpense });
 
-    if (!allErrors.errors.length) {
-      for (const change of changes) {
-        ctx.logger.verbose(`Executing ${change.entityType} change in ${connector.getName()}...`, {
-          change,
-        });
-        change.data.expenseID = changeSet.expenseID;
-        const { splitID } = change.data;
+    // We want to process all splits even if some of them have errors detected previously.
+    for (const change of changes) {
+      ctx.logger.verbose(`Executing ${change.entityType} change in ${connector.getName()}...`, {
+        change,
+      });
+      change.data.expenseID = changeSet.expenseID;
+      const { splitID } = change.data;
 
-        // If particular expense/split (or the expense itself) already has errors, skip rest of its changes
-        const changeHasErrors = Boolean(
-          splitID ? allErrors.splitsErrors[splitID]?.length : allErrors.errors.length,
-        );
-        if (changeHasErrors) {
-          continue;
-        }
+      // WARNING! It is very important to initialize splitsErrors to empty array for every split being exported.
+      // Absence of split ID in splitErrors has a different meaning in expenses service -
+      // it means split was not part of export (likely already exported before).
+      // For that reason expense service skips splits that are not present in splitErrors
+      // and as a result does not update export info in MongoDB!
+      if (splitID) {
+        allErrors.splitsErrors[splitID] ??= [];
+      }
 
-        try {
-          await connector.executeChange(change, ctx);
-        } catch (error) {
-          // If we get an error here, we want to add the error to the expense, but continue processing the changeset.
-          // This allows us to process splits individually, while keeping them associated with their parent expense.
-          hadErrors = true;
-          const errorString = (error as Error).message ?? String(error);
-          allErrors.errors.push(errorString);
-          if (splitID) {
-            (allErrors.splitsErrors[splitID] ??= []).push(errorString);
-          }
+      // If particular expense/split (or the expense itself) already has errors, skip rest of its changes
+      const changeHasErrors = Boolean(
+        splitID ? allErrors.splitsErrors[splitID]!.length : allErrors.errors.length,
+      );
+      if (changeHasErrors) {
+        continue;
+      }
+
+      try {
+        await connector.executeChange(change, ctx);
+      } catch (error) {
+        // If we get an error here, we want to add the error to the expense, but continue processing the changeset.
+        // This allows us to process splits individually, while keeping them associated with their parent expense.
+        hadErrors = true;
+        const errorString = (error as Error).message ?? String(error);
+        allErrors.errors.push(errorString);
+        if (splitID) {
+          allErrors.splitsErrors[splitID]!.push(errorString);
         }
       }
     }
@@ -953,7 +961,7 @@ async function getCustomFormsByTypeFromERP(request: IRequest, ctx: IContext) {
     if (error.statusCode) {
       throw error;
     }
-    if (axios.isAxiosError(error)) {
+    if (isAxiosError(error)) {
       // error.request is too large to write to logs.
       // actual request details are stored in error.config
       delete error.request;

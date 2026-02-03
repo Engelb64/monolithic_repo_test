@@ -13,7 +13,7 @@ import {
 import { CostCenters, Users, type ICostCenter, type IOrganization } from "@core/center-sdk";
 import { EmailStatus, RoleCode, Utils, type IPaginatedResponse, type IUser } from "@core/common";
 import { fake } from "@core/fake-data";
-import { BaseTMC, type SpotnanaTMC } from "@core/tmcs";
+import { BaseTMC, PersonaType, type SpotnanaTMC } from "@core/tmcs";
 
 import { UserEventStore } from "../EventStore";
 import { TMCOrganizations } from "../TMCOrganizations";
@@ -88,10 +88,12 @@ describe("TMC Users", function () {
 
   let BaseTMCStub: MockInstance;
 
-  beforeEach(() => {
+  beforeEach((context) => {
     BaseTMCStub = vi
       .spyOn(BaseTMC, "createTMCClient")
-      .mockRejectedValue(new Error("unit test failed to implement BaseTMCStub"));
+      .mockRejectedValue(
+        new Error(`unit test failed to implement BaseTMCStub: ${context.task.name}`),
+      );
     vi.spyOn(CostCenters, "getByID").mockResolvedValue(mockCostCenter as unknown as ICostCenter);
   });
 
@@ -654,11 +656,13 @@ describe("TMC Users Scenarios", function () {
       tenUsers[0]!["integrationInfo"] = {
         spotnana: {
           externalID: Utils.newID(),
+          persona: PersonaType.EMPLOYEE,
         },
       };
       tenUsers[7]!["integrationInfo"] = {
         spotnana: {
           externalID: Utils.newID(),
+          persona: PersonaType.EMPLOYEE,
         },
       };
       const getAllUsersStub = vi

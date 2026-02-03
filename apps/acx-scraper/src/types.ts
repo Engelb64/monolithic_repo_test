@@ -32,9 +32,16 @@ export type IEventMetaData = {
 export class TransactionsConfig {
   static getQueueName = (ctx: IContext, type: QueueType): string => {
     const QueueNames: Record<string, string> = {
-      Level2Data: `https://sqs.${ctx.config.region}.amazonaws.com/${ctx.accountID}/cid-${ctx.env}-level2-data-processor.fifo`,
+      Level2Data:
+        "https://sqs.${region}.amazonaws.com/${accountID}/cid-${env}-level2-data-processor.fifo",
     };
-    // @ts-expect-error TS2532
-    return QueueNames[type].replace("${env}", ctx.env);
+    const template = QueueNames[type] ?? "";
+    const region = String(ctx.config?.region ?? "");
+    const accountID = String(ctx.accountID ?? "");
+    const envStr = String(ctx.env ?? "");
+    return template
+      .replace("${region}", region)
+      .replace("${accountID}", accountID)
+      .replace("${env}", envStr);
   };
 }

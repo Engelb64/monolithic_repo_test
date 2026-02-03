@@ -71,22 +71,6 @@ export type IAction = {
   text: string;
 };
 
-export type IUserWithExpenses = {
-  expenses: IReimbursementExpense[];
-
-  orgID: string;
-
-  userID: string;
-};
-
-export type IReimbursementExpense = {
-  ID: string;
-
-  amount: number;
-
-  currencyCode: string;
-};
-
 export type ExpenseTypeRequestParams = {
   includeGLCodes: boolean;
   showDeleted: boolean;
@@ -106,13 +90,12 @@ export type NextExpenseIDsRequestParams = {
   limit: number;
   pageName: NextExpensesRequestPage;
   searchParams: {
-    [param: string]: any;
     approvalStatus?: string;
     costCenterID?: string;
     delegateOf?: string;
     filter?: string;
     personal?: boolean;
-    prioritizeRole?: string;
+    prioritizeRole?: RoleCode;
     sort?: string;
     status?: string;
     statusOOP?: string;
@@ -180,6 +163,7 @@ export type PropsSpenderKPI = {
   uniqueStatuses?: string[];
 };
 
+/** Named views. Those with `fm-` prefix should be restricted to FMs. */
 export enum ViewName {
   FMAll = "fm-all",
   FMArchived = "fm-archived",
@@ -191,11 +175,6 @@ export enum ViewName {
   InsightsInReview = "insights-inreview",
   InsightsReviewed = "insights-reviewed",
   InsightsUnsubmitted = "insights-unsubmitted",
-  // Following are not used ATM but will be used eventually
-  // EADone = "ea-done",
-  // EATodo = "ea-todo",
-  // SPDone = "sp-done",
-  // SPTodo = "sp-todo",
 }
 
 export enum SearchExpensesViewName {

@@ -1,20 +1,14 @@
 import { createHmac } from "crypto";
 import type { Lambda as LambdaSDK } from "aws-sdk";
 import { subDays } from "date-fns";
-import * as dwolla from "dwolla-v2";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-  type MockInstance,
-} from "vitest";
-import * as winston from "winston";
+import { afterAll, describe, expect, vi, type MockInstance } from "vitest";
 
-import { Organizations, ReimbursementEventType, type IDwollaFields } from "@core/center-sdk";
+import {
+  Organizations,
+  ReimbursementEventType,
+  ReimbursementStatus,
+  type IDwollaFields,
+} from "@core/center-sdk";
 import {
   Time,
   Utils,
@@ -22,20 +16,25 @@ import {
   type IEventContext,
   type IRequest,
   type Lambda,
-  type SecretsUtils,
 } from "@core/common";
-import { MongoInstance } from "@core/mongo";
-import { QueueType } from "@core/sqs";
-import { Expect, LocalDynamoDBHelper, Mocks, MockSQSClient } from "@core/test-utils";
+import { fake } from "@core/fake-data";
+import { Expect, type MockSQSClient } from "@core/test-utils";
 
 import { API } from "../api";
 import { Dwolla } from "../dwolla";
 import { DwollaEventHandler } from "../dwollaEventHandler";
 import { MongoDwollaTransfer, MongoNotification } from "../MongoDwollaTransfer";
 import { SNSPublisher } from "../SNSPublisher";
-import { DwollaEvent, EmailNotificationType, type IDwollaTransfer, type IHalLinks } from "../types";
+import {
+  DwollaEvent,
+  EmailNotificationType,
+  type ExpenseFinderResponse,
+  type IDwollaTransfer,
+  type IHalLinks,
+} from "../types";
 import { Users } from "../users";
-import { MockDwollaClient, mockEventData, mockUsers } from "./mocks";
+import { mockEventData, mockUsers } from "./mocks";
+import { beforeEach, it, setup, teardown } from "./setup-unit-tests";
 import {
   createUser,
   mockArbitraryTransferForUser,
@@ -47,28 +46,96 @@ import {
   setOrgIsDirectReimbursable,
 } from "./utils";
 
+// Separated out because these don't need all of the beforeEach overhead
+describe(
+  "Dwolla Static Tests",
+  {
+    sequential: false,
+  },
+  () => {
+    describe("extractUnpaidTransfers", () => {
+      it("should extract unpaid transfers ", () => {
+        const orgID = fake.cid.ID();
+        const user1 = fake.cid.ID();
+        const user2 = fake.cid.ID();
+        const user3 = fake.cid.ID();
+        const transfers = Dwolla.extractUnpaidTransfers("123", [
+          {
+            userID: user1,
+            orgID,
+            expenses: [
+              {
+                ID: fake.cid.ID(),
+                currencyCode: "USD",
+                amount: fake.number.int({ min: 100, max: 10000 }),
+                reimbursementStatus: ReimbursementStatus.paidDirect,
+              },
+              {
+                ID: fake.cid.ID(),
+                currencyCode: "USD",
+                amount: fake.number.int({ min: 100, max: 10000 }),
+                reimbursementStatus: ReimbursementStatus.unpaid,
+              },
+            ],
+          },
+          {
+            userID: user2,
+            orgID,
+            expenses: [
+              {
+                ID: fake.cid.ID(),
+                currencyCode: "USD",
+                amount: fake.number.int({ min: 100, max: 10000 }),
+                reimbursementStatus: ReimbursementStatus.paidDirect,
+              },
+            ],
+          },
+          {
+            userID: user3,
+            orgID,
+            expenses: [
+              {
+                ID: fake.cid.ID(),
+                currencyCode: "USD",
+                amount: fake.number.int({ min: 100, max: 10000 }),
+                reimbursementStatus: ReimbursementStatus.paidDirect,
+              },
+              {
+                ID: fake.cid.ID(),
+                currencyCode: "USD",
+                amount: fake.number.int({ min: 100, max: 10000 }),
+                reimbursementStatus: ReimbursementStatus.unpaid,
+              },
+            ],
+          },
+        ]);
+
+        expect(transfers).toHaveLength(2);
+        expect(transfers[0]?.userID).toEqual(user1);
+        expect(transfers[0]?.expenses).toHaveLength(1);
+        expect(transfers[0]?.expenses[0]?.reimbursementStatus).toEqual(ReimbursementStatus.unpaid);
+        expect(transfers[1]?.userID).toEqual(user3);
+        expect(transfers[1]?.expenses).toHaveLength(1);
+        expect(transfers[1]?.expenses[0]?.reimbursementStatus).toEqual(ReimbursementStatus.unpaid);
+      });
+    });
+  },
+);
+
 describe(
   "Dwolla Tests",
   {
+    // These tests are more isolated than they used to be but still can't be run in parallel
     sequential: true,
-    // Occasional random data creates failures
-    retry: 1,
   },
   () => {
-    // let api: API;
-    let ctx: IContext;
+    beforeEach(async (context) => {
+      return await setup(context, { withMongo: true, logFileName: "unit-dwolla-test.logs.json" });
+    });
+    afterAll(teardown);
 
     let userDetailsStub: MockInstance;
     let getOrganizationStub: MockInstance;
-    let loggerErrorSpy: MockInstance;
-
-    let apiKey: string;
-    let apiSecret: string;
-    let webhookSignSecret: string;
-
-    let mongo: MongoDwollaTransfer;
-
-    const dynamoHelper = new LocalDynamoDBHelper("dwolla");
 
     let fundingSourceId = "62a65622-f5ac-4990-8f09-8ad862662c02";
     let uvcId = "0dd68a09-37c1-429b-a6a0-c149538f154c";
@@ -83,101 +150,6 @@ describe(
       },
     };
 
-    beforeAll(() => {
-      let dwollaClient: (options: {
-        key: string;
-        secret: string;
-        environment?: "production" | "sandbox";
-      }) => dwolla.Client;
-      if (process.env["TSID_DWOLLA_KEY"]) {
-        console.log("Using Dwolla sandbox client...");
-        apiKey = process.env.TSID_DWOLLA_KEY!;
-        apiSecret = process.env.TSID_DWOLLA_SECRET!;
-        if (!(apiKey && apiSecret)) {
-          throw new Error(
-            "Missing environment variables TSID_DWOLLA_KEY or TSID_DWOLLA_SECRET. Please set these values from your Dwolla sandbox account.",
-          );
-        }
-        dwollaClient = (p) => new dwolla.Client(p);
-      } else {
-        dwollaClient = (p) => new MockDwollaClient(p) as unknown as dwolla.Client;
-        apiKey = "master";
-        apiSecret = "s3cr3t";
-        webhookSignSecret = "w3bh00k";
-      }
-
-      ctx = Mocks.getMockContext({
-        service: "dwolla-tests",
-        useLogger: true,
-        params: {
-          dbClient: dynamoHelper.DBClientFactory(),
-          SecretsUtils: {
-            get: <T>(_ctx: IContext, key: string) => {
-              switch (key) {
-                case "dev-dwolla-api":
-                  return Promise.resolve({
-                    apiKey,
-                    apiSecret,
-                    environment: "sandbox",
-                    webhookSignSecret,
-                  } as T);
-
-                default:
-                  throw new Error("No such secrets");
-              }
-            },
-          } as unknown as SecretsUtils,
-          DwollaClient: dwollaClient,
-          DwollaTransferClient: new MockSQSClient({
-            type: QueueType.DwollaTransfer,
-            name: "dwolla-transfer",
-          }),
-          LambdaServiceRequest: MockServiceRequest,
-          // @ts-expect-error TS2322  stub will be added in beforeEach()
-          SNS: Mocks.SNS,
-          IsUnitTest: true,
-        },
-        mockConfigs: {
-          "mongodb.json": {
-            privateEndpoint: "mongodb://localhost:27017",
-          },
-        },
-      });
-      Expect.exists(ctx.params);
-
-      // log to files, instead of stdout
-      const logger = ctx.logger as unknown as winston.Winston;
-      logger.clear();
-      logger.add(winston.transports.File, {
-        filename: "unit-dwolla-test.logs.json",
-      });
-
-      mongo = new MongoDwollaTransfer(ctx);
-    });
-
-    afterAll(async () => {
-      await dynamoHelper.Cleanup();
-      await MongoInstance.close();
-    });
-
-    beforeEach(() => {
-      // keep track of orgID so we can reset it between tests
-      const { orgID } = ctx.user;
-
-      loggerErrorSpy = vi.spyOn(ctx.logger, "error");
-
-      return async () => {
-        await mongo.deleteAllTransfers();
-        vi.restoreAllMocks();
-
-        // Erase any left-over SQS queued records
-        (ctx.params!.DwollaTransferClient as MockSQSClient).queuedRecords = [];
-
-        // tests will occasionally alter the orgID, which should get reverted after each test.
-        ctx.user.orgID = orgID;
-      };
-    });
-
     describe("prepareTransfers", () => {
       let expenseFinderStub: MockInstance;
       let mockServiceRequest: Lambda.ILambdaServiceRequest;
@@ -189,7 +161,7 @@ describe(
       }[] = [];
       let request: IRequest;
 
-      beforeEach(() => {
+      beforeEach((context) => {
         userDetailsStub = vi.spyOn(Users, "getUserDetails").mockResolvedValue(mockUsers[0]!);
         getOrganizationStub = vi.spyOn(Organizations, "getOrganization");
 
@@ -197,7 +169,7 @@ describe(
           headers: { "content-type": "application/json" },
           httpMethod: "POST",
           resourcePath: "",
-          pathParams: { orgId: ctx.user.orgID },
+          pathParams: { orgId: context.ctx.user.orgID },
           resourceURI: "",
           context: {} as IEventContext,
         };
@@ -260,7 +232,7 @@ describe(
                 },
 
                 get queryParams() {
-                  return mockRequestRequestParams.at(-1) as unknown as Record<string, string>;
+                  return mockRequestRequestParams.at(-1)?.params ?? {};
                 },
               };
             }
@@ -272,7 +244,10 @@ describe(
         };
       });
 
-      it("should return a transfer summary and a 200 status when there are no expenses", async () => {
+      it("should return a transfer summary and a 200 status when there are no expenses", async ({
+        ctx,
+        loggerErrorSpy,
+      }) => {
         const res = await API.prepareTransfers(request, ctx);
 
         expect(res.statusCode, "the service should return 200").to.equal(200);
@@ -283,7 +258,10 @@ describe(
         expect(loggerErrorSpy, "logger.error should not have been called").not.toHaveBeenCalled();
       });
 
-      it("should return a transfer summary and a 200 status based on the expenses it finds", async () => {
+      it("should return a transfer summary and a 200 status based on the expenses it finds", async ({
+        ctx,
+        loggerErrorSpy,
+      }) => {
         // create simple expense finder response for two users
         const userOne = mockCenterUserDetails(ctx.user.orgID);
         const userTwo = mockCenterUserDetails(ctx.user.orgID);
@@ -291,20 +269,37 @@ describe(
         const org = mockCenterOrg(dwollaFields);
         getOrganizationStub.mockResolvedValue(org);
 
-        const expenseFinderResponse = {
+        const expenseFinderResponse: ExpenseFinderResponse = {
           data: [
             {
               userID: userOne.ID,
               orgID: ctx.user.orgID,
               expenses: [
-                { ID: Utils.newID(), amount: 113 },
-                { ID: Utils.newID(), amount: 333 },
+                {
+                  ID: Utils.newID(),
+                  amount: 113,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: 333,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
               ],
             },
             {
               userID: userTwo.ID,
               orgID: ctx.user.orgID,
-              expenses: [{ ID: Utils.newID(), amount: 100 }],
+              expenses: [
+                {
+                  ID: Utils.newID(),
+                  amount: 100,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+              ],
             },
           ],
         };
@@ -331,21 +326,45 @@ describe(
         expect(res.body.totalTransfers).to.equal(2);
       });
 
-      it("should break up large transfers when many expenses exceed the transfer limit", async () => {
+      it("should break up large transfers when many expenses exceed the transfer limit", async ({
+        ctx,
+        loggerErrorSpy,
+        mongo,
+      }) => {
         const user = mockCenterUserDetails(ctx.user.orgID);
         const dwollaFields = mockDwollaFields(true, true, { isDailyScheduleAllowed: true });
         const org = mockCenterOrg(dwollaFields);
         getOrganizationStub.mockResolvedValue(org);
-        const expenseFinderResponse = {
+        const expenseFinderResponse: ExpenseFinderResponse = {
           data: [
             {
               userID: user.ID,
               orgID: ctx.user.orgID,
               expenses: [
-                { ID: Utils.newID(), amount: 5_000_00 },
-                { ID: Utils.newID(), amount: 5_000_00 },
-                { ID: Utils.newID(), amount: 5_000_00 },
-                { ID: Utils.newID(), amount: 4_000_00 },
+                {
+                  ID: Utils.newID(),
+                  amount: 5_000_00,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: 5_000_00,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: 5_000_00,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: 4_000_00,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
               ],
             },
           ],
@@ -367,7 +386,10 @@ describe(
         }
       });
 
-      it("should create transfers with an invalid payment error if isDirectReimbusable is false", async () => {
+      it("should create transfers with an invalid payment error if isDirectReimbusable is false", async ({
+        ctx,
+        mongo,
+      }) => {
         const user = mockCenterUserDetails(ctx.user.orgID);
         const expenseFinderResponse = {
           data: [mockArbitraryTransferForUser(user, ctx.user.orgID)],
@@ -388,14 +410,17 @@ describe(
         } = await mongo.findTransfers({});
         Expect.exists(transfer);
 
-        expect(transfer.status).to.equal("Payment Error");
+        expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
         expect(transfer.errorDetails?.code).to.equal("Invalid");
         expect(transfer.errorDetails?.description).to.equal(
           "The reimbursements policy changed to Indirect before this expense was processed for ACH.",
         );
       });
 
-      it("should create transfers with an invalid payment error if the org has no funding source", async () => {
+      it("should create transfers with an invalid payment error if the org has no funding source", async ({
+        ctx,
+        mongo,
+      }) => {
         const user = mockCenterUserDetails(ctx.user.orgID);
         const expenseFinderResponse = {
           data: [mockArbitraryTransferForUser(user, ctx.user.orgID)],
@@ -416,7 +441,7 @@ describe(
         } = await mongo.findTransfers({});
         Expect.exists(transfer);
 
-        expect(transfer.status).to.equal("Payment Error");
+        expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
         expect(transfer.errorDetails?.code).to.equal("Invalid");
         expect(transfer.errorDetails?.description).to.equal(
           "This organization does not have a verified bank account connected to Center.",
@@ -431,7 +456,7 @@ describe(
           //       verified. This test will verify that extra check.
           todo: true,
         },
-        async () => {
+        async ({ ctx, mongo }) => {
           const user = mockCenterUserDetails(ctx.user.orgID);
           const expenseFinderResponse = {
             data: [mockArbitraryTransferForUser(user, ctx.user.orgID)],
@@ -452,7 +477,7 @@ describe(
           } = await mongo.findTransfers({});
           Expect.exists(transfer);
 
-          expect(transfer.status).to.equal("Payment Error");
+          expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
           expect(transfer.errorDetails?.code).to.equal("Invalid");
           expect(transfer.errorDetails?.description).to.equal(
             "This organization does not have a verified bank account connected to Center.",
@@ -460,7 +485,10 @@ describe(
         },
       );
 
-      it("should create transfers with an invalid payment error if the user has no bank account", async () => {
+      it("should create transfers with an invalid payment error if the user has no bank account", async ({
+        ctx,
+        mongo,
+      }) => {
         // no funding source is being passed to the user, which should result in a payment error
         // @ts-expect-error TS2345
         const user = mockCenterUserDetails(ctx.user.orgID, null, { dwollaIntegration: null });
@@ -482,7 +510,7 @@ describe(
         } = await mongo.findTransfers({});
         Expect.exists(transfer);
 
-        expect(transfer.status).to.equal("Payment Error");
+        expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
         expect(transfer.errorDetails?.code).to.equal("Invalid");
         expect(transfer.errorDetails?.description).to.equal(
           "This user does not have a verified bank account connected to Center.",
@@ -497,7 +525,7 @@ describe(
           //       make sure it's verified. This test will verify that extra check.
           todo: true,
         },
-        async () => {
+        async ({ ctx, mongo }) => {
           const user = mockCenterUserDetails(
             ctx.user.orgID,
             mockDwollaIntegration({ isVerified: false }),
@@ -520,7 +548,7 @@ describe(
           } = await mongo.findTransfers({});
           Expect.exists(transfer);
 
-          expect(transfer.status).to.equal("Payment Error");
+          expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
           expect(transfer.errorDetails?.code).to.equal("Invalid");
           expect(transfer.errorDetails?.description).to.equal(
             "This user does not have a verified bank account connected to Center.",
@@ -528,7 +556,10 @@ describe(
         },
       );
 
-      it('should create transfers containing the given expenses with a "Payment Requested" status when funding sources are verified', async () => {
+      it('should create transfers containing the given expenses with a "Payment Requested" status when funding sources are verified', async ({
+        ctx,
+        mongo,
+      }) => {
         const user = mockCenterUserDetails(
           ctx.user.orgID,
           mockDwollaIntegration({ isVerified: true }),
@@ -537,14 +568,36 @@ describe(
         const amountTwo = 56_00;
         const amountThree = 76_45;
 
-        // we will have two users wtih three expenses between them
+        // we will have two users with three expenses between them
         const expenseFinderResponse = {
           data: [
             mockArbitraryTransferForUser(user, ctx.user.orgID, {
               expenses: [
-                { ID: Utils.newID(), amount: amountOne },
-                { ID: Utils.newID(), amount: amountTwo },
-                { ID: Utils.newID(), amount: amountThree },
+                {
+                  ID: Utils.newID(),
+                  amount: amountOne,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: amountTwo,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: amountThree,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  // We expect that this "paid direct" expense will be ignored
+                  ID: Utils.newID(),
+                  amount: 5000,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.paidDirect,
+                },
               ],
             }),
           ],
@@ -569,7 +622,7 @@ describe(
         expect(transfer.errorDetails).to.not.exist;
       });
 
-      it("should queue an SQS message", async () => {
+      it("should queue an SQS message", async ({ ctx }) => {
         const user = mockCenterUserDetails(
           ctx.user.orgID,
           mockDwollaIntegration({ isVerified: true }),
@@ -595,13 +648,13 @@ describe(
 
         // No need to check every single property here. As long as it's sending a correctly wrapped
         // transfer, it should be good. The transfers are tested in more detail in the mongo unit test.
-        expect(transfer.ID).to.exist;
+        Expect.exists(transfer.ID);
         expect(transfer.batchID).to.equal(res.body.batchID);
         expect(transfer.totalAmount).to.equal(mockTransfer.expenses[0]!.amount);
         expect(transfer.status).to.equal("Payment Requested");
       });
 
-      it("should call summarizeTransferNotification one time", async () => {
+      it("should call summarizeTransferNotification one time", async ({ ctx }) => {
         // the behavior of summarizeTransferNotification is tested elsewhere, and doesn't need to be
         // exhaustively explored here.
         const user = mockCenterUserDetails(
@@ -644,7 +697,7 @@ describe(
         ]);
       });
 
-      it('should query the expense service with a given "targetdatetime"', async () => {
+      it('should query the expense service with a given "targetdatetime"', async ({ ctx }) => {
         await API.prepareTransfers(
           { ...request, queryParams: { targetdatetime: "2023-11-13" } },
           ctx,
@@ -658,14 +711,13 @@ describe(
           return true;
         });
 
-        expect(expenseRequest).to.exist;
-        // @ts-expect-error TS18048
+        Expect.exists(expenseRequest);
         expect(expenseRequest.params["targetdatetime"]).to.equal(
           new Date("2023-11-13").toISOString(),
         );
       });
 
-      it("should query the expense service with a default time of now", async () => {
+      it("should query the expense service with a default time of now", async ({ ctx }) => {
         await API.prepareTransfers(request, ctx);
 
         const expenseRequest = mockRequestRequestParams.find(({ forPath, forMethod, forFn }) => {
@@ -676,13 +728,132 @@ describe(
           return true;
         });
 
-        expect(expenseRequest?.params["targetdatetime"]).to.exist;
+        Expect.exists(expenseRequest?.params["targetdatetime"]);
 
-        // @ts-expect-error TS18048
         const actualDate = new Date(expenseRequest.params["targetdatetime"]).toDateString();
         const expectedDate = new Date().toDateString();
 
         expect(actualDate).to.equal(expectedDate);
+      });
+
+      it("FIR-266: should send out email notifications for unpaid+paid transfers", async ({
+        ctx,
+      }) => {
+        const amountUnpaid = fake.number.int({ min: 1000, max: 2000 });
+        const amountPaid = fake.number.int({ min: 3000, max: 4000 });
+        const amountError = fake.number.int({ min: 5000, max: 6000 });
+
+        const persistTransferStub = vi.spyOn(Dwolla, "persistTransfer").mockResolvedValue(
+          // For the purposes of this test, we only need to return something truthy
+          true,
+        );
+        const summarizeTransferNotificationStub = vi
+          .spyOn(Dwolla, "summarizeTransferNotification")
+          .mockResolvedValue(undefined);
+
+        const user = mockCenterUserDetails(
+          ctx.user.orgID,
+          mockDwollaIntegration({ isVerified: true }),
+        );
+
+        const expenseFinderResponse = {
+          data: [
+            mockArbitraryTransferForUser(user, ctx.user.orgID, {
+              expenses: [
+                {
+                  ID: Utils.newID(),
+                  amount: amountUnpaid,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.unpaid,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: amountPaid,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.paidDirect,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: amountError,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.paymentError,
+                },
+              ],
+            }),
+          ],
+        };
+
+        const dwollaFields: IDwollaFields = mockDwollaFields(true, true);
+        const org = mockCenterOrg(dwollaFields);
+
+        getOrganizationStub.mockResolvedValue(org);
+        expenseFinderStub.mockResolvedValue(expenseFinderResponse);
+        userDetailsStub.mockResolvedValue(user);
+
+        const response = await API.prepareTransfers(request, ctx);
+        expect(response?.body.totalTransfers, "one new transfer created").to.equal(1);
+
+        expect(persistTransferStub).toHaveBeenCalledTimes(1);
+
+        expect(
+          summarizeTransferNotificationStub,
+          "Summarize should be called once, regardless of transfers",
+        ).toHaveBeenCalledTimes(1);
+      });
+
+      it("FIR-266: should send out email notifications even with no unpaid transfers", async ({
+        ctx,
+      }) => {
+        const amountPaid = fake.number.int({ min: 3000, max: 4000 });
+        const amountError = fake.number.int({ min: 5000, max: 6000 });
+
+        const persistTransferStub = vi.spyOn(Dwolla, "persistTransfer").mockResolvedValue(false);
+        const summarizeTransferNotificationStub = vi
+          .spyOn(Dwolla, "summarizeTransferNotification")
+          .mockResolvedValue(undefined);
+
+        const user = mockCenterUserDetails(
+          ctx.user.orgID,
+          mockDwollaIntegration({ isVerified: true }),
+        );
+
+        const expenseFinderResponse = {
+          data: [
+            mockArbitraryTransferForUser(user, ctx.user.orgID, {
+              expenses: [
+                {
+                  ID: Utils.newID(),
+                  amount: amountPaid,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.paidDirect,
+                },
+                {
+                  ID: Utils.newID(),
+                  amount: amountError,
+                  currencyCode: "USD",
+                  reimbursementStatus: ReimbursementStatus.paymentError,
+                },
+              ],
+            }),
+          ],
+        };
+
+        const dwollaFields: IDwollaFields = mockDwollaFields(true, true);
+        const org = mockCenterOrg(dwollaFields);
+
+        getOrganizationStub.mockResolvedValue(org);
+        expenseFinderStub.mockResolvedValue(expenseFinderResponse);
+        userDetailsStub.mockResolvedValue(user);
+
+        const response = await API.prepareTransfers(request, ctx);
+        expect(response?.body.totalTransfers, "no new transfers created").to.equal(0);
+
+        expect(persistTransferStub).toHaveBeenCalledTimes(0);
+
+        expect(
+          summarizeTransferNotificationStub,
+          "Summarize should be called even with no unpaid transfers",
+        ).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -697,7 +868,7 @@ describe(
         ]);
       });
 
-      it("Summarizes transfer notification", async () => {
+      it("Summarizes transfer notification", async ({ ctx }) => {
         const { orgID } = ctx.user;
         const request: IRequest = {
           headers: {},
@@ -712,12 +883,12 @@ describe(
         expect(res.statusCode).to.equal(204);
       });
 
-      it("Should throw an error if orgID is not valid", async () => {
+      it("Should throw an error if orgID is not valid", async ({ ctx }) => {
         const wrongOrgID = "xxxf0b48c72-97a1-44c7-98a1-0bbc7c962f46";
         try {
           await Dwolla.summarizeTransferNotification(
             wrongOrgID,
-            [DwollaEvent.CUSTOMER_TRANSFER_CREATED],
+            new Set([DwollaEvent.CUSTOMER_TRANSFER_CREATED]),
             ctx,
           );
           expect.fail("Error non thrown");
@@ -726,7 +897,7 @@ describe(
         }
       });
 
-      it("Should summarize events from a set hour of the day", async () => {
+      it("Should summarize events from a set hour of the day", async ({ ctx }) => {
         const sumTransfersStub = vi
           .spyOn(MongoDwollaTransfer.prototype, "sumTransfersRange")
           .mockResolvedValue([]);
@@ -748,7 +919,7 @@ describe(
 
         await Dwolla.summarizeTransferNotification(
           ctx.user.orgID,
-          [DwollaEvent.CUSTOMER_TRANSFER_CREATED],
+          new Set([DwollaEvent.CUSTOMER_TRANSFER_CREATED]),
           ctx,
         );
         // @ts-expect-error TS2488
@@ -762,14 +933,14 @@ describe(
         expect(to).to.deep.equal(expectedTo);
       });
 
-      it("should include the most recent batch in the summary", async () => {
+      it("should include the most recent batch in the summary", async ({ ctx }) => {
         const sumTransfersStub = vi
           .spyOn(MongoDwollaTransfer.prototype, "sumTransfersRange")
           .mockResolvedValue([]);
 
         const expectedBatchID = Utils.newID();
 
-        await Dwolla.summarizeTransferNotification(ctx.user.orgID, [], ctx, expectedBatchID);
+        await Dwolla.summarizeTransferNotification(ctx.user.orgID, new Set(), ctx, expectedBatchID);
         const [[, { batchID }]] = sumTransfersStub.mock.calls;
 
         // This just makes sure that the batch ID was passed to the transfer aggregation function. The
@@ -778,30 +949,30 @@ describe(
         expect(batchID).to.equal(expectedBatchID);
       });
 
-      it("should send out email notifications", async () => {
+      it("should send out email notifications (summarizeTransferNotification)", async ({ ctx }) => {
         const emailStub = vi.spyOn(SNSPublisher, "publishDwollaEvent");
         vi.spyOn(MongoDwollaTransfer.prototype, "sumTransfersRange").mockResolvedValue([
           {
-            status: "Paid - Direct",
+            status: ReimbursementStatus.paidDirect,
             totalAmount: 350_00,
           },
           {
-            status: "Payment Error",
+            status: ReimbursementStatus.paymentError,
             totalAmount: 567_56,
           },
           {
-            status: "Pending Payment",
+            status: ReimbursementStatus.pendingPayment,
             totalAmount: 159_75,
           },
         ]);
 
         await Dwolla.summarizeTransferNotification(
           ctx.user.orgID,
-          [
+          new Set([
             DwollaEvent.CUSTOMER_TRANSFER_CREATED,
             DwollaEvent.CUSTOMER_TRANSFER_COMPLETED,
             DwollaEvent.CUSTOMER_TRANSFER_FAILED,
-          ],
+          ]),
           ctx,
         );
 
@@ -817,19 +988,21 @@ describe(
           (arg) => arg.email.params.eventType === ReimbursementEventType.PaymentInitiated,
         );
 
-        expect(paymentUnsuccessfulArg, "should send a notification for failed payments").to.exist;
+        Expect.exists(paymentUnsuccessfulArg, "should send a notification for failed payments");
         expect(paymentUnsuccessfulArg?.email.params.totalBatchedTransferAmount).to.equal("$567.56");
 
-        expect(paymentSuccessfulArg, "should send a notification for successful payments").to.exist;
+        Expect.exists(paymentSuccessfulArg, "should send a notification for successful payments");
         expect(paymentSuccessfulArg?.email.params.totalBatchedTransferAmount).to.equal("$350.00");
 
-        expect(paymentInitiatedArg, "should send a notification for created payments").to.exist;
+        Expect.exists(paymentInitiatedArg, "should send a notification for created payments");
         expect(paymentInitiatedArg?.email.params.totalBatchedTransferAmount).to.equal("$159.75");
       });
     });
 
     describe("directToIndirect", () => {
-      it("should set a transfer status to payment error when an org switches to indirect", async () => {
+      it("should set a transfer status to payment error when an org switches to indirect", async ({
+        ctx,
+      }) => {
         setOrgIsDirectReimbursable(false);
 
         const requestDirectToIndirect: IRequest = {
@@ -860,7 +1033,7 @@ describe(
         const transfers = responseForGettingTransfers.body.items;
 
         for (const transfer of transfers) {
-          expect(transfer.status).to.equal("Payment Error");
+          expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
           expect(transfer.errorDetails.code).to.equal("Invalid");
           expect(transfer.errorDetails.description).to.equal(
             "The reimbursements policy changed to Indirect before this expense was processed for ACH.",
@@ -868,7 +1041,9 @@ describe(
         }
       });
 
-      it("Should create reimbursement transfers status to Payment Error when org has direct policy", async () => {
+      it("Should create reimbursement transfers status to Payment Error when org has direct policy", async ({
+        ctx,
+      }) => {
         setOrgIsDirectReimbursable(true);
 
         const requestDirectToIndirect: IRequest = {
@@ -899,7 +1074,7 @@ describe(
         const transfers = responseForGettingTransfers.body.items;
 
         for (const transfer of transfers) {
-          expect(transfer.status).to.equal("Payment Error");
+          expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
           expect(transfer.errorDetails.code).to.equal("Policy Error");
           expect(transfer.errorDetails.description).to.equal(
             "An error occurred processing this payment",
@@ -907,7 +1082,7 @@ describe(
         }
       });
 
-      it("should request expenses from any time from the expense finder", async () => {
+      it("should request expenses from any time from the expense finder", async ({ ctx }) => {
         // @ts-expect-error TS18048
         const lambdaRequestMock = ctx.params.LambdaServiceRequest as typeof MockServiceRequest;
         lambdaRequestMock.reset();
@@ -937,7 +1112,7 @@ describe(
       });
     });
 
-    it("Should get business classifications", async () => {
+    it("Should get business classifications", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "GET",
@@ -952,7 +1127,7 @@ describe(
     });
 
     const uvcEmail = `${Date.now().toString(36)}@live.com`;
-    it("Should create a unverified customer", async () => {
+    it("Should create a unverified customer", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -971,8 +1146,7 @@ describe(
       expect(uvcId).to.be.a("string");
     });
 
-    it("Should verify a customer", async () => {
-      // console.log("ID", { uvcId });
+    it("Should verify a customer", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "PUT",
@@ -998,7 +1172,7 @@ describe(
       expect(res.statusCode).to.equal(200);
     });
 
-    it("Should get a customer", async () => {
+    it("Should get a customer", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "GET",
@@ -1015,7 +1189,7 @@ describe(
       //expect(body['status']).to.equal('verified');
     });
 
-    it("Should get client token", async () => {
+    it("Should get client token", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -1032,7 +1206,7 @@ describe(
       expect(res.body["token"]).to.be.a("string");
     });
 
-    it("Should add a funding-source", async () => {
+    it("Should add a funding-source", async ({ ctx }) => {
       const accountNumber: string = (
         "00000000000" + (Date.now() - new Date("2022-01-01").getTime()).toString()
       ).slice(-12);
@@ -1057,7 +1231,7 @@ describe(
       expect(res.body).to.be.a("string");
     });
 
-    it("Should list funding-sources", async () => {
+    it("Should list funding-sources", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "GET",
@@ -1072,7 +1246,7 @@ describe(
       expect(body).toHaveLength(1);
     });
 
-    it("Should rename a funding-source", async () => {
+    it("Should rename a funding-source", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "PUT",
@@ -1090,7 +1264,7 @@ describe(
       expect(res.statusCode).to.equal(200);
     });
 
-    it("Should get a funding-source", async () => {
+    it("Should get a funding-source", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "GET",
@@ -1105,7 +1279,7 @@ describe(
       expect(body["name"]).to.equal("Mr Underhill's Checking");
     });
 
-    it("Should initiate micro-deposits", async () => {
+    it("Should initiate micro-deposits", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -1119,7 +1293,7 @@ describe(
       expect(res.statusCode).to.equal(201);
     });
 
-    it("Should get micro-deposits details", async () => {
+    it("Should get micro-deposits details", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -1133,7 +1307,7 @@ describe(
       expect(res.statusCode).to.equal(200);
     });
 
-    it("Should delete funding-source", async () => {
+    it("Should delete funding-source", async ({ ctx }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -1148,7 +1322,7 @@ describe(
     });
 
     //will be applied after transfer
-    it("Webhook", async () => {
+    it("Webhook", async ({ ctx, webhookSignSecret }) => {
       const request: IRequest = {
         headers: {},
         httpMethod: "POST",
@@ -1169,7 +1343,7 @@ describe(
       expect(res.statusCode).to.equal(204);
     });
 
-    it("Verifying email template data are generated correctly", async () => {
+    it("Verifying email template data are generated correctly", async ({ ctx }) => {
       const dwollaEventHandler = new DwollaEventHandler(mockEventData);
       await dwollaEventHandler.publish(DwollaEvent.CUSTOMER_FUNDING_SOURCE_ADDED, ctx);
       const mailParams = dwollaEventHandler.reimbursementData.email.params;
@@ -1205,7 +1379,9 @@ describe(
       expect(mailParams.recipients[0]?.lastName).to.equal(mockEventData.users[0]!.lastName);
     });
 
-    it("Should create reimbursement transfers status to Payment Error when org has indirect policy", async () => {
+    it("Should create reimbursement transfers status to Payment Error when org has indirect policy", async ({
+      ctx,
+    }) => {
       setOrgIsDirectReimbursable(false);
 
       const requestDirectToIndirect: IRequest = {
@@ -1233,7 +1409,7 @@ describe(
       const transfers = responseForGettingTransfers.body.items;
 
       for (const transfer of transfers) {
-        expect(transfer.status).to.equal("Payment Error");
+        expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
         expect(transfer.errorDetails.code).to.equal("Invalid");
         expect(transfer.errorDetails.description).to.equal(
           "The reimbursements policy changed to Indirect before this expense was processed for ACH.",
@@ -1241,7 +1417,9 @@ describe(
       }
     });
 
-    it("Should create reimbursement transfers status to Payment Error when org has direct policy", async () => {
+    it("Should create reimbursement transfers status to Payment Error when org has direct policy", async ({
+      ctx,
+    }) => {
       setOrgIsDirectReimbursable(true);
 
       const requestDirectToIndirect: IRequest = {
@@ -1268,7 +1446,7 @@ describe(
       const responseForGettingTransfers = await API.getTransfers(requestTransfers, ctx);
       const transfers = responseForGettingTransfers.body.items;
       for (const transfer of transfers) {
-        expect(transfer.status).to.equal("Payment Error");
+        expect(transfer.status).to.equal(ReimbursementStatus.paymentError);
         expect(transfer.errorDetails.code).to.equal("Policy Error");
         expect(transfer.errorDetails.description).to.equal(
           "An error occurred processing this payment",
@@ -1276,7 +1454,7 @@ describe(
       }
     });
 
-    it("Initiate-retry transfer and check retry attributes", async () => {
+    it("Initiate-retry transfer and check retry attributes", async ({ ctx }) => {
       // Initialize and store a transfer with 'Payment Error' status.
       const integrationInfo = {
         dwolla: {
@@ -1301,7 +1479,7 @@ describe(
       const preparedTransfersRes = await Dwolla.prepareTransfers(ctx, {
         orgID: ctx.user.orgID,
         batchID: Utils.newID(),
-        status: "Payment Error",
+        status: ReimbursementStatus.paymentError,
       });
       const { batchID } = preparedTransfersRes.body;
 
@@ -1337,7 +1515,7 @@ describe(
       );
 
       expect(retryTransferRes.statusCode).to.equal(200);
-      expect(retryTransferRes.body).to.exist;
+      Expect.exists(retryTransferRes.body);
       const retryTransfer = retryTransferRes.body as IDwollaTransfer;
       // Check the status code and transfer status.
       expect(retryTransfer.status).to.equal("Payment Requested");
@@ -1351,7 +1529,7 @@ describe(
       expect(retryTransfer.retryOf).to.have.property("createdDateTime");
     });
 
-    it("Finalize-retry and check that message was queued in SQS", async () => {
+    it("Finalize-retry and check that message was queued in SQS", async ({ ctx, mongo }) => {
       // Grab a copy of the SQS mock for easy access, and then assure it's blank
       const dwollaTransferClient = ctx.params!.DwollaTransferClient as MockSQSClient;
       dwollaTransferClient.queuedRecords = [];
@@ -1359,7 +1537,7 @@ describe(
       const preparedTransfersRes = await Dwolla.prepareTransfers(ctx, {
         orgID: ctx.user.orgID,
         batchID: Utils.newID(),
-        status: "Payment Error",
+        status: ReimbursementStatus.paymentError,
       });
       expect(preparedTransfersRes.statusCode).to.equal(200);
       const { batchID } = preparedTransfersRes.body;
@@ -1439,13 +1617,16 @@ describe(
       ctx.logger.verbose("RetryTransfer test:", { retryTransfer });
     });
 
-    it("prepareTransfers should not persist a transfer with an expense that has already been paid", async () => {
+    it("prepareTransfers should not persist a transfer with an expense that has already been paid", async ({
+      ctx,
+    }) => {
       const preparedTransfersRes = await Dwolla.prepareTransfers(ctx, {
         orgID: ctx.user.orgID,
         batchID: Utils.newID(),
         targetDateTime: Time.now(),
       });
       expect(preparedTransfersRes.statusCode).to.equal(200);
+      expect(preparedTransfersRes.body.totalTransfers).toBeGreaterThan(0);
       const { batchID } = preparedTransfersRes.body as { batchID: string };
 
       const requestTransfers: IRequest = {
@@ -1496,7 +1677,7 @@ describe(
 
     // FIXME: This suite must run last because it depends on MockDwollaClient.fundingSources being populated in earlier tests
     describe("verifyMicroDeposits", () => {
-      it("Should fail trying to verify micro-deposits", async () => {
+      it("Should fail trying to verify micro-deposits", async ({ ctx }) => {
         const request: IRequest = {
           headers: {},
           httpMethod: "POST",
@@ -1514,7 +1695,7 @@ describe(
         expect(res.statusCode).to.equal(200);
       });
 
-      it("Should verify micro-deposits", async () => {
+      it("Should verify micro-deposits", async ({ ctx }) => {
         const request: IRequest = {
           headers: {},
           httpMethod: "POST",

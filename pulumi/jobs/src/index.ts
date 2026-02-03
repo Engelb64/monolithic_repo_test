@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/jobs/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const devServiceAccountId = cfg.require("devServiceAccountId") as string;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
@@ -20,7 +19,7 @@ const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -64,8 +63,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -81,8 +80,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}/index/*`,
           ],
         },
       ],
@@ -98,8 +97,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -115,8 +114,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["sqs:SendMessage"],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:tsid-${environment}-job-in-queue-v3-e427e-8942-4485-b9cd`,
-            `arn:aws:sqs:${region}:${accountId}:tsid-${environment}-importer-queue-v3-e427e-8942-4485-b9cd`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${environment}-job-in-queue-v3-e427e-8942-4485-b9cd`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:tsid-${environment}-importer-queue-v3-e427e-8942-4485-b9cd`,
           ],
         },
       ],
@@ -160,11 +159,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-job-update-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-job-update-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-create-job", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-job-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-job-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -174,17 +173,17 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-job-create-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-job-create-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-update-job", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-job-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-job-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-form-activate", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-form-activate-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-form-activate-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -194,17 +193,17 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-form-activate-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-form-activate-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-reporter-job-status-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-reporter-jobstatusupdate-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-reporter-jobstatusupdate-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-approve-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-approve-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-approve-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -217,7 +216,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["SNS:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:eventbus-sftp-event-${environment}`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:eventbus-sftp-event-${environment}`],
         },
       ],
     },
@@ -228,7 +227,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-sftp-event-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-sftp-event-${environment}`,
   });
 
   new aws.lambda.Permission("expense-approve-lambda-invocation-permission", {
@@ -236,11 +235,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-expense-approve-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-approve-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-lock-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-lock-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-lock-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -250,7 +249,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-expense-lock-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-lock-${environment}`,
   });
 
   new aws.lambda.Permission("job-reporter-status-update-sns-lambda-invoke-permission", {
@@ -258,7 +257,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-reporter-jobstatusupdate-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-reporter-jobstatusupdate-${environment}`,
   });
 
   new aws.iam.RolePolicy("invoke-erp-connectors-lambda-policy", {
@@ -270,7 +269,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:erpconnectors-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:erpconnectors-v3-0-${environment}*`,
           ],
         },
       ],
@@ -286,7 +285,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -301,7 +300,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:forms-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:forms-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -315,7 +316,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -330,7 +333,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:notifications-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:notifications-v3-0-${environment}*`,
           ],
         },
       ],
@@ -346,7 +349,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:policies-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:policies-v3-0-${environment}*`,
           ],
         },
       ],
@@ -361,7 +364,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -375,7 +380,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:utils-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:utils-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -390,7 +397,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:costcenters-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:costcenters-v3-0-${environment}*`,
           ],
         },
       ],
@@ -406,7 +413,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -428,8 +435,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Jobs_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Jobs_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Jobs_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Jobs_${environment}/index/*`,
           ],
         },
       ],

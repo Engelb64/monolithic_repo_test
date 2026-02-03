@@ -10,6 +10,7 @@ import {
   MockDataSources,
   Purposes,
   setup,
+  transformFieldListValues,
 } from "./setup-unit-tests";
 
 describe("Business purposes tests", { sequential: true }, () => {
@@ -48,15 +49,14 @@ describe("Business purposes tests", { sequential: true }, () => {
     const expenseID = response.body.ID;
 
     MockDataSources.Fields.setData([
-      Forms.addVisibilityRulesToField(
+      Forms.addValuesToField(
         Forms.generalForm().fields.find((f) => f.property === "purpose"),
-        ctx.user.ID,
+        transformFieldListValues([purpose]),
       ),
     ]);
     // say that forms service doesn't find an existing purpose
     // need to create new one
     MockDataSources.FieldListValuesSearch.setData([]);
-    MockDataSources.FieldListValues.setData([purpose]);
 
     await Expenses.update(expenseID, { purpose }, 200);
 
@@ -77,15 +77,14 @@ describe("Business purposes tests", { sequential: true }, () => {
     const expenseID = response.body.ID;
 
     MockDataSources.Fields.setData([
-      Forms.addVisibilityRulesToField(
+      Forms.addValuesToField(
         Forms.generalForm().fields.find((f) => f.property === "purpose"),
-        ctx.user.ID,
+        transformFieldListValues([purpose]),
       ),
     ]);
     // say that forms service doesn't find an existing purpose
     // need to create new one
     MockDataSources.FieldListValuesSearch.setData([purpose]);
-    MockDataSources.FieldListValues.setData([purpose]);
 
     await Expenses.update(expenseID, { purpose }, 200);
 
@@ -97,7 +96,12 @@ describe("Business purposes tests", { sequential: true }, () => {
   it("Should return all purposes for an user", async () => {
     const purposes = ["test purpose 1", "test purpose 2", "test purpose 3"];
 
-    MockDataSources.FieldListValues.setData(purposes);
+    MockDataSources.Fields.setData([
+      Forms.addValuesToField(
+        Forms.generalForm().fields.find((f) => f.property === "purpose"),
+        transformFieldListValues(purposes),
+      ),
+    ]);
 
     const { body: userPurposes } = await Purposes.getByUserID(ctx.user.ID, false, 200);
 
@@ -110,7 +114,12 @@ describe("Business purposes tests", { sequential: true }, () => {
   it("Should return all purposes as objects for an user", async () => {
     const purposes = ["test purpose 1", "test purpose 2", "test purpose 3"];
 
-    MockDataSources.FieldListValues.setData(purposes);
+    MockDataSources.Fields.setData([
+      Forms.addValuesToField(
+        Forms.generalForm().fields.find((f) => f.property === "purpose"),
+        transformFieldListValues(purposes),
+      ),
+    ]);
 
     const { body: userPurposes } = await Purposes.getByUserID(ctx.user.ID, true, 200);
     expect(userPurposes.recentFields)

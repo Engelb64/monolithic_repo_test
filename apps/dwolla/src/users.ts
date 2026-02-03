@@ -1,5 +1,5 @@
 import { Users as ExternalUsers } from "@core/center-sdk";
-import type { IDwollaIntegretion, IUser } from "@core/common";
+import type { IDwollaIntegration, IUser } from "@core/common";
 
 import type { IUserDetails } from "./types";
 
@@ -14,23 +14,18 @@ export class Users extends ExternalUsers {
   }
 
   static getUserDetailsFromUser(user: IUser): IUserDetails {
-    const userDetails: IUserDetails = [
-      "ID",
-      "archived",
-      "avatarBackgroundColor",
-      "avatarURI",
-      "dwollaIntegration",
-      "firstName",
-      "lastName",
-      "emailAddress",
-    ].reduce((result, key) => {
-      result[key] =
-        key === "dwollaIntegration"
-          ? (user.integrationInfo?.dwolla as IDwollaIntegretion)
-          : user[key];
-      return result;
-    }, {} as IUserDetails);
-
-    return userDetails;
+    return {
+      ID: user.ID,
+      orgID: user.orgID,
+      archived: Boolean(user.archived),
+      avatarBackgroundColor: user.avatarBackgroundColor,
+      avatarURI: user.avatarURI,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      emailAddress: user.emailAddress,
+      loginDecommissioned: user.loginDecommissioned,
+      loginID: user.loginID,
+      dwollaIntegration: user.integrationInfo?.dwolla as IDwollaIntegration,
+    };
   }
 }

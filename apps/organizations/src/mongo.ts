@@ -167,13 +167,15 @@ export class Mongo {
 
   static async getOrgsByIDs(ctx: IContext, orgIDs: string[]): Promise<IOrganization[]> {
     const wrapper = await this.getWrapper(ctx);
-    let data;
     try {
-      data = await wrapper.findArray({
+      const data = await wrapper.findArray({
         _id: {
           $in: orgIDs.map((id) => transformToMongoID(id) as unknown as ObjectId),
         },
       });
+      return (data || []).map((document: Document) =>
+        this.orgFromDocument(document),
+      ) as IOrganization[];
     } catch (ex) {
       // not found is a valid result
       // @ts-expect-error not checking instanceof error
@@ -182,9 +184,7 @@ export class Mongo {
         throw ex;
       }
     }
-    return (data || []).map((document: Document) =>
-      this.orgFromDocument(document),
-    ) as IOrganization[];
+    return [];
   }
 
   static async getOrgsByTMC(ctx: IContext, tmc: string): Promise<IOrganization[]> {

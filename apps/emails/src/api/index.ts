@@ -14,7 +14,7 @@ import { LambdaApi } from "@core/service";
 import packageJSON from "../../package.json";
 import { apiBaseURI } from "../consts";
 import { EmailToUser, Reminders } from "../service";
-import { getBaseUrl, isStatusAllowed } from "../service/helpers";
+import { getBaseUrl, isAllowedToReceiveEmail } from "../service/helpers";
 import { ReplyTo } from "../service/ReplyTo";
 import type { IReimbursementParams } from "../types/api/ReimbursementEmail";
 import * as Post from "./post";
@@ -113,8 +113,6 @@ export class API extends LambdaApi {
     try {
       const message = _.isString(sns.Message) ? JSON.parse(sns.Message) : sns.Message;
       if (topicArn?.startsWith("emails-send-reminders")) {
-        const { orgID } = message;
-
         const params = {
           service: message.service,
           reminderType: message.reminderType,
@@ -123,7 +121,7 @@ export class API extends LambdaApi {
           replyTo: message.replyTo,
         };
 
-        return Reminders.sendReminderEmails(orgID, params, ctx);
+        return Reminders.sendReminderEmails(message.orgID, params, ctx);
       }
 
       if (topicArn?.startsWith("email-delivery-success")) {
@@ -255,12 +253,11 @@ export class API extends LambdaApi {
           const { cardFormat, userID, orgID } = data ?? {};
           if (userID && orgID && cardFormat === "virtual") {
             const user = await Users.getUserByID(ctx, userID);
-            if (!isStatusAllowed(user.emailStatus)) {
+            if (!(await isAllowedToReceiveEmail(ctx, user))) {
               ctx.logger.verbose(
-                `Skipping email to ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
+                `Skipping email to ${user.loginDecommissioned ? "decommissioned user" : ""} ${user.emailAddress} with emailStatus "${user.emailStatus}"`,
               );
-              // @ts-expect-error TS2322
-              return null;
+              return;
             }
             ctx.logger.verbose("Send replacement card email", { emailAddress: user.emailAddress });
             await EmailToUser.sendReplacementCardEmail(user, getBaseUrl(ctx.env), ctx);

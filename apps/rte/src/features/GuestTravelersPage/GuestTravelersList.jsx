@@ -41,6 +41,17 @@ const CellStyled = styled.span`
 
 const LinkStyled = styled.a`
   color: ${Colors.link_blue} !important;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 const IconStyled = styled(Icon)`
@@ -281,11 +292,11 @@ const GuestTravelersList = ({
             placement="bottomRight"
             getPopupContainer={() => document.querySelector("#travelers-table")}
           >
-            <ActionBtn data-testid={`invoke-actions-btn-${ID}`}>
+            <ActionBtn data-testid={`invoke-actions-btn-${ID}`} aria-label="More options">
               {userHasFeatures(authUser.toggles, [featureFlags.VIRTUAL_MULTI_CARD]) ? (
-                <EllipsisImage role="img" aria-label={`Actions menu for user ${fullName}`} />
+                <EllipsisImage role="img" />
               ) : (
-                <EllipsisImageOld role="img" aria-label={`Actions menu for user ${fullName}`} />
+                <EllipsisImageOld role="img" />
               )}
             </ActionBtn>
           </Dropdown>

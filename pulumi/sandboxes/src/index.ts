@@ -1,14 +1,13 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/sandboxes/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
 const accountId = cfg.require("accountId") as string;
-const { region } = aws.config;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
 const configBucket = cfg.require("configBucket") as string;
@@ -18,7 +17,7 @@ const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
   const { lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -75,7 +74,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],

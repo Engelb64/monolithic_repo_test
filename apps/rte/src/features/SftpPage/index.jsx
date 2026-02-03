@@ -79,6 +79,17 @@ const ImageWrapper = styled.div`
 const TemplateLinkStyled = styled.a`
   color: ${Colors.link_blue};
   margin: 0 0.313rem;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 const LoadingDiv = styled.div`
@@ -342,7 +353,35 @@ const SftpPage = () => {
       in your SFTP location: /templates
     </>
   );
+  const [isOpen, setIsOpen] = useState(false);
 
+  const togglePanel = () => {
+    setIsOpen((prev) => !prev);
+  };
+
+  const renderHeader = (label) => {
+    const isExpanded = isOpen;
+
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
+        onClick={(e) => {
+          e.stopPropagation(); // avoid double-toggling via AntD’s default handler
+          togglePanel();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            togglePanel();
+          }
+        }}
+      >
+        {label}
+      </div>
+    );
+  };
   const renderData = () => (
     <Wrapper>
       <HeadWrapper>
@@ -363,8 +402,12 @@ const SftpPage = () => {
         </Button>
       </HeadWrapper>
 
-      <CollapseStyled bordered={false} expandIconPosition="left">
-        <Panel header="SFTP Configuration Info">
+      <CollapseStyled
+        bordered={false}
+        expandIconPosition="left"
+        activeKey={isOpen ? ["only-panel"] : []}
+      >
+        <Panel header={renderHeader("SFTP Configuration Info")} key="only-panel">
           <CopyableText title="SFTP server URL" text={sftpKeys?.serverUrl} />
           <CopyableText title="SFTP user name" text={sftpKeys?.userName} />
           <KeyIdsList

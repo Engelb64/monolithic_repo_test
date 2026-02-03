@@ -174,10 +174,9 @@ export default class Snapshotter {
         event,
         orgID,
         userID,
-      });
+      }); // Use the final user state after snapshot update, not just the event data
 
       // Sync with Frontegg when archived or loginRestricted changes
-      // Use the final user state after snapshot update, not just the event data
       if (
         response.changes?.some((change: string) => ["archived", "loginRestricted"].includes(change))
       ) {
@@ -192,7 +191,7 @@ export default class Snapshotter {
 
           if (fronteggEnabled && response.user) {
             const authProviderUserManagement =
-              await AuthProviderUserManagementServiceFactory.create(ctx);
+              await AuthProviderUserManagementServiceFactory.create(ctx, response.user);
 
             // Check the final user state (after event is applied) to determine if should disable
             // User should be disabled if archived OR loginRestricted is true
@@ -230,10 +229,13 @@ export default class Snapshotter {
               orgID,
             },
           });
+
           ctx.logger.error("Failed to sync user enablement with Frontegg in snapshotter", {
             error: exposedError,
             userID,
-          }); // Don't throw to avoid stopping snapshot processing
+          });
+
+          // Don't throw or it would stop snapshot processing
         }
       }
 
@@ -265,6 +267,15 @@ export default class Snapshotter {
           return null;
         });
       }
+
+      if (response.changes?.includes("loginDecommissioned") && response.user.loginID) {
+        // Sync the organization list to the auth provider
+        const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(
+          ctx,
+          response.user,
+        );
+        await authProviderUserManagement.syncUserOrganizations(response.user.loginID);
+      }
     } catch (err) {
       ctx.logger.error(`Failed to update snapshot for user with ID ${userID}`, { error: err });
       throw err;
@@ -291,6 +302,7 @@ export default class Snapshotter {
       await UserUtilities.updateUserSanctionStatus(ctx, userID, SanctionStatus.Screened);
       ctx.user.roles = oldRoles;
     }
+
     const { emailStatus, loginID, ID, emailVerified } = event.data;
     let updateEvent: IDBEventItem | null = null;
     if (emailStatus === EmailStatus.uncheck) {

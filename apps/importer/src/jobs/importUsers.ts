@@ -1,6 +1,7 @@
 import _ from "lodash";
 
 import { Organizations, Users, type IOrganization } from "@core/center-sdk";
+import type { IUserWelcomeEmail, TImportUsersResponse } from "@core/center-sdk/src/users/types";
 import { Utils as CIDUtils, type IContext, type IUser } from "@core/common";
 import { ApiResponse } from "@core/service";
 
@@ -108,7 +109,7 @@ export class ImportUsers {
                   cardsData,
                   updateTmcUsers,
                   ...rest
-                } = await request.send();
+                } = (await request.send()) as TImportUsersResponse;
                 result = {
                   ...result,
                   ...rest,
@@ -132,7 +133,7 @@ export class ImportUsers {
                     updateTmcUsers,
                     ...rest
                     // @ts-expect-error TS2339
-                  } = err.body;
+                  } = err.body as TImportUsersResponse;
                   result = {
                     ...result,
                     ...rest,
@@ -724,7 +725,7 @@ export class ImportUsers {
     }
   }
 
-  static async sendWelcomeEmailsBatch(ctx, welcomeEmailsUsersList) {
+  static async sendWelcomeEmailsBatch(ctx: IContext, welcomeEmailsUsersList: IUserWelcomeEmail[]) {
     try {
       const request: any = CIDUtils.getLambdaServiceRequest(
         `emails`,
@@ -761,9 +762,8 @@ export class ImportUsers {
       }
       return usersForUpdate;
     } catch (err) {
-      ctx.logger.error("Send request callWelcomeEmailService", err);
-      // @ts-expect-error TS2345
-      throw ApiResponse.invalidRequest(err);
+      ctx.logger.error("Error in callWelcomeEmailService", { error: err });
+      throw ApiResponse.fromError(err);
     }
   }
 }

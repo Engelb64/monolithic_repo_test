@@ -28,6 +28,12 @@ import {
   type IUser,
 } from "@core/common";
 import { getDBClient, type IDBEventItem } from "@core/dynamodb";
+import { fake } from "@core/fake-data";
+import type {
+  FeatureFlag,
+  FeatureFlagContext,
+  LaunchDarklyClient,
+} from "@core/feature-flags/src/server";
 import { MongoInstance, transformToMongoID, type IDatabaseCreate } from "@core/mongo";
 import { i2cMsg } from "@core/processor-client";
 import type { LambdaApi } from "@core/service";
@@ -55,7 +61,7 @@ import personalPolicy from "../policies/personal.json";
 import { RepositoryProvider } from "../repository/RepositoryProvider";
 import { expensesSchema } from "../schema";
 import OpenAPI from "../swagger.json";
-import type { NextExpenseIDsRequestParams } from "../Types";
+import type { NextExpenseIDsRequestParams, ViewName } from "../Types";
 import event0 from "./event0-create.json";
 import event1 from "./event1-update.json";
 import event2 from "./event2-update.json";
@@ -599,22 +605,10 @@ export class Forms {
     ],
   });
 
-  static addVisibilityRulesToField = (field, userID) => {
+  static addValuesToField = (field, values) => {
     return {
       ...field,
-      visibilityRules: [
-        {
-          ID: Utils.newID(),
-          conditions: [
-            {
-              property: "userID",
-              value: userID,
-              operator: "eq",
-            },
-          ],
-          if: "all",
-        },
-      ],
+      values,
     };
   };
 
@@ -824,7 +818,7 @@ class MockDataSource<T = any, K extends T = T> {
   }
 }
 
-const transformFieldListValues = (names: string[]) =>
+export const transformFieldListValues = (names: string[]) =>
   names.map((name) => ({ ID: Utils.newID(), name, externalID: "", ruleIDs: [] }));
 
 export class MockDataSources {
@@ -1354,9 +1348,9 @@ export class FeatureFlagsManager {
 
   reset(users: IUser[]) {
     this.setDefault();
-    users.forEach((user) => {
+    for (const user of users) {
       user.toggles = this.featureToggles;
-    });
+    }
   }
 
   private setDefault() {
@@ -1374,23 +1368,26 @@ export class Users {
     lastName,
     firstName,
     roles,
-    costCenterIDs,
+    // costCenterIDs,
     cards,
     orgID = TEST_ORG_ID,
   }: {
-    cards: Partial<ICard>[];
-    costCenterIDs: string[];
+    cards: (Partial<ICard> & Pick<ICard, "ID">)[];
+    // costCenterIDs: string[];
     firstName: string;
     lastName: string;
     roles: RoleCode[];
     orgID?: string;
   }): IUser {
+    const emailAddress = fake.internet.email();
     const newUser = new UserBase({
       ID: Utils.newID(),
       orgID,
       lastName,
       firstName,
-      costCenterIDs,
+      loginID: emailAddress,
+      emailAddress,
+      // costCenterIDs,
       roles,
       cards,
       toggles: FeatureFlags.getFeatureFlags(),
@@ -1497,6 +1494,24 @@ export const ctx = Mocks.getMockContext({
       name: "receipts-automation-generator",
       overrideName: `receipts-automation-data-processor_${process.env.TSID_ENVIRONMENT}`,
     }),
+    TinyBirdEventsSQS: new MockSQSClient({
+      type: QueueType.TinyBird,
+      name: "tinybird-expenses-queue",
+    }),
+    featureFlags: {
+      getAllFlags: async function () {
+        return Promise.resolve({});
+      },
+      getFlagValue: async function <T extends FeatureFlag>(
+        _featureFlagContext: FeatureFlagContext,
+        key: T,
+      ) {
+        if (key === "kill-switch-disable-notifications") {
+          return Promise.resolve(false);
+        }
+        return Promise.resolve({});
+      },
+    } as unknown as LaunchDarklyClient,
   },
   mockConfigs: {
     mongodb: {
@@ -1504,15 +1519,13 @@ export const ctx = Mocks.getMockContext({
     },
   },
 });
-// Config.mockKey(ctx, "mongodb", { privateEndpoint: "mongodb://localhost:27017" });
 Expect.exists(ctx.params);
 
 ctx.user.orgID = TEST_ORG_ID;
 
 export const mockCtx = ctx;
 
-// @ts-expect-error TS18048
-vi.stubEnv("CID_CONFIG_BUCKET", mockCtx.config.buckets.config);
+vi.stubEnv("CID_CONFIG_BUCKET", mockCtx.config.buckets!.config);
 vi.stubEnv("TSID_ENVIRONMENT", mockCtx.env);
 
 export const api = new API(ctx.params);
@@ -1524,42 +1537,36 @@ const root = Users.create({
   lastName: "Root",
   firstName: "Center",
   roles: [RoleCode.CR],
-  costCenterIDs: ["Company"],
   cards: [],
 });
 const financeManager = Users.create({
   lastName: "Manager",
   firstName: "Finance",
   roles: [RoleCode.FM],
-  costCenterIDs: ["Company"],
   cards: [{ ID: "id-financemanager-card" }],
 });
 const approver1 = Users.create({
   lastName: "One",
   firstName: "Approver",
   roles: [RoleCode.SP, RoleCode.EA],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 const approver2 = Users.create({
   lastName: "Two",
   firstName: "Approver",
   roles: [RoleCode.SP, RoleCode.EA],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 const spender = Users.create({
   lastName: "Dudette",
   firstName: "Spender",
   roles: [RoleCode.SP],
-  costCenterIDs: ["Engineering"],
   cards: [{ ID: "id-closed-card" }, { ID: "id-spender-card" }],
 });
 const spenderInAnotherOrg = Users.create({
   lastName: "Competitor",
   firstName: "Vicious",
   roles: [RoleCode.SP],
-  costCenterIDs: ["Engineering"],
   cards: [],
   orgID: Utils.newID(),
 });
@@ -1567,35 +1574,30 @@ const expenseDelegate = Users.create({
   lastName: "Delegate",
   firstName: "Ed",
   roles: [RoleCode.SP, RoleCode.expenseDelegate],
-  costCenterIDs: ["Engineering"],
   cards: [{ ID: "id-closed-card" }, { ID: "id-spender-card" }],
 });
 const traveler = Users.create({
   lastName: "Traveler",
   firstName: "Traveler",
   roles: [RoleCode.SP, RoleCode.traveler],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 const travelManager = Users.create({
   lastName: "Travel",
   firstName: "Manager",
   roles: [RoleCode.TM],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 const travelArranger = Users.create({
   lastName: "Travel",
   firstName: "Arranger",
   roles: [RoleCode.travelArranger],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 const travelerAndIV = Users.create({
   lastName: "Traveler IV",
   firstName: "Traveler IV",
   roles: [RoleCode.SP, RoleCode.traveler, RoleCode.insightsViewer],
-  costCenterIDs: ["Engineering"],
   cards: [],
 });
 
@@ -1757,15 +1759,14 @@ export async function setupLegacyPolicies() {
 }
 
 export async function setupExpenses(): Promise<string> {
+  // Get a copy of ctx.user so we can restore it later
   const startingUser = ctx.user;
 
   const expenseType1 = {
-    // @ts-expect-error TS18047
-    expenseTypeID: testET.fuelExpenseType.ID,
+    expenseTypeID: testET.fuelExpenseType!.ID,
   };
   const expenseType2 = {
-    // @ts-expect-error TS18047
-    expenseTypeID: testET.diningExpenseType.ID,
+    expenseTypeID: testET.diningExpenseType!.ID,
   };
   const customFields1: { customFields?: { seller?: string } } = {
     customFields: {
@@ -3599,7 +3600,7 @@ export class Expenses {
     return response;
   }
 
-  static async getExpensesByView(viewName: string) {
+  static async getExpensesByView(viewName: ViewName) {
     const request = {
       httpMethod: "GET",
       url: "/v3.0/view/{viewName}",
@@ -3612,7 +3613,7 @@ export class Expenses {
     return response;
   }
 
-  static async getExpensesByViewAndQuery(viewName: string, queryParams: any) {
+  static async getExpensesByViewAndQuery(viewName: ViewName, queryParams: Record<string, unknown>) {
     const request = {
       httpMethod: "GET",
       url: "/v3.0/view/{viewName}",
@@ -3899,6 +3900,9 @@ export class Expenses {
     };
 
     const response = await callAPI(request);
+    if (response.statusCode != expectedStatusCode) {
+      testLog(JSON.stringify(response, null, 2));
+    }
     expect(response.statusCode).to.equal(expectedStatusCode);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       await EventBus.receiveEvent(expenseID);

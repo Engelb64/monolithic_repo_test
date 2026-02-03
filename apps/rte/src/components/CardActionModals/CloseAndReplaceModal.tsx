@@ -152,7 +152,7 @@ const CloseAndReplaceCardModal = ({ cards, form, onOk, ...otherProps }: ReplaceC
                 position="top"
                 trigger="mouseenter"
               >
-                <TooltipIcon />
+                <TooltipIcon role="img" aria-label="Help" />
               </Tooltip>
             </AddressTitle>
             <>

@@ -18,7 +18,6 @@ import {
   Merchants,
   Organizations,
   REVIEWED_STATUSES,
-  TUserWithReimbursementExpenses,
   UNSUBMITTED_OOP_STATUSES,
   Users,
   type IBatchEventData,
@@ -29,6 +28,7 @@ import {
   type IOrganization,
   type ISplit,
   type TEventData,
+  type TUserWithReimbursementExpenses,
 } from "@core/center-sdk";
 import {
   AccessChecker,
@@ -1089,6 +1089,17 @@ export class Expenses {
         throw ApiResponse.invalidRequest("A pending expense cannot be split.");
       }
 
+      // Normalize splits: remove nested splits property if it's empty/undefined to avoid false positives
+      // This allows test fixtures and API clients to send split objects without triggering nested-split validation
+      for (const split of updates.splits) {
+        if (
+          (split as any).splits &&
+          (!Array.isArray((split as any).splits) || (split as any).splits.length === 0)
+        ) {
+          delete (split as any).splits;
+        }
+      }
+
       const arrayOfSplitExpenses: ISplit[] = [];
       for (const split of updates.splits) {
         // Terrible workaround of CV3-15994: Unable to submit splits on Mobile clients
@@ -1505,7 +1516,19 @@ export class Expenses {
     parent: IExpense,
     split: Partial<ISplit>,
   ): Promise<ISplit> {
-    if (split.splits) {
+    // Normalize splits property: remove empty/undefined splits to avoid false positives
+    // This must run BEFORE nested-split validation to ensure all code paths (createSplit, updateSplit, getUpdates)
+    // benefit from normalization. Empty arrays, undefined, or null are not nested splits.
+    if (
+      (split as any).splits &&
+      (!Array.isArray((split as any).splits) || (split as any).splits.length === 0)
+    ) {
+      delete (split as any).splits;
+    }
+
+    // Only reject when there are actual nested split items (non-empty array)
+    // Allow empty arrays, undefined, or null - these are not nested splits
+    if (Array.isArray((split as any).splits) && (split as any).splits.length > 0) {
       throw ApiResponse.invalidRequest(
         "One of provided splits in the expense has it's own splits.",
       );

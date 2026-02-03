@@ -19,7 +19,15 @@ export default function IconButton(theme) {
       ],
 
       styleOverrides: {
-        root: {},
+        root: {
+          "&:focus:not(:focus-visible)": {
+            outline: "none",
+          },
+          "&:focus-visible": {
+            outline: "2px solid #4C7DF0",
+            outlineOffset: "2px",
+          },
+        },
       },
     },
   };

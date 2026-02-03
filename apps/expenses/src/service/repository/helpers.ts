@@ -2,7 +2,7 @@ import _ from "lodash";
 
 import { filterGetPropertyArray } from "@core/api";
 import { Users, type IExpense } from "@core/center-sdk";
-import { AccessChecker, Permissions, RoleCode, type IContext } from "@core/common";
+import { AccessChecker, Permissions, RoleCode, type IContext, type IUser } from "@core/common";
 
 import { CostCenters } from "../CostCenters";
 import { ExpenseTypes } from "../ExpenseTypes";
@@ -31,11 +31,10 @@ export const getNameIDMaps = async (filter: string, orgID: string, ctx: IContext
       ),
     userfullname: async () => {
       //TODO: get users from requested org (for CR)
-      const properties = ["ID", "firstName", "lastName"];
-      const users = await Users.getAllInOrgPrivate(ctx, {
+      const users = (await Users.getAllInOrgPrivate(ctx, {
         archived: true,
-        properties,
-      });
+        properties: ["ID", "firstName", "lastName"],
+      })) as Pick<IUser, "ID" | "firstName" | "lastName">[];
       return users.map((user) => ({ ...user, name: `${user.firstName} ${user.lastName}` }));
     },
   };
@@ -164,19 +163,17 @@ export const getFilterValuesArray = (filterValues: string): string[] => {
 
 export const splitFilterValues = (filterValues: string): any[] => {
   // Handle quoted values with commas inside
-  if (filterValues.includes('","') || (filterValues.startsWith('"') && filterValues.endsWith('"'))) {
+  if (
+    filterValues.includes('","') ||
+    (filterValues.startsWith('"') && filterValues.endsWith('"'))
+  ) {
     return filterValues.split('","').map(prepareFilterValue);
   }
-  
-  // For date ranges in ISO format (e.g., "2024-08-03T00:00:00.000Z,2024-08-09T23:59:59.999Z")
-  // Split only on commas that are followed by a year pattern (YYYY-)
   // This prevents splitting on commas within milliseconds (.000Z,2024)
   const dateRangePattern = /,(?=\d{4}-)/;
   if (dateRangePattern.test(filterValues)) {
     return filterValues.split(dateRangePattern).map(prepareFilterValue);
-  }
-  
-  // Default: split by comma
+  } // Default: split by comma
   return filterValues.split(",").map(prepareFilterValue);
 };
 
@@ -209,15 +206,14 @@ export const getQueryFilterByRole = (filter: string, ctx: IContext): string => {
           (a, b) => a === b.value,
         );
         const newFilter = `costCenterID[eq]:${commonIDs.join(",")}`;
-        // eslint-disable-next-line no-useless-escape
-        overrideFilter.replace(/costCenterID\[\w*\]\:.*?\;|$/, newFilter); // costCenterID[eq]:1a2b3c
+        overrideFilter = overrideFilter.replace(/\bcostCenterID\[\w*]:[^;]*/, newFilter); // costCenterID[eq]:1a2b3c
       } else {
         const newFilter = `costCenterID[eq]:${accessibleCCs.join(",")}`;
         const prependSeparator = overrideFilter.length ? ";" : "";
         overrideFilter = `${overrideFilter}${prependSeparator}${newFilter}`;
       }
     }
-    ctx.logger.verbose("Override query filter with:", { overrideFilter });
+    ctx.logger.info("Override query filter with:", { overrideFilter, filter, user: ctx.user });
   }
   return overrideFilter;
 };

@@ -18,6 +18,7 @@ import {
 import {
   AccessChecker,
   ApiResponse,
+  CIDError,
   decodeEmailPathParam,
   FeatureTogglesV2,
   Permissions,
@@ -266,8 +267,10 @@ export default class GetUsers {
       return ApiResponse.ok(UserUtilities.formatUserForReturn(user));
     } catch (err) {
       // @ts-expect-error TS18046
-      if (err.message === "Missing key.") throw ApiResponse.notFound();
-      ctx.logger.warn("Unexpected error", err);
+      if (err.message === "Missing key.") {
+        throw ApiResponse.notFound();
+      }
+      ctx.logger.warn("Unexpected error", { error: CIDError.exposeErrorProperties(err) });
       throw err;
     }
   }
@@ -389,7 +392,7 @@ export default class GetUsers {
   }
 
   static async _getUserByID(ctx: IContext, { orgID, request, consistentRead }: GetUserByIDInput) {
-    ctx.logger.verbose("Starting user projection - calling user: ", ctx.user);
+    ctx.logger.verbose("Starting user projection - calling user: ", { user: ctx.user });
     const includeBusinessInfo = request.queryParams?.includebusinessinfo;
     try {
       const userID = request.pathParams?.userID;
@@ -422,8 +425,29 @@ export default class GetUsers {
       // Add the feature flags for user using new feature flag system
       projection.featureFlags = await ctx.params?.featureFlags?.getAllFlags({
         organization: { key: orgID },
-        user: { key: userID },
+        user: { key: userID, email: projection.loginID },
       });
+
+      const decommissionedOrgFlag = projection.featureFlags?.["kill-switch-decommissioned-org"];
+      if (decommissionedOrgFlag?.enabled !== undefined) {
+        const isDecommissioned = Boolean(decommissionedOrgFlag?.enabled);
+        if (isDecommissioned) {
+          if (projection.loginDecommissioned !== isDecommissioned) {
+            // If the user has not been marked as decommissioned, do it now.
+            await UserUtilities.decommissionUser({
+              ctx,
+              user: projection,
+              decommissionedFlag: decommissionedOrgFlag,
+            });
+          }
+          projection.loginDecommissioned = isDecommissioned;
+        } else if (projection.loginDecommissioned) {
+          ctx.logger.warn("User loginDecommissioned is true but feature flag is disabled", {
+            userID: projection.ID,
+            orgID: projection.orgID,
+          });
+        }
+      }
 
       projection.delegateOf = (await UserUtilities.getLatestUsersOf(ctx, {
         orgID: projection.orgID,
@@ -1530,6 +1554,11 @@ export default class GetUsers {
       const user = UserUtilities.formatUserForReturn(unformattedUser);
       ctx.user.orgID = user.orgID;
 
+      // CR users have orgID=* instead of a valid UUID. This will cause getAllUserOrgs to throw an error.
+      if (user.orgID === "*" || user.orgID === "0000") {
+        throw ApiResponse.invalidRequest("CR Users do not have a valid orgID.");
+      }
+
       const userOrgs = await UserUtilities.getAllUserOrgs(ctx, { loginID: user.loginID, users });
       const currentOrg = userOrgs.find((o) => o.orgID === user.orgID);
 
@@ -1544,10 +1573,7 @@ export default class GetUsers {
       });
     } catch (err) {
       ctx.logger.error("Error in getInfoForPreTokenGeneration_private!", { error: err });
-      if (ApiResponse.isApiResponse(err)) {
-        throw err;
-      }
-      throw ApiResponse.serverError(err);
+      throw ApiResponse.fromError(err);
     }
   }
 }

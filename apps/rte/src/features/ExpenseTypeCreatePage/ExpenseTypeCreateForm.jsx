@@ -125,6 +125,8 @@ const ExpenseTypeCreateForm = ({
       type="cancel"
       size="large"
       onClick={handleCancel}
+      role="button"
+      aria-label="Cancel expense type creation"
     >
       Cancel
     </Button>,
@@ -136,6 +138,8 @@ const ExpenseTypeCreateForm = ({
       size="large"
       loading={loading}
       htmlType="submit"
+      role="button"
+      aria-label="Save expense type"
     >
       Save
     </Button>,
@@ -165,6 +169,8 @@ const ExpenseTypeCreateForm = ({
           element={{
             size: "large",
             autoFocus: true,
+            role: "textbox",
+            "aria-required": "true",
           }}
         />
       </FieldWrapper>
@@ -184,6 +190,8 @@ const ExpenseTypeCreateForm = ({
             notFoundContent: "No GL accounts found",
             optionValue: "glAccount",
             children: glCodes,
+            role: "combobox",
+            "aria-label": "Select GL account",
           }}
         />
       </FieldWrapper>

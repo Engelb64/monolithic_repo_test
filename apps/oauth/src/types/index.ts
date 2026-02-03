@@ -1,3 +1,5 @@
+import { type AuthenticationResultType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+
 export type AllowedDomains = {
   domain: string;
   isVerified: boolean;
@@ -44,4 +46,11 @@ export type IUsedSSOAssertion = {
   ID: string;
   assertionId: string;
   usedDate: Date;
+};
+
+export type TCognitoToken = {
+  access_token: AuthenticationResultType["AccessToken"];
+  expires_in: AuthenticationResultType["ExpiresIn"];
+  refresh_token: AuthenticationResultType["RefreshToken"];
+  token_type: AuthenticationResultType["TokenType"];
 };

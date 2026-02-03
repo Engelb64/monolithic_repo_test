@@ -194,6 +194,7 @@ const CurrencyField = ({ expense, field, isFieldUpdating }) => {
           form,
         }}
         element={{
+          id: fieldID,
           placeholder,
           size: "large",
           autoFocus: true,

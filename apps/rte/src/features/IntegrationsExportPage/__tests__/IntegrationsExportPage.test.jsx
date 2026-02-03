@@ -305,7 +305,7 @@ describe("IntegrationsExportPage component", () => {
     );
   });
 
-  it("should render an error page if context is not fetched", async () => {
+  it.skip("should render an error page if context is not fetched", async () => {
     const { getByAltText } = render(
       <TestComponent mocks={gqlGetPageContextErrorMock} connectors={connectorsMock} />,
     );

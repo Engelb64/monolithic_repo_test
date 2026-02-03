@@ -1,0 +1,52 @@
+[
+  {
+    "company": "Enterprise",
+    "companyCode": "ET",
+    "loyaltyProgram": "Enterprise Plus"
+  },
+  {
+    "company": "Hertz",
+    "companyCode": "ZE",
+    "loyaltyProgram": "Gold Plus Rewards"
+  },
+  {
+    "company": "Avis",
+    "companyCode": "ZI",
+    "loyaltyProgram": "Avis Preferred"
+  },
+  {
+    "company": "National",
+    "companyCode": "ZL",
+    "loyaltyProgram": "Emerald Club"
+  },
+  {
+    "company": "Alamo",
+    "companyCode": "AL",
+    "loyaltyProgram": "More Rewards"
+  },
+  {
+    "company": "Dollar",
+    "companyCode": "ZR",
+    "loyaltyProgram": "Dollar Express Rewards"
+  },
+  {
+    "company": "Thrifty",
+    "companyCode": "ZT",
+    "loyaltyProgram": "Blue Chip Rewards"
+  },
+  {
+    "company": "Europcar",
+    "companyCode": "EP",
+    "loyaltyProgram": "Previlege loyaltyProgram"
+  },
+  {
+    "company": "Fox",
+    "companyCode": "FX",
+    "loyaltyProgram": "Fox Rewards"
+  },
+  {
+    "company": "Sixt",
+    "companyCode": "SX",
+    "loyaltyProgram": "Sixt Advantage Circle"
+  }
+]

@@ -1,10 +1,9 @@
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { getCtxMock } from "@scripts/mock";
-import axios from "axios";
 
 import { FlagSourceEnum, type IExpense } from "@core/center-sdk";
-import { RoleCode, Time } from "@core/common";
+import { createAxios, RoleCode, Time } from "@core/common";
 
 import { getExpenses, getExpensesCount } from "./mongodb";
 
@@ -22,8 +21,8 @@ type SummaryValue = {
 
 type MigrationParams = {
   env: string;
-  sinceDate: string;
   orgIDs: string[];
+  sinceDate: string;
   tinybirdToken: string;
   tinybirdUrl: string;
 };
@@ -167,7 +166,7 @@ const sendToTinybird = async (
   { url, token }: { token: string; url: string },
 ) => {
   const body = prepareExpenses(expenses);
-  const response = await axios.post<TinybirdResponse>(url, body, {
+  const response = await createAxios().post<TinybirdResponse>(url, body, {
     headers: {
       Authorization: `Bearer ${token}`,
     },

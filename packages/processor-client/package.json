@@ -1,0 +1,57 @@
+{
+  "name": "@core/processor-client",
+  "version": "0.0.0",
+  "main": "src/index.ts",
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "test": "vitest",
+    "test:integration": "pnpm run test --no-coverage src/test/integration*.test.ts",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/cards-sdk": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/comdata": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/fake-data": "workspace:*",
+    "@core/merchants-sdk": "workspace:*",
+    "@core/nestjs-shared": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "json-stringify-safe": "^5.0.1",
+    "jsonschema": "^1.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.21",
+    "moment-timezone": "0.5.48",
+    "node-forge": "^1.3.0",
+    "soap": "^1.1.12"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3",
+    "vitest": "^2.1.9"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

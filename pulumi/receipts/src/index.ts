@@ -2,9 +2,11 @@ import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
 import {
+  awsRegion,
   createCloudQueue,
   createDynamoTable,
   createServiceLambdaResources,
+  dopplerValue,
   dynamoDBPermission,
   env,
 } from "@core/pulumi";
@@ -14,7 +16,6 @@ import swagger from "../../../apps/receipts/src/swagger.json";
 const cfg = new pulumi.Config();
 const current = aws.getCallerIdentity({});
 
-const { region } = aws.config;
 const devServiceAccountId = cfg.require("devServiceAccountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -27,29 +28,23 @@ const mapScreenshotsBucketName = cfg.get("mapScreenshotsBucketName")!;
 const RECEIPTS_AUTOMATION_DYNAMODB_TABLE = "automation"; // receipts-automation
 const RECEIPTS_LAMBDA_NAME = `${serviceName}-v3-0-${environment}`;
 
-const chromiumLayer = new aws.lambda.LayerVersion("chromium-layer", {
-  compatibleRuntimes: ["nodejs"],
-  description: "Chromium for Serverless platforms",
-  layerName: "chromium",
-  licenseInfo: "https://github.com/Sparticuz/chromium/blob/master/LICENSE",
-  s3Bucket: "chromium-bin",
-  s3Key: "chromiumLayers/chromium.zip",
-});
-const chromiumLayerArn = chromiumLayer.arn as unknown as string;
-
 export = async () => {
-  // create resources
-  const accountId = await current.then((current) => current.accountId);
+  const chromiumLayer = new aws.lambda.LayerVersion("chromium-layer", {
+    compatibleRuntimes: ["nodejs"],
+    description: "Chromium for Serverless platforms",
+    layerName: "chromium",
+    licenseInfo: "https://github.com/Sparticuz/chromium/blob/master/LICENSE",
+    s3Bucket: "chromium-bin",
+    s3Key: "chromiumLayers/chromium.zip",
+  });
 
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  // create resources
+  const accountId = await current.then((c) => c.accountId);
+
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
 
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -85,14 +80,14 @@ export = async () => {
       metricsEnabled: environment === "prod",
     },
     lambdaMemorySize: 2048,
-    lambdaLayers: [chromiumLayerArn],
+    lambdaLayers: [chromiumLayer.arn],
   });
 
   const ReceiptsGeneratorQueue = createCloudQueue({
     name: "automation-generator",
     serviceName,
     environment,
-    region: region!,
+    region: awsRegion!,
     accountId,
     skipDLQ: false,
   });
@@ -111,7 +106,7 @@ export = async () => {
             "sqs:DeleteMessage",
             "sqs:GetQueueAttributes",
           ],
-          Resource: [`arn:aws:sqs:${region}:${accountId}:${ReceiptsGeneratorQueue.fullName}`],
+          Resource: [`arn:aws:sqs:${awsRegion}:${accountId}:${ReceiptsGeneratorQueue.fullName}`],
         },
       ],
     },
@@ -130,7 +125,7 @@ export = async () => {
 
   // DynamoDB
   const ReceiptsAutomationTable = createDynamoTable({
-    region: region!,
+    region: awsRegion!,
     accountId,
     serviceName,
     environment,
@@ -154,8 +149,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -171,8 +166,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -189,7 +184,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -206,7 +201,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
           ],
         },
       ],
@@ -237,7 +232,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-receipt-add", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-add-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-add-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -247,11 +242,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-add-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-add-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-receipt-remove", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-remove-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-remove-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -261,7 +256,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-remove-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-remove-${environment}`,
   });
 
   new aws.iam.RolePolicy("map-screenshots-bucket-policy", {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import styled from "styled-components";
+import { v4 as uuidv4 } from "uuid";
 
 import { Inline } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
@@ -46,12 +47,15 @@ const Attendees = ({
   };
   let renderThis;
   if (attendees && attendees.length > 0) {
-    const list = attendees.map((a, i) => (
+    const attendeesWithId = attendees.map((attendee) => ({
+      ...attendee,
+      id: uuidv4(),
+    }));
+    const list = attendeesWithId.map((attendee) => (
       <Inline
-        // eslint-disable-next-line react/no-array-index-key
-        key={`${a.fullName}${i}`}
-        left={a.fullName}
-        right={a.relationship}
+        key={`${attendee.fullName}${attendee.id}`}
+        left={attendee.fullName}
+        right={attendee.relationship}
         rightStyle={{
           color: Colors.monumental,
           fontSize: "0.75rem",

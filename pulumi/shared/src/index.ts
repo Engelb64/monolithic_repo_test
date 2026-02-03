@@ -1,6 +1,8 @@
 import * as pulumi from "@pulumi/pulumi";
 
 import { createCDCResources } from "./cdc";
+import { createCorsProxyResources } from "./cors";
+import { createLambdaLayerResources } from "./lambdaLayers";
 import { createMongoDBResources } from "./mongodb";
 import { createNetworkResources } from "./network";
 import { createS3Resources } from "./s3";
@@ -26,15 +28,21 @@ export = () => {
 
   const securityGroupResources = createSecurityGroupResources({ config, networkResources });
 
+  const lambdaLayerResources = createLambdaLayerResources(config);
+
+  const corsProxyResources = createCorsProxyResources({ config, networkResources });
+
   /**
    * If this format changes, please don't forget to update TSharedResourcesOutputs in packages/pulumi
    */
   return {
-    mongoDB: mongoDBResources,
-    snowflake: snowflakeResources,
-    s3: s3Resources,
     cdc: cdcResources,
-    securityGroups: securityGroupResources,
+    cors: corsProxyResources,
+    mongoDB: mongoDBResources,
     network: networkResources,
+    s3: s3Resources,
+    securityGroups: securityGroupResources,
+    lambdaLayers: lambdaLayerResources,
+    snowflake: snowflakeResources,
   };
 };

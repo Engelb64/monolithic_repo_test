@@ -510,6 +510,8 @@ export class Rules implements IRuleService, IApprovalRuleService, IMappingConfig
     bulkOptions,
   }: {
     body: IPolicyRuleRecord;
+    ctx: IContext;
+    orgID: string;
     bulkOptions?: {
       approverUsers?: IUser[];
       existingDefaultApprovalRules?: IPolicyRuleRecord[];
@@ -519,8 +521,6 @@ export class Rules implements IRuleService, IApprovalRuleService, IMappingConfig
       skipPolicyWrite?: boolean;
       targetUsers?: IUser[];
     };
-    ctx: IContext;
-    orgID: string;
     opts?: CreateOptions;
     policyID?: string | null;
     skipEvent?: boolean;

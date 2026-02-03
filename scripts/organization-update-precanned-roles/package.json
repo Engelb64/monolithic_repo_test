@@ -9,11 +9,10 @@
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "exec": "node --trace-warnings ./dist/index",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "keywords": [],
-  "author": "vithor.varela@getcenter.com",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.812.0",
     "@aws-sdk/lib-dynamodb": "^3.812.0",
@@ -27,8 +26,7 @@
     "aws-sdk": "2.1502.0",
     "esbuild": "^0.19.9",
     "lodash": "^4.17.21",
-    "node": "link:@core/eslint-config/node",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "zod": "~3.24.4"
   },
   "eslintConfig": {

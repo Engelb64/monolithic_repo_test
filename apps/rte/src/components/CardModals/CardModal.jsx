@@ -86,6 +86,17 @@ const AlertStyled = styled(Alert)`
 
 const LinkStyled = styled.a`
   color: ${Colors.link_blue} !important;
+  text-decoration: underline;
+
+  :hover {
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
+  }
 `;
 
 const Warning = styled.p`

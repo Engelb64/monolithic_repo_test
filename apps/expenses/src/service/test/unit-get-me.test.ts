@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { IExpense } from "@core/center-sdk";
-import { Utils } from "@core/common";
+import { RoleCode, Utils } from "@core/common";
 import { Expect } from "@core/test-utils";
 
 import { NextExpensesRequestPage, type NextExpenseIDsRequestParams } from "../Types";
@@ -278,7 +278,7 @@ describe("GET Me Scenarios", function () {
         pageName: NextExpensesRequestPage.ExpenseHub,
         limit: 1,
         searchParams: {
-          prioritizeRole: "FM",
+          prioritizeRole: RoleCode.FM,
           viewName: "fm-inreview",
         },
       };

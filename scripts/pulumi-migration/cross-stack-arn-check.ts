@@ -90,6 +90,7 @@ const main = () => {
             for (const arn of stackArns[stack] ?? []) {
               if (stackArns[otherStack]?.has(arn)) {
                 stackReferences[stack] ??= new Set();
+                // @ts-expect-error TS2532
                 stackReferences[stack].add({ referencedStack: otherStack, arn });
               }
             }

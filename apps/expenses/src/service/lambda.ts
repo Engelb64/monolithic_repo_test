@@ -51,6 +51,10 @@ const api = new API({
     name: "receipts-automation-generator",
     overrideName: `receipts-automation-data-processor_${process.env.TSID_ENVIRONMENT}`,
   }),
+  TinyBirdEventsSQS: new SQSClient({
+    type: QueueType.TinyBird,
+    name: "tinybird-expenses-queue",
+  }),
   S3: AWS.S3,
   OpenAPI,
   featureFlags: new LaunchDarklyClient({ sdkKey: process.env.FEATURE_FLAGS_SDK_KEY }),

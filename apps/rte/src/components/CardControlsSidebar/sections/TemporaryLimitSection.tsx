@@ -71,8 +71,12 @@ export const TemporaryLimitSection = ({
   return (
     <div className="flex w-full flex-col items-start gap-3.5 rounded-lg border border-solid border-neutrals-300 bg-neutrals-100 px-4 py-3">
       <div className="flex w-full items-center justify-between">
-        <Text>Set a temporary limit</Text>
-        <Switch checked={open} onCheckedChange={onOpenChange} />
+        <Text id="temporary-limit-label">Set a temporary limit</Text>
+        <Switch
+          checked={open}
+          onCheckedChange={onOpenChange}
+          aria-labelledby="temporary-limit-label"
+        />
       </div>
       {open && (
         <div className="flex w-full flex-col items-start gap-3.5">

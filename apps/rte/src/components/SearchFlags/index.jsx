@@ -345,6 +345,7 @@ const SearchFlags = ({
         element={{
           children,
           onChange: handleCheckboxChange,
+          "aria-label": `Filter by ${children}`,
           ...(nested && {
             style: {
               paddingLeft: "1.625rem",
@@ -365,7 +366,14 @@ const SearchFlags = ({
   }, [checkboxValues, defaultValue, form, handleCheckboxChange]);
 
   const renderFlagsInput = () => (
-    <FormStyled>
+    <FormStyled
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          setIsOpen(false);
+        }
+      }}
+    >
       <RowStyled>
         <Col>
           <Field
@@ -382,6 +390,7 @@ const SearchFlags = ({
               allowClear: true,
               placeholder: "Search filters",
               onChange: handleSearch,
+              autoFocus: true,
             }}
           />
         </Col>
@@ -406,6 +415,7 @@ const SearchFlags = ({
             element={{
               children: "Select all",
               onChange: handleCheckboxChange,
+              "aria-label": "Select all flags",
             }}
           />
         </Col>
@@ -427,7 +437,6 @@ const SearchFlags = ({
       />
     </FormStyled>
   );
-
   return (
     <Popover
       content={renderFlagsInput()}
@@ -436,6 +445,7 @@ const SearchFlags = ({
       getPopupContainer={() => document.querySelector(`#${containerID}`)}
       visible={isOpen}
       onVisibleChange={setIsOpen}
+      destroyTooltipOnHide
     >
       <OverlineLabel
         styleLabel={{
@@ -447,13 +457,29 @@ const SearchFlags = ({
           fontWeight: 700,
         }}
         text={
-          <FlagsInputStyled
-            prefix={<Icon component={FilterIcon} />}
-            placeholder="Flags"
-            size="large"
-            readOnly
-            value={selectedFlagsCount}
-          />
+          <span
+            // This is the actual focusable trigger
+            role="button"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            aria-expanded={isOpen}
+            aria-label="Flags filterSpan"
+            onClick={() => setIsOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setIsOpen(true);
+              }
+            }}
+          >
+            <FlagsInputStyled
+              prefix={<Icon component={FilterIcon} />}
+              placeholder="Flags"
+              size="large"
+              readOnly
+              value={selectedFlagsCount}
+            />
+          </span>
         }
       />
     </Popover>

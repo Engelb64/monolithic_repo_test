@@ -1,13 +1,20 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createCloudQueue, createServiceLambdaResources, env } from "@core/pulumi";
+import {
+  AWS_API_VERSION,
+  awsRegion,
+  createCloudQueue,
+  createServiceLambdaResources,
+  dopplerValue,
+  env,
+  POLICY_EFFECT_ALLOW,
+} from "@core/pulumi";
 
 import swagger from "../../../apps/emails/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -20,14 +27,10 @@ const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
+
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -65,7 +68,7 @@ export = async () => {
 
   if (environment === "prod") {
     new aws.sns.TopicSubscription("sns-subscription-email-success", {
-      topic: `arn:aws:sns:${region}:${accountId}:email-delivery-success`,
+      topic: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-success`,
       protocol: "lambda",
       endpoint: lambda.arn.apply((v) => `${v}:stable`),
     });
@@ -75,7 +78,7 @@ export = async () => {
       function: lambda.arn,
       qualifier: "stable",
       principal: "sns.amazonaws.com",
-      sourceArn: `arn:aws:sns:${region}:${accountId}:email-delivery-success`,
+      sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:email-delivery-success`,
     });
 
     new aws.ses.ReceiptRuleSet(
@@ -157,6 +160,37 @@ export = async () => {
       },
     );
 
+    new aws.s3.BucketPolicy(
+      "all-expense-emails-bucket-policy",
+      {
+        bucket: allExpenseEmailsBucket,
+        policy: {
+          Version: AWS_API_VERSION,
+          Statement: [
+            {
+              Sid: "AllowSESPuts",
+              Effect: POLICY_EFFECT_ALLOW,
+              Principal: { Service: "ses.amazonaws.com" },
+              Action: ["s3:PutObject", "s3:PutObjectAcl"],
+              Resource: `arn:aws:s3:::${allExpenseEmailsBucket}/*`,
+              Condition: {
+                StringEquals: {
+                  "aws:SourceAccount": accountId,
+                },
+                ArnLike: {
+                  // Restrict to SES receipt rule sets in the same account & region
+                  "aws:SourceArn": `arn:aws:ses:${awsRegion}:${accountId}:receipt-rule-set/*`,
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        protect: true,
+      },
+    );
+
     new aws.ses.ReceiptRule(
       "expense-inbox-rule",
       {
@@ -213,7 +247,7 @@ export = async () => {
             bucketName: allExpenseEmailsBucket,
             objectKeyPrefix: "responses/",
             position: 1,
-            topicArn: `arn:aws:sns:${region}:${accountId}:replyto-email-received`,
+            topicArn: `arn:aws:sns:${awsRegion}:${accountId}:replyto-email-received`,
           },
         ],
         tlsPolicy: "Optional",
@@ -241,7 +275,7 @@ export = async () => {
   }
 
   new aws.sns.TopicSubscription("sns-subscription-email-response", {
-    topic: `arn:aws:sns:${region}:${accountId}:replyto-email-received`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:replyto-email-received`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -251,11 +285,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:replyto-email-received`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:replyto-email-received`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-add-card", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-card-createcardapprovalrequest-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-createcardapprovalrequest-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -265,11 +299,11 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-card-createcardapprovalrequest-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-createcardapprovalrequest-${environment}`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-send-reminders", {
-    topic: `arn:aws:sns:${region}:${accountId}:emails-send-reminders-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:emails-send-reminders-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -279,7 +313,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:emails-send-reminders-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:emails-send-reminders-${environment}`,
   });
 
   new aws.iam.RolePolicy("sns-publish-to-send-reminders-topics", {
@@ -290,7 +324,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["SNS:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:emails-send-reminders-${environment}`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:emails-send-reminders-${environment}`],
         },
       ],
     },
@@ -397,11 +431,11 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:oauth-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:communicationpreferences-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:oauth-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:communicationpreferences-v3-0-${environment}*`,
           ],
         },
       ],
@@ -422,7 +456,7 @@ export = async () => {
             "sqs:GetQueueAttributes",
           ],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
           ],
         },
       ],
@@ -433,18 +467,18 @@ export = async () => {
     batchSize: 3,
     enabled: true,
     functionResponseTypes: ["ReportBatchItemFailures"],
-    eventSourceArn: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
+    eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
     functionName: lambda.arn.apply((v) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("dwolla-event-fifo-subscription", {
-    topic: `arn:aws:sns:${region}:${accountId}:dwolla-event-${environment}.fifo`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:dwolla-event-${environment}.fifo`,
     protocol: "sqs",
-    endpoint: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
+    endpoint: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-reimbursement-email-processor.fifo`,
   });
 
   new aws.sns.TopicSubscription("sns-subscription-virtual-cards-exported", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-virtual-cards-exported-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-virtual-cards-exported-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -454,7 +488,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-virtual-cards-exported-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-virtual-cards-exported-${environment}`,
   });
 
   new aws.iam.RolePolicy("virtual-cards-bucket-policy", {
@@ -477,7 +511,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscription-replace-lost-or-stolen-card", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -487,13 +521,13 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-card-replacelostorstolencard-${environment}`,
   });
 
   const { queue: emailProcessorQueue, arn: emailProcessorQueueArn } = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     // visibilityTimeoutSeconds: 900, // Set visibility timeout to 900 seconds
     name: "processor",
@@ -533,4 +567,53 @@ export = async () => {
       dependsOn: [emailProcessorQueue, rolePolicy],
     },
   );
+
+  /* The following resources are intended to setup Frontegg's email server
+     The User's Access Keys must be manually created on AWS console, and then
+     populate the values inside Frontegg's Dashboard setup page:
+     https://portal.us.frontegg.com/<environment>/emails
+     See FIR-904 ticket for more information.
+  */
+  const emailSESSendPolicy = new aws.iam.Policy(`email-ses-send-access-policy-${environment}`, {
+    name: `email-ses-send-access-policy-${environment}`,
+    path: "/",
+    description: "allow access to send emails using ses",
+    policy: {
+      Version: AWS_API_VERSION,
+      Statement: [
+        {
+          Sid: "AllowAccessToSendEmailsThroughSES",
+          Effect: POLICY_EFFECT_ALLOW,
+          Action: ["ses:SendEmail", "ses:SendRawEmail"],
+          Resource: [
+            `arn:aws:ses:${awsRegion}:${accountId}:identity/*`,
+            `arn:aws:ses:${awsRegion}:${accountId}:configuration-set/*`,
+          ],
+        },
+      ],
+    },
+  });
+
+  const emailSESSendGroup = new aws.iam.Group(`email-ses-send-${environment}`, {
+    name: `email-ses-send-${environment}`,
+    path: "/",
+  });
+
+  new aws.iam.GroupPolicyAttachment(`email-ses-send-access-group-attach-${environment}`, {
+    group: emailSESSendGroup.name,
+    policyArn: emailSESSendPolicy.arn,
+  });
+
+  const emailSESFronteggUser = new aws.iam.User(`ses-frontegg-user-${environment}`, {
+    name: `ses-frontegg-user-${environment}`,
+    tags: {
+      env: environment,
+      service: "frontegg",
+    },
+  });
+
+  new aws.iam.GroupMembership(`email-ses-send-group-membership-${environment}`, {
+    group: emailSESSendGroup.name,
+    users: [emailSESFronteggUser.name],
+  });
 };

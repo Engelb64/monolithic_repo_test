@@ -1,4 +1,4 @@
-import type { IExpenseMerchant } from "@core/center-sdk";
+import type { IExpenseMerchant, NotificationRecipient } from "@core/center-sdk";
 import type { IOrganization } from "@core/center-sdk/src/organizations/IOrganization";
 import type { IUser } from "@core/common";
 
@@ -71,7 +71,7 @@ type SlackAttachmentField = {
 
 export type IAdditionalDataList = {
   orgDetails: IOrganization;
-  userList: IUser[];
+  userList: NotificationRecipient[];
 };
 
 export type IValidationError = {

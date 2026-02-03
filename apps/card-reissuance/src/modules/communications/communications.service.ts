@@ -510,16 +510,15 @@ export class CommunicationsService {
 
     const rolesMap: Record<string, string[]> = {};
     const userMap: Record<string, IUser> = {};
-    users.forEach((user: IUser) => {
+    for (const user of users) {
       userMap[user.ID] = user;
-      user.roles.forEach((roleCode) => {
-        if (!rolesMap[roleCode]) {
-          rolesMap[roleCode] = [];
-        } else if (roleCode && rolesMap[roleCode]) {
-          rolesMap[roleCode].push(user.ID);
-        }
-      });
-    });
+      for (const roleCode of user.roles) {
+        if (!roleCode) continue;
+        rolesMap[roleCode] ??= [];
+        // @ts-expect-error TS2532
+        rolesMap[roleCode].push(user.ID);
+      }
+    }
     return [rolesMap, userMap];
   }
 

@@ -5,10 +5,10 @@ import type { DocumentClient } from "aws-sdk/lib/dynamodb/document_client";
 import type { DefaultApprover, DefaultApproverStatus } from "@core/center-sdk";
 import { DateTime, Utils } from "@core/common";
 import {
-  IWriteItem,
   SortDirection,
   type IDBClient,
   type IDBReadOptions,
+  type IWriteItem,
   type IWriteTransactionBuilder,
 } from "@core/dynamodb";
 import type { ILogger } from "@core/logger";
@@ -44,10 +44,10 @@ type GetKeysFromEffective = GetKeysBaseInput & {
 };
 
 type GetKeysBaseInput = {
-  updatedAt: string;
   id: string;
   orgId: string;
   status: string;
+  updatedAt: string;
   userId: string;
 };
 

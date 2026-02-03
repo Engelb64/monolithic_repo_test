@@ -1,8 +1,8 @@
-import axios, { Axios } from "axios";
+import { createAxios, HttpClient } from "@core/common/src";
 
 export default class ApiClient {
   protected baseUrl: string;
-  protected client: Axios | null;
+  protected client: HttpClient | null;
   protected login: string;
   protected password: string;
 
@@ -15,15 +15,15 @@ export default class ApiClient {
     this.getClient = this.getClient.bind(this);
   }
 
-  async getClient(): Promise<Axios> {
+  async getClient(): Promise<HttpClient> {
     if (!this.client) {
       const encodedAuth = Buffer.from(`${this.login}:${this.password}`).toString("base64");
       const url = `${this.baseUrl}/oauth/v3.0/token`;
       const headers = { Authorization: `Basic ${encodedAuth}` };
-      const response = await axios.post(url, null, { headers });
+      const response = await createAxios().post(url, null, { headers });
       const token = response.data.access_token;
 
-      this.client = new Axios({
+      this.client = new HttpClient({
         baseURL: this.baseUrl,
         transformResponse: (res) => JSON.parse(res),
         transformRequest: (req) => JSON.stringify(req),

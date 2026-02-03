@@ -196,7 +196,12 @@ const ConnectCard = ({ nextStep, cardsToActivate = [], navigate, phone, setCards
         Enter the 4 last digits of the card number on the back of your CenterCard.
       </ModalDescription>
       <Aligner>
-        <CenterCardImg alt="User CenterCard" src={cardImg} width="212" height="132" />
+        <CenterCardImg
+          alt="CenterCard back view showing card number location"
+          src={cardImg}
+          width="212"
+          height="132"
+        />
         <InputsGroup
           data-testid="connect-card-wrapper"
           className={isNumbersValid ? null : "errored"}

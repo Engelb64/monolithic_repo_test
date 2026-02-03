@@ -1,7 +1,6 @@
 import _ from "lodash";
 
 import { DefaultTransformer, fromDate, fromMongoUUID, revertToStringID } from "@core/mongo";
-import { processFlagsWithFilter, ensureFlagsHaveTitles } from "../../../expenses/src/service/utils/flagTitleFix";
 
 export enum PaymentType {
   Card = "Card",
@@ -81,11 +80,12 @@ export default class MongoExpenseTransformer extends DefaultTransformer {
       currentApprover: null,
     };
     if (etl?.flags) {
-      // First ensure all flags have titles (prevents R-925 errors)
-      const flagsWithTitles = ensureFlagsHaveTitles(etl.flags);
-      const flags = processFlagsWithFilter(flagsWithTitles, (flag) => 
-        flag.group.type === "overdue"
-      );
+      const flags: any[] = [];
+      for (const flag of etl.flags) {
+        if (flag.group.type === "overdue") {
+          flags.push(flag);
+        }
+      }
       if (flags.length > 0) {
         expense.flags = flags;
       }
@@ -342,11 +342,11 @@ export default class MongoExpenseTransformer extends DefaultTransformer {
     }
     if (split?.flags) {
       const flags: any[] = [];
-      // First ensure all flags have titles (prevents R-925 errors)
-      const flagsWithTitles = ensureFlagsHaveTitles(split.flags);
-      flags.push(...processFlagsWithFilter(flagsWithTitles, (flag) => 
-        flag.group.type === "policyViolation"
-      ));
+      for (const flag of split.flags) {
+        if (flag.group.type === "policyViolation") {
+          flags.push(flag);
+        }
+      }
       if (flags.length > 0) {
         expense.flags = expense?.flags?.length ? [...expense.flags, ...flags] : flags;
       }

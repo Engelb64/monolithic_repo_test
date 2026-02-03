@@ -55,13 +55,15 @@ describe("Expense event-handling tests", () => {
 
     // mock some common functionality
     context.expenseGetByIDStub = vi.spyOn(ExpenseService, "getByID").mockImplementation(() => {
-      throw new Error("unit test failed to implement expenseGetByIDStub");
+      throw new Error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
     });
 
     context.getMerchantByKeywordsStub = vi
       .spyOn(MerchantsService, "getMerchantByKeywords")
       .mockImplementation(() => {
-        throw new Error("unit test failed to implement getMerchantByKeywordsStub");
+        throw new Error(
+          `unit test failed to implement getMerchantByKeywordsStub: ${context.task.name}`,
+        );
       });
 
     context.matchAndSaveSpy = vi.spyOn(BookingMatcher, "matchAndSave");
@@ -896,7 +898,7 @@ describe("Expense event-handling tests", () => {
     expense.merchant.categoryCode = "3357"; // Hertz
     expense.amount =
       automationTolerances.vehicleRental.incidentalThresholdAmount -
-      Math.floor(Math.random() * 100);
+      fake.number.int({ min: 1, max: 100 });
     expenseGetByIDStub.mockResolvedValue(expense);
     await EventBus.mockEvent(api, "expense", "create", expense.orgID, expense);
     // Verify that the raw booking data returned from the API matches

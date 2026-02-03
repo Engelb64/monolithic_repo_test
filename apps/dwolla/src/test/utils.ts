@@ -2,7 +2,15 @@ import { createHmac } from "crypto";
 import type * as dwolla from "dwolla-v2";
 import _ from "lodash";
 
-import type { IDwollaFields, IOrganization, IParentExpense } from "@core/center-sdk";
+import {
+  ReimbursementStatus,
+  type IDwollaFields,
+  type IOrganization,
+  type IParentExpense,
+  type ReimbursementStatusType,
+  type TReimbursementExpense,
+  type TUserWithReimbursementExpenses,
+} from "@core/center-sdk";
 import {
   ApiResponse,
   Time,
@@ -10,10 +18,11 @@ import {
   type Api,
   type IApiResponse,
   type IContext,
-  type IDwollaIntegretion,
+  type IDwollaIntegration,
   type IUser,
   type RoleCode,
 } from "@core/common";
+import type { TDwollaFundingSource } from "@core/common/src/interfaces/User";
 import { fake } from "@core/fake-data";
 import { MongoInstance, type IDatabaseCreate } from "@core/mongo";
 import { Mocks } from "@core/test-utils";
@@ -27,53 +36,12 @@ import type {
   IHalLinks,
   IUserDetails,
   TDwollaEvent,
-  Transfer,
 } from "../types";
-import { mockOrganization } from "./mocks";
+import { expenseFinderMock, mockOrganization } from "./mocks";
 
 export type TDwollaCredentials = {
   org: { ID: string; customerID: string };
   spender: { ID: string; customerID: string };
-};
-
-export class MongoTest {
-  public static async createMongoInstance(ctx, schemas = [dwollaTransferCollection]) {
-    const dbName = "Center";
-    if (!(await MongoInstance.databaseExists(ctx, dbName))) {
-      const params: IDatabaseCreate = {
-        name: dbName,
-        collections: [...schemas],
-      };
-      console.info(`Trying to create database ${dbName}`);
-      return MongoInstance.createDatabase(ctx, params, false);
-    }
-    console.info(`Database ${dbName} already exists`);
-
-    const mongo = new MongoInstance(ctx, dbName);
-
-    for (const schema of schemas) {
-      if (await mongo.collectionExists(schema.name)) {
-        console.info(`Trying to delete collection ${schema.name}`);
-        await mongo.dropCollection(schema.name);
-      }
-      await mongo.createCollection(schema, false);
-    }
-    return mongo.getDb();
-  }
-
-  public static async setupMongo(ctx: IContext) {
-    //Create Expense instance
-    await MongoTest.createMongoInstance(ctx);
-  }
-}
-// TODO: This should be exported by cid-common
-type IFundingSource = {
-  accountName: string;
-  accountType: string;
-  bankName: string;
-  id: string;
-  isVerified: boolean;
-  uses: "REIMBURSEMENTS" | null;
 };
 
 export class MockServiceRequest extends Mocks.ServiceRequest {
@@ -94,7 +62,7 @@ export class MockServiceRequest extends Mocks.ServiceRequest {
         return Promise.resolve(fake.expenses.expense());
       }
       case "/v3.0/reimbursement/{orgID}": {
-        return Promise.resolve(prepareExpenseFinderMock());
+        return Promise.resolve(expenseFinderMock);
       }
       case "/v3.0/{organizationID}": {
         return Promise.resolve(mockOrganization);
@@ -116,17 +84,6 @@ export class MockServiceRequest extends Mocks.ServiceRequest {
   }
 }
 
-export function testLog(message) {
-  const text = typeof message === "string" ? message : JSON.stringify(message, null, 2);
-  console.log();
-  console.log(text);
-  console.log();
-}
-
-export async function delay(ms: number) {
-  return await new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 // eslint-disable-next-line max-params
 export async function withRetry(
   cb: () => Promise<any>,
@@ -139,11 +96,11 @@ export async function withRetry(
   const result = _.get(response, path);
   if (maxRetryCount <= 0 || _.isEqual(result, expectedResult)) {
     if (msDelayAfterCompleted) {
-      await delay(msDelayAfterCompleted);
+      await Utils.wait(msDelayAfterCompleted);
     }
     return result;
   }
-  await delay(2000);
+  await Utils.wait(2000);
   return await withRetry(cb, maxRetryCount - 1, path, expectedResult);
 }
 
@@ -570,31 +527,6 @@ const updateExpenseById = (expenseId: string, updatedExpense: Partial<IParentExp
   });
 };
 
-const prepareExpenseFinderMock = () => {
-  const filteredExpenses = mockExpenses.filter((expense) => {
-    // @ts-expect-error TS18048
-    return expense.status !== "readyToSubmit" && expense.amount > 0 && expense.amount <= 1000000;
-  });
-  const groupedExpenses = _.groupBy(filteredExpenses, "userID");
-
-  const expenseFinderMock = {
-    data: [],
-  };
-
-  _.forEach(groupedExpenses, (expenses, userID) => {
-    const user = {
-      userID,
-      // @ts-expect-error TS2532
-      orgID: expenses[0].orgID,
-      expenses: expenses.map((expense) => _.pick(expense, ["ID", "amount", "currencyCode"])),
-    };
-    // @ts-expect-error TS2345
-    expenseFinderMock.data.push(user);
-  });
-
-  return expenseFinderMock;
-};
-
 export function setOrgIsDirectReimbursable(isEnabled: boolean) {
   // @ts-expect-error TS18048
   mockOrganization.partnerFields.dwolla.isDirectReimbursable = isEnabled;
@@ -780,7 +712,7 @@ export function mockCenterUser(userProperties?: Partial<IUser>): IUser {
 
 export function mockCenterUserDetails(
   orgID: string,
-  dwollaIntegration?: IDwollaIntegretion,
+  dwollaIntegration?: IDwollaIntegration,
   userDetailsProperties?: Partial<IUserDetails>,
 ): IUserDetails {
   const user = Object.assign(
@@ -793,6 +725,7 @@ export function mockCenterUserDetails(
       firstName: "Some",
       lastName: "User",
       emailAddress: "some.user@email.domain",
+      loginID: "some.user@email.domain",
       orgID,
     },
     userDetailsProperties,
@@ -803,8 +736,10 @@ export function mockCenterUserDetails(
   return user;
 }
 
-export function mockDwollaIntegration(fundingSource?: Partial<IFundingSource>): IDwollaIntegretion {
-  const fundingSources: IDwollaIntegretion["fundingSources"] = [
+export function mockDwollaIntegration(
+  fundingSource?: Partial<TDwollaFundingSource>,
+): IDwollaIntegration {
+  const fundingSources: IDwollaIntegration["fundingSources"] = [
     Object.assign(
       {
         id: Utils.newID(),
@@ -872,21 +807,26 @@ export function mockDwollaFields(
 export function mockArbitraryTransferForUser(
   user: IUserDetails,
   orgID: string,
-  dataProperties?: Partial<Transfer>,
-): Transfer {
-  return Object.assign(
-    {
-      userID: user.ID,
-      orgID,
-      expenses: [
-        {
-          ID: Utils.newID(),
-          amount: Math.floor(Math.random() * 1_000),
-        },
-      ],
-    },
-    dataProperties,
-  );
+  {
+    expenses,
+    reimbursementStatus,
+  }: {
+    expenses?: TReimbursementExpense[];
+    reimbursementStatus?: ReimbursementStatusType;
+  } = {},
+): TUserWithReimbursementExpenses {
+  return Object.assign({
+    userID: user.ID,
+    orgID,
+    expenses: expenses ?? [
+      {
+        ID: Utils.newID(),
+        amount: Math.floor(Math.random() * 1_000),
+        currencyCode: "USD",
+        reimbursementStatus: reimbursementStatus ?? ReimbursementStatus.unpaid,
+      },
+    ],
+  });
 }
 
 /**

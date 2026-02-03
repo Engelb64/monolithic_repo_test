@@ -3,9 +3,7 @@ import {
   AllowedMethods,
   CachedMethods,
   experimental,
-  HeadersFrameOption,
   LambdaEdgeEventType,
-  ResponseHeadersPolicy,
 } from "aws-cdk-lib/aws-cloudfront";
 import { Code, Runtime } from "aws-cdk-lib/aws-lambda";
 import esbuild from "esbuild";
@@ -13,6 +11,7 @@ import { StaticSite, type StackContext } from "sst/constructs";
 
 import { isProd } from "../packages/environments";
 import { getDomainName } from "../packages/environments/getDomain";
+import { baseResponseHeaders } from "../shared/policies";
 import { getEnvironment } from "./environment";
 
 export const RTEStack = (ctx: StackContext) => {
@@ -35,15 +34,6 @@ export const RTEStack = (ctx: StackContext) => {
     stackId: String(ctx.app.logicalPrefixedName("sso-edge-lambda")),
   });
 
-  const responseHeaders = new ResponseHeadersPolicy(ctx.stack, "ResponseHeadersPolicy", {
-    securityHeadersBehavior: {
-      frameOptions: {
-        frameOption: HeadersFrameOption.DENY,
-        override: true,
-      },
-    },
-  });
-
   const ui = new StaticSite(ctx.stack, "rte", {
     path: "apps/rte",
     purgeFiles: false,
@@ -59,7 +49,7 @@ export const RTEStack = (ctx: StackContext) => {
         defaultBehavior: {
           allowedMethods: AllowedMethods.ALLOW_ALL,
           cachedMethods: CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          responseHeadersPolicy: responseHeaders,
+          responseHeadersPolicy: baseResponseHeaders(ctx),
           edgeLambdas: [
             {
               functionVersion: edgeFunc.currentVersion,

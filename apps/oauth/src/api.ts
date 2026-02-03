@@ -21,8 +21,8 @@ import packageJSON from "../package.json";
 import AuthProviderHelper from "./AuthProviderHelper";
 import { Cognito } from "./cognito";
 import { Mongo } from "./mongo";
-import { Service, type ISAMLRequest } from "./service";
-import type { ILoginSettings } from "./types";
+import { CenterCXDomains, Service, type ISAMLRequest } from "./service";
+import type { ILoginSettings, TCognitoToken } from "./types";
 import { Users } from "./Users";
 
 const MAX_ALLOWED_ATTEMPTS = 10;
@@ -218,7 +218,7 @@ export class API extends LambdaApi {
         expires_in: authToken.ExpiresIn,
         refresh_token: authToken.RefreshToken,
         token_type: authToken.TokenType,
-      });
+      } as TCognitoToken);
     } catch (err) {
       if (ApiResponse.isApiResponse(err)) {
         throw err;
@@ -271,15 +271,11 @@ export class API extends LambdaApi {
         redirectOrgID,
       });
 
-      const { orgID, ID: userID } = userData;
-
-      await Service.enforceUserAccessBlackoutIfApplicable({
+      await Service.enforceKillSwitchFlags({
         ctx,
-        user: {
-          emailAddress: email,
-          ID: userID,
-          orgID,
-        },
+        email,
+        orgID: userData.orgID,
+        userID: userData.ID,
       });
 
       if (isChanged) {
@@ -374,7 +370,6 @@ export class API extends LambdaApi {
     if (!emailDomain) {
       throw ApiResponse.invalidRequest("Malformed path parameter `email`");
     }
-    let loginSettings: ILoginSettings;
     const { readFromFrontegg } = await AuthProviderHelper.getOrgFronteggStatus(ctx, ctx.user.orgID);
     if (readFromFrontegg) {
       try {
@@ -401,6 +396,7 @@ export class API extends LambdaApi {
         throw ApiResponse.serverError("Unable to get SAML settings");
       }
     }
+    let loginSettings: ILoginSettings | undefined;
     try {
       loginSettings = await Mongo.getLoginSettingsByEmailDomain(ctx, emailDomain);
     } catch (err) {
@@ -413,17 +409,16 @@ export class API extends LambdaApi {
       throw ApiResponse.serverError(err);
     }
 
-    if (!Service.isSSOEnabledAndFullySetup(loginSettings)) {
+    if (!loginSettings || !Service.isSSOEnabledAndFullySetup(loginSettings)) {
       return ApiResponse.ok({ isSSOEnabled: false });
     }
 
-    if (["getcenter.com", "centeropex.com"].includes(emailDomain)) {
+    if (CenterCXDomains.has(emailDomain.toLowerCase())) {
       let centerUserOrgs;
       try {
         centerUserOrgs = await Users.getUsersByLoginID(ctx, email);
       } catch (e) {
-        // @ts-expect-error TS18046
-        if (e.statusCode === 404) {
+        if ((e as ApiResponse).statusCode === 404) {
           // Not showing to the person who made the request that the user doesn't exist
           return ApiResponse.ok({ isSSOEnabled: false });
         }
@@ -481,9 +476,11 @@ export class API extends LambdaApi {
   async getFinalSAMLConfig(
     ctx: IContext,
     SAMLConfig: SSOConfigurationDto | undefined,
-  ): Promise<SSOConfigurationDto> {
+  ): Promise<SSOConfigurationDto | undefined> {
+    // This returns undefined config when org does not use SSO
+    // Do we want to return values from defaultVendorConfig instead?
     if (!SAMLConfig) {
-      throw ApiResponse.notFound("SAML configuration not found");
+      return SAMLConfig;
     }
 
     if (SAMLConfig.acsUrl && SAMLConfig.spEntityId) {
@@ -495,10 +492,11 @@ export class API extends LambdaApi {
       return SAMLConfig;
     }
 
-    const acsSAMLConfig = SAMLConfig.acsUrl ? {} : { acsUrl: defaultVendorConfig.acsUrl };
-    const spAMLConfig = SAMLConfig.spEntityId ? {} : { spEntityId: defaultVendorConfig.spEntityId };
-
-    return { ...SAMLConfig, ...acsSAMLConfig, ...spAMLConfig };
+    return {
+      acsUrl: defaultVendorConfig.acsUrl,
+      spEntityId: defaultVendorConfig.spEntityId,
+      ...SAMLConfig,
+    };
   }
 
   async handleMongoSettings(ctx: IContext, orgID: string): Promise<IApiResponse> {
@@ -910,8 +908,9 @@ export class API extends LambdaApi {
         ctx.logger.error("Error on post_assert step", {
           error: CIDError.exposeErrorProperties(err),
         });
-        // @ts-expect-error TS18046
-        if (err.message.includes("SAML Assertion signature check failed")) {
+        if (
+          (err as { message: string }).message.includes("SAML Assertion signature check failed")
+        ) {
           throw ApiResponse.forbidden(
             "Your request couldn't be completed. It seems there might be a configuration issue. Please review your settings and try again.",
           );
@@ -957,40 +956,39 @@ export class API extends LambdaApi {
         },
       );
       if (ApiResponse.isApiResponse(err)) {
-        // @ts-expect-error TS2322
-        return err;
+        return err as IApiResponse;
       }
       throw ApiResponse.serverError("Something went wrong. Please try again.");
     }
   }
 
   async processSAMLSSORequest(request: Api.IRequest, ctx: IContext): Promise<IApiResponse> {
-    let SAMLRequest = _.get(request, "queryParams.SAMLRequest");
+    let samlRequest = _.get(request, "queryParams.SAMLRequest");
     const relayState = _.get(request, "queryParams.RelayState");
     const token = _.get(request, "queryParams.token", null);
 
-    if (!SAMLRequest || !relayState)
+    if (!samlRequest || !relayState)
       throw ApiResponse.invalidRequest("Missing required parameters");
     if (!token) {
-      SAMLRequest = encodeURIComponent(SAMLRequest);
+      samlRequest = encodeURIComponent(samlRequest);
       ctx.logger.verbose("no token... redirecting ", { request });
       const domainName =
         ctx.env === "prod" ? "https://my.app-center.com" : "https://travel.center.sh";
-      const url = `${domainName}/ssoredirect/relayState/${relayState}/SAMLRequest/${SAMLRequest}`;
+      const url = `${domainName}/ssoredirect/relayState/${relayState}/SAMLRequest/${samlRequest}`;
       return ApiResponse.found(url);
     }
 
-    SAMLRequest = decodeURIComponent(SAMLRequest);
+    samlRequest = decodeURIComponent(samlRequest);
     const requestBody: ISAMLRequest = {
       query: {
         token,
         RelayState: relayState,
-        SAMLRequest,
+        SAMLRequest: samlRequest,
       },
     };
     ctx.logger.info("processing SAML request", {
       relayState,
-      SAMLRequest,
+      SAMLRequest: samlRequest,
       hasToken: !!token,
     });
     return await Service.processSAMLRequest(
@@ -1001,10 +999,10 @@ export class API extends LambdaApi {
   }
 
   async getSAMLMetadata(request: Api.IRequest, ctx: IContext): Promise<IApiResponse> {
-    const entityID = _.get(request, "pathParams.entityid");
+    const entityID = request?.pathParams?.entityid;
+    if (!entityID) throw ApiResponse.invalidRequest("Missing required path parameter 'entityid'");
     // Host should be provided by API Gateway by default
-    const host = _.get(request, "headers.Host");
-    if (!entityID) throw ApiResponse.invalidRequest("Missing required path parameter `entityid`");
+    const host = request?.headers?.Host ?? "";
     return await Service.processGetSAMLMetadataRequest(entityID, host, ctx);
   }
 
@@ -1019,16 +1017,14 @@ export class API extends LambdaApi {
       ctx.logger.error("getAuthToken error", {
         error: CIDError.exposeErrorProperties(err),
       });
-      // @ts-expect-error TS18046
-      throw ApiResponse.fromStatusCode(err.statusCode, err.body || err.message);
+      throw ApiResponse.fromError(err);
     }
   }
 
   async switchOrg(request: Api.IRequest, ctx: IContext): Promise<IApiResponse> {
     const [error] = Validators.SchemaValidator.validate(
       request.requestBody,
-      // @ts-expect-error TS18048
-      ctx.params.OpenAPI.definitions.SwitchOrgParams,
+      ctx.params!.OpenAPI.definitions.SwitchOrgParams,
     );
     if (!_.isNil(error)) throw ApiResponse.invalidRequest(`${error.property} ${error.message}`);
     const { orgID } = request.requestBody;
@@ -1041,14 +1037,21 @@ export class API extends LambdaApi {
       const userOrgs = await Users.getUsersByLoginID(ctx, loginID);
 
       const requestedUserFromOrg = userOrgs.find((user) => user.orgID === orgID);
-
       if (!requestedUserFromOrg) {
         throw ApiResponse.forbidden("You do not have access to this organization");
       }
 
+      await Service.enforceKillSwitchFlags({
+        ctx,
+        orgID: requestedUserFromOrg.orgID,
+        userID: requestedUserFromOrg.ID,
+        email: loginID,
+      });
+
       await Cognito.updateUserAttributes(ctx, loginID, requestedUserFromOrg);
 
       await Service.enforceMagicLinkOff(loginID, ctx);
+
       const cognitoToken = await Service.getCognitoTokenByUserLoginIDForSwitchOrg(ctx, loginID);
       return ApiResponse.ok(cognitoToken);
     } catch (err) {

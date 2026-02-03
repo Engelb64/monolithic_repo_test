@@ -992,7 +992,7 @@ label[for="emailInput"] {
 
 label[for='controllerInfo'],
 label[for='businessInfo'] {
-  color: #849099 !important;
+  color: #586372 !important;
   font-size: 12px !important;
   text-transform: uppercase !important;
   font-family: 'Whitney A', 'Whitney B', Arial, Helvetica, sans-serif;
@@ -1000,6 +1000,6 @@ label[for='businessInfo'] {
 }
 
 ::placeholder {
-  color: #b9c4d3;
+  color: #000000;
   opacity: 1;
 }

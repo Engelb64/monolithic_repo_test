@@ -12,14 +12,14 @@ import { Fields, setup } from "./setup-unit-tests";
 describe.sequential(
   "Download CSV with list items with visibility rules",
   { timeout: 30000 },
-  function () {
+  () => {
     let fieldID;
     const filePath = `${__dirname}/filesForTests/test-fileName-visibility-rules.csv`;
 
     let testOrgField;
     let testOrgField2;
 
-    beforeAll(async function () {
+    beforeAll(async () => {
       await setup();
       // Create new field
       const fieldBody = {
@@ -44,7 +44,7 @@ describe.sequential(
       );
     });
 
-    afterAll(async function () {
+    afterAll(async () => {
       await Fields.delete(fieldID, 204);
       try {
         fs.unlinkSync(filePath);
@@ -53,7 +53,7 @@ describe.sequential(
       }
     });
 
-    it("should correct export list items with converted operator (OF -> EQ)", async function () {
+    it("should correct export list items with converted operator (OF -> EQ)", async () => {
       const { body: field } = await Fields.getByID(fieldID, 200);
 
       const newRule = {
@@ -101,7 +101,7 @@ describe.sequential(
       );
     });
 
-    it("should correct export list items with duplicate amount column", async function () {
+    it("should correct export list items with duplicate amount column", async () => {
       const { body: field } = await Fields.getByID(fieldID, 200);
 
       const newRule = {
@@ -142,7 +142,7 @@ describe.sequential(
       expect(fileDataArrayForCheck).to.have.string("AmountTwo");
     });
 
-    it("should generate file without header, if includeVisibilityRules flag is false", async function () {
+    it("should generate file without header, if includeVisibilityRules flag is false", async () => {
       const exportResponse = await Fields.exportListItems(fieldID, 200, "false", "false");
 
       const buffer = Buffer.from("\ufeff" + exportResponse.body);
@@ -160,7 +160,7 @@ describe.sequential(
       expect(fileDataArrayForCheck).to.have.lengthOf(1);
     });
 
-    it("export must pass if there is a deactivated field in visibility rule", async function () {
+    it("export must pass if there is a deactivated field in visibility rule", async () => {
       const fieldBody = {
         name: "DeactivatedField",
         uiType: FieldUIType.list,

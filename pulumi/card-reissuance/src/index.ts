@@ -2,12 +2,14 @@ import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
 import {
+  awsRegion,
   createCloudLambda,
   createCloudQueue,
   createDynamoTable,
   createServiceLambdaResources,
   DB_ACTION_READ,
   DB_ACTION_WRITE,
+  dopplerValues,
   dynamoDBPermission,
   env,
   getTable,
@@ -22,7 +24,6 @@ const cfg = new pulumi.Config();
 
 const code = "card-reissuance";
 const slot = env.PULUMI_STAGE;
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -38,27 +39,10 @@ export = async () => {
     FEATURE_FLAGS_SDK_KEY,
     REACT_APP_DEVELOPER_API: DEVELOPER_API,
     METRICS_API_KEY,
-  } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!DEVELOPER_API) {
-    throw new Error(
-      "REACT_APP_DEVELOPER_API environment variable is not set. This should come from doppler",
-    );
-  }
-
-  if (!METRICS_API_KEY) {
-    throw new Error(
-      "METRICS_API_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  } = dopplerValues("FEATURE_FLAGS_SDK_KEY", "REACT_APP_DEVELOPER_API", "METRICS_API_KEY");
 
   const { lambdaRole: httpRouteLambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -92,18 +76,22 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
-        },
-        {
-          Effect: "Allow",
-          Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
+        },
+        {
+          Effect: "Allow",
+          Action: ["lambda:InvokeFunction"],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -113,7 +101,7 @@ export = async () => {
   const cardReissuanceTable = createDynamoTable({
     serviceName,
     name: "management",
-    region: region ?? "us-west-2",
+    region: awsRegion ?? "us-west-2",
     environment,
     accountId,
     gsiCount: 1,
@@ -137,7 +125,7 @@ export = async () => {
   } = await createCloudLambda({
     codePath: ORG_EVALUATOR_LAMBDA_CODE_PATH,
     name: ORG_EVALUATOR_LAMBDA_NAME,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -208,7 +196,7 @@ export = async () => {
   const { attach: attachReissuanceCreator, role: creatorLambdaRole } = await createCloudLambda({
     codePath: CARD_REISSUANCE_CREATOR_LAMBDA_CODE_PATH,
     name: CARD_REISSUANCE_CREATOR_LAMBDA_NAME,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -222,7 +210,7 @@ export = async () => {
   const configTable = await getTable(
     `Config_${environment}`,
     serviceName,
-    region || "us-west-2",
+    awsRegion || "us-west-2",
     accountId,
     environment,
   );
@@ -244,7 +232,7 @@ export = async () => {
   const cardProgramQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: "card-program",
   });
@@ -254,7 +242,7 @@ export = async () => {
   const { attach: attachCommunicationsLambda, role: communicationsRole } = await createCloudLambda({
     codePath: COMMUNICATIONS_LAMBDA_CODE_PATH,
     name: COMMUNICATIONS_LAMBDA_NAME,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     accountId,
     configBucket,
     environment,
@@ -295,7 +283,7 @@ export = async () => {
   const cardReissuanceCommunicationsQueue = createCloudQueue({
     accountId,
     environment,
-    region: region || "us-west-2",
+    region: awsRegion || "us-west-2",
     serviceName,
     name: COMMUNICATIONS_LAMBDA_NAME,
   });
@@ -341,24 +329,28 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:card-reissuance-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:card-reissuance-v3-0-${environment}*`,
           ],
         },
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
-        },
-        {
-          Effect: "Allow",
-          Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
         },
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
+        },
+        {
+          Effect: "Allow",
+          Action: ["lambda:InvokeFunction"],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],

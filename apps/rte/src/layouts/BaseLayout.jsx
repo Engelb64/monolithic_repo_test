@@ -92,6 +92,11 @@ const GET_ME = gql`
       flags
       phone
       sanctionStatus
+      userScreenedTimestamp
+      DOB
+      homeAddress {
+        country
+      }
       expenseHubConfiguredFields
       organization {
         ID
@@ -215,13 +220,13 @@ const BaseLayout = ({ children, authority, featureFlags, sandboxRoute }) => {
         // we really should be looking this up somehow
         if (partnerFields?.spotnana) {
           const token = retrieveToken();
-          const SAMLRequest = sessionStorage.getItem("SAMLRequest");
+          const samlRequest = sessionStorage.getItem("SAMLRequest");
           const relayState = sessionStorage.getItem("relayState");
           if (!token) {
             API.logout();
             return Promise.reject(new Error("Authentication failed. Please log in and try again."));
           }
-          ssoLink = `${API_URL}/oauth/v3.0/saml/sso?SAMLRequest=${SAMLRequest}&RelayState=${relayState}&token=${token?.access_token}`;
+          ssoLink = `${API_URL}/oauth/v3.0/saml/sso?SAMLRequest=${samlRequest}&RelayState=${relayState}&token=${token?.access_token}`;
         }
 
         // clean up after ourselves not matter what

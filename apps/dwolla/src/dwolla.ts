@@ -4,7 +4,15 @@ import type * as dwolla from "dwolla-v2";
 import _ from "lodash";
 import { v4 as uuid4 } from "uuid";
 
-import { NotificationType, Organizations, type IOrganization } from "@core/center-sdk";
+import {
+  NotificationType,
+  Organizations,
+  ReimbursementStatus,
+  TUserWithReimbursementExpenses,
+  type IOrganization,
+  type ReimbursementStatusType,
+  type TReimbursementExpense,
+} from "@core/center-sdk";
 import { ApiResponse, CIDError, Utils, type IContext } from "@core/common";
 import { MAX_DELAY_SECONDS, MSG_CADENCE_SECONDS, type SQSClient } from "@core/sqs";
 
@@ -14,7 +22,6 @@ import {
   DwollaEvent,
   EmailNotificationType,
   overlapDwollaEvents,
-  type DwollaPaymentStatus,
   type DwollaSecrets,
   type ExpenseFinderResponse,
   type ICreateCustomer,
@@ -97,6 +104,26 @@ export class Dwolla {
     return Dwolla._dwollaClient;
   };
 
+  public static extractUnpaidTransfers(
+    batchID: string,
+    transfers: TUserWithReimbursementExpenses[],
+  ): Transfer[] {
+    const unpaidTransfers: Transfer[] = [];
+    for (const transfer of transfers) {
+      const unpaidExpenses: TReimbursementExpense[] = transfer.expenses.filter(
+        (expense) =>
+          // legacy data without reimbursementStatus
+          !expense.reimbursementStatus || // TODO: Delete this some time after 2025-11-01
+          // modern data
+          expense.reimbursementStatus === ReimbursementStatus.unpaid,
+      );
+      if (unpaidExpenses.length > 0) {
+        unpaidTransfers.push({ ...transfer, batchID, expenses: unpaidExpenses });
+      }
+    }
+    return unpaidTransfers;
+  }
+
   public static async findAndProcessReimbursementEnabledOrgs(ctx: IContext): Promise<ApiResponse> {
     const getOrgs = async () => {
       return await Organizations.getOrganizationsPrivate(ctx, {
@@ -162,7 +189,7 @@ export class Dwolla {
       const res = await client.post(`${Dwolla._baseUrl}/client-tokens`, params);
       return ApiResponse.ok({ token: res.body.token });
     } catch (ex) {
-      return Dwolla.GetErrorResponse(ex, "getClientToken()", ctx);
+      return Dwolla.GetErrorResponse(ctx, "getClientToken()", ex);
     }
   }
 
@@ -176,7 +203,7 @@ export class Dwolla {
       const res = await client.post(`${Dwolla._baseUrl}/customers/${id}/${tokenType}`);
       return ApiResponse.ok({ token: res.body.token });
     } catch (ex) {
-      return Dwolla.GetErrorResponse(ex, `getCustomerToken(${id})`, ctx);
+      return Dwolla.GetErrorResponse(ctx, `getCustomerToken(${id})`, ex);
     }
   }
 
@@ -196,7 +223,7 @@ export class Dwolla {
           body: result,
         });
       })
-      .catch((ex) => Dwolla.GetErrorResponse(ex, "getBusinessClassifications()", ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, "getBusinessClassifications()", ex));
   }
 
   public static async createWebhookSubscription(
@@ -206,21 +233,21 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/webhook-subscriptions`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, "createWebHookSubscription()", ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, "createWebHookSubscription()", ex));
   }
 
   public static async deleteWebhookSubscription(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.delete(`${Dwolla._baseUrl}/webhook-subscriptions/${id}`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `deleteWebHookSubscription(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `deleteWebHookSubscription(${id})`, ex));
   }
 
   public static async getWebhookSubscription(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.get(`${Dwolla._baseUrl}/webhook-subscriptions/${id}`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `getWebHookSubscription(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `getWebHookSubscription(${id})`, ex));
   }
 
   public static async listWebhookEvents(id: string, ctx: IContext): Promise<ApiResponse> {
@@ -254,7 +281,7 @@ export class Dwolla {
           body: events,
         });
       })
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `listWebHookEvents(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `listWebHookEvents(${id})`, ex));
   }
 
   public static async listWebhookSubscriptions(ctx: IContext): Promise<ApiResponse> {
@@ -267,7 +294,7 @@ export class Dwolla {
           body: res.body._embedded["webhook-subscriptions"],
         }),
       )
-      .catch((ex) => Dwolla.GetErrorResponse(ex, "listWebHookSubscriptions()", ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, "listWebHookSubscriptions()", ex));
   }
 
   public static async updateWebhookSubscription(
@@ -278,21 +305,21 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/webhook-subscriptions/${id}`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `updateWebHookSubscription(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `updateWebHookSubscription(${id})`, ex));
   }
 
   public static async createCustomer(params: ICreateCustomer, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/customers/`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, "createCustomer()", ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, "createCustomer()", ex));
   }
 
   public static async getCustomer(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.get(`${Dwolla._baseUrl}/customers/${id}`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `getCustomer(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `getCustomer(${id})`, ex));
   }
 
   public static async updateCustomer(
@@ -303,7 +330,7 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/customers/${id}`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `updateCustomer(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `updateCustomer(${id})`, ex));
   }
 
   public static async createFundingSource(
@@ -314,7 +341,7 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/customers/${id}/funding-sources`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `createFundingSource(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `createFundingSource(${id})`, ex));
   }
 
   public static async deleteFundingSource(id: string, ctx: IContext): Promise<ApiResponse> {
@@ -325,14 +352,14 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/funding-sources/${id}`, requestBody))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `deleteFundingSource(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `deleteFundingSource(${id})`, ex));
   }
 
   public static async getFundingSource(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.get(`${Dwolla._baseUrl}/funding-sources/${id}`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `getFundingSource(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `getFundingSource(${id})`, ex));
   }
 
   public static async listFundingSources(id: string, ctx: IContext): Promise<ApiResponse> {
@@ -347,7 +374,7 @@ export class Dwolla {
           body: fundingSources,
         });
       })
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `listFundingSources(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `listFundingSources(${id})`, ex));
   }
 
   public static async updateFundingSource(
@@ -358,21 +385,21 @@ export class Dwolla {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/funding-sources/${id}`, params))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `updateFundingSource(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `updateFundingSource(${id})`, ex));
   }
 
   public static async getMicroDepositStatus(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.get(`${Dwolla._baseUrl}/funding-sources/${id}/micro-deposits`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `getMicroDepositStatus(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `getMicroDepositStatus(${id})`, ex));
   }
 
   public static async initiateMicroDeposits(id: string, ctx: IContext): Promise<ApiResponse> {
     return Dwolla.getDwollaClient(ctx)
       .then((client) => client.post(`${Dwolla._baseUrl}/funding-sources/${id}/micro-deposits`))
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `initiateMicroDeposits(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `initiateMicroDeposits(${id})`, ex));
   }
 
   public static async verifyMicroDeposits(
@@ -387,7 +414,7 @@ export class Dwolla {
         client.post(`${Dwolla._baseUrl}/funding-sources/${id}/micro-deposits`, params),
       )
       .then((res) => Dwolla.GetSuccessResponse(res))
-      .catch((ex) => Dwolla.GetErrorResponse(ex, `verifyMicroDeposits(${id})`, ctx));
+      .catch((ex) => Dwolla.GetErrorResponse(ctx, `verifyMicroDeposits(${id})`, ex));
   }
 
   public static async getTransfer(transferID: string, ctx: IContext): Promise<any> {
@@ -396,7 +423,7 @@ export class Dwolla {
       const res = await client.get(`${Dwolla._baseUrl}/transfers/${transferID}`);
       return res.body;
     } catch (ex) {
-      return Dwolla.GetErrorResponse(ex, "getTransfer()", ctx);
+      return Dwolla.GetErrorResponse(ctx, "getTransfer()", ex);
     }
   }
 
@@ -406,7 +433,7 @@ export class Dwolla {
       const res = await client.get(`${Dwolla._baseUrl}/transfers/${transferID}/failure`);
       return res.body;
     } catch (ex) {
-      return Dwolla.GetErrorResponse(ex, "getTransfer()", ctx);
+      return Dwolla.GetErrorResponse(ctx, "getTransfer()", ex);
     }
   }
 
@@ -447,7 +474,7 @@ export class Dwolla {
 
       return Dwolla.GetSuccessResponse(response);
     } catch (ex) {
-      return Dwolla.GetErrorResponse(ex, "transferFunds()", ctx);
+      return Dwolla.GetErrorResponse(ctx, "transferFunds()", ex);
     }
   }
 
@@ -474,7 +501,7 @@ export class Dwolla {
         }
       }
     } catch (err) {
-      Dwolla.GetErrorResponse(err, "sandbox-simulations", ctx);
+      Dwolla.GetErrorResponse(ctx, "sandbox-simulations", err);
     }
 
     ctx.logger.verbose(`process endpoint total transfers is ${totalTransfers}`);
@@ -518,12 +545,31 @@ export class Dwolla {
     }: {
       batchID: string;
       orgID: string;
-      status?: DwollaPaymentStatus;
+      status?: ReimbursementStatusType;
       targetDateTime?: string;
     },
   ): Promise<ApiResponse> {
+    // Lazy user lookup, including cache
+    const userDetails: Record<string, IUserDetails> = {};
+    const getUserDetails = async (userID: string) => {
+      userDetails[userID] ??= await Users.getUserDetails(orgID, userID, ctx);
+      return userDetails[userID]!;
+    };
+
     // connect to expenseFinder, gather info
     try {
+      // If status is not provided, only Unpaid will be returned.
+      // Search all statuses so we can notify the FM of events they're interested in.
+      const searchStatuses: ReimbursementStatusType[] = [
+        ReimbursementStatus.unpaid,
+        ReimbursementStatus.paymentRequested,
+        ReimbursementStatus.pendingPayment,
+        ReimbursementStatus.paymentCancelled,
+        ReimbursementStatus.paidDirect,
+        ReimbursementStatus.paidIndirect,
+        ReimbursementStatus.paymentError,
+      ];
+
       const request = Utils.getLambdaServiceRequest(
         "expenses",
         3,
@@ -533,85 +579,96 @@ export class Dwolla {
         ctx,
       );
       request.pathParams = { orgID };
+      request.queryParams = {
+        status: searchStatuses.join(","),
+      };
 
       if (targetDateTime) {
-        request.queryParams = { targetdatetime: targetDateTime };
+        request.queryParams.targetdatetime = targetDateTime;
       }
 
       const expenseFinder: ExpenseFinderResponse = await request.send();
 
       // debugging
-      ctx.logger.info("Got past the expense query for org:", {
+      ctx.logger.verbose("Got past the expense query for org:", {
         orgID,
         numExpenses: expenseFinder?.data?.length ?? 0,
       });
 
-      if (!expenseFinder) {
-        return ApiResponse.notFound();
-      }
-
-      const transfers = expenseFinder.data as Transfer[];
+      // Return 404 if we got an unexpectedly null response (not simply an empty array)
+      const transfers = expenseFinder?.data;
       if (!transfers) {
         return ApiResponse.notFound();
       }
 
-      let totalTransfers = 0;
-      if (transfers.length > 0) {
+      let totalUnpaidTransfers = 0;
+      if (transfers.length) {
+        const summarizeDwollaEvents = new Set<TDwollaEvent>([
+          DwollaEvent.CUSTOMER_TRANSFER_COMPLETED,
+          DwollaEvent.CUSTOMER_TRANSFER_FAILED,
+        ]);
+
+        // TODO: switch this to verbose after FIR-266 is closed
         ctx.logger.info("Transfers to be processed:", { transfers });
-        const org = await Organizations.getOrganization(orgID, ctx);
 
-        // iterate through each user as a set of transfers
-        for (const transfer of transfers) {
-          const type: TransferType = "fullyPaid";
-          transfer.batchID = batchID;
+        // Extract the unpaid transfers so we can send them to Dwolla for reimbursement.
+        const unpaidTransfers = Dwolla.extractUnpaidTransfers(batchID, transfers);
 
-          const user = await Users.getUserDetails(orgID, transfer.userID, ctx);
-
+        if (unpaidTransfers.length > 0) {
+          summarizeDwollaEvents.add(DwollaEvent.CUSTOMER_TRANSFER_CREATED);
+          const org = await Organizations.getOrganization(orgID, ctx);
           const maxExpenseAmount = org?.partnerFields?.dwolla?.maxExpenseAmount || 1000000;
 
-          for (const [expenses, total] of Dwolla.getTransferExpenses(
-            transfer.expenses,
-            maxExpenseAmount,
-          )) {
-            const result = await Dwolla.persistTransfer(
-              ctx,
-              type,
-              orgID,
-              total,
-              transfer,
-              expenses,
-              org,
-              user,
-              status,
-            );
-            if (result) {
-              totalTransfers++;
+          // iterate through each user as a set of transfers
+          for (const transfer of unpaidTransfers) {
+            const type: TransferType = "fullyPaid";
+
+            const user = await getUserDetails(transfer.userID);
+
+            for (const [expenses, total] of Dwolla.getTransferExpenses(
+              transfer.expenses,
+              maxExpenseAmount,
+            )) {
+              const result = await Dwolla.persistTransfer(
+                ctx,
+                type,
+                orgID,
+                total,
+                transfer,
+                expenses,
+                org,
+                user,
+                status,
+              );
+              if (result) {
+                totalUnpaidTransfers++;
+              }
             }
           }
+        } else {
+          ctx.logger.info("ExpenseFinder found no eligible expenses for reimbursement for org", {
+            orgID,
+          });
         }
-      } else {
-        ctx.logger.info("ExpenseFinder found no eligible expenses for reimbursement for org", {
-          orgID,
+
+        //send notification to FM to summarize the payment notifications
+        ctx.logger.info("Sending notification to FM to summarize the payment notifications", {
+          batchID,
         });
+        await Dwolla.summarizeTransferNotification(orgID, summarizeDwollaEvents, ctx, batchID);
       }
 
-      //send notification to FM to summarize the payment notifications
-      ctx.logger.verbose("Sending notification to FM to summarize the payment notifications");
-      const dwollaEvents = [
-        DwollaEvent.CUSTOMER_TRANSFER_COMPLETED,
-        DwollaEvent.CUSTOMER_TRANSFER_FAILED,
-        ...(transfers.length ? [DwollaEvent.CUSTOMER_TRANSFER_CREATED] : []),
-      ];
-      await Dwolla.summarizeTransferNotification(orgID, dwollaEvents, ctx, batchID);
-
-      const prepareTransfersSummary = { batchID, orgID, totalTransfers };
-      if (totalTransfers > 0) {
+      const prepareTransfersSummary = { batchID, orgID, totalTransfers: totalUnpaidTransfers };
+      if (totalUnpaidTransfers > 0) {
         ctx.logger.info("Summary of transfers prepared", { prepareTransfersSummary });
       }
 
       return ApiResponse.ok(prepareTransfersSummary);
     } catch (err) {
-      ctx.logger.error("ExpenseFinder error:", { orgID, error: err });
+      ctx.logger.error("ExpenseFinder error:", {
+        orgID,
+        error: CIDError.exposeErrorProperties(err),
+      });
       throw err;
     }
   }
@@ -626,25 +683,40 @@ export class Dwolla {
     expenses: IDwollaPayment[],
     org: IOrganization,
     user: IUserDetails,
-    requestedStatus: DwollaPaymentStatus = "Payment Requested",
+    requestedStatus: ReimbursementStatusType = ReimbursementStatus.paymentRequested,
   ): Promise<any> {
-    const dwollaPayee = user?.dwollaIntegration;
+    // Sanity check. Unwanted data should already have been stripped out but we REALLY
+    // don't want to reimburse someone more than once.
+    const paidExpenses: TReimbursementExpense[] = transferItem.expenses.filter(
+      (expense) => expense.reimbursementStatus !== ReimbursementStatus.unpaid,
+    );
+    if (paidExpenses.length > 0) {
+      ctx.logger.error(
+        `persistTransfer called with ${paidExpenses.length} already-paid expenses!`,
+        { transferItem },
+      );
+      throw new Error(`persistTransfer called with ${paidExpenses.length} already-paid expenses!`);
+    }
+
+    const dwollaPayee = user.dwollaIntegration;
     const dwollaPayer = org?.partnerFields?.dwolla;
 
-    // @ts-expect-error TS2322
-    let errorDetails: IErrorDetails = null;
+    let errorDetails: IErrorDetails | null = null;
 
     const dateTime = new Date().toString();
 
     let status = requestedStatus;
 
-    if (status === "Payment Error") {
+    // Existing generic error?
+    if (status === ReimbursementStatus.paymentError) {
       errorDetails = {
         code: "Policy Error",
         description: "An error occurred processing this payment",
         errorDateTime: dateTime,
       };
     }
+
+    // More specific error, possibly overriding a more existing generic message
     if (!dwollaPayer?.isDirectReimbursable) {
       errorDetails = {
         code: "Invalid",
@@ -652,14 +724,14 @@ export class Dwolla {
           "The reimbursements policy changed to Indirect before this expense was processed for ACH.",
         errorDateTime: dateTime,
       };
-      status = "Payment Error";
+      status = ReimbursementStatus.paymentError;
     } else if (!(dwollaPayer?.fundingSources?.length > 0)) {
       errorDetails = {
         code: "Invalid",
         description: "This organization does not have a verified bank account connected to Center.",
         errorDateTime: dateTime,
       };
-      status = "Payment Error";
+      status = ReimbursementStatus.paymentError;
     } else if (
       !(
         dwollaPayee &&
@@ -673,7 +745,7 @@ export class Dwolla {
         description: "This user does not have a verified bank account connected to Center.",
         errorDateTime: dateTime,
       };
-      status = "Payment Error";
+      status = ReimbursementStatus.paymentError;
     }
 
     const transfer: IDwollaTransfer = {
@@ -711,7 +783,7 @@ export class Dwolla {
       transfer.errorDetails = errorDetails;
     }
 
-    if (status !== "Payment Requested") {
+    if (status !== ReimbursementStatus.paymentRequested) {
       transfer.lastStatusEventDateTime = dateTime;
     }
 
@@ -719,7 +791,7 @@ export class Dwolla {
       ctx.user.orgID = orgID;
       const mongo = new MongoDwollaTransfer(ctx);
 
-      if (status === "Payment Requested") {
+      if (status === ReimbursementStatus.paymentRequested) {
         const result = await mongo.queryForDuplicatePayments(expenses, ctx);
         if (result.length > 0) {
           ctx.logger.error("Payment Error - Duplicate Payout Detected", {
@@ -735,7 +807,7 @@ export class Dwolla {
         transfer,
       });
       const sqsClient = ctx.params?.DwollaTransferClient as SQSClient;
-      if (createdTransfer.status === "Payment Requested") {
+      if (createdTransfer.status === ReimbursementStatus.paymentRequested) {
         const msg: DwollaTransferMessage = {
           action: TransferAction.Make,
           transfer: createdTransfer,
@@ -745,7 +817,12 @@ export class Dwolla {
       // expense reimbursement status will be injected on GET based on state of transfer, no need to update here
       return createdTransfer;
     } catch (err) {
-      Dwolla.GetErrorResponse(err, "Mongo.createTransfer()", ctx);
+      return Dwolla.GetErrorResponse(
+        ctx,
+        "Mongo.createTransfer()",
+        err,
+        ctx.params?.IsUnitTest ? { transfer } : undefined,
+      );
     }
   }
 
@@ -796,14 +873,23 @@ export class Dwolla {
     return new ApiResponse(status, body, false, apiHeaders);
   }
 
-  private static GetErrorResponse(err: any, methodName: string, ctx: IContext): ApiResponse {
-    const error = CIDError.exposeErrorProperties(err);
+  private static GetErrorResponse(
+    ctx: IContext,
+    methodName: string,
+    err: any,
+    details?: any,
+  ): ApiResponse {
+    const error = Array.isArray(err)
+      ? err.length === 1
+        ? CIDError.exposeErrorProperties(err[0])
+        : err.map((e) => CIDError.exposeErrorProperties(e))
+      : CIDError.exposeErrorProperties(err);
     if (typeof err["status"] === "number") {
       ctx.logger.warn(`Failed calling "${methodName}"`, { error });
       return Dwolla.GetSuccessResponse(err);
     }
 
-    ctx.logger.error(methodName, { error });
+    ctx.logger.error(methodName, { error, details });
     return ApiResponse.serverError(error);
   }
 
@@ -841,12 +927,12 @@ export class Dwolla {
   ): Promise<IUserDetails[]> {
     ctx.user.orgID = orgID;
     const orgNotifications = await MongoNotification.getOrgNotificationByOrgID(ctx);
-    const recipients =
-      orgNotifications.find(
-        ({ type, isEnabled }) => isEnabled && type === EmailNotificationType.REIMBURSEMENTS,
-      )?.recipients ?? null;
-    // @ts-expect-error TS2322
-    if (!recipients) return;
+    const recipients = orgNotifications.find(
+      ({ type, isEnabled }) => isEnabled && type === EmailNotificationType.REIMBURSEMENTS,
+    )?.recipients;
+    if (!recipients) {
+      return [];
+    }
 
     const userDetailsPromises = recipients.map((userId) =>
       Users.getUserDetails(orgID, userId, ctx),
@@ -862,16 +948,26 @@ export class Dwolla {
     transfer: IDwollaTransfer,
     ctx: IContext,
   ) {
-    ctx.logger.info("publishDwollaEvent reached:", {
+    ctx.logger.info(`publishDwollaEvent reached: ${webhook.topic}`, {
       webhook,
       customer,
       fundingSource,
       transfer,
     });
     try {
-      if (!customer.correlationId) return;
+      if (!customer.correlationId) {
+        ctx.logger.info("Skip event: no correlationId on customer record");
+        return;
+      }
       const [orgID, defaultUserID] = customer.correlationId.split(".");
       if (!orgID) return;
+
+      // Cache org notifcation recipients in case we have to call it twice
+      let orgNotificationRecipients: IUserDetails[] | undefined = undefined;
+      const getOrgNotificationRecipients = async () => {
+        orgNotificationRecipients ??= await this.getOrgNotificationRecipients(orgID, ctx);
+        return orgNotificationRecipients;
+      };
 
       // If there is a userID, then this notification is about a spender (even if that
       // spender happens to be an FM). Otherwise, it relates to the org's customer and should
@@ -885,21 +981,30 @@ export class Dwolla {
         notificationType = NotificationType.SP;
       }
 
-      if (userID) {
+      if (!transfer && customer.type === "business") {
+        users = [...(await getOrgNotificationRecipients())];
+      }
+
+      if (userID && !users.length) {
         const user = await Users.getUserDetails(orgID, userID, ctx);
         users.push(user);
       }
 
-      if (!transfer && customer.type === "business") {
-        users = await this.getOrgNotificationRecipients(orgID, ctx);
-      }
+      // Should we also notify the FM about this event?
+      const fmUsers = overlapDwollaEvents.has(webhook.topic)
+        ? await getOrgNotificationRecipients()
+        : [];
 
-      if (!users?.length) {
+      if (!users.length) {
+        ctx.logger.info(
+          fmUsers.length
+            ? `Skip event: no users found for notification (${fmUsers.length} fmUsers will also not be notified)`
+            : "Skip event: no users found for notification",
+        );
         return;
       }
 
       const organization = await Organizations.getOrganization(orgID, ctx);
-      const handleAdminAndSpenderEmails = overlapDwollaEvents.has(webhook.topic);
       const dwollaHandler = new DwollaEventHandler({
         users,
         organization,
@@ -907,9 +1012,7 @@ export class Dwolla {
         fundingSource,
         transfer,
         notificationType,
-        fmUsers: handleAdminAndSpenderEmails
-          ? await this.getOrgNotificationRecipients(orgID, ctx)
-          : [],
+        fmUsers,
       });
       await dwollaHandler.publish(webhook.topic, ctx);
     } catch (err) {
@@ -951,23 +1054,31 @@ export class Dwolla {
   // eslint-disable-next-line max-params
   static async summarizeTransferNotification(
     orgID: string,
-    dwollaEvents: TDwollaEvent[],
+    dwollaEvents: Set<TDwollaEvent>,
     ctx: IContext,
     batchID?: string,
   ) {
     try {
       const organization = await Organizations.getOrganization(orgID, ctx);
-      const dwollaPayer = organization?.partnerFields?.dwolla;
+      if (!organization) {
+        ctx.logger.error("summarizeTransferNotification called with unrecognized orgID", {
+          orgID,
+          batchID,
+        });
+        return undefined;
+      }
 
+      // FIXME: unit test needs to mock this to return data
       const users = await this.getOrgNotificationRecipients(orgID, ctx);
       if (!users?.length) {
-        ctx.logger.info(
+        ctx.logger.warn(
           "summarizeTransferNotification called but org has no notification recipients",
           { batchID },
         );
-        return;
+        return undefined;
       }
 
+      const dwollaPayer = organization.partnerFields?.dwolla;
       const fundingSourceId = dwollaPayer?.fundingSources.at(-1)?.id;
       const fundingSourceResponse = fundingSourceId
         ? await Dwolla.getFundingSource(fundingSourceId, ctx)
@@ -983,6 +1094,8 @@ export class Dwolla {
       const mongo = new MongoDwollaTransfer(ctx);
       const { from, to } = Dwolla.getNotificationQueryRange();
       const transfers = await mongo.sumTransfersRange(orgID, { batchID, from, to });
+      // TODO: switch this to verbose after FIR-266 is closed
+      ctx.logger.info("transfers to summarize", { batchID, from, to, dwollaEvents, transfers });
 
       // Lazy-load the FM users
       let fmUsers: IUserDetails[] | undefined = undefined;
@@ -1002,10 +1115,19 @@ export class Dwolla {
         notificationType: NotificationType.FM,
       };
 
-      if (dwollaEvents.includes(DwollaEvent.CUSTOMER_TRANSFER_CREATED)) {
+      if (dwollaEvents.has(DwollaEvent.CUSTOMER_TRANSFER_CREATED)) {
         const pendingTotalBatchedTransferAmount = transfers
-          .filter((transfer) => ["Payment Requested", "Pending Payment"].includes(transfer.status))
+          .filter(
+            (transfer) =>
+              transfer.status === ReimbursementStatus.paymentRequested ||
+              transfer.status === ReimbursementStatus.pendingPayment,
+          )
           .reduce((acc, curr) => acc + curr.totalAmount, 0);
+
+        // TODO: switch this to verbose after FIR-266 is closed
+        ctx.logger.info("pendingTotalBatchedTransferAmount:", {
+          pendingTotalBatchedTransferAmount,
+        });
 
         if (pendingTotalBatchedTransferAmount) {
           const dwollaHandler = new DwollaEventHandler({
@@ -1020,11 +1142,13 @@ export class Dwolla {
         }
       }
 
-      if (dwollaEvents.includes(DwollaEvent.CUSTOMER_TRANSFER_COMPLETED)) {
+      if (dwollaEvents.has(DwollaEvent.CUSTOMER_TRANSFER_COMPLETED)) {
         const successfulTotalBatchedTransferAmount =
-          transfers.find((transfer) => transfer.status === "Paid - Direct")?.totalAmount || 0;
+          transfers.find((transfer) => transfer.status === ReimbursementStatus.paidDirect)
+            ?.totalAmount || 0;
 
-        ctx.logger.verbose("successfulTotalBatchedTransferAmount:", {
+        // TODO: switch this to verbose after FIR-266 is closed
+        ctx.logger.info("successfulTotalBatchedTransferAmount:", {
           successfulTotalBatchedTransferAmount,
         });
 
@@ -1042,11 +1166,18 @@ export class Dwolla {
         }
       }
 
-      if (dwollaEvents.includes(DwollaEvent.CUSTOMER_TRANSFER_FAILED)) {
+      if (dwollaEvents.has(DwollaEvent.CUSTOMER_TRANSFER_FAILED)) {
         const unsuccessfulTotalBatchedTransferAmount =
-          transfers.find((transfer) =>
-            ["Payment Error", "Payment Cancelled"].includes(transfer.status),
+          transfers.find(
+            (transfer) =>
+              transfer.status === ReimbursementStatus.paymentError ||
+              transfer.status === ReimbursementStatus.paymentCancelled,
           )?.totalAmount || 0;
+
+        // TODO: switch this to verbose after FIR-266 is closed
+        ctx.logger.info("unsuccessfulTotalBatchedTransferAmount:", {
+          unsuccessfulTotalBatchedTransferAmount,
+        });
 
         if (unsuccessfulTotalBatchedTransferAmount) {
           const dwollaHandler = new DwollaEventHandler({
@@ -1093,14 +1224,16 @@ export class Dwolla {
       );
       expenseFinderRequest.pathParams = { orgID };
       expenseFinderRequest.queryParams =
-        transfer.status === "Payment Cancelled"
-          ? { userID, status: "Payment Cancelled" }
-          : { userID, status: "Payment Error" };
+        transfer.status === ReimbursementStatus.paymentCancelled
+          ? { userID, status: ReimbursementStatus.paymentCancelled }
+          : { userID, status: ReimbursementStatus.paymentError };
       const expenseFinder = await expenseFinderRequest.send();
       const transfers: Transfer[] = expenseFinder.data;
       ctx.logger.info(
         `User's ${
-          transfer.status === "Payment Cancelled" ? "Payment Cancelled" : "Payment Error"
+          transfer.status === ReimbursementStatus.paymentCancelled
+            ? ReimbursementStatus.paymentCancelled
+            : ReimbursementStatus.paymentError
         } transfers:`,
         { transfers },
       );

@@ -10,7 +10,7 @@
     "collect-user-data": "node --trace-warnings ./dist/collect-user-data-changes.js",
     "enrich-user-data-changes": "node --trace-warnings ./dist/enrich-user-data-changes.js",
     "sync-user-data-addresses": "node --trace-warnings ./dist/sync-user-data-addresses.js",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -29,7 +29,7 @@
     "@types/node": "^20.17.47",
     "@types/uuid": "^9.0.7",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

@@ -1,8 +1,26 @@
 /* eslint-disable unicorn/no-process-exit */
 import { existsSync, readFileSync } from "fs";
-import AWS from "aws-sdk";
+import AWS, { config as awsConfig } from "aws-sdk";
 import dotenv from "dotenv";
 import minimist from "minimist";
+import { ProxyAgent } from "proxy-agent";
+
+// Disable the "migrate to aws-sdk v3" warning
+process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = "1";
+
+// This script doesn't use @core/common so needs to set up AWS proxy config manually.
+const proxyUrl =
+  process.env.HTTPS_PROXY ||
+  process.env.https_proxy ||
+  process.env.HTTP_PROXY ||
+  process.env.http_proxy;
+if (proxyUrl) {
+  awsConfig.update({
+    httpOptions: {
+      agent: new ProxyAgent(),
+    },
+  });
+}
 
 const env = (process.env.TSID_ENVIRONMENT = "stage");
 const dotenvFile = `${__dirname}/../../../.env`;

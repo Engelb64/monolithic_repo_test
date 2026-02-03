@@ -1,10 +1,9 @@
 import assert from "assert";
 import { promisify } from "util";
-import type { AxiosRequestConfig } from "axios";
 import _ from "lodash";
 import { parseString as parseStringCallbackified } from "xml2js";
 
-import type { IContext } from "@core/common";
+import type { AxiosRequestConfig, IContext } from "@core/common";
 
 import type { IHTTPRequest } from "./IHTTPRequest";
 import { NetSuiteSOAPRequests } from "./NetSuiteSOAPRequests";
@@ -46,7 +45,7 @@ export class NetSuiteSOAPClient {
       method: req.method,
       url: req.url,
     };
-    const response = await ctx.params?.axiosInstance?.(axiosRequest);
+    const response = await ctx.params?.httpClient!.request(axiosRequest);
     ctx.logger.verbose("Raw response from NetSuite", { response });
 
     //Convert the XML to a generic JSON format.

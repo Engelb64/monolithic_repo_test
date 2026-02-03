@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { RoleCode } from "@core/access-checker";
+import { Permissions, RoleCode } from "@core/access-checker";
 
 import CardsPage from "..";
 import { cache as mockCache } from "../../../App";
@@ -25,6 +25,7 @@ const authUserMock = {
   roles: [RoleCode.FM],
   ID: "5ce46eed6b24680e065a0be2",
   toggles: [featureFlags.VIRTUAL_MULTI_CARD],
+  permissions: [Permissions.cards.edit, Permissions.cards.action.issue, Permissions.cards.read],
 };
 
 jest.mock("../../../services/rest/api");

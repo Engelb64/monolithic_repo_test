@@ -458,6 +458,46 @@
         }
       }
     },
+    "/v3.0/fronteggwebhook": {
+      "post": {
+        "tags": ["users"],
+        "summary": "Receive hook events from Frontegg",
+        "description": "Receive hook events from Frontegg.",
+        "consumes": ["application/json"],
+        "parameters": [
+          {
+            "name": "x-webhook-secret",
+            "description": "A shared secret key",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "Content Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FronteggWebhookEventRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": { "$ref": "#/responses/400" },
+          "401": { "$ref": "#/responses/401" },
+          "403": { "$ref": "#/responses/403" },
+          "404": { "$ref": "#/responses/404" },
+          "500": { "$ref": "#/responses/500" },
+          "501": { "$ref": "#/responses/501" },
+          "503": { "$ref": "#/responses/503" }
+        },
+        "x-amazon-apigateway-integration": {
+          "type": "automatic via compile-cf.js"
+        }
+      }
+    },
     "/v3.0/reminders": {
       "get": {
         "tags": ["users"],
@@ -2725,6 +2765,9 @@
         "sanctionStatus": {
           "type": "string"
         },
+        "userScreenedTimestamp": {
+          "type": "string"
+        },
         "title": {
           "type": "string"
         },
@@ -2832,6 +2875,7 @@
         "insightsViewerOf": { "$ref": "#/definitions/CostCenters" },
         "spotnanaPersonaType": { "$ref": "#/definitions/SpotnanaPersonaType" },
         "travelPolicies": { "$ref": "#/definitions/TravelPolicies" },
+        "loginDecommissioned": { "type": "boolean" },
         "loginRestricted": { "type": "boolean" },
         "office": { "type": "string" },
         "reimbursementPolicy": { "type": "string" },
@@ -3029,6 +3073,33 @@
       },
       "required": ["password"]
     },
+    "FronteggWebhookEventRequest": {
+      "type": "object",
+      "properties": {
+        "eventKey": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "metadata": {
+              "type": "string"
+            },
+            "tenantId": {
+              "type": "string"
+            }
+          },
+          "required": ["metadata", "id", "email", "tenantId"]
+        }
+      },
+      "required": ["eventKey", "user"]
+    },
     "EnableRequest": {
       "type": "object",
       "properties": {
@@ -3221,6 +3292,7 @@
     "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } },
     "409": { "description": "Conflict.", "schema": { "$ref": "#/definitions/Error" } },
     "500": { "description": "Server error.", "schema": { "$ref": "#/definitions/Error" } },
+    "501": { "description": "Not implemented.", "schema": { "$ref": "#/definitions/Error" } },
     "503": { "description": "Service unavailable.", "schema": { "$ref": "#/definitions/Error" } }
   }
 }

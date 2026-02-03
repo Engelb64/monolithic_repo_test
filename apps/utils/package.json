@@ -7,7 +7,7 @@
   "scripts": {
     "prebuild": "rm -rf dist",
     "build": "node ./build.mjs",
-    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "test": "vitest",
@@ -32,11 +32,11 @@
     "@core/sqs": "workspace:*",
     "@core/tmcs": "workspace:*",
     "aws-sdk": "2.1502.0",
-    "axios": "^1.9.0",
+    "cross-spawn": "7.0.6",
     "fast-json-patch": "~3.1",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
-    "moment-timezone": "0.5.31",
+    "moment-timezone": "0.5.48",
     "semver": "^7.3.0",
     "uuid": "^9.0.1"
   },
@@ -51,11 +51,11 @@
     "@vitest/coverage-v8": "^2.1.9",
     "@vitest/ui": "^2.1.9",
     "cuid": "^3.0.0",
-    "dd-trace": "^5.24.0",
+    "dd-trace": "~5.64.0",
     "esbuild": "^0.19.9",
     "source-map-support": "^0.5.21",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9"
   },
   "eslintConfig": {

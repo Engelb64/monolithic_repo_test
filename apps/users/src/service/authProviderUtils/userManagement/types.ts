@@ -22,11 +22,17 @@ export type UpdateUserNameInput = {
   lastName: string;
 };
 
+/**
+ * syncUserOrganizations should return a string or nested object containing the results of the sync operation.
+ * This response is primarily for the `decommission-org-users` script to provide proof that the sync was completed.
+ */
+export type SyncUserOrganizationsResults = string | Record<string, string | Record<string, string>>;
+
 export type UserManagementService = {
   disableUser: (input: UpdateUserStatusInput) => Promise<void>;
   enableUser: (input: UpdateUserStatusInput) => Promise<void>;
-  syncUserOrganizations: (email: string) => Promise<void>;
   getType(): string;
+  syncUserOrganizations: (email: string) => Promise<SyncUserOrganizationsResults>;
   updateUserEmail: (input: UpdateUserEmailInput) => Promise<void>;
   updateUserName: (input: UpdateUserNameInput) => Promise<void>;
 };

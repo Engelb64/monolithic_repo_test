@@ -86,12 +86,12 @@ export class Service {
     }: {
       genOriginalLink: boolean;
       genThumbnailLinks: boolean | number[];
-      expenseID?: string;
       getMapScreenshot: boolean;
       getMeta: boolean;
       getThumbnailAsData: boolean;
       orgID: string;
       userID: string;
+      expenseID?: string;
     },
   ): Promise<IImageInfo[]> {
     const path = Service.getFilePrefix(orgID, userID, expenseID);
@@ -131,10 +131,7 @@ export class Service {
   ): Promise<string[]> {
     const bucketName = this.getBucketName(ctx, getMapScreenshot)!;
 
-    const prefixes = new Set<string>([prefix]);
-    if (includeThumbnails) {
-      prefixes.add(Service.removeOriginalPrefix(prefix));
-    }
+    const prefixes = new Set<string>([prefix, Service.removeOriginalPrefix(prefix)]);
     const paramsList: S3.ListObjectsV2Request[] = [...prefixes].map((Prefix) => {
       return {
         Bucket: bucketName,
@@ -219,7 +216,7 @@ export class Service {
        */
 
       if (genOriginalLink) {
-        item.URI = await Service.getSignedURI(ctx, {
+        item.URI = Service.getSignedURI(ctx, {
           s3OperationName: "getObject",
           key: fileName,
           isMapScreenshot: getMapScreenshot,
@@ -242,7 +239,7 @@ export class Service {
                   key: thumbnailName,
                   isMapScreenshot: getMapScreenshot,
                 })
-              : await Service.getSignedURI(ctx, {
+              : Service.getSignedURI(ctx, {
                   s3OperationName: "getObject",
                   key: thumbnailName,
                   isMapScreenshot: getMapScreenshot,
@@ -288,7 +285,7 @@ export class Service {
     }
   }
 
-  private static async getSignedURI(
+  private static getSignedURI(
     ctx: IContext,
     {
       s3OperationName,
@@ -301,7 +298,7 @@ export class Service {
       contentType?: string;
       isMapScreenshot?: boolean;
     },
-  ): Promise<string> {
+  ): string {
     const bucketName = Service.getBucketName(ctx, isMapScreenshot);
 
     const params: { Bucket: string; Expires: number; Key: string; ContentType?: string } = {
@@ -313,7 +310,7 @@ export class Service {
 
     const s3 = AWSUtils.createS3(ctx);
     try {
-      return await s3.getSignedUrl(s3OperationName, params);
+      return s3.getSignedUrl(s3OperationName, params);
     } catch (err) {
       ctx.logger.error("Failed to create signed URI.", {
         params,
@@ -361,24 +358,24 @@ export class Service {
     }
   }
 
-  public static async getDeletionURI(ctx: IContext, fileName: string): Promise<IImageInfo> {
+  public static getDeletionURI(ctx: IContext, fileName: string): IImageInfo {
     return {
       fileID: fileName,
-      URI: await Service.getSignedURI(ctx, {
+      URI: Service.getSignedURI(ctx, {
         s3OperationName: "deleteObject",
         key: fileName,
       }),
     };
   }
 
-  public static async getUploadURI(
+  public static getUploadURI(
     ctx: IContext,
     input: { contentType: string; fileName: string; isMapScreenshot: boolean },
-  ): Promise<IImageInfo> {
+  ): IImageInfo {
     const { fileName, isMapScreenshot, contentType } = input;
     return {
       fileID: fileName,
-      URI: await Service.getSignedURI(ctx, {
+      URI: Service.getSignedURI(ctx, {
         s3OperationName: "putObject",
         key: fileName,
         contentType,
@@ -475,7 +472,7 @@ export class Service {
 
     return {
       fileID: targetPath,
-      URI: await Service.getSignedURI(ctx, {
+      URI: Service.getSignedURI(ctx, {
         s3OperationName: "putObject",
         key: inputPath,
         contentType,
@@ -650,7 +647,7 @@ export class Service {
       (item) => !item.fileID?.includes(SMART_RECEIPT_FEATURE),
     );
 
-    const sortedImages = imagesWithoutSR.sort((a, b) => {
+    const sortedImages = [...imagesWithoutSR].sort((a, b) => {
       return new Date(b.uploadDate!).getTime() - new Date(a.uploadDate!).getTime();
     });
 

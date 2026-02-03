@@ -34,6 +34,7 @@ import {
   Utils,
   type Api,
   type CardReissuanceManagement,
+  type IApiResponse,
   type IContext,
   type IDeviceToken,
   type IEntityReference,
@@ -69,6 +70,7 @@ import {
   type CreateEndpointInput,
   type CreatePlatformEndpointSNSInput,
   type ExtractUserIDsByTravelArrangerInput,
+  type FronteggUser,
   type GetCostCentersByIDsInput,
   type GetEventsByEntityPerOrgSinceInput,
   type GetLatestUsersOfInput,
@@ -84,7 +86,6 @@ import {
   type HandleExternalEventInput,
   type IResetPasswordToken,
   type IUserRole,
-  type IUserWelcomeEmail,
   type ProjectUserSnapshotInput,
   type UserEventItemParams,
   type ValidatePhoneResult,
@@ -110,9 +111,6 @@ const RESET_TOKENS_TABLE = "ResetPasswordTokens";
 const EVENT_STORE_TABLE = "EventStore";
 export const CARD_REISSUANCE_MANAGEMENT_TABLE = "card-reissuance-management";
 
-const WELCOME_EMAIL_EXPIRE_DAYS: number =
-  Number.parseInt(process.env.CID_WELCOME_EMAIL_EXPIRATION_DAYS ?? "") || 30;
-
 export const CHARACTER_LIMIT = {
   firstName: 15,
   lastName: 20,
@@ -123,6 +121,9 @@ export const ALLOWED_IMPORT_SERVICES = new Set([
   "SFTP_SERVICE",
   "sftp-service@centerid.com",
 ]);
+
+export const FRONTEGG_USER_UNLOCKED = "frontegg.user.unlocked";
+export const FRONTEGG_USER_LOCKED = "frontegg.user.locked";
 
 export class UserEventItem implements IDBEventItem {
   constructor(param: UserEventItemParams) {
@@ -146,7 +147,17 @@ export class UserEventItem implements IDBEventItem {
   skip?: boolean;
 }
 
-const EMAILS_CHUNK_SIZE = 100;
+export const areNotificationsDisabled = async (ctx: IContext, user: IUser) => {
+  return (
+    (await ctx.params!.featureFlags!.getFlagValue(
+      {
+        organization: { key: user.orgID },
+        user: { key: user.ID, email: user.emailAddress },
+      },
+      "kill-switch-disable-notifications",
+    )) ?? false
+  );
+};
 
 const resourceFromPermission = (permission: {
   resourceCode: string;
@@ -721,7 +732,7 @@ export class UserUtilities {
     // Add the feature flags for this user using new system
     user.featureFlags = await ctx.params?.featureFlags?.getAllFlags({
       organization: { key: user.orgID },
-      user: { key: user.ID },
+      user: { key: user.ID, email: user.loginID },
     });
 
     ctx.logger.verbose("Adding new feature flags", user.featureFlags);
@@ -1017,7 +1028,7 @@ export class UserUtilities {
           ctx.logger.verbose(`Getting user ${loginID} from DB...`);
 
           if (isMultiEntityEnabled && !orgID) {
-            throw ApiResponse.invalidRequest("Missing orgID");
+            throw ApiResponse.invalidRequest("Missing orgID for multi-entity request");
           }
 
           const db = getDBClient(ctx);
@@ -1223,15 +1234,37 @@ export class UserUtilities {
         `Total count of users: ${allRelatedUserOrgs.length}, for loginID: ${loginID}`,
       );
       const promises = allRelatedUserOrgs.map(async (userOrg) => {
-        const relatedUser = await UserUtilities.getUserByID(userOrg.userID, ctx);
-        ctx.logger.verbose("User from the database:", JSON.stringify(relatedUser, null, 4));
-        await UserUtilities.disablePushForUser(platformARN, relatedUser, ctx);
+        try {
+          const relatedUser = await UserUtilities.getUserByID(userOrg.userID, ctx);
+          ctx.logger.verbose("User from the database:", JSON.stringify(relatedUser, null, 4));
+          await UserUtilities.disablePushForUser(platformARN, relatedUser, ctx);
+        } catch (error) {
+          if (ApiResponse.isUnexpectedError(error)) {
+            throw error;
+          }
+        }
       });
 
-      await Promise.all(promises);
-      ctx.logger.verbose("All users devices token disabled successfully.");
+      // Make sure we try to execute all promises
+      const results = await Promise.allSettled(promises);
+      let numSuccess = 0;
+      let numFailure = 0;
+      for (const result of results) {
+        if (result.status === "rejected") {
+          numFailure++;
+          if (ApiResponse.isUnexpectedError(result.reason)) {
+            ctx.logger.error("An error occurred during disablePush()", { error: result.reason });
+          }
+        } else {
+          numSuccess++;
+        }
+      }
+      ctx.logger.verbose("Requested user devices tokens have been disabled.", {
+        numSuccess,
+        numFailure,
+      });
     } catch (error) {
-      ctx.logger.error("An error occurred during removing tokens:", { error });
+      ctx.logger.error("An error occurred during disablePush()", { error });
     }
   }
 
@@ -1320,11 +1353,18 @@ export class UserUtilities {
       const promises = allRelatedUserOrgs.map(async (userOrg) => {
         const relatedUser = await UserUtilities.getUserByID(userOrg.userID, ctx);
         ctx.logger.verbose("User from the database:", JSON.stringify(relatedUser, null, 4));
-        return UserUtilities.createEndpoint(ctx, {
-          platform,
-          endpointARN,
-          user: relatedUser,
-        });
+        try {
+          return UserUtilities.createEndpoint(ctx, {
+            platform,
+            endpointARN,
+            user: relatedUser,
+          });
+        } catch (error) {
+          throw new CIDError(`Failed to create endpoint for user ${userOrg.userID}`, {
+            details: { endpointARN },
+            cause: error,
+          });
+        }
       });
 
       await Promise.all(promises);
@@ -1432,7 +1472,7 @@ export class UserUtilities {
       await getEventStore(ctx).writeEvent(event, ctx);
       ctx.logger.verbose(`Published ${event.eventType} event for user ${user.ID}`);
     } catch (err) {
-      ctx.logger.error(`Failed to publish ${event.eventType} event  event for user ${user.ID}`, {
+      ctx.logger.error(`Failed to publish ${event.eventType} event for user ${user.ID}`, {
         error: err,
       });
       throw err;
@@ -1546,7 +1586,7 @@ export class UserUtilities {
     if (snapshot) {
       ctx.logger.verbose(
         `Snapshot retrieved successfully with timeStamp ${snapshot.timeStamp} for user ${userID} in org ${orgID}`,
-        snapshot,
+        { snapshot },
       );
       const from: moment.Moment = UserUtilities.getLookBackDistance(
         snapshot,
@@ -1913,7 +1953,8 @@ export class UserUtilities {
       });
     });
 
-    await Promise.all(addEARoleTasks);
+    // Errors are logged in addUserEvent
+    await Promise.allSettled(addEARoleTasks);
 
     return true;
   }
@@ -1944,7 +1985,8 @@ export class UserUtilities {
       });
     });
 
-    await Promise.all(patchTasks);
+    // errors are logged in addPatchEvent
+    await Promise.allSettled(patchTasks);
 
     return true;
   }
@@ -2069,7 +2111,7 @@ export class UserUtilities {
     try {
       const response: ICard[] = await request.send();
 
-      ctx.logger.verbose("Cards retrieved:", response);
+      ctx.logger.verbose("Cards retrieved:", { response });
 
       return response;
     } catch (error) {
@@ -2229,15 +2271,18 @@ export class UserUtilities {
     const chunks = _.chunk(usersWithCard, 500);
     const requests = chunks.map(async (chunk): Promise<ICard[]> => {
       const userIds = chunk.map((user) => user.ID);
-      const response = await UserUtilities.getCardsByUserIDs(userIds, ctx);
-      return response?.items ?? [];
+      try {
+        const response = await UserUtilities.getCardsByUserIDs(userIds, ctx);
+        return response?.items ?? [];
+      } catch (err) {
+        const msg = "Get card items error";
+        ctx.logger.error(msg, { error: err });
+        throw new CIDError(msg, { cause: err });
+      }
     });
 
-    const response = await Promise.all(requests).catch((err) => {
-      const msg = "Get card items error";
-      ctx.logger.error(msg, { error: err });
-      throw new Error(msg);
-    });
+    // use of Promise.all() is intentional here for fast-fail.
+    const response = await Promise.all(requests);
     const cards = response.flat();
 
     for (const user of users) {
@@ -2272,6 +2317,8 @@ export class UserUtilities {
       ctx.logger.verbose(`User ${userProfile.ID} enrolled in fraud alert successfully.`);
     } catch (error) {
       ctx.logger.error("error credit proxy for fraud enrollment", {
+        cardReferenceID: card.cardReferenceID,
+        userID: userProfile.ID,
         error: CIDError.exposeErrorProperties(error),
       });
 
@@ -2283,8 +2330,7 @@ export class UserUtilities {
     ctx: IContext,
     customerID: IComdataCustomerID,
   ): IProcessorProxyClient {
-    // @ts-expect-error TS18048
-    return ctx.params.Processor.ProcessorProxyClientFactory.getInstance(customerID);
+    return ctx.params!.Processor.ProcessorProxyClientFactory.getInstance(customerID);
   }
 
   public static async addPatchEvent(
@@ -2433,6 +2479,19 @@ export class UserUtilities {
     }
 
     return [];
+  }
+
+  static getUserIDsFromFronteggData(fronteggUser: FronteggUser, ctx: IContext): string[] {
+    const userIDs: string[] = [];
+    try {
+      const data = JSON.parse(fronteggUser.metadata) as Record<string, string>;
+      userIDs.push(...Object.values(data));
+    } catch (error) {
+      ctx.logger.info(`Error parsing frontegg user metadata ${JSON.stringify(fronteggUser)}`, {
+        error: CIDError.exposeErrorProperties(error),
+      });
+    }
+    return userIDs;
   }
 
   static async getUsersByTmcExternalIds(
@@ -2688,34 +2747,6 @@ export class UserUtilities {
     }
   }
 
-  static async callWelcomeEmailService(ctx: IContext, users: IUserWelcomeEmail[]) {
-    const userChunks = _.chunk(users, EMAILS_CHUNK_SIZE);
-
-    try {
-      await Promise.all(
-        userChunks.map(async (chunk: IUserWelcomeEmail[]) => {
-          const request = Utils.getLambdaServiceRequest(
-            "emails",
-            3,
-            0,
-            "POST",
-            "/v3.0/welcomeemaillist/private",
-            ctx,
-          );
-          request.queryParams = { orgid: chunk[0]?.user.orgID };
-          request.checkOrg = true;
-          request.body = chunk;
-          await request.send();
-        }),
-      );
-    } catch (err) {
-      ctx.logger.error("Send request callWelcomeEmailService", {
-        error: CIDError.exposeErrorProperties(err),
-      });
-      throw ApiResponse.serverError(err);
-    }
-  }
-
   static getWelcomeEmailToUserBody(recipient: IUser) {
     return {
       user: _.pick(recipient, [
@@ -2731,6 +2762,10 @@ export class UserUtilities {
   }
 
   static async sendWelcomeEmailToUser(ctx: IContext, recipient: IUser) {
+    if (await areNotificationsDisabled(ctx, recipient)) {
+      return;
+    }
+
     const body = UserUtilities.getWelcomeEmailToUserBody(recipient);
     const request = Utils.getLambdaServiceRequest(
       "emails",
@@ -3120,8 +3155,7 @@ export class UserUtilities {
       users = _.filter(users, (user) => !user.archived);
       return users.sort((a, b) => a.loginID.localeCompare(b.loginID)).map((user) => user);
     } catch (err) {
-      // @ts-expect-error TS18046
-      if (err.statusCode === 404) {
+      if ((err as IApiResponse).statusCode === 404) {
         throw err;
       }
       ctx.logger.error(`Failed to retrieve user with ID ${loginID}`, {
@@ -3152,7 +3186,12 @@ export class UserUtilities {
       request.body = { orgIDs, properties };
 
       return await request.send();
-    } catch {
+    } catch (error) {
+      if (ApiResponse.isUnexpectedError(error)) {
+        ctx.logger.error("Error retrieving organizations", {
+          error: CIDError.exposeErrorProperties(error),
+        });
+      }
       throw ApiResponse.invalidRequest("Failed to retrieve organizations.");
     }
   }
@@ -3172,13 +3211,20 @@ export class UserUtilities {
       try {
         users = await UserUtilities.getUsersByLoginID(ctx, loginID);
       } catch (err) {
-        // @ts-expect-error TS2339
-        if (err?.statusCode) {
-          throw err;
-        }
-        throw ApiResponse.serverError(err);
+        throw ApiResponse.fromError(err);
       }
     }
+
+    // If no users found, then requested login is not taken yet
+    // Organizations service returns 404 is passed empty list of orgIDs,
+    // so it is better to return empty array right away
+    if (!users.length) {
+      ctx.logger.warn(`User with loginID: ${loginID} not found in any organization`);
+      return [];
+    }
+
+    // Hide decommissioned orgs from this list
+    users = users.filter((user) => !user.loginDecommissioned);
 
     if (onlyIDs) {
       return users.map((user) => ({ orgID: user.orgID, userID: user.ID }));
@@ -3274,10 +3320,13 @@ export class UserUtilities {
   }
 
   static async getUserByLoginIDWithLastOrgUsed(ctx: IContext, loginID: string) {
-    const users = await UserUtilities.getAllUsersByLoginID(ctx, loginID);
+    let users = await UserUtilities.getAllUsersByLoginID(ctx, loginID);
+    users = users.filter((u) => !u.archived && !u.loginDecommissioned && !u.loginRestricted);
+
     if (!users.length) {
       throw ApiResponse.notFound();
     }
+
     let [user] = users;
     if (!user) {
       throw ApiResponse.notFound();
@@ -3301,8 +3350,8 @@ export class UserUtilities {
 
       return user;
     }
-    // @ts-expect-error TS18048
-    const lastOrgId = cognitoUser.UserAttributes.find(
+
+    const lastOrgId = cognitoUser.UserAttributes?.find(
       (attr) => attr.Name === "custom:orgid",
     )?.Value;
     if (lastOrgId) {
@@ -3545,5 +3594,119 @@ export class UserUtilities {
     }
 
     return Constraints.isItemActionPermitted(constraints, { defaultCostCenterID });
+  }
+
+  public static async getMigrationStatus(
+    ctx: IContext,
+    {
+      orgID,
+      user,
+    }:
+      | { user: Pick<IUser, "ID" | "orgID" | "emailAddress">; orgID?: never }
+      | { orgID: string; user?: never },
+  ) {
+    const featureFlagsClient = ctx.params?.featureFlags;
+    if (!featureFlagsClient) {
+      throw new Error("Feature flags client is missing");
+    }
+
+    return await featureFlagsClient.getFlagValue(
+      user
+        ? {
+            organization: { key: user.orgID },
+            user: {
+              key: user.ID,
+              email: user.emailAddress,
+            },
+          }
+        : {
+            organization: { key: orgID },
+          },
+      "migration-cognito-to-frontegg",
+    );
+  }
+
+  public static async decommissionUser({
+    ctx,
+    user,
+    decommissionedFlag,
+  }: {
+    ctx: IContext;
+    user: IUser;
+    decommissionedFlag?: FeatureFlags["kill-switch-decommissioned-org"];
+  }): Promise<void> {
+    const isLoginDecommissioned =
+      decommissionedFlag ??
+      (await ctx.params!.featureFlags!.getFlagValue(
+        {
+          organization: { key: user.orgID },
+          user: { key: user.ID, email: user.loginID },
+        },
+        "kill-switch-decommissioned-org",
+      ));
+
+    if (isLoginDecommissioned?.enabled) {
+      if (!user.loginDecommissioned) {
+        const event: IUserEventData = {
+          orgID: user.orgID,
+          ID: user.ID,
+          loginID: user.loginID,
+          loginDecommissioned: true,
+          changes: ["loginDecommissioned"],
+        };
+        await UserUtilities.addUserEvent(ctx, {
+          param: event,
+          eventType: "update",
+          skipEvent: false,
+        });
+
+        // Update the in-memory user in case downstream operations fire before the event is processed
+        user.loginDecommissioned = true;
+      }
+
+      // disable push tokens/notifications
+      if (user.pushDeviceTokens) {
+        const promises: Promise<unknown>[] = [];
+        for (const token of user.pushDeviceTokens.ios ?? []) {
+          promises.push(UserUtilities.disablePushForUser(token, user, ctx));
+        }
+        for (const token of user.pushDeviceTokens.android ?? []) {
+          promises.push(UserUtilities.disablePushForUser(token, user, ctx));
+        }
+        await Promise.allSettled(promises);
+      }
+    } else {
+      // Return early if there is nothing to do (we don't need to re-sync the auth provider)
+      if (!user.loginDecommissioned) {
+        return;
+      }
+
+      // We don't expect normal orgs to be re-commissioned, but this is handy for reverting our test users.
+      const event: IUserEventData = {
+        orgID: user.orgID,
+        ID: user.ID,
+        loginID: user.loginID,
+        loginDecommissioned: false,
+        changes: ["loginDecommissioned"],
+      };
+      await UserUtilities.addUserEvent(ctx, {
+        param: event,
+        eventType: "update",
+        skipEvent: false,
+      });
+
+      // Update the in-memory user in case downstream operations fire before the event is processed
+      user.loginDecommissioned = true;
+    }
+
+    /*
+       The following lines are commented out because this call would cause a sync before the
+       user record has been updated in dynamoDB, so we would sync the wrong info. Look for
+       syncUserOrganizations to be called in Snapshotter.handleEvent().
+
+       // Sync the organization list to the auth provider
+       const authProviderUserManagement = await AuthProviderUserManagementServiceFactory.create(ctx, user);
+       await authProviderUserManagement.syncUserOrganizations(user.emailAddress);
+    */
   }
 }

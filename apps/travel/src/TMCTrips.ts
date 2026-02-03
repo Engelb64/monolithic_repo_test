@@ -96,7 +96,7 @@ export class TMCTrips {
           lastSyncDateTimeInput: lastSyncDateTime,
         });
       default:
-        throw new Error(`Attempt to sync org trips for unrecognized TMC: ${tmcName}`);
+        throw new Error(`Attempt to sync org trips for unrecognized TMC: ${String(tmcName)}`);
     }
   }
 

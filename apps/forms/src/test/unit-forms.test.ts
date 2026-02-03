@@ -9,7 +9,7 @@ import { notConfigurableFields } from "../utils";
 import { checkDefaultFormFieldValues, ctx, Fields, Forms, setup } from "./setup-unit-tests";
 import { TestUtils } from "./utils";
 
-describe("Forms tests", { sequential: true }, function () {
+describe("Forms tests", { timeout: 20_000, sequential: true }, () => {
   beforeAll(setup);
 
   describe("GET /v3.0", { sequential: true }, () => {
@@ -64,7 +64,7 @@ describe("Forms tests", { sequential: true }, function () {
     });
 
     // Enable this when there will be some center managed fields in forms
-    it.skip("should get a form by id with managed fields", async () => {
+    it("should get a form by id with managed fields", { todo: true }, async () => {
       const allFormsResponse = await Forms.getForms(200);
       const response = await Forms.getByID(allFormsResponse.body[0].ID, 200);
       expect(response.body).to.exist;
@@ -92,8 +92,8 @@ describe("Forms tests", { sequential: true }, function () {
     });
   });
 
-  describe("PUT /v3.0/{formID}", { sequential: true }, function () {
-    it("should create draft form when update called without createddatetime", async function () {
+  describe("PUT /v3.0/{formID}", { sequential: true }, () => {
+    it("should create draft form when update called without createddatetime", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -120,7 +120,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(updatedForm.ID, updatedForm.createdDateTime, 204);
     });
 
-    it("should create draft form when update called with createddatetime of active form", async function () {
+    it("should create draft form when update called with createddatetime of active form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -147,7 +147,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(updatedForm.ID, updatedForm.createdDateTime, 204);
     });
 
-    it("should update same draft form when update called with createddatetime of draft form", async function () {
+    it("should update same draft form when update called with createddatetime of draft form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -182,7 +182,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.getByID(testForm.ID, 404, true);
     });
 
-    it("should fail without creating/deleting drafts when update called with incorrect createddatetime", async function () {
+    it("should fail without creating/deleting drafts when update called with incorrect createddatetime", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -216,7 +216,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.getByID(testForm.ID, 404, true);
     });
 
-    it("should keep only last draft form", async function () {
+    it("should keep only last draft form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -252,7 +252,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.getByID(testForm.ID, 404, true);
     });
 
-    it("should fail when called for older draft form", async function () {
+    it("should fail when called for older draft form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -301,7 +301,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.getByID(testForm.ID, 404, true);
     });
 
-    it("should update draft form with only allowed form properties and ignore non configurable", async function () {
+    it("should update draft form with only allowed form properties and ignore non configurable", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -351,7 +351,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("POST /v3.0/{formID}/fields", { sequential: true }, () => {
-    it("should allow to add fields to the form", async function () {
+    it("should allow to add fields to the form", async () => {
       testLog("should allow to add fields to the form ");
 
       const formsResponse = await Forms.getForms(200);
@@ -418,7 +418,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("POST /v3.0/{formID}/fieldsBulk", { sequential: true }, () => {
-    it("should allow to add multiple fields to the form", async function () {
+    it("should allow to add multiple fields to the form", async () => {
       testLog("should allow to add multiple fields to the form ");
 
       const formsResponse = await Forms.getForms(200);
@@ -526,7 +526,7 @@ describe("Forms tests", { sequential: true }, function () {
       testFormField = testForm.fields.find((field) => field.ID === newFormFieldID);
     });
 
-    it("should allow to add field rule to the form field", async function () {
+    it("should allow to add field rule to the form field", async () => {
       testLog("should allow to add field rule to the form field");
       expect(testFormField.rules).to.be.a("undefined");
 
@@ -636,7 +636,7 @@ describe("Forms tests", { sequential: true }, function () {
       "shouldn't allow to add field rule with invalid conditions",
       { sequential: true },
       () => {
-        it("empty conditions", async function () {
+        it("empty conditions", async () => {
           expect(testFormField.rules).to.be.a("undefined");
 
           const newRule = {
@@ -665,7 +665,7 @@ describe("Forms tests", { sequential: true }, function () {
           expect(body.errorMessage).to.include('requires property "conditions"');
         });
 
-        it("invalid condition property", async function () {
+        it("invalid condition property", async () => {
           expect(testFormField.rules).to.be.a("undefined");
 
           const newRule = {
@@ -703,7 +703,7 @@ describe("Forms tests", { sequential: true }, function () {
           );
         });
 
-        it("invalid condition operator", async function () {
+        it("invalid condition operator", async () => {
           expect(testFormField.rules).to.be.a("undefined");
 
           // and get another one field from the form for references in rule
@@ -754,7 +754,7 @@ describe("Forms tests", { sequential: true }, function () {
       },
     );
 
-    it("shouldn't allow to add field rule with invalid 'if' operator", async function () {
+    it("shouldn't allow to add field rule with invalid 'if' operator", async () => {
       expect(testFormField.rules).to.be.a("undefined");
 
       // and get another one field from the form for references in rule
@@ -804,7 +804,7 @@ describe("Forms tests", { sequential: true }, function () {
     });
 
     describe("shouldn't allow to add field rule with invalid actions", { sequential: true }, () => {
-      it("empty actions", async function () {
+      it("empty actions", async () => {
         expect(testFormField.rules).to.be.a("undefined");
 
         // and get another one field from the form for references in rule
@@ -839,7 +839,7 @@ describe("Forms tests", { sequential: true }, function () {
         expect(body.errorMessage).to.include('requires property "actions"');
       });
 
-      it("invalid action property", async function () {
+      it("invalid action property", async () => {
         expect(testFormField.rules).to.be.a("undefined");
 
         // and get another one field from the form for references in rule
@@ -889,7 +889,7 @@ describe("Forms tests", { sequential: true }, function () {
       });
     });
 
-    it("shouldn't change own properties of the field when adding field rule", async function () {
+    it("shouldn't change own properties of the field when adding field rule", async () => {
       testLog("shouldn't change own properties of the field when adding field rule");
 
       expect(testFormField.rules).to.be.a("undefined");
@@ -1150,7 +1150,7 @@ describe("Forms tests", { sequential: true }, function () {
       expect(testFormField.rules.length).to.equal(rules.length);
     });
 
-    it("should allow to update field rule", async function () {
+    it("should allow to update field rule", async () => {
       testLog("should allow to update field rule");
 
       // and get another one field from the form for references in rule
@@ -1233,7 +1233,7 @@ describe("Forms tests", { sequential: true }, function () {
     });
 
     describe("shouldn't allow to update rule with invalid conditions", { sequential: true }, () => {
-      it("empty conditions", async function () {
+      it("empty conditions", async () => {
         const [testRuleToUpdate] = testFormField.rules;
 
         const ruleUpdates = {
@@ -1264,7 +1264,7 @@ describe("Forms tests", { sequential: true }, function () {
         expect(body.errorMessage).to.include('requires property "conditions"');
       });
 
-      it("invalid condition property", async function () {
+      it("invalid condition property", async () => {
         const [testRuleToUpdate] = testFormField.rules;
 
         const ruleUpdates = {
@@ -1304,7 +1304,7 @@ describe("Forms tests", { sequential: true }, function () {
         );
       });
 
-      it("invalid condition operator", async function () {
+      it("invalid condition operator", async () => {
         // and get another one field from the form for references in rule
 
         // @ts-expect-error TS18048
@@ -1356,7 +1356,7 @@ describe("Forms tests", { sequential: true }, function () {
       });
     });
 
-    it("shouldn't allow to update field rule with invalid 'if' operator", async function () {
+    it("shouldn't allow to update field rule with invalid 'if' operator", async () => {
       // and get another one field from the form for references in rule
 
       // @ts-expect-error TS18048
@@ -1411,7 +1411,7 @@ describe("Forms tests", { sequential: true }, function () {
       "shouldn't allow to update field rule with invalid actions",
       { sequential: true },
       () => {
-        it("empty actions", async function () {
+        it("empty actions", async () => {
           // and get another one field from the form for references in rule
 
           // @ts-expect-error TS18048
@@ -1448,7 +1448,7 @@ describe("Forms tests", { sequential: true }, function () {
           expect(body.errorMessage).to.include('requires property "actions"');
         });
 
-        it("invalid action property", async function () {
+        it("invalid action property", async () => {
           // and get another one field from the form for references in rule
 
           // @ts-expect-error TS18048
@@ -1501,7 +1501,7 @@ describe("Forms tests", { sequential: true }, function () {
       },
     );
 
-    it("shouldn't allow to update non-existing field rule", async function () {
+    it("shouldn't allow to update non-existing field rule", async () => {
       // and get another one field from the form for references in rule
 
       // @ts-expect-error TS18048
@@ -1550,7 +1550,7 @@ describe("Forms tests", { sequential: true }, function () {
       expect(body.errorMessage).to.include("Invalid ruleID");
     });
 
-    it("shouldn't change own properties of the field when updating field rule", async function () {
+    it("shouldn't change own properties of the field when updating field rule", async () => {
       testLog("shouldn't change own properties of the field when updating field rule");
 
       // and get another one field from the form for references in rule
@@ -1778,7 +1778,7 @@ describe("Forms tests", { sequential: true }, function () {
       expect(testFormField.rules.length).to.equal(rules.length);
     });
 
-    it("should allow to delete existing form field rule", async function () {
+    it("should allow to delete existing form field rule", async () => {
       const [ruleToDelete] = testFormField.rules;
 
       const { body: updatedForm } = await Forms.deleteFormFieldRule(
@@ -1801,7 +1801,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(updatedForm.ID, updatedForm.createdDateTime, 204);
     });
 
-    it("shouldn't allow to delete non-existing form field rule", async function () {
+    it("shouldn't allow to delete non-existing form field rule", async () => {
       const ruleIDToDelete = "non-existing-rule-id";
 
       const { body } = await Forms.deleteFormFieldRule(
@@ -1815,7 +1815,7 @@ describe("Forms tests", { sequential: true }, function () {
       expect(body.errorMessage).to.include("Invalid ruleID");
     });
 
-    it("shouldn't change own properties of the field when deleting field rule", async function () {
+    it("shouldn't change own properties of the field when deleting field rule", async () => {
       testLog("shouldn't change own properties of the field when deleting field rule");
 
       const [ruleToDelete] = testFormField.rules;
@@ -2002,7 +2002,7 @@ describe("Forms tests", { sequential: true }, function () {
       expect(testFormField.rules.length).to.equal(rules.length);
     });
 
-    it("should allow to update form field rules order", async function () {
+    it("should allow to update form field rules order", async () => {
       // @ts-expect-error TS18048
       const expectedOrder = testFormField.rules.map(({ ID }) => ID);
 
@@ -2032,7 +2032,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(updatedForm.ID, updatedForm.createdDateTime, 204);
     });
 
-    it("shouldn't allow to update form field rules order with non-existing rule", async function () {
+    it("shouldn't allow to update form field rules order with non-existing rule", async () => {
       // @ts-expect-error TS18048
       let expectedOrder = testFormField.rules.map(({ ID }) => ID);
 
@@ -2055,7 +2055,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(testForm.ID, testForm.createdDateTime, 204);
     });
 
-    it("shouldn't allow to update form field rules order with missing rule", async function () {
+    it("shouldn't allow to update form field rules order with missing rule", async () => {
       // @ts-expect-error TS18048
       const expectedOrder = [testFormField.rules[0].ID];
       const updateBody = {
@@ -2074,7 +2074,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(testForm.ID, testForm.createdDateTime, 204);
     });
 
-    it("shouldn't allow to update form field rules order with excess rule", async function () {
+    it("shouldn't allow to update form field rules order with excess rule", async () => {
       // @ts-expect-error TS18048
       let expectedOrder = testFormField.rules.map(({ ID }) => ID);
 
@@ -2097,7 +2097,7 @@ describe("Forms tests", { sequential: true }, function () {
       await Forms.deleteDraftForm(testForm.ID, testForm.createdDateTime, 204);
     });
 
-    it("shouldn't allow to update form field rules order without rules", async function () {
+    it("shouldn't allow to update form field rules order without rules", async () => {
       const updateBody = {
         ruleIDs: [],
       };
@@ -2116,7 +2116,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("DELETE /v3.0/{formID}/fields/{fieldID}", { sequential: true }, () => {
-    it("should allow to add and delete form fields", async function () {
+    it("should allow to add and delete form fields", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2184,7 +2184,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("PUT /v3.0/{formID}/status", { sequential: true }, () => {
-    it("should allow to publish form", async function () {
+    it("should allow to publish form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2229,7 +2229,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("PUT /v3.0/{formID}/order", { sequential: true }, () => {
-    it("should NOT save fields order if not configurable fields in the request", async function () {
+    it("should NOT save fields order if not configurable fields in the request", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2261,7 +2261,7 @@ describe("Forms tests", { sequential: true }, function () {
       );
     });
 
-    it("should save fields order", async function () {
+    it("should save fields order", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2304,7 +2304,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("DELETE /v3.0/{formID}", { sequential: true }, () => {
-    it("should remove draft form", async function () {
+    it("should remove draft form", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2341,7 +2341,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("PUT /v3.0/{formID}/fields/{fieldID}", { sequential: true }, () => {
-    it("should update default behavior of the field", async function () {
+    it("should update default behavior of the field", async () => {
       const formsResponse = await Forms.getForms(200);
       expect(formsResponse.body.length).to.not.equal(0);
 
@@ -2403,7 +2403,7 @@ describe("Forms tests", { sequential: true }, function () {
   });
 
   describe("PATCH /v3.0/{formID}/fields/{fieldID}/decorations", { sequential: true }, () => {
-    it("should update decoration property of the field", async function () {
+    it("should update decoration property of the field", async () => {
       const formsResponse = await Forms.getForms(200);
       // get existing org fields
       const { body: orgFields } = await Fields.getAll(200);

@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { filter } from "graphql-anywhere/lib";
 import gql from "graphql-tag";
 import PropTypes from "prop-types";
@@ -34,6 +34,13 @@ const CenterAccountSummaryPage = (props) => {
   } = authUser;
 
   const selectedCardProgram = useMemo(() => getCardProgram(cardPrograms), [cardPrograms]);
+
+  useEffect(() => {
+    document.title = "Account Summary - Center Expense";
+    return () => {
+      document.title = "Center Expense";
+    };
+  }, []);
 
   // TODO: handle temporary solution
   if (!selectedCardProgram) {

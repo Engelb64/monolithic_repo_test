@@ -1,9 +1,9 @@
-import axios, { AxiosHeaders, type AxiosResponse } from "axios";
 import _ from "lodash";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Time, Utils } from "@core/common";
+import { AxiosHeaders, Time, Utils, type AxiosResponse } from "@core/common";
 import { Mocks } from "@core/test-utils";
+import { MockHttpClient } from "@core/test-utils/src/Mocks";
 
 import type { IChange, IChangeData } from "../lib/changelist/ChangeList";
 import { NetsuiteClient } from "../lib/clients/NetsuiteClient";
@@ -16,7 +16,6 @@ import type { IConnectorInfo } from "../lib/connectors/base/IConnectorInfo";
 import type { IERPCustomDimension } from "../lib/connectors/base/IERPCustomDimension";
 import type { ISourceType } from "../lib/connectors/base/ISourceType";
 import { AuthError } from "../lib/connectors/errors/AuthError";
-import { PermissionError } from "../lib/connectors/errors/PermissionError";
 import { CUSTOM_FIELD_TYPE } from "../lib/connectors/netsuite/CUSTOM_FIELD_TYPE";
 import { ERR_CODE } from "../lib/connectors/netsuite/ERR_CODE";
 import { NetSuiteConnectorV2 } from "../lib/connectors/netsuite/NetSuiteConnectorV2";
@@ -48,7 +47,7 @@ const ctx = Mocks.getMockContext({
     IsUnitTest: true,
     // @ts-expect-error TS2322 (force the mock past IDependencies hard typing to AWS SDK v2)
     SecretsManager: Mocks.SecretsManager,
-    axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+    httpClient: new MockHttpClient(),
     featureFlags: {
       // @ts-expect-error TS2322
       // eslint-disable-next-line @typescript-eslint/require-await
@@ -1436,10 +1435,9 @@ describe("NetSuite Connector Unit Tests", () => {
       });
 
       it("should save a correct auth error", async function () {
-        // @ts-expect-error TS2345
-        vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => ({
+        vi.spyOn(ctx.params!.httpClient!, "request").mockResolvedValue({
           status: ERR_CODE.AUTH_ERROR,
-        }));
+        });
 
         try {
           await connector.syncERPDimension({ dimension: projectSourceType.sourceType, ctx });
@@ -1472,10 +1470,9 @@ describe("NetSuite Connector Unit Tests", () => {
       });
 
       it("should save a correct permission error", async function () {
-        // @ts-expect-error TS2345
-        vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => ({
+        vi.spyOn(ctx.params!.httpClient!, "request").mockResolvedValue({
           status: ERR_CODE.PERMISSION_ERROR,
-        }));
+        });
 
         try {
           await connector.syncERPDimension({ dimension: projectSourceType.sourceType, ctx });
@@ -1507,8 +1504,7 @@ describe("NetSuite Connector Unit Tests", () => {
 
       it("should save a correct server error", async function () {
         const errorMessage = "Some unexpected error";
-        // @ts-expect-error TS2345
-        vi.spyOn(ctx.params, "axiosInstance").mockImplementation(() => {
+        vi.spyOn(ctx.params!.httpClient!, "request").mockImplementation(() => {
           throw new Error(errorMessage);
         });
 

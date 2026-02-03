@@ -36,6 +36,21 @@ const SubMenuStyled = styled(SubMenu)`
     background-color: ${Colors.sky} !important;
   }
 
+  .ant-menu-submenu-title {
+    outline: none;
+    border-radius: 4px;
+
+    &:focus:not(:focus-visible) {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 2px !important;
+    }
+  }
+
   div {
     margin: 0 !important;
     padding: 0 1.5rem !important;
@@ -50,6 +65,40 @@ const SubMenuStyled = styled(SubMenu)`
   .ant-menu-submenu.ant-menu-submenu-popup.ant-menu-light.top-nav-popup-submenu {
     .ant-menu-submenu-title {
       font-weight: bold !important;
+    }
+  }
+
+  /* Submenu items when open */
+  &.ant-menu-submenu-open {
+    .ant-menu-item {
+      outline: none;
+      border-radius: 4px;
+
+      &:focus:not(:focus-visible) {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #1890ff !important;
+        outline-offset: 2px !important;
+      }
+    }
+
+    a {
+      outline: none;
+      border-radius: 4px;
+      display: block;
+
+      &:focus:not(:focus-visible) {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #1890ff !important;
+        outline-offset: 2px !important;
+      }
     }
   }
 `;
@@ -67,6 +116,52 @@ const SideNavSubMenuStyled = styled(SubMenu)`
     padding: 0 !important;
     margin: 0 !important;
     font-size: 1rem !important;
+    outline: none;
+    border-radius: 4px;
+
+    &:focus:not(:focus-visible) {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  /* Submenu items when open */
+  &.ant-menu-submenu-open {
+    .ant-menu-item {
+      outline: none;
+      border-radius: 4px;
+
+      &:focus:not(:focus-visible) {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #1890ff !important;
+        outline-offset: 2px !important;
+      }
+    }
+
+    a {
+      outline: none;
+      border-radius: 4px;
+      display: block;
+
+      &:focus:not(:focus-visible) {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #1890ff !important;
+        outline-offset: 2px !important;
+      }
+    }
   }
 `;
 
@@ -79,6 +174,34 @@ const MenuItemStyled = styled(Item)`
     padding: 0 1.5rem !important;
     margin: 0 !important;
     transition: none !important;
+    outline: none;
+    border-radius: 4px;
+
+    &:focus:not(:focus-visible) {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  a {
+    outline: none;
+    border-radius: 4px;
+    display: block;
+
+    &:focus:not(:focus-visible) {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 2px !important;
+    }
   }
 
   .ant-menu-item-selected,
@@ -220,6 +343,7 @@ const MenuItemPath = ({ item, collapsed, onLinkClick }) => {
         id,
         to: itemPath,
         replace: itemPath === location.pathname,
+        tabIndex: 0,
         onClick: (e) => {
           if (onClick) onClick(e);
           if (onLinkClick) onLinkClick(e);
@@ -247,18 +371,35 @@ const renderSubMenuOrItem = (
   authUser,
   delegateUser,
   hasFlag,
+  onKeyDown,
 ) => {
   if (item.children?.some((child) => child.name)) {
     const childrenItems = getNavMenuItems(item.children, authUser, delegateUser, hasFlag);
 
     const childrenMenuItems = childrenItems.map((child) =>
-      renderSubMenuOrItem(child, mode, collapsed, onLinkClick, authUser, delegateUser, hasFlag),
+      renderSubMenuOrItem(
+        child,
+        mode,
+        collapsed,
+        onLinkClick,
+        authUser,
+        delegateUser,
+        hasFlag,
+        onKeyDown,
+      ),
     );
 
     if (childrenItems && childrenItems.length > 0) {
+      const title = item.name;
+
       if (mode === "inline") {
         return (
-          <SideNavSubMenuStyled {...{ id: item.id, title: item.name, key: item.path }}>
+          <SideNavSubMenuStyled
+            {...{ id: item.id, title, key: item.path, tabIndex: 0 }}
+            data-menu-id={item.path}
+            onKeyDown={(e) => onKeyDown(e, item.path)}
+            aria-label={typeof title === "string" ? title : ""}
+          >
             {childrenMenuItems}
           </SideNavSubMenuStyled>
         );
@@ -278,10 +419,14 @@ const renderSubMenuOrItem = (
           <SubMenuStyled
             {...{
               id: item.id,
-              title: item.name,
+              title,
               key: item.path,
               mode: "vertical",
+              tabIndex: 0,
             }}
+            data-menu-id={item.path}
+            onKeyDown={(e) => onKeyDown(e, item.path)}
+            aria-label={typeof title === "string" ? title : ""}
           >
             {childrenMenuItems}
           </SubMenuStyled>
@@ -292,10 +437,14 @@ const renderSubMenuOrItem = (
         <SubMenu
           {...{
             id: item.id,
-            title: item.name,
+            title,
             key: item.path,
             popupClassName: "top-nav-popup-submenu",
+            tabIndex: 0,
           }}
+          data-menu-id={item.path}
+          onKeyDown={(e) => onKeyDown(e, item.path)}
+          aria-label={typeof title === "string" ? title : ""}
         >
           {childrenMenuItems}
         </SubMenu>
@@ -337,6 +486,49 @@ const NavMenu = ({ openDefault, menuData, ...props }) => {
     setOpenKeys([...newOpenKeys]);
   }, []);
 
+  const handleKeyDown = useCallback(
+    (e, itemKey) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setOpenKeys((prev) => {
+          if (prev.includes(itemKey)) {
+            return prev.filter((key) => key !== itemKey);
+          }
+          return [...prev, itemKey];
+        });
+      } else if (e.key === "ArrowDown" && openKeys.includes(itemKey)) {
+        e.preventDefault();
+        // Focus first submenu item when arrow down is pressed on open submenu
+        const submenuElement = document.querySelector(
+          `[data-menu-id*="${itemKey}"] .ant-menu-item:first-child a`,
+        );
+        if (submenuElement) {
+          submenuElement.focus();
+        }
+      }
+    },
+    [openKeys],
+  );
+
+  // Update tabIndex of submenu items based on open state
+  useEffect(() => {
+    const updateSubmenuTabIndex = () => {
+      const submenus = document.querySelectorAll("[data-menu-id]");
+      submenus.forEach((submenu) => {
+        const itemKey = submenu.dataset.menuId;
+        const isOpen = openKeys.includes(itemKey);
+        const submenuItems = submenu.querySelectorAll(".ant-menu-item a");
+        submenuItems.forEach((item) => {
+          item.setAttribute("tabindex", isOpen ? "0" : "-1");
+        });
+      });
+    };
+
+    updateSubmenuTabIndex();
+  }, [openKeys]);
+
   const hasLDFlag = useLazyFlag();
   const hasFlag = (flag) =>
     featureFlagsSet.has(flag) ? hasLDFlag(flag) : userHasFeatures(authUser.toggles, [flag]);
@@ -355,7 +547,16 @@ const NavMenu = ({ openDefault, menuData, ...props }) => {
       }}
     >
       {navMenuItems.map((item) =>
-        renderSubMenuOrItem(item, mode, collapsed, onLinkClick, authUser, delegateUser, hasFlag),
+        renderSubMenuOrItem(
+          item,
+          mode,
+          collapsed,
+          onLinkClick,
+          authUser,
+          delegateUser,
+          hasFlag,
+          handleKeyDown,
+        ),
       )}
     </MenuStyled>
   );

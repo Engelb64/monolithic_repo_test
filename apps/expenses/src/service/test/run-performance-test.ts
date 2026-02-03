@@ -1,20 +1,29 @@
 import type { IExpense } from "@core/center-sdk";
-import { CIDError, RoleCode, S3UtilsV2, Services, Utils } from "@core/common";
+import { CIDError, ContentType, Env, RoleCode, S3UtilsV2, Services, Utils } from "@core/common";
 import { getAuthToken, Mocks, TestCredentials } from "@core/test-utils";
 import * as Test from "@core/test-utils";
 
 import OpenAPI from "../swagger.json";
 
-let orgID = null;
-let cardToken = null;
-let expenseType = null;
-let expenseAmount = null;
-let iterations = null;
-let numOfSplits = null;
+type TResultStats = { all: number[]; avg?: number; max?: number; min?: number };
+type TResults = {
+  approve: TResultStats;
+  firstSplit: TResultStats;
+  lastSplit: TResultStats;
+  submit: TResultStats;
+  update: TResultStats;
+  updateFirstSplit: TResultStats;
+  updateLastSplit: TResultStats;
+};
+
+const environment = Env.stage;
+process.env.TSID_ENVIRONMENT = environment;
+
+let orgID: string;
+let cardToken: string;
+let expenseType: string;
 let fmToken: string;
 let spToken: string;
-const environment = "stage";
-const results: any = {};
 const expenses = [];
 const firstSplits = [];
 const lastSplits = [];
@@ -23,8 +32,8 @@ const resultsPath = "pref-test-results/";
 
 process.env.CID_LOG_LEVEL = "error";
 
-// must be numeric
 const newApprovalCode = () => {
+  // Approval code must be numeric
   return String(Date.now()).slice(0, 8);
 };
 
@@ -41,6 +50,43 @@ const sendRequest = async (token, request) => {
 
   const time = Date.now() - start;
   return { time, data: response?.data };
+};
+
+const saveResults = async ({
+  s3,
+  bucket,
+  path,
+  data,
+}: {
+  bucket: string;
+  data: TResults;
+  path: string;
+  s3: S3UtilsV2;
+}): Promise<void> => {
+  const getFilename = (format: "json" | "csv") =>
+    `${path}${format}/${new Date().toISOString()}.${format}`;
+
+  // Save JSON results
+  await s3.writeJSONFile(bucket, getFilename("json"), data);
+
+  // Save CSV results
+  const csvHeader = ["name", "min", "max", "avg"];
+  let csvBody = "";
+
+  for (const type in data) {
+    const stats = data[type]!;
+    const row = [type, stats.min, stats.max, stats.avg, ...stats.all];
+
+    while (csvHeader.length - 4 < stats.all.length) {
+      csvHeader.push(`call #${csvHeader.length - 3}`);
+    }
+
+    csvBody += `${row.join(",")}\n`;
+  }
+
+  const csvData = `${csvHeader.join(",")}\n${csvBody}`;
+
+  await s3.writeFile(bucket, getFilename("csv"), csvData, ContentType.csv);
 };
 
 class Expenses {
@@ -177,17 +223,26 @@ const getExpenseByIdMatchNumber = async (idMatchNumber: string): Promise<IExpens
 };
 
 const runTest = async () => {
+  const results: TResults = {
+    approve: { all: [] },
+    firstSplit: { all: [] },
+    lastSplit: { all: [] },
+    submit: { all: [] },
+    update: { all: [] },
+    updateFirstSplit: { all: [] },
+    updateLastSplit: { all: [] },
+  };
+
   console.log("Expense Performance Tests");
   const idMatchNumbers: string[] = [];
   const config = await ctx.queryConfig("test/expense-perf-tests-config");
   ({ orgID, cardToken, expenseType } = config);
-  iterations = config.iterations || 10;
-  numOfSplits = config.numOfSplits || 10;
-  expenseAmount = config.expenseAmount || 10000;
+  const iterations = config.iterations || 10;
+  const numOfSplits = config.numOfSplits || 10;
+  let expenseAmount = config.expenseAmount || 10000;
 
-  // @ts-expect-error TS18047
   const perSplitAmount = expenseAmount / numOfSplits;
-  // @ts-expect-error TS2322
+  // @ ts-expect-error TS2322
   expenseAmount = perSplitAmount * numOfSplits;
 
   fmToken = await getAuthToken(ctx, TestCredentials.performance.FM);
@@ -195,10 +250,8 @@ const runTest = async () => {
 
   console.log("Creating expenses...");
 
-  // @ts-expect-error TS18047
   while (idMatchNumbers.length < iterations) {
     console.log(`Sending webhook ${idMatchNumbers.length} of ${iterations}`);
-    // @ts-expect-error TS2345
     const idMatchNumber = await Expenses.create(ctx, idMatchNumbers.length, expenseAmount);
     idMatchNumbers.push(idMatchNumber);
   }
@@ -232,11 +285,7 @@ const runTest = async () => {
   console.log("Update expense test");
 
   let index = 0;
-  results.update = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const time = await Expenses.update(expenses[index]);
     results.update.all.push(time);
@@ -247,11 +296,7 @@ const runTest = async () => {
   console.log("First split expense test");
 
   index = 0;
-  results.firstSplit = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const time = await Expenses.split(expenses[index], firstSplits, perSplitAmount);
     results.firstSplit.all.push(time);
@@ -262,11 +307,7 @@ const runTest = async () => {
   console.log("Update single split test");
 
   index = 0;
-  results.updateFirstSplit = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const split = firstSplits[index];
     // @ts-expect-error TS18048
@@ -279,11 +320,9 @@ const runTest = async () => {
   console.log("Creating additional splits...");
 
   index = 0;
-  // @ts-expect-error TS18047
   while (iterations > index) {
     let totalSplits = 2; // counting first + last
 
-    // @ts-expect-error TS18047
     while (numOfSplits > totalSplits) {
       await Expenses.split(expenses[index], [], perSplitAmount);
       totalSplits++;
@@ -296,11 +335,7 @@ const runTest = async () => {
   console.log(`${numOfSplits}th split expense test`);
 
   index = 0;
-  results.lastSplit = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const time = await Expenses.split(expenses[index], lastSplits, perSplitAmount);
     results.lastSplit.all.push(time);
@@ -311,11 +346,7 @@ const runTest = async () => {
   console.log(`Update ${numOfSplits}th split test`);
 
   index = 0;
-  results.updateLastSplit = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const split = lastSplits[index];
     // @ts-expect-error TS18048
@@ -328,11 +359,7 @@ const runTest = async () => {
   console.log("Submit expense test");
 
   index = 0;
-  results.submit = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const time = await Expenses.updateStatus(expenses[index], "submitted");
     results.submit.all.push(time);
@@ -343,11 +370,7 @@ const runTest = async () => {
   console.log("Approve expense test");
 
   index = 0;
-  results.approve = {
-    all: [],
-  };
 
-  // @ts-expect-error TS18047
   while (iterations > index) {
     const time = await Expenses.updateStatus(expenses[index], "approved");
     results.approve.all.push(time);
@@ -372,8 +395,7 @@ const runTest = async () => {
   const path = `${resultsPath}expenses/`;
   console.log(`Saving results to ${resultsBucket}/${path}`);
 
-  await Test.Index.saveResults(s3, resultsBucket, path, results, "json");
-  await Test.Index.saveResults(s3, resultsBucket, path, results, "csv");
+  await saveResults({ s3, bucket: resultsBucket, path, data: results });
 };
 
 async function main() {

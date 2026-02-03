@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { PureQueryOptions } from "apollo-client";
 import type { DocumentNode } from "graphql";
@@ -80,6 +80,7 @@ export const CardIssue = ({
 }: CardIssueProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
   const { errors, resetError, validateFields } = useValidation();
   const { warnings, checkForConflicts } = useCompareDates();
 
@@ -167,6 +168,22 @@ export const CardIssue = ({
       resetScheduledEventsError(key as keyof ScheduledEventsValidationErrors),
     );
   }, [resetScheduledEventsError, scheduledEventsErrors]);
+
+  useEffect(() => {
+    if (open) {
+      previousActiveElementRef.current = (document.activeElement as HTMLElement) || null;
+    } else if (previousActiveElementRef.current) {
+      const element = previousActiveElementRef.current;
+      if (element && document.body.contains(element)) {
+        setTimeout(() => {
+          if (element && document.body.contains(element)) {
+            element.focus();
+          }
+        }, 100);
+      }
+      previousActiveElementRef.current = null;
+    }
+  }, [open]);
 
   const closeSidebar = useCallback(() => {
     onClose();
@@ -487,6 +504,7 @@ export const CardIssue = ({
             variant="secondary"
             size="large"
             onClick={closeSidebar}
+            tabIndex={0}
           />,
         ],
       },
@@ -499,6 +517,7 @@ export const CardIssue = ({
             variant="secondary"
             size="large"
             onClick={handlePrevStep}
+            tabIndex={0}
           />,
           <Button
             key="next"
@@ -506,6 +525,7 @@ export const CardIssue = ({
             variant="primary"
             size="large"
             onClick={handleUpdateCardDetailsStep}
+            tabIndex={0}
           />,
         ],
       },
@@ -521,6 +541,7 @@ export const CardIssue = ({
             size="large"
             disabled={isLoading}
             onClick={handlePrevStep}
+            tabIndex={0}
           />,
           <Mutation
             key="issue-card"
@@ -541,6 +562,7 @@ export const CardIssue = ({
                 size="large"
                 isLoading={loading || isLoading}
                 onClick={async () => await handleIssueCard(issueCard)}
+                tabIndex={0}
               />
             )}
           </Mutation>,

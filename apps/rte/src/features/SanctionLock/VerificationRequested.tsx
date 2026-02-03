@@ -1,13 +1,16 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
+import { useMutation } from "react-apollo";
 import { useMediaQuery } from "react-responsive";
 import styled from "styled-components";
 
 import { Button, Card, Text } from "@core/ui";
 
 import LockedScreenIcon from "../../assets/imgs/locked-screen-icon.svg?react";
+import AuthUserContext from "../../common/contexts/AuthUserContext";
 import { MQBreakPoints } from "../../common/core-refactor/MQBreakPoints";
 import CenteredPageTemplate from "../../components/CenteredPageTemplate";
 import { showErrorToast } from "../../components/Toast";
+import { SET_AUTH } from "../../services/graphql/mutations";
 import { API_URL, fetchWithToken, getUriWithCorsProxy } from "../../services/rest/api";
 import { MIME_TYPES } from "../../utils/constants";
 import {
@@ -18,7 +21,7 @@ import { AddressForm } from "../cards-expiration/sidebar/steps/AddressForm";
 import { Suggestion } from "../cards-expiration/sidebar/steps/Suggestion";
 import type { AddressInput, AddressInputErrors } from "../cards-expiration/types";
 import { CenterLogoStyled, Version } from "../LoginPage/styles";
-import DateOfBirth, { type DateOfBirthErrors } from "./DateOfBirth";
+import DateOfBirth, { type DateOfBirthErrors, type DateOfBirthFormData } from "./DateOfBirth";
 import VerificationProcessing from "./VerificationProcessing";
 
 const { MOBILE } = MQBreakPoints;
@@ -44,6 +47,10 @@ const isValidYearCheck = (yearString): boolean => {
 };
 
 const SanctionLockScreen = () => {
+  const authUser = useContext(AuthUserContext);
+  const [setAuthMutation] = useMutation(SET_AUTH, {
+    ignoreResults: true,
+  });
   const isMobile = useMediaQuery({
     query: MOBILE.query,
   });
@@ -56,7 +63,7 @@ const SanctionLockScreen = () => {
     zipCode: "",
     country: null,
   });
-  const [dobFormData, setDoBFormData] = useState({
+  const [dobFormData, setDoBFormData] = useState<DateOfBirthFormData>({
     month: "",
     year: "",
     date: "",
@@ -109,7 +116,22 @@ const SanctionLockScreen = () => {
 
   const handleSubmit = useCallback(async () => {
     const { month, year, date } = dobFormData;
-    const dob = `${year}-${String(month + 1).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
+
+    if (typeof month !== "number" || !year || !date) {
+      showErrorToast("Please fill in all date of birth fields");
+      return;
+    }
+
+    const monthValue = month;
+    const yearValue = Number.parseInt(year, 10);
+    const dateValue = Number.parseInt(date, 10);
+
+    if (Number.isNaN(yearValue) || Number.isNaN(dateValue)) {
+      showErrorToast("Please enter valid date values");
+      return;
+    }
+
+    const dob = `${yearValue}-${String(monthValue + 1).padStart(2, "0")}-${String(dateValue).padStart(2, "0")}`;
     try {
       setIsFormLoading(true);
       const res = await fetchWithToken(
@@ -126,19 +148,43 @@ const SanctionLockScreen = () => {
           }),
         },
       );
-      if (res.status !== 204) {
+
+      if (!res.ok) {
         setIsFormLoading(false);
         showErrorToast("Something went wrong. Please try again later");
         return;
       }
+
+      const responseData = await res.json();
+      const updatedSanctionStatus = responseData.sanctionStatus;
+
       setIsFormLoading(false);
-      setCurrentStep("processing");
+
+      const userScreenedTimestamp = authUser?.userScreenedTimestamp;
+      const originalSanctionStatus = authUser?.sanctionStatus;
+
+      if (updatedSanctionStatus === "RegionBlocked") {
+        // For region blocked users, we need to reload to update the auth context
+        // and let the authorizer handle the redirect
+        window.location.reload();
+      } else if (originalSanctionStatus === "Screened" && userScreenedTimestamp) {
+        // For Screened users, we need to reload to update the auth context with DOB/homeAddress
+        // Otherwise authorizer will redirect back to verify since it still sees missing data
+        window.location.href = "/";
+      } else if (userScreenedTimestamp) {
+        // For other users with timestamp (IncrementalInfoRequested), show processing
+        setCurrentStep("processing");
+      } else {
+        // For existing users without timestamp, update auth state and redirect to home
+        await setAuthMutation({ variables: { isAuthenticated: true } });
+        window.location.href = "/";
+      }
     } catch (error) {
       setIsFormLoading(false);
       showErrorToast("Something went wrong. Please try again later");
       window.console.error(error);
     }
-  }, [formData, dobFormData]);
+  }, [formData, dobFormData, authUser, setAuthMutation]);
 
   const handleNext = useCallback(async () => {
     const { line1, line2 } = formData;
@@ -147,7 +193,7 @@ const SanctionLockScreen = () => {
     const isLine2POBox = poBoxRegex.test(line2);
     const poBoxError: AddressInputErrors = {};
 
-    const { hasErrors, issues } = validateAddressInternally(formData);
+    const { hasErrors, issues } = validateAddressInternally(formData, true);
     const { hasErrors: dobHasErrors } = validateDate(dobFormData);
     if (isLine1POBox || isLine2POBox) {
       if (isLine1POBox) poBoxError.line1 = "PO Box addresses are not allowed.";
@@ -165,21 +211,23 @@ const SanctionLockScreen = () => {
       const suggestion = await checkSuggestions(formData);
       if (suggestion) {
         suggestedAddress.current = suggestion;
+        setCurrentStep("suggestion");
+      } else {
+        await handleSubmit();
       }
-      setCurrentStep("suggestion");
     } catch {
       showErrorToast("Something went wrong. Please try again later");
     }
-  }, [formData, dobFormData, validateDate]);
+  }, [formData, dobFormData, validateDate, handleSubmit]);
 
   if (currentStep === "processing") {
     return <VerificationProcessing />;
   }
   return (
     <CenteredPageTemplate>
-      {!isMobile && <CenterLogoStyled role="img" aria-label="Center" />}
+      {!isMobile && <CenterLogoStyled role="img" aria-label="center logo image" />}
       <Card size="large" className={`${isMobile ? "" : "w-[544px]"}`}>
-        {isMobile && <CenterLogoStyled role="img" aria-label="Center" />}
+        {isMobile && <CenterLogoStyled role="img" aria-label="center logo image" />}
         <div className="pb-4 text-center">
           <Text variant="large" color="text-500" className="pb-1">
             Verify your identity
@@ -198,28 +246,32 @@ const SanctionLockScreen = () => {
         <br />
         {currentStep === "verify" && (
           <>
-            <Text variant="medium" weight="bold">
+            <Text variant="medium" weight="bold" id="dob-section-label">
               1. Date of birth{" "}
             </Text>
-            <DateOfBirth
-              formData={dobFormData}
-              errors={dobErrors}
-              setErrors={setDoBErrors}
-              setFormData={setDoBFormData}
-            />
-            <br />
-            <Text variant="medium" weight="bold">
+            <div className="mb-2" aria-live="polite">
+              <DateOfBirth
+                formData={dobFormData}
+                errors={dobErrors}
+                setErrors={setDoBErrors}
+                setFormData={setDoBFormData}
+              />
+            </div>
+            <Text variant="medium" weight="bold" className="mt-6">
               2. Home Address
             </Text>
 
-            <AddressForm
-              formData={formData}
-              // @ts-expect-error TS2322
-              setFormData={setFormData}
-              errors={addressErrors}
-              setErrors={setAddressErrors}
-              handleUsedAutocomplete={handleUsedAutocomplete}
-            />
+            <div aria-live="polite">
+              <AddressForm
+                formData={formData}
+                // @ts-expect-error TS2322
+                setFormData={setFormData}
+                errors={addressErrors}
+                setErrors={setAddressErrors}
+                handleUsedAutocomplete={handleUsedAutocomplete}
+                showExpandedCountryList
+              />
+            </div>
             <Button
               onClick={() => handleNext()}
               size="large"
@@ -228,7 +280,32 @@ const SanctionLockScreen = () => {
             />
             <p className="text-center text-md">
               Need help?{" "}
-              <a href="https://getcenter.my.site.com/s/contactsupport">Contact support</a>
+              <a
+                href="https://getcenter.my.site.com/s/contactsupport"
+                className="inline-flex items-center border-none bg-transparent font-bold underline outline-none transition focus:rounded focus:bg-gray-100 focus:no-underline focus:shadow focus:ring-2 focus:ring-blue-600"
+              >
+                <span className="font-bold underline focus:underline">Contact support</span>
+                <span aria-hidden="true" className="ml-1 flex items-center align-middle">
+                  {/* Contact/Support Icon (Headset) */}
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="inline-block align-middle"
+                  >
+                    <path
+                      d="M12 3C7.03 3 3 7.03 3 12v5a2 2 0 002 2h3v-7H5v-1c0-3.86 3.14-7 7-7s7 3.14 7 7v1h-3v7h3a2 2 0 002-2v-5c0-4.97-4.03-9-9-9z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
+                <span
+                  className="absolute inset-x-0 -bottom-1 h-1 bg-blue-600 opacity-0 focus:opacity-100"
+                  aria-hidden="true"
+                />
+              </a>
             </p>
           </>
         )}

@@ -330,7 +330,7 @@ const ConditionBuilder = ({
   );
 
   const renderHeading = () => (
-    <HeadingStyled as="h5" data-testid="condition-heading">
+    <HeadingStyled as="h5" data-testid="condition-heading" id="rule-if-expense-meets-label">
       {exclusionMode ? renderHeadingForExclusion() : renderHeadingForCondition()}
     </HeadingStyled>
   );
@@ -476,6 +476,7 @@ const ConditionBuilder = ({
       children: onFilterPropertyOptions
         ? onFilterPropertyOptions(policyFields, property)
         : policyFields,
+      "aria-labelledby": "rule-if-expense-meets-label",
     };
     return (
       <FieldWrapper

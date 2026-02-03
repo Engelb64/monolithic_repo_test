@@ -1,0 +1,16 @@
+{
+  "alliances": [
+    {
+      "ID": "STAR_ALLIANCE",
+      "name": "Star Alliance"
+    },
+    {
+      "ID": "ONEWORLD",
+      "name": "Oneworld"
+    },
+    {
+      "ID": "SKYTEAM",
+      "name": "SkyTeam"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { CardStatus, type ICard } from "@core/cards-sdk";
-import { Card } from "@core/center-sdk";
-import { Utils, type IContext, type IUser } from "@core/common";
+import { Card, type NotificationRecipient } from "@core/center-sdk";
+import { Utils, type IContext } from "@core/common";
 
 import type { IAdditionalDataList, IEmailNotification } from "../types";
 import { BaseNotificationHandler } from "./BaseNotificationHandler";
@@ -16,7 +16,7 @@ type NotificationData = {
 export class CardBalanceNotification extends BaseNotificationHandler {
   private getDataToSend(
     cards: ICard[],
-    usersByID: Record<string, IUser>,
+    usersByID: Record<string, NotificationRecipient>,
     settings: IEmailNotification,
   ) {
     return cards.reduce<NotificationData[]>((acc, card) => {
@@ -39,7 +39,17 @@ export class CardBalanceNotification extends BaseNotificationHandler {
     }, []);
   }
 
-  private async sendNotification(ctx: IContext, data: unknown) {
+  private async sendLowBalanceNotification(
+    ctx: IContext,
+    data: {
+      accountCode: string | undefined;
+      data: NotificationData[];
+      orgID: string;
+      orgName: string;
+      recipients: NotificationRecipient[];
+      threshold: number;
+    },
+  ) {
     const request = Utils.getLambdaServiceRequest(
       "emails",
       3,
@@ -82,10 +92,11 @@ export class CardBalanceNotification extends BaseNotificationHandler {
       if (settings.recipients.length === 0 || !settings?.meta?.threshold) return;
 
       const { orgID } = ctx.user;
+
       const threshold = settings.meta?.threshold;
       const { userList, orgDetails } = additionData;
       const { name: orgName } = orgDetails;
-      const userMapByID = userList.reduce<Record<string, IUser>>((acc, user) => {
+      const userMapByID = userList.reduce<Record<string, NotificationRecipient>>((acc, user) => {
         acc[user.ID] = user;
         return acc;
       }, {});
@@ -110,7 +121,7 @@ export class CardBalanceNotification extends BaseNotificationHandler {
 
       const [accountCode] = cards.at(0)?.cardProgramInstanceID?.split("|") ?? [];
 
-      await this.sendNotification(ctx, {
+      await this.sendLowBalanceNotification(ctx, {
         recipients,
         data,
         threshold,

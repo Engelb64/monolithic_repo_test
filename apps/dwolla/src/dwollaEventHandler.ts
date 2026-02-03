@@ -1,4 +1,6 @@
-import { ReimbursementEventType } from "@core/center-sdk";
+import _ from "lodash";
+
+import { notificationRecipientKeys, ReimbursementEventType } from "@core/center-sdk";
 import type { IContext } from "@core/common";
 
 import { SNSPublisher } from "./SNSPublisher";
@@ -45,19 +47,9 @@ export class DwollaEventHandler {
     transfer,
     fmUsers,
   }: IEventData): IReimbursementParams => {
-    const recipients = users.map(({ ID, emailAddress, firstName, lastName }) => ({
-      ID,
-      emailAddress,
-      firstName,
-      lastName,
-    }));
+    const recipients = users?.map((user) => _.pick(user, notificationRecipientKeys)) ?? [];
 
-    const fmRecipients = fmUsers?.map(({ ID, emailAddress, firstName, lastName }) => ({
-      ID,
-      emailAddress,
-      firstName,
-      lastName,
-    }));
+    const fmRecipients = fmUsers?.map((user) => _.pick(user, notificationRecipientKeys)) ?? [];
 
     const [customer] = recipients;
     const customerName = `${customer?.firstName ?? ""} ${customer?.lastName ?? ""}`.trim();
@@ -68,8 +60,8 @@ export class DwollaEventHandler {
 
     const emailParams: IReimbursementParams = {
       notificationType,
-      recipients: recipients ?? [],
-      fmRecipients: fmRecipients ?? [],
+      recipients,
+      fmRecipients,
       fmCustomerName,
       customerName,
       spenderCustomerName: customerName,
@@ -164,19 +156,23 @@ export class DwollaEventHandler {
     this.reimbursementData.email.params.eventType = ReimbursementEventType.PaymentSuccessful;
   };
 
-  private eventHandlers: Record<TDwollaEvent, undefined | (() => void)> = {
-    [DwollaEvent.CUSTOMER_BANK_TRANSFER_CANCELLED]: undefined,
-    [DwollaEvent.CUSTOMER_BANK_TRANSFER_CREATION_FAILED]: undefined,
-    [DwollaEvent.CUSTOMER_BANK_TRANSFER_FAILED]: undefined,
+  private eventHandlers: Record<TDwollaEvent, false | (() => void)> = {
+    [DwollaEvent.CUSTOMER_ACTIVATED]: false,
+    [DwollaEvent.CUSTOMER_BANK_TRANSFER_CANCELLED]: false,
+    [DwollaEvent.CUSTOMER_BANK_TRANSFER_COMPLETED]: false,
+    [DwollaEvent.CUSTOMER_BANK_TRANSFER_CREATED]: false,
+    [DwollaEvent.CUSTOMER_BANK_TRANSFER_CREATION_FAILED]: false,
+    [DwollaEvent.CUSTOMER_BANK_TRANSFER_FAILED]: false,
     [DwollaEvent.CUSTOMER_CREATED]: this.handleCustomerCreated,
     [DwollaEvent.CUSTOMER_FUNDING_SOURCE_ADDED]: this.handleFundingSourceAdded,
     [DwollaEvent.CUSTOMER_FUNDING_SOURCE_REMOVED]: this.handleFundingSourceRemoved,
-    [DwollaEvent.CUSTOMER_FUNDING_SOURCE_UNVERIFIED]: undefined,
-    [DwollaEvent.CUSTOMER_FUNDING_SOURCE_UPDATED]: undefined,
+    [DwollaEvent.CUSTOMER_FUNDING_SOURCE_UNVERIFIED]: false,
+    [DwollaEvent.CUSTOMER_FUNDING_SOURCE_UPDATED]: false,
     [DwollaEvent.CUSTOMER_FUNDING_SOURCE_VERIFIED]: this.handleFundingSourceVerified,
     [DwollaEvent.CUSTOMER_MICRODEPOSITS_ADDED]: this.handleMicroDepositsInitiated,
     [DwollaEvent.CUSTOMER_MICRODEPOSITS_COMPLETED]: this.handleMicroDepositsCompleted,
     [DwollaEvent.CUSTOMER_MICRODEPOSITS_FAILED]: this.handleMicroDepositsFailed,
+    [DwollaEvent.CUSTOMER_MICRODEPOSITS_MAXATTEMPTS]: false,
     [DwollaEvent.CUSTOMER_SUSPENDED]: this.handleCustomerSuspended,
     [DwollaEvent.CUSTOMER_TRANSFER_CANCELLED]: this.handleCustomerTransferCancelled,
     [DwollaEvent.CUSTOMER_TRANSFER_COMPLETED]: this.handleCustomerTransferCompleted,
@@ -196,6 +192,9 @@ export class DwollaEventHandler {
   public publish = async (topic: TDwollaEvent, ctx: IContext) => {
     const handler = this.eventHandlers[topic];
     if (!handler) {
+      if (handler === undefined) {
+        ctx.logger.warn(`No handler for unrecognized dwolla event: ${topic}`);
+      }
       return;
     }
     handler();

@@ -6,7 +6,7 @@
     "typecheck": "tsc",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "export-prod-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node export-prod-merchants",
     "sync-prod-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node sync-prod-merchants",
     "update-curated-merchants": "AWS_SDK_LOAD_CONFIG=1 ts-node update-curated-merchants"
@@ -19,7 +19,7 @@
     "@scripts/mock": "workspace:*",
     "lodash": "^4.17.21",
     "mongodb": "~6.9.0",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz",
     "yargs": "^17.7.2"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@types/node": "^20.17.47",
     "@types/yargs": "^17.0.32",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

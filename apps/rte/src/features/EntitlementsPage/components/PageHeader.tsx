@@ -24,7 +24,7 @@ const PageHeader = () => {
     <div className="flex justify-between">
       <div>
         <PageTitle className="!m-0 !mb-2">Roles & Permissions</PageTitle>
-        <div className="text-[#849099]">Adjust permissions for roles and add members.</div>
+        <div className="text-[#6C7580]">Adjust permissions for roles and add members.</div>
       </div>
       <Button
         text="New role"

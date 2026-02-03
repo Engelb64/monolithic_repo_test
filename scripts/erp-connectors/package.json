@@ -6,7 +6,7 @@
     "typecheck": "tsc",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "qbo": "pnpm run build && node --trace-warnings ./dist/qbo/index",
     "intacct": "pnpm run build && node --trace-warnings ./dist/intacct/index",
     "netsuite": "pnpm run build && node --trace-warnings ./dist/netsuite/index",
@@ -23,16 +23,16 @@
     "@core/dynamodb": "workspace:*",
     "@core/erp-connectors": "workspace:*",
     "@core/eslint-config": "workspace:*",
+    "@core/feature-flags": "workspace:*",
     "@core/logger": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@scripts/mock": "workspace:*",
-    "aws-sdk": "2.1502.0",
-    "axios": "^1.9.0"
+    "aws-sdk": "2.1502.0"
   },
   "devDependencies": {
     "@types/node": "^20.17.47",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

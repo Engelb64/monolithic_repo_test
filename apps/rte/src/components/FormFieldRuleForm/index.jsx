@@ -218,6 +218,7 @@ const FormFieldRuleForm = ({
       optionValue: "label",
       optionKey: "key",
       children: actionList,
+      "aria-labelledby": "rule-then-make-field-text",
     };
     return (
       <ActionElementWrapper
@@ -234,8 +235,9 @@ const FormFieldRuleForm = ({
   };
 
   const renderRuleAction = () => (
-    <Heading as="h5">
-      {`Then make ${fieldName.toLowerCase()} field`} {renderActionList()}
+    <Heading as="h5" id="rule-then-make-field-label">
+      <span id="rule-then-make-field-text">{`Then make ${fieldName.toLowerCase()} field`}</span>{" "}
+      {renderActionList()}
     </Heading>
   );
 

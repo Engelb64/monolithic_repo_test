@@ -1,7 +1,5 @@
-import axios from "axios";
-
 import type { IBatchEvent, IExpense } from "@core/center-sdk";
-import type { IContext } from "@core/common";
+import { getHttpClient, type IContext } from "@core/common";
 
 export const sendToSlack = {
   ID: "sendToSlack",
@@ -26,13 +24,9 @@ export const sendToSlack = {
     if (!slackURL) throw new Error("Missing slackURL.");
     if (!message) throw new Error("Missing message.");
 
-    await axios({
-      method: "POST",
-      url: slackURL,
-      data: {
-        channel: !channel.startsWith("#") && !channel.startsWith("@") ? `#${channel}` : channel,
-        text: message,
-      },
+    await getHttpClient(ctx).post(slackURL, {
+      channel: !channel.startsWith("#") && !channel.startsWith("@") ? `#${channel}` : channel,
+      text: message,
     });
   },
   getText: (action) => {

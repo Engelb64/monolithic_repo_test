@@ -64,12 +64,14 @@ describe("API - Patch Booking", () => {
     // mock some common functionality
     context.expenseGetByIDStub = vi.spyOn(ExpenseService, "getByID");
     context.expenseGetByIDStub.mockImplementation(() => {
-      throw new Error("unit test failed to implement expenseGetByIDStub");
+      throw new Error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
     });
 
     context.getMerchantByKeywordsStub = vi.spyOn(MerchantsService, "getMerchantByKeywords");
     context.getMerchantByKeywordsStub.mockImplementation(() => {
-      throw new Error("unit test failed to implement getMerchantByKeywordsStub");
+      throw new Error(
+        `unit test failed to implement getMerchantByKeywordsStub: ${context.task.name}`,
+      );
     });
 
     context.matchAndSaveSpy = vi.spyOn(BookingMatcher, "matchAndSave");

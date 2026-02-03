@@ -35,8 +35,17 @@ const LinkStyled = styled(RouteLink)`
       color: Colors.link_blue,
       ...styling,
     })};
+  text-decoration: underline;
+
   :hover {
     color: ${Colors.link_blue};
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 `;
 
@@ -46,8 +55,17 @@ const AnchorStyled = styled.a`
       color: Colors.link_blue,
       ...styling,
     })};
+  text-decoration: underline;
+
   :hover {
     color: ${Colors.link_blue};
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 `;
 
@@ -85,8 +103,13 @@ const Button = styled.button`
     opacity: 0.9;
   }
 
-  :focus {
+  :focus:not(:focus-visible) {
     outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 `;
 

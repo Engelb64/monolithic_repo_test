@@ -25,8 +25,15 @@ import type { IAuth0Config } from "@core/service";
 import { Cognito } from "./cognito";
 import { Mongo } from "./mongo";
 import { fronteggUserTokenPayloadSchema } from "./schemas";
-import { LoginOptions, type ILoginSettings, type ILoginSettingsAllowedDomain } from "./types";
-import { Users as UsersService } from "./Users";
+import {
+  LoginOptions,
+  type ILoginSettings,
+  type ILoginSettingsAllowedDomain,
+  type TCognitoToken,
+} from "./types";
+import { Users } from "./Users";
+
+export const CenterCXDomains = new Set<string | undefined>(["getcenter.com", "centeropex.com"]);
 
 export type ISAMLRequest = {
   query: {
@@ -49,18 +56,14 @@ export class Service {
     ctx: IContext,
     username: string,
     password: string,
-  ): Promise<any> {
+  ): Promise<TCognitoToken> {
     const res = await Cognito.getTokenFor(username, password, ctx);
     const authToken = res.AuthenticationResult;
     return {
-      // @ts-expect-error TS18048
-      access_token: authToken.IdToken,
-      // @ts-expect-error TS18048
-      expires_in: authToken.ExpiresIn,
-      // @ts-expect-error TS18048
-      refresh_token: authToken.RefreshToken,
-      // @ts-expect-error TS18048
-      token_type: authToken.TokenType,
+      access_token: authToken?.IdToken,
+      expires_in: authToken?.ExpiresIn,
+      refresh_token: authToken?.RefreshToken,
+      token_type: authToken?.TokenType,
     };
   }
 
@@ -68,17 +71,15 @@ export class Service {
   static async requestToken(event: any, ctx: IContext): Promise<IApiResponse> {
     ctx.logger.verbose("Obtaining OAuth token...");
 
-    const credentials = this.getCredentials(event, ctx);
-
     const redirectOrgID: string | null = event?.queryParams?.orgid || null;
 
-    // @ts-expect-error TS18048
+    const credentials = this.getCredentials(event, ctx);
+
     const email = credentials.loginID.trim().toLowerCase();
     const emailDomain = email.split("@").pop();
-    let loginSettings: ILoginSettings;
+    let loginSettings: ILoginSettings | undefined;
 
     try {
-      // @ts-expect-error TS2345
       loginSettings = await Mongo.getLoginSettingsByEmailDomain(ctx, emailDomain);
     } catch (err) {
       ctx.logger.error(
@@ -90,17 +91,17 @@ export class Service {
       throw ApiResponse.serverError(err);
     }
 
-    if (Service.isSSOEnabledAndFullySetup(loginSettings)) {
+    if (loginSettings && Service.isSSOEnabledAndFullySetup(loginSettings)) {
       let shouldSignInWithSSO = true;
 
-      // @ts-expect-error TS2345
-      if (["getcenter.com", "centeropex.com"].includes(emailDomain)) {
-        let centerUserOrgs: Awaited<ReturnType<typeof UsersService.getUsersByLoginID>> | undefined;
+      if (CenterCXDomains.has(emailDomain)) {
+        let centerUserOrgs: Awaited<ReturnType<typeof Users.getUsersByLoginID>> | undefined;
         try {
-          centerUserOrgs = await UsersService.getUsersByLoginID(ctx, email);
+          centerUserOrgs = await Users.getUsersByLoginID(ctx, email);
         } catch (e) {
-          // @ts-expect-error TS18046
-          if (e.statusCode !== 404) throw e;
+          if ((e as ApiResponse).statusCode !== 404) {
+            throw e;
+          }
         }
 
         // If it's our prod org ID or dev/stage test org allow logging in with sso
@@ -111,7 +112,7 @@ export class Service {
         }
       }
 
-      if (shouldSignInWithSSO && !_.get(event, "queryParams.doesclientsupportssso")) {
+      if (shouldSignInWithSSO && !event?.queryParams?.doesclientsupportssso) {
         // Mobile or web client which doesn't support SSO. Throw an error
         throw ApiResponse.invalidRequest(
           "SSO is not supported by this client. Please update your app or refresh the page.",
@@ -162,12 +163,10 @@ export class Service {
     //If the password is 6 digits, we can assume it is a verification code, since our password policy
     //requires strong passwords with characters, numbers and symbols. If we detect a verification code,
     //then we can derive the last temporary password from it
-    // @ts-expect-error TS18048
-    if (password.length === 6 && !Number.isNaN(password)) {
+    if (!Number.isNaN(password) && password?.length === 6) {
       ctx.logger.verbose("Password appears to be a verification code.");
 
       //Replace the verification code passed in the password with the dynamic password.
-      // @ts-expect-error TS2345
       credentials.password = this.buildTemporaryPassword(loginID, password);
     } else {
       ctx.logger.verbose("Password is not a verification code.");
@@ -179,38 +178,31 @@ export class Service {
         redirectOrgID,
       });
 
-      await Service.enforceUserAccessBlackoutIfApplicable({
-        ctx,
-        user: {
-          emailAddress: email,
-          ID: userData.ID,
-          orgID: userData.orgID,
-        },
-      });
-
-      const isMFAEnabled = await Service.isMFAEnabled({
+      const featureFlags = await Service.getAllFeatureFlags({
         ctx,
         orgID: userData.orgID,
         userID: userData.ID,
         email,
       });
 
-      if (isMFAEnabled) throw ApiResponse.forbidden();
+      await Service.enforceKillSwitchFlags({ featureFlags });
+
+      if (Service.isMFAEnabled(featureFlags)) {
+        throw ApiResponse.forbidden();
+      }
 
       if (isChanged) {
         await Cognito.updateUserAttributes(ctx, email, userData);
       }
-      // @ts-expect-error TS2345
+
       const response = await Service.getCognitoToken(ctx, email, password);
       return ApiResponse.ok(response);
     } catch (err) {
-      // @ts-expect-error TS18046
-      if (err.code === "UserNotFoundException") {
+      if ((err as { code?: string }).code === "UserNotFoundException") {
         ctx.logger.info(`User ${email} doesn't exist in Cognito.`);
         throw ApiResponse.forbidden();
-        // @ts-expect-error TS18046
-      } else if (err?.isApiResponse && err.statusCode === 451) {
-        throw ApiResponse.unavailableForLegalReasons(userSanctionLockedText);
+      } else if (ApiResponse.isApiResponse(err) && (err as ApiResponse).statusCode === 451) {
+        throw err;
       } else {
         ctx.logger.warn(`Failed to authenticate ${loginID}.`);
         ctx.logger.verbose(`=> detailed response ${loginID}.`, {
@@ -235,15 +227,15 @@ export class Service {
 
     if (isCognitoToken) {
       let authToken: any = null;
+
       if (refreshTokenUserID) {
-        const user: IUser = await UsersService.getUserById(ctx, refreshTokenUserID);
-        await Service.enforceUserAccessBlackoutIfApplicable({
+        const user: IUser = await Users.getUserById(ctx, refreshTokenUserID);
+
+        await Service.enforceKillSwitchFlags({
           ctx,
-          user: {
-            orgID: user.orgID,
-            ID: user.ID,
-            emailAddress: user.emailAddress,
-          },
+          email: user.emailAddress,
+          orgID: user.orgID,
+          userID: user.ID,
         });
 
         if (user) {
@@ -262,17 +254,17 @@ export class Service {
         const resp = await Cognito.refreshToken(refreshToken, ctx);
         authToken = resp.AuthenticationResult;
         const decodedToken = decode(authToken.IdToken) as DecodedIdToken;
-        await Service.enforceUserAccessBlackoutIfApplicable({
+
+        await Service.enforceKillSwitchFlags({
           ctx,
-          user: {
-            ID: decodedToken["custom:userid"],
-            emailAddress: decodedToken["email"],
-            orgID: decodedToken["custom:orgid"],
-          },
+          orgID: decodedToken["custom:orgid"],
+          userID: decodedToken["custom:userid"],
+          email: decodedToken["email"],
         });
       }
 
       const respondWithToken = this.getTokenResponse(authToken, tokenType);
+
       return ApiResponse.ok({
         access_token: respondWithToken,
         expires_in: authToken.ExpiresIn,
@@ -362,7 +354,7 @@ export class Service {
   static extractLoginIDandPassword(
     ctx: IContext,
     basicAuth: string,
-  ): { loginID?: string; password?: string } {
+  ): { loginID: string; password: string } {
     //Make sure the credentials are in the loginID:password format.
     const decodedCredentials: string = Utils.base64Decode(basicAuth);
 
@@ -394,7 +386,7 @@ export class Service {
   static getCredentials(
     event: any,
     ctx: IContext,
-  ): { scheme: string; loginID?: string; password?: string } {
+  ): { loginID: string; password: string; scheme: string } {
     const headerValue = event.authorization;
     if (!headerValue) {
       ctx.logger.warn("No Authorization header.");
@@ -413,8 +405,9 @@ export class Service {
     const [scheme] = parts;
     if (scheme.toUpperCase() !== "BASIC") {
       ctx.logger.verbose("Invalid authorization scheme specified. Expecting 'Basic'.");
-      // @ts-expect-error TS2322
-      return null;
+      throw ApiResponse.invalidRequest(
+        "Invalid authorization scheme specified. Expecting 'Basic'.",
+      );
     }
 
     //Make sure the credentials are in the loginID:password format.
@@ -858,28 +851,21 @@ export class Service {
     userLoginID: string,
     userOrgID: string,
     ctx: IContext,
-  ): Promise<any> {
+  ): Promise<TCognitoToken> {
     try {
       const cognitoUser = await Cognito.getUser(userLoginID, ctx);
-      // if there was no error thrown, the user exists
-      // Check that the user belongs to the organization they are trying to log into
-      // @ts-expect-error TS18048
-      const userOrgIDFromCognito = cognitoUser.UserAttributes.find(
-        (attr) => attr.Name === "custom:orgid",
-      )?.Value;
-      // @ts-expect-error TS18048
-      const userIDFromCognito = cognitoUser.UserAttributes.find(
-        (attr) => attr.Name === "custom:userid",
-      )?.Value;
+      // Check that the user belongs to the organization they are trying to log into.
+      // If there was no error thrown, we can trust the user and its values exist.
+      const userOrgIDFromCognito =
+        cognitoUser.UserAttributes?.find((attr) => attr.Name === "custom:orgid")?.Value ?? "";
+      const userIDFromCognito =
+        cognitoUser.UserAttributes?.find((attr) => attr.Name === "custom:userid")?.Value ?? "";
 
-      await Service.enforceUserAccessBlackoutIfApplicable({
+      await Service.enforceKillSwitchFlags({
         ctx,
-        user: {
-          ID: userIDFromCognito!,
-          emailAddress: userLoginID,
-          // if error wasn't throw above, these values should be defined
-          orgID: userOrgIDFromCognito!,
-        },
+        email: userLoginID,
+        orgID: userOrgIDFromCognito,
+        userID: userIDFromCognito,
       });
 
       const isMultiEntityToggleEnabled = await FeatureTogglesV2.orgHasToggle(
@@ -890,29 +876,28 @@ export class Service {
       if (userOrgIDFromCognito !== userOrgID && !isMultiEntityToggleEnabled) {
         throw ApiResponse.forbidden(`User ${userLoginID} belongs to a different organization`);
       }
-      const userOrgs = await UsersService.getUsersByLoginID(ctx, userLoginID);
+      const userOrgs = await Users.getUsersByLoginID(ctx, userLoginID);
 
       const doesUserBelongToRequestedOrg = userOrgs.some(
         (user) => user.orgID === userOrgIDFromCognito && user.ID === userIDFromCognito,
       );
 
       if (doesUserBelongToRequestedOrg) {
-        // Generate the token
+        // We've already verified the kill switch flags, so we can generate/return a token
         const resp = await Cognito.getTokenByUserLoginID(userLoginID, ctx);
         const tokenInfo = resp.AuthenticationResult;
         return {
-          // @ts-expect-error TS18048
-          access_token: tokenInfo.IdToken,
-          // @ts-expect-error TS18048
-          expires_in: tokenInfo.ExpiresIn,
-          // @ts-expect-error TS18048
-          refresh_token: tokenInfo.RefreshToken,
-          // @ts-expect-error TS18048
-          token_type: tokenInfo.TokenType,
+          access_token: tokenInfo?.IdToken,
+          expires_in: tokenInfo?.ExpiresIn,
+          refresh_token: tokenInfo?.RefreshToken,
+          token_type: tokenInfo?.TokenType,
         };
       }
 
-      const orgsAvailableForSwitch = userOrgs.filter((o) => o.orgID !== userOrgIDFromCognito);
+      const orgsAvailableForSwitch = userOrgs.filter(
+        (u) => u.orgID !== userOrgIDFromCognito && !u.loginRestricted && !u.loginDecommissioned,
+      );
+
       if (!orgsAvailableForSwitch.length || !orgsAvailableForSwitch[0]) {
         throw ApiResponse.forbidden("You do not have access to any organizations");
       }
@@ -922,17 +907,15 @@ export class Service {
 
       return await Service.getCognitoTokenByUserLoginIDForSwitchOrg(ctx, userLoginID);
     } catch (err) {
-      // @ts-expect-error TS18046
-      if (err.code === "UserNotFoundException") {
+      if ((err as { code: unknown }).code === "UserNotFoundException") {
         ctx.logger.verbose(
           `SSO: User ${userLoginID} doesn't exist in Cognito, trying to migrate...`,
         );
         let userSSOInfo;
         try {
-          userSSOInfo = await UsersService.getUserSSOInfoByEmail_private(userLoginID, ctx);
+          userSSOInfo = await Users.getUserSSOInfoByEmail_private(userLoginID, ctx);
         } catch (userSSOInfoErr) {
-          // @ts-expect-error TS18046
-          if (userSSOInfoErr.statusCode === 404) {
+          if ((userSSOInfoErr as ApiResponse).statusCode === 404) {
             ctx.logger.warn(
               `Failed to authenticate ${userLoginID} because they don't exist in users service.`,
             );
@@ -964,7 +947,7 @@ export class Service {
           error: CIDError.exposeErrorProperties(err),
         });
         if (ApiResponse.isApiResponse(err)) {
-          return err;
+          throw err;
         }
         throw ApiResponse.forbidden();
       }
@@ -991,19 +974,25 @@ export class Service {
   }
 
   static isSSOEnabledAndFullySetup(loginSettings: any): boolean {
-    if (!loginSettings || _.isEmpty(loginSettings) || !_.isPlainObject(loginSettings)) return false;
+    if (!loginSettings || _.isEmpty(loginSettings) || !_.isPlainObject(loginSettings)) {
+      return false;
+    }
 
-    if (loginSettings.loginOption !== LoginOptions.sso) return false;
+    if (loginSettings.loginOption !== LoginOptions.sso) {
+      return false;
+    }
 
     if (
       !loginSettings.issuer ||
       !loginSettings.identityProviderSSOUrl ||
       !loginSettings.publicCertificate
-    )
+    ) {
       return false;
+    }
 
-    if (!loginSettings.allowedDomains.some((d: ILoginSettingsAllowedDomain) => d.isVerified))
+    if (!loginSettings.allowedDomains.some((d: ILoginSettingsAllowedDomain) => d.isVerified)) {
       return false;
+    }
 
     return true;
   }
@@ -1033,19 +1022,15 @@ export class Service {
   static async getCognitoTokenByUserLoginIDForSwitchOrg(
     ctx: IContext,
     userLoginID: string,
-  ): Promise<any> {
+  ): Promise<TCognitoToken> {
     try {
       const resp = await Cognito.getTokenByUserLoginID(userLoginID, ctx);
       const tokenInfo = resp.AuthenticationResult;
       return {
-        // @ts-expect-error TS18048
-        access_token: tokenInfo.IdToken,
-        // @ts-expect-error TS18048
-        expires_in: tokenInfo.ExpiresIn,
-        // @ts-expect-error TS18048
-        refresh_token: tokenInfo.RefreshToken,
-        // @ts-expect-error TS18048
-        token_type: tokenInfo.TokenType,
+        access_token: tokenInfo?.IdToken,
+        expires_in: tokenInfo?.ExpiresIn,
+        refresh_token: tokenInfo?.RefreshToken,
+        token_type: tokenInfo?.TokenType,
       };
     } catch (err) {
       ctx.logger.error(`Failed to switch org for user ${userLoginID}.`, {
@@ -1097,7 +1082,6 @@ export class Service {
     { loginID, redirectOrgID }: { loginID: string; redirectOrgID: string | null },
   ) {
     const cognitoUser = await Cognito.getUser(loginID, ctx);
-    const users = await UsersService.getUsersByLoginID(ctx, loginID);
 
     if (!cognitoUser) {
       ctx.logger.error("User not found.");
@@ -1106,6 +1090,7 @@ export class Service {
     const lastOrgId = cognitoUser.UserAttributes?.find(
       (attr) => attr.Name === "custom:orgid",
     )?.Value;
+
     const lastUserId = cognitoUser.UserAttributes?.find(
       (attr) => attr.Name === "custom:userid",
     )?.Value;
@@ -1115,12 +1100,14 @@ export class Service {
       throw ApiResponse.notFound("Missing userID or orgID in cognito.");
     }
 
-    const currentUserOrg = users.find(
-      (user) => !user.loginRestricted && user.orgID === lastOrgId && user.ID === lastUserId,
-    );
-    const orgsAvailableForSwitch = users.filter(
-      (user) => !user.loginRestricted && user.orgID !== lastOrgId,
-    );
+    const users = await Users.getUsersByLoginID(ctx, loginID);
+
+    const currentUserOrg = users.find((user) => user.orgID === lastOrgId && user.ID === lastUserId);
+
+    // We can't filter by user.loginDecommissioned here because an org in that
+    // state has specific approved-by-legal wording for the notification, and
+    // we will handle that in downstream code.
+    const orgsAvailableForSwitch = users.filter((user) => user.orgID !== lastOrgId);
     const userRedirectToRequestedOrg = !!redirectOrgID && redirectOrgID !== lastOrgId;
     const requestedOrg = orgsAvailableForSwitch.find((user) => user.orgID === redirectOrgID);
 
@@ -1129,20 +1116,36 @@ export class Service {
     /**
      * For multi-entity orgs in emails, we use deep links to redirect to the appropriate organization.
      * Which, upon login in the requestToken method, overwrite the orgID and userID in the Cognito record.
-     * So, if the user used this link for login, we should use this orgID here to get feature flags for the correct organization.
+     * So, if the user used this link for login, we should use this orgID here to get feature flags for
+     * the correct organization.
      */
     if (userRedirectToRequestedOrg && requestedOrg) {
       userDataForSwitch = requestedOrg;
     }
 
-    // Same behavior as in requestToken method
-    if (!userDataForSwitch && orgsAvailableForSwitch[0]) {
-      const [data] = orgsAvailableForSwitch;
-      userDataForSwitch = data;
+    // Try to switch to an available org if the requested one is inaccessible.
+    if (
+      orgsAvailableForSwitch.length &&
+      (!userDataForSwitch ||
+        userDataForSwitch.loginDecommissioned ||
+        userDataForSwitch.loginRestricted)
+    ) {
+      const data = orgsAvailableForSwitch.find(
+        (user) => !user.loginDecommissioned && !user.loginRestricted,
+      );
+      if (data) {
+        userDataForSwitch = data;
+      }
     }
 
     if (!userDataForSwitch) {
       throw ApiResponse.forbidden("You do not have access to any organization");
+    }
+
+    if (userDataForSwitch.loginRestricted) {
+      throw ApiResponse.forbidden(
+        "Your Center access cannot be granted at this time. Please contact your program administrator if you have any questions.",
+      );
     }
 
     const isChanged = userDataForSwitch.ID !== lastUserId || userDataForSwitch.orgID !== lastOrgId;
@@ -1153,71 +1156,103 @@ export class Service {
     };
   }
 
-  static async enforceUserAccessBlackoutIfApplicable({
+  static async enforceKillSwitchFlags(args: { featureFlags: FeatureFlags }): Promise<void>;
+  static async enforceKillSwitchFlags(args: {
+    ctx: IContext;
+    email: string;
+    orgID: string;
+    userID: string;
+  }): Promise<void>;
+
+  /**
+   * Enforce kill-switch feature flags in the correct order of operations.
+   */
+  static async enforceKillSwitchFlags({
+    featureFlags,
+    userID,
+    orgID,
+    email,
     ctx,
-    user,
   }: {
     ctx: IContext;
-    user: IUserLoginCheck;
+    email: string;
+    featureFlags: FeatureFlags;
+    orgID: string;
+    userID: string;
   }) {
-    const { orgID, ID: userID, emailAddress: email } = user;
-    if (!ctx.params?.featureFlags) {
-      ctx.logger.error("Missing featureFlags dependency.");
-      throw ApiResponse.serverError();
-    }
+    const flags =
+      featureFlags ??
+      (await Service.getAllFeatureFlags({
+        ctx,
+        orgID,
+        userID,
+        email,
+      }));
 
-    const orgFlags = await Service.getAllFeatureFlags({
-      ctx,
-      orgID,
-      userID,
-      email,
+    Service.enforceUserAccessBlackoutIfApplicable({ featureFlags: flags });
+    Service.enforceDecommissionedOrgIfApplicable({
+      featureFlags: flags,
     });
-    const shouldEnforceBlackout = orgFlags["kill-switch-user-access-blackout"];
-    const shouldEnforceSanctionLockOut =
-      orgFlags["kill-switch-user-sanction-lock"] ||
-      (orgFlags["kill-switch-user-sanction-pending-verification"] &&
-        !orgFlags["release-user-sanction-info-request"]);
+  }
 
-    if (shouldEnforceBlackout) {
-      throw ApiResponse.forbidden(userAccessBlackoutText);
+  /**
+   * Use Service.enforceKillSwitchFlags() for proper order of operations.
+   * Public for use in unit tests. Please do not call directly.
+   */
+  static enforceDecommissionedOrgIfApplicable({ featureFlags }: { featureFlags: FeatureFlags }) {
+    const isDecommissionedOrg = featureFlags["kill-switch-decommissioned-org"];
+    if (isDecommissionedOrg?.enabled && isDecommissionedOrg.message) {
+      // TODO: Update the user record to set loginDecommissioned==true
+
+      // TODO: Is there a way to also notify Frontegg to remove this org from the user's tenant?
+      // See FeatureTogglesV2.orgHasToggle and Cognito.updateUserAttributes()
+
+      throw ApiResponse.forbidden(isDecommissionedOrg.message, { useExactMessage: true });
     }
+  }
+
+  /**
+   * Use Service.enforceKillSwitchFlags() for proper order of operations.
+   * Public for use in unit tests. Please do not call directly.
+   */
+  static enforceUserAccessBlackoutIfApplicable({ featureFlags }: { featureFlags: FeatureFlags }) {
+    const shouldEnforceBlackout = featureFlags["kill-switch-user-access-blackout"];
+    if (shouldEnforceBlackout) {
+      throw ApiResponse.forbidden(userAccessBlackoutText, { useExactMessage: true });
+    }
+
+    const shouldEnforceSanctionLockOut =
+      featureFlags["kill-switch-user-sanction-lock"] ||
+      (featureFlags["kill-switch-user-sanction-pending-verification"] &&
+        !featureFlags["release-user-sanction-info-request"]);
 
     if (shouldEnforceSanctionLockOut) {
       throw ApiResponse.unavailableForLegalReasons(userSanctionLockedText);
     }
   }
 
-  static async getAllFeatureFlags(args: {
+  static async getAllFeatureFlags({
+    ctx,
+    orgID,
+    userID,
+    email,
+  }: {
     ctx: IContext;
     orgID: string;
     userID: string;
     email?: string;
   }): Promise<FeatureFlags> {
-    const { ctx, orgID, userID, email } = args;
     if (!ctx.params?.featureFlags) {
       ctx.logger.error("Missing featureFlags dependency.");
-      throw ApiResponse.serverError();
+      throw ApiResponse.serverError(new Error("Missing featureFlags dependency."));
     }
-    const featureFlags = await ctx.params.featureFlags.getAllFlags({
+    return await ctx.params.featureFlags.getAllFlags({
       organization: { key: orgID },
       user: { key: userID, email },
     });
-    return featureFlags;
   }
 
-  static async isMFAEnabled(args: {
-    ctx: IContext;
-    email: string;
-    orgID: string;
-    userID: string;
-  }): Promise<boolean> {
-    const { ctx, orgID, userID, email } = args;
-    const featureFlags = await Service.getAllFeatureFlags({
-      ctx,
-      orgID,
-      userID,
-      email,
-    });
+  static isMFAEnabled(featureFlags: FeatureFlags): boolean {
     return featureFlags["release-mfa"];
   }
 }

@@ -183,6 +183,8 @@ const ExpensesTableContainer = ({
       setSelectedRowKeys([]);
       const nextOffset = offset;
       let cursor;
+      let finalPage = newPage;
+      let finalPageSize = newPageSize;
       // Page next
       if (newPage > currentPageNumber) {
         cursor = nextOffset;
@@ -191,12 +193,12 @@ const ExpensesTableContainer = ({
       }
       if (newPageSize) {
         cursor = null;
-        newPage = 1;
+        finalPage = 1;
       }
       if (onPageChanged && !newPageSize) {
-        newPageSize = pageSize;
+        finalPageSize = pageSize;
       }
-      onPageChanged?.({ currentPageNumber: newPage, currentOffset: cursor }, newPageSize);
+      onPageChanged?.({ currentPageNumber: finalPage, currentOffset: cursor }, finalPageSize);
       setSelectedExpenseIdx(null);
       setActionedItemPlacement(null);
     },
@@ -265,7 +267,11 @@ const ExpensesTableContainer = ({
     const thumbnails = JSON.parse(thumbnailsData?.expensesThumbnails);
     if (isObject(thumbnails) && !isEmpty(thumbnails)) {
       expenseItems.forEach((item) => {
-        item.thumbnailURI = thumbnails[item.ID];
+        const thumbnail = thumbnails[item.ID];
+        if (thumbnail) {
+          // eslint-disable-next-line no-param-reassign
+          item.thumbnailURI = thumbnail;
+        }
       });
     }
   }
@@ -286,14 +292,15 @@ const ExpensesTableContainer = ({
 
   const onCompleted = useCallback(
     (result) => {
+      const expensesViewItems = data?.expensesView?.items ?? expenses?.items ?? [];
+      const expensesViewPages =
+        data?.expensesView?.pagination?.pages ?? expenses?.pagination?.pages ?? 0;
+      const { currentPageNumber: currentPageNum } = currentPage;
       if (
-        selectedRows.length === get(data, "expensesView.items", expenses?.items).length &&
-        get(data, "expensesView.pagination.pages", expenses?.pagination.pages) ===
-          currentPage.currentPageNumber
+        selectedRows.length === expensesViewItems.length &&
+        expensesViewPages === currentPageNum
       ) {
-        handlePaginationClick(
-          currentPage.currentPageNumber > 1 ? currentPage.currentPageNumber - 1 : 1,
-        );
+        handlePaginationClick(currentPageNum > 1 ? currentPageNum - 1 : 1);
       }
 
       const expenseIdArray = result.map((e) => e.ID);
@@ -304,11 +311,12 @@ const ExpensesTableContainer = ({
       setSelectedRowKeys(expenseIdArray);
     },
     [
-      currentPage.currentPageNumber,
-      data,
+      currentPage,
+      data?.expensesView?.items,
+      data?.expensesView?.pagination?.pages,
       expenseItems,
       expenses?.items,
-      expenses?.pagination.pages,
+      expenses?.pagination?.pages,
       handlePaginationClick,
       selectedRows.length,
     ],
@@ -332,6 +340,9 @@ const ExpensesTableContainer = ({
       onChange: (newSelectedKeys, newSelectedRows) => {
         setTableSelection(newSelectedKeys, newSelectedRows);
       },
+      onSelectAll: () => {
+        // This is handled by the table component, but we ensure accessibility
+      },
       renderCell: (checked, record) => (
         <ExpenseCheckbox
           checked={checked}
@@ -340,6 +351,19 @@ const ExpensesTableContainer = ({
           setSelectedRows={setSelectedRows}
         />
       ),
+      getCheckboxProps: (record) => {
+        if (!record) {
+          return {
+            "aria-label": "Select all expenses",
+          };
+        }
+        const merchantName = record.merchant?.name || "";
+        const date = record.postedDateTime || record.dateTime || "";
+        const label = `Select expense ${merchantName} ${date}`.trim();
+        return {
+          "aria-label": label,
+        };
+      },
     }),
     [selectedRowKeys, setTableSelection],
   );
@@ -360,6 +384,7 @@ const ExpensesTableContainer = ({
   const connectedErpConnectorName = get(connectedErpConnector, "shortName", "the ERP");
 
   return (
+    // eslint-disable-next-line react/jsx-props-no-spreading
     <MediaQuery {...MOBILE}>
       {(isMobile) => {
         const showBulkActions = selectedRowKeys.length > 0 && !isMobile;
@@ -367,17 +392,15 @@ const ExpensesTableContainer = ({
           <>
             {showBulkUnarchiveStatusLine && (
               <ExpenseBulkUnarchiveStatusLine
-                {...{
-                  selectedRows,
-                  pageSize,
-                  filter,
-                  totalItems,
-                  setSelectedRowKeys,
-                  setSelectedRows,
-                  selectedRowKeys,
-                  selectedExpensesOnCurrentPage,
-                  pendingUnarchive,
-                }}
+                selectedRows={selectedRows}
+                pageSize={pageSize}
+                filter={filter}
+                totalItems={totalItems}
+                setSelectedRowKeys={setSelectedRowKeys}
+                setSelectedRows={setSelectedRows}
+                selectedRowKeys={selectedRowKeys}
+                selectedExpensesOnCurrentPage={selectedExpensesOnCurrentPage}
+                pendingUnarchive={pendingUnarchive}
               />
             )}
             <ExpensesTable
@@ -407,19 +430,17 @@ const ExpensesTableContainer = ({
             />
             {showBulkActions && (
               <ExpensesBulkActionsBar
-                {...{
-                  clearRowSelection,
-                  expenses: selectedRows,
-                  isBulkUnarchiveV2Enabled,
-                  renderView,
-                  hasSelectedExpensesOnOtherPages,
-                  selectedRowKeys,
-                  selectedExpensesOnCurrentPage,
-                  onCompleted,
-                  priorityRole,
-                  pendingUnarchive,
-                  setPendingUnarchive,
-                }}
+                clearRowSelection={clearRowSelection}
+                expenses={selectedRows}
+                isBulkUnarchiveV2Enabled={isBulkUnarchiveV2Enabled}
+                renderView={renderView}
+                hasSelectedExpensesOnOtherPages={hasSelectedExpensesOnOtherPages}
+                selectedRowKeys={selectedRowKeys}
+                selectedExpensesOnCurrentPage={selectedExpensesOnCurrentPage}
+                onCompleted={onCompleted}
+                priorityRole={priorityRole}
+                pendingUnarchive={pendingUnarchive}
+                setPendingUnarchive={setPendingUnarchive}
               />
             )}
             {expenseDataToDisplayReceipts && !smartReceiptViewerEnhancements && (

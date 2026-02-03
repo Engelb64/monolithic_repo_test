@@ -10,7 +10,7 @@ import {
   ValidateNested,
 } from "class-validator";
 
-import { CardProgramReissuanceScenariosType } from "@core/cards-sdk";
+import { type CardProgramReissuanceScenariosType } from "@core/cards-sdk";
 
 import { CentralAddressDto } from "./central-address.dto";
 import { RemindersSentDto } from "./reminders-sent.dto";

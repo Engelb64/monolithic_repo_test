@@ -287,11 +287,25 @@ const OrgConfigFormComponent = ({ refetch, orgConfig, form, authUser }: OrgConfi
           <Heading as="h5">
             Existing User Setting&nbsp;&nbsp;
             <Tooltip title={toolTipText} placement="top">
-              <Icon
-                type="question-circle"
-                theme="filled"
-                style={{ fontSize: "1.125rem", color: Colors.placeholder_gray }}
-              />
+              <button
+                type="button"
+                aria-label="Existing user setting information"
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                }}
+              >
+                <Icon
+                  type="question-circle"
+                  theme="filled"
+                  style={{ fontSize: "1.125rem", color: Colors.placeholder_gray }}
+                  aria-hidden="true"
+                />
+              </button>
             </Tooltip>
           </Heading>
           <FormFields>

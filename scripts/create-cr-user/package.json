@@ -1,0 +1,44 @@
+{
+  "name": "@scripts/create-cr-user",
+  "version": "1.0.0",
+  "scripts": {
+    "exec": "ts-node src/index.ts",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "dev": "node --trace-warnings ./dist/index",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/eslint-config": "workspace:*",
+    "@core/fake-data": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/mongo": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/file-logger": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "aws-sdk": "2.1502.0",
+    "bson": "^6.8.0",
+    "zod": "~3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

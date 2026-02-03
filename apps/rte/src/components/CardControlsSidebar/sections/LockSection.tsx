@@ -65,41 +65,49 @@ export const LockSection = ({
   return (
     <div className="flex flex-col items-start gap-3.5 self-stretch rounded-lg border border-solid border-neutrals-300 bg-neutrals-100 px-4 py-3">
       <div className="flex items-center justify-between self-stretch">
-        <Text>Set a schedule to {action.toLowerCase()} card</Text>
-        <Switch checked={open} onCheckedChange={onOpenChange} />
+        <Text id="admin-lock-schedule-label">Set a schedule to {action.toLowerCase()} card</Text>
+        <Switch
+          checked={open}
+          onCheckedChange={onOpenChange}
+          aria-labelledby="admin-lock-schedule-label"
+        />
       </div>
       {open && (
         <>
           <div className="flex flex-col items-start gap-3.5 self-stretch rounded-lg border border-solid border-neutrals-300 bg-neutrals-100 px-4 py-[1.125rem]">
             <div className="flex items-start gap-3.5 self-stretch">
               <div className="flex flex-[1_0_0] flex-col items-start self-stretch">
-                <Label text="Start date" required />
+                <Label text="Start date" required htmlFor="lock-start-date-input" />
                 <DatePicker
+                  id="lock-start-date-input"
                   placeholder="Add date"
                   onChange={onStartDateChange}
                   disableSelection={disableSelection}
                   initialDate={initialStartDate}
                   disabled={Boolean(isActiveSchedule || lockImmediately)}
                   error={Boolean(errors.lockStartDate)}
+                  aria-label="Start date – Add date"
                 />
                 {errors.lockStartDate && (
-                  <Text variant="subtext" color="danger-600">
+                  <Text variant="subtext" color="danger-600" role="alert" aria-live="polite">
                     {errors.lockStartDate}
                   </Text>
                 )}
               </div>
               <div className="flex flex-[1_0_0] flex-col items-start self-stretch">
-                <Label text="End date (optional)" required={false} />
+                <Label text="End date (optional)" required={false} htmlFor="lock-end-date-input" />
                 <DatePicker
+                  id="lock-end-date-input"
                   placeholder="Add date"
                   onChange={onEndDateChange}
                   disableSelection={disableSelection}
                   initialDate={initialEndDate}
                   disabled={lockImmediately}
                   error={Boolean(errors.lockEndDate)}
+                  aria-label="End date – Add date"
                 />
                 {errors.lockEndDate && (
-                  <Text variant="subtext" color="danger-600">
+                  <Text variant="subtext" color="danger-600" role="alert" aria-live="polite">
                     {errors.lockEndDate}
                   </Text>
                 )}

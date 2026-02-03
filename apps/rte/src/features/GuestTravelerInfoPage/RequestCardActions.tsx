@@ -45,7 +45,7 @@ const RequestCardActions = ({ handleActionClick, cardRequest }: RequestCardActio
         trigger={["click"]}
         placement="bottomRight"
       >
-        <EditCardButton type="quaternary">
+        <EditCardButton type="quaternary" aria-label="More options">
           Edit
           <IconStyled type="down" dropdownVisible={visible} />
         </EditCardButton>

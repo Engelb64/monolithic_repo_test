@@ -1,0 +1,10 @@
+{
+  "extends": "@core/tsconfig/base.json",
+  "include": ["."],
+  "compilerOptions": {
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "module": "commonjs",
+    "moduleResolution": "node"
+  }
+}

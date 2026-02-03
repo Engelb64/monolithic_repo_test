@@ -122,6 +122,11 @@ const CostCentersPage = ({ history }) => {
 
   const costCenters = get(data, "costCenters", []);
 
+  const handleKeyDown = (e) => {
+    if (e.key === " " || e.key === "Enter") {
+      handleDeactivationToggle(!filterState.showDeactivated);
+    }
+  };
   return (
     <>
       <div className="mb-8 flex justify-between">
@@ -176,13 +181,16 @@ const CostCentersPage = ({ history }) => {
           dependency={filterState.showDeactivated}
         />
       </Section>
-      <CheckboxStyled
-        data-testid="toggle-showing-cost-centers"
-        defaultChecked={filterState.showDeactivated}
-        onChange={(e) => handleDeactivationToggle(e.target.checked)}
-      >
-        Show deactivated cost centers
-      </CheckboxStyled>
+      <span tabIndex={0} onKeyDown={handleKeyDown} role="button">
+        <CheckboxStyled
+          data-testid="toggle-showing-cost-centers"
+          checked={filterState.showDeactivated}
+          aria-label="Show deactivated cost centers"
+          onChange={(e) => handleDeactivationToggle(e.target.checked)}
+        >
+          Show deactivated cost centers
+        </CheckboxStyled>
+      </span>
       <CostCenterList
         data={costCenters}
         searchWord={filterState.searchWord}

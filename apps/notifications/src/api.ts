@@ -11,7 +11,12 @@
 import type { SQSRecord } from "aws-lambda";
 import _ from "lodash";
 
-import { Organizations, Users } from "@core/center-sdk";
+import {
+  notificationRecipientKeys,
+  Organizations,
+  Users,
+  type NotificationRecipient,
+} from "@core/center-sdk";
 import {
   AlertsSubjectCode,
   CARD_REISSUANCE_SUBJECTCODE_LIST,
@@ -36,7 +41,7 @@ import {
   type BaseNotificationHandler,
 } from "./handlers";
 import { Mongo } from "./mongo";
-import { Service } from "./service";
+import { areNotificationsDisabled, Service } from "./service";
 import { NotificationType, type IAdditionalDataList, type IEmailNotification } from "./types";
 import {
   CardDeclinesValidator,
@@ -316,12 +321,20 @@ export class API extends LambdaApi {
       `Found ${activeNotification.length} notification settings for ${ctx.user.orgID} org`,
       { types },
     );
-    if (activeNotification.length === 0) return ApiResponse.noContent();
+    if (activeNotification.length === 0) {
+      return ApiResponse.noContent();
+    }
+
+    if (await areNotificationsDisabled(ctx, { orgID: ctx.user.orgID })) {
+      ctx.logger.verbose(`Notifications are disabled for ${ctx.user.orgID} org`);
+      return ApiResponse.noContent();
+    }
 
     const orgDetails = await Organizations.getOrganization(ctx.user.orgID, ctx);
-    const userList = await Users.getAllInOrgPrivate(ctx, {
+
+    const userList: NotificationRecipient[] = await Users.getAllInOrgPrivate(ctx, {
       archived: false,
-      properties: ["ID", "firstName", "lastName", "emailAddress"],
+      properties: notificationRecipientKeys,
       timeout: 60000,
     });
 

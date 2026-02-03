@@ -1,4 +1,4 @@
-import { SQS } from "aws-sdk";
+import type { SQS } from "aws-sdk";
 
 import type { IEventHeader } from "@core/comdata";
 import type { IContext } from "@core/common";

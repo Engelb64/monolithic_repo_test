@@ -76,7 +76,9 @@ export default class Policies {
     policies: Reference[],
     tmcClient: SpotnanaTMC,
   ): Promise<PolicyOverview | null> {
-    const defaultPolicyCandidates = policies.sort((policy) => (policy.name === "DEFAULT" ? -1 : 1));
+    const defaultPolicyCandidates = [...policies].sort((policy) =>
+      policy.name === "DEFAULT" ? -1 : 1,
+    );
 
     for (const policy of defaultPolicyCandidates) {
       const policyDetails = await tmcClient.getPolicyDetails(orgID, policy.id);

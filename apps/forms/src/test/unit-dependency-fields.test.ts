@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { PaymentType } from "@core/rule-builder";
-import { testLog } from "@core/test-utils";
 
 import { Fields, Forms, setup } from "./setup-unit-tests";
 

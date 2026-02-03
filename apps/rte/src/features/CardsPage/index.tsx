@@ -15,11 +15,13 @@ import { userHasFeatures } from "../../common/userHasFeatures";
 import { AdjustLimitSidebar } from "../../components/AdjustLimitSidebar";
 import ApplyTemplateModal from "../../components/CardActionModals/ApplyTemplate/ApplyTemplateModal";
 import CloseAndReplaceModal from "../../components/CardActionModals/CloseAndReplaceModal";
+// eslint-disable-next-line import/no-cycle
 import CloseCardModal from "../../components/CardActionModals/CloseCardModal";
 import LockCardModal from "../../components/CardActionModals/LockCardModal";
 import LockMultiCardsModal from "../../components/CardActionModals/LockMultiCardsModal";
 import UnlockCardModal from "../../components/CardActionModals/UnlockCardModal";
 import UnlockMultiCardsModal from "../../components/CardActionModals/UnlockMultiCardsModal";
+// eslint-disable-next-line import/no-cycle
 import UpdateCardLimitModal from "../../components/CardActionModals/UpdateCardLimitModal";
 import { CardControlsSidebar } from "../../components/CardControlsSidebar";
 import IssueCardModal from "../../components/CardModals/IssueCardModal";
@@ -34,7 +36,7 @@ import Section from "../../components/Section";
 import useSelectedRows from "../../components/Table/useSelectedRows";
 import { DEFAULT_PAGE_LIMIT, GET_CARDS } from "../../services/graphql/queries";
 import { useIsUserEntitledTo } from "../../utils/entitlements";
-import featureFlags from "../../utils/featureFlags";
+import { featureFlags } from "../../utils/featureFlags";
 import { ReviewShippingPreferenceBanner } from "../cards-expiration/banners";
 import CardsList from "./CardsList";
 import FilterBar from "./FilterBar";
@@ -457,8 +459,17 @@ const CardsPage = ({ authUser }: CardsPageProps) => {
               onChange: (_, items) => {
                 setSelectedItems(items);
               },
-              getCheckboxProps: (card: CardType) => ({
-                disabled: card.isProvisioning || card.isPendingClose || !hasEditAccess,
+              getCheckboxProps: (card?: CardType) => ({
+                disabled: card
+                  ? card.isProvisioning || card.isPendingClose || !hasEditAccess
+                  : false,
+                "aria-label": card
+                  ? `Select card ${card.firstName}${card.cardholder?.fullName ? ` for ${card.cardholder.fullName}` : ""}${
+                      card.isProvisioning ? " (provisioning)" : ""
+                    }${card.isPendingClose ? " (pending close)" : ""}${
+                      hasEditAccess ? "" : " (no edit access)"
+                    }`
+                  : "Select all cards",
               }),
             }}
             sortingParams={{ value: sortingValue, onChange: handleSortingChange }}

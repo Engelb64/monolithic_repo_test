@@ -1,13 +1,19 @@
+import { notificationRecipientKeys } from "@core/center-sdk";
 import { type IUser } from "@core/common";
 
-export const validateUserObject = (user: Partial<IUser>, fields?: string[]): string[] => {
-  const requiredFields = fields || ["ID", "loginID", "firstName", "lastName", "emailAddress"];
-  const failedFields = [];
-  requiredFields.forEach((field) => {
-    // @ts-expect-error TS2345
-    if (!user[field] || typeof user[field] !== "string") failedFields.push(field);
-  });
+/** Exclude a couple fields that are not required for input validation */
+const requiredNotificationRecipientKeys = notificationRecipientKeys.filter(
+  (k) => k !== "loginDecommissioned" && k !== "emailStatus",
+);
 
+export const validateUserObject = (user: Partial<IUser>, fields?: string[]): string[] => {
+  const requiredFields = fields || requiredNotificationRecipientKeys;
+  const failedFields: string[] = [];
+  for (const field of requiredFields) {
+    if (!user[field] || typeof user[field] !== "string") {
+      failedFields.push(field);
+    }
+  }
   return failedFields;
 };
 

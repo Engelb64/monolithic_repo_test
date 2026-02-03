@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createCloudLambda, env } from "@core/pulumi";
+import { awsRegion, createCloudLambda, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -14,7 +13,7 @@ const slotsCount = Number.parseInt(cfg.require("slotsCount") as string);
 
 export = async () => {
   const { lambda, role } = await createCloudLambda({
-    region: region!,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -30,11 +29,11 @@ export = async () => {
   new aws.cloudwatch.LogSubscriptionFilter("log-filter", {
     logGroup: `/aws/lambda/${serviceName}-v3-0-${environment}`,
     filterPattern: "",
-    destinationArn: `arn:aws:lambda:${region}:${accountId}:function:log-filter-v3-0-${environment}`,
+    destinationArn: `arn:aws:lambda:${awsRegion}:${accountId}:function:log-filter-v3-0-${environment}`,
   });
 
   new aws.sns.TopicSubscription("subscribe-tp-a-cx-scraper-a-cx-verify-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:expense-acx-verification-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:expense-acx-verification-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -43,7 +42,7 @@ export = async () => {
     action: "lambda:InvokeFunction",
     function: lambda.arn.apply((v) => `${v}:stable`),
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:expense-acx-verification-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:expense-acx-verification-${environment}`,
   });
 
   new aws.iam.RolePolicy("invoke-expenses-lambda-policy", {
@@ -55,7 +54,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -90,8 +89,8 @@ export = async () => {
             "dynamodb:PutItem",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Config_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Config_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Config_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Config_${environment}/index/*`,
           ],
         },
       ],
@@ -121,8 +120,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:Scan", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/WebHookTransaction_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/WebHookTransaction_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/WebHookTransaction_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/WebHookTransaction_${environment}/index/*`,
           ],
         },
       ],
@@ -138,8 +137,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:BatchGetItem", "dynamodb:GetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],

@@ -10,6 +10,13 @@ export const createNestApp = async () => {
   const app = await NestFactory.create<INestApplication>(AppModule, {
     cors: true,
   });
+
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use((req, res, next) => {
+    res.removeHeader("Server");
+    next();
+  });
+
   app.useGlobalGuards(new AccessGuard(app.get(Reflector)));
   app.useGlobalPipes(new ZodValidationPipe());
   app.setGlobalPrefix("entitlements");

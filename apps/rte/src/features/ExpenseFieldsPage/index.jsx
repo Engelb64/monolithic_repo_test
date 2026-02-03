@@ -38,6 +38,8 @@ const ExpenseFieldsPage = ({ history }) => {
           iconName="Plus"
           iconPosition="left"
           size="large"
+          aria-label="create new expense field"
+          role="button"
           disabled={!hasAdminAccess}
           onClick={() => history.push(Routes.EXPENSE_FIELDS_CREATE)}
           type="button"
@@ -54,19 +56,33 @@ const ExpenseFieldsPage = ({ history }) => {
       will show up. Examples include: Project, Event, and Client.
     </SubtitleWrapper>
   );
+  const toggleChecked = useCallback(() => {
+    setShowOnlyUserDefinedFields((prev) => !prev);
+  }, []);
+  const handleKeyDown = (e) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      toggleChecked();
+    }
+  };
 
   return (
     <>
       <PageTitle subTitle={getSubtitle()} actions={getActions()}>
         Expense Fields
       </PageTitle>
-      <CheckboxStyled
-        data-testid="toggle-showing-custom-fields"
-        defaultChecked={showOnlyUserDefinedFields}
-        onChange={(e) => setShowOnlyUserDefinedFields(e.target.checked)}
-      >
-        Show only custom fields
-      </CheckboxStyled>
+      <span tabIndex={0} onKeyDown={handleKeyDown} role="button">
+        <CheckboxStyled
+          checked={showOnlyUserDefinedFields}
+          data-testid="toggle-showing-custom-fields"
+          id="show-custom-fields-only"
+          label="Show only custom fields"
+          onChange={(e) => setShowOnlyUserDefinedFields(e.target.checked)}
+          aria-label="Show only custom fields"
+        >
+          Show only custom fields
+        </CheckboxStyled>
+      </span>
       <ExpenseFieldList showOnlyUserDefinedFields={showOnlyUserDefinedFields} />
     </>
   );

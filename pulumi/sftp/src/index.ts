@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/sftp/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -23,7 +22,7 @@ const sftpRole = cfg.get("sftpRole")!;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -57,7 +56,7 @@ export = async () => {
   });
 
   new aws.sns.TopicSubscription("sns-subscribe-sftp-events", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-sftp-event-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-sftp-event-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -67,7 +66,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-sftp-event-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-sftp-event-${environment}`,
   });
 
   const sftpTransferServer = new aws.transfer.Server(
@@ -115,10 +114,10 @@ export = async () => {
           Effect: "Allow",
           Action: ["transfer:CreateUser", "transfer:DeleteUser"],
           Resource: [
-            pulumi.interpolate`arn:aws:transfer:${region}:${accountId}:server/${sftpTransferServer.id}`,
+            pulumi.interpolate`arn:aws:transfer:${awsRegion}:${accountId}:server/${sftpTransferServer.id}`,
 
-            pulumi.interpolate`arn:aws:transfer:${region}:${accountId}:server/${sftpTransferServer.id}/*`,
-            `arn:aws:transfer:${region}:${accountId}:user/*`,
+            pulumi.interpolate`arn:aws:transfer:${awsRegion}:${accountId}:server/${sftpTransferServer.id}/*`,
+            `arn:aws:transfer:${awsRegion}:${accountId}:user/*`,
           ],
         },
         {
@@ -128,7 +127,7 @@ export = async () => {
             "transfer:DeleteSshPublicKey",
             "transfer:DescribeUser",
           ],
-          Resource: [`arn:aws:transfer:${region}:${accountId}:user/*`],
+          Resource: [`arn:aws:transfer:${awsRegion}:${accountId}:user/*`],
         },
         {
           Effect: "Allow",
@@ -156,8 +155,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Sftp_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Sftp_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Sftp_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Sftp_${environment}/index/*`,
           ],
         },
       ],
@@ -173,10 +172,10 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:jobs-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:forms-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:policies-v3-0-${environment}*`,
-            `arn:aws:lambda:${region}:${accountId}:function:costcenters-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:jobs-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:forms-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:policies-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:costcenters-v3-0-${environment}*`,
           ],
         },
       ],

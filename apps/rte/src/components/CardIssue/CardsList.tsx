@@ -65,21 +65,24 @@ export const CardsList = ({ onSelect }: CardsListProps) => {
 
   return (
     <div className="flex flex-col items-start gap-3 self-stretch">
-      {items.map(({ disabled, isVirtual, cardBehavior, title, description, renderLabel }) => (
-        <CardsListItem
-          key={title}
-          isVirtual={isVirtual}
-          cardBehavior={cardBehavior}
-          title={title}
-          description={description}
-          disabled={disabled}
-          renderLabel={renderLabel}
-          onClick={() => {
-            const cardType = isVirtual ? CARD_TYPE.VIRTUAL : CARD_TYPE.PHYSICAL;
-            onSelect(cardType, cardBehavior);
-          }}
-        />
-      ))}
+      {items.map(
+        ({ disabled, isVirtual, cardBehavior, title, description, renderLabel }, index) => (
+          <CardsListItem
+            key={title}
+            isVirtual={isVirtual}
+            cardBehavior={cardBehavior}
+            title={title}
+            description={description}
+            disabled={disabled}
+            renderLabel={renderLabel}
+            tabIndex={index}
+            onClick={() => {
+              const cardType = isVirtual ? CARD_TYPE.VIRTUAL : CARD_TYPE.PHYSICAL;
+              onSelect(cardType, cardBehavior);
+            }}
+          />
+        ),
+      )}
     </div>
   );
 };

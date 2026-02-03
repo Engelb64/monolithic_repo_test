@@ -5,11 +5,19 @@ export default function Input(theme) {
     MuiInputBase: {
       styleOverrides: {
         root: {
+          color: "#000000",
+          caretColor: "#000000",
           "&.Mui-disabled": {
             "& svg": { color: theme.palette.text.disabled },
           },
+          "&.Mui-focused": {
+            "& .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#4C7DF0",
+            },
+          },
         },
         input: {
+          color: "#000000",
           "&::placeholder": {
             opacity: 1,
             color: theme.palette.text.disabled,
@@ -52,6 +60,16 @@ export default function Input(theme) {
         root: {
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: theme.palette.grey[500_32],
+          },
+          "&.Mui-focused": {
+            "& .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#4C7DF0",
+            },
+          },
+          "&:hover:not(.Mui-disabled)": {
+            "& .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#4C7DF0",
+            },
           },
           "&.Mui-disabled": {
             "& .MuiOutlinedInput-notchedOutline": {

@@ -1,0 +1,1280 @@
+[
+  {
+    "lastName": "Spender Six",
+    "cards": [
+      {
+        "ID": "be85a980-583f-41cf-8016-5f8169708269"
+      }
+    ],
+    "loginID": "sp06@v3android.domain",
+    "roles": ["expenseDelegate", "SP", "EA"],
+    "delegateOf": [
+      {
+        "ID": "5c2ec9ff3598bf227f190b2b",
+        "firstName": "Android Spender",
+        "lastName": "Seven - Tanya "
+      }
+    ],
+    "defaultCostCenter": {
+      "name": "Dennis44",
+      "ID": "17778547-20f5-4d96-bc25-1b854c64fa3c"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Android",
+    "emailAddress": "sp06@v3android.domain",
+    "phone": "5555555555",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "d9f49799-8287-458b-adee-4e7bf5b6261e",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "ID": "5c2ec9ed3598bf227f190b27",
+    "costCenters": [
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      },
+      {
+        "name": "Rover",
+        "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+      },
+      {
+        "name": "Software",
+        "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+      },
+      {
+        "name": "Dennis Neal",
+        "ID": "3e59ae54-1605-4758-9b19-8f51e8a740b0"
+      },
+      {
+        "name": "Dennis44",
+        "ID": "17778547-20f5-4d96-bc25-1b854c64fa3c"
+      }
+    ]
+  },
+  {
+    "lastName": "FM V3",
+    "cards": [],
+    "loginID": "fm@v3android.domain",
+    "roles": ["SP", "EA", "FM"],
+    "delegateOf": [],
+    "defaultCostCenter": {
+      "name": "iOS-renamed ",
+      "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android",
+    "emailAddress": "fm@v3android.domain",
+    "phone": "2065889878",
+    "ID": "5c2eb30b0d96bc7d190e5934",
+    "defaultApprover": {
+      "name": "Android Spender Ten Foo",
+      "ruleID": "08e07c07-5557-469d-af9c-b4b7ce866a82",
+      "ID": "5c2eca3910b47b4e743537a8"
+    },
+    "costCenters": [
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      },
+      {
+        "name": "Transportation",
+        "ID": "55a0b7ee-5aba-442b-b0f2-19ad645f03a3"
+      },
+      {
+        "name": "Entertainment",
+        "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+      },
+      {
+        "name": "iOS-renamed ",
+        "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+      },
+      {
+        "name": "Ewoks",
+        "ID": "622198af-1352-4e02-bb13-59978836bee7"
+      },
+      {
+        "name": "Mobile",
+        "ID": "a886ae35-b5b5-4351-9c2d-1fbd5e5e59c1"
+      }
+    ]
+  },
+  {
+    "lastName": "Two",
+    "cards": [
+      {
+        "ID": "7f1a3438-8a75-4bd1-bd01-33e160e11bf5"
+      },
+      {
+        "ID": "e5a55696-98d0-447a-b9b2-628c2050dfd8"
+      },
+      {
+        "ID": "9fb49e9f-8d71-4024-9fd0-87f948ca7250"
+      }
+    ],
+    "loginID": "sp02@v3android.domain",
+    "roles": ["expenseDelegate", "SP", "EA"],
+    "delegateOf": [
+      {
+        "ID": "5c2eca3910b47b4e743537a8",
+        "firstName": "Android Spender",
+        "lastName": "Ten Foo"
+      },
+      {
+        "ID": "5c2eb30b0d96bc7d190e5934",
+        "firstName": "Android",
+        "lastName": "FM V3"
+      }
+    ],
+    "defaultCostCenter": {
+      "name": "Marketing-6",
+      "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp02@v3android.domain",
+    "phone": "1425912211233333",
+    "ID": "5c2ec956dda146475826cb1e",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "7466ae9f-d877-4124-9e35-c86b5d0c2d7b",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      },
+      {
+        "name": "Rover",
+        "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+      },
+      {
+        "name": "Dennis Neal",
+        "ID": "3e59ae54-1605-4758-9b19-8f51e8a740b0"
+      }
+    ]
+  },
+  {
+    "lastName": "Three",
+    "cards": [
+      {
+        "ID": "4a847ffb-5d48-42c9-b2a2-ba0ddfe9f6f9"
+      },
+      {
+        "ID": "4c90a83e-6eaf-473a-95a7-6bc69bfb9406"
+      },
+      {
+        "ID": "4a847ffb-5d48-42c9-b2a2-ba0ddfe9f6f9"
+      },
+      {
+        "ID": "4c90a83e-6eaf-473a-95a7-6bc69bfb9406"
+      },
+      {
+        "ID": "cc90b5b0-dc41-446d-a90b-42533e1184ed"
+      }
+    ],
+    "loginID": "sp03@v3android.domain",
+    "roles": ["SP", "EA"],
+    "delegateOf": [],
+    "defaultCostCenter": {
+      "name": "Android",
+      "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp03@v3android.domain",
+    "phone": "42342424",
+    "ID": "5c2ec9ade99d1c7f9b02772a",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "52add074-0664-4cf0-9e93-ab9cbe63a98a",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "IT",
+        "ID": "5d3b2ed0-0974-4bb2-a3e7-df2933b78c8d"
+      },
+      {
+        "name": "Airfare Tix",
+        "ID": "564fcbed-d9e7-4bdc-ad75-ebdf984405ec"
+      },
+      {
+        "name": "Se7en",
+        "ID": "50f14fd4-a80b-4c40-9ad5-b50d73d6b4a6"
+      },
+      {
+        "name": "Dennis Neal",
+        "ID": "3e59ae54-1605-4758-9b19-8f51e8a740b0"
+      },
+      {
+        "name": "Android",
+        "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+      },
+      {
+        "name": "Unity 1",
+        "ID": "8dd502b3-35ab-4e4c-a04b-571ad3e00b06"
+      },
+      {
+        "name": "SCRUM",
+        "ID": "8ff620cd-dae0-4698-a769-4b415786a515"
+      }
+    ]
+  },
+  {
+    "lastName": "Ten Foo",
+    "cards": [
+      {
+        "ID": "f5851c55-94ec-44bf-9941-2fbfa545b338"
+      }
+    ],
+    "loginID": "sp10@v3android.domain",
+    "roles": ["insightsViewer", "SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Con-bot 2000",
+      "ID": "47712a97-0d30-4aac-9967-08b35b456129"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": [
+        {
+          "name": "Entertainment",
+          "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+        },
+        {
+          "name": "Rover",
+          "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+        },
+        {
+          "name": "Software",
+          "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+        },
+        {
+          "name": "iOS",
+          "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+        },
+        {
+          "name": "Utilities",
+          "ID": "49b3e10f-fdfe-414e-9a85-5d51dbadb115"
+        },
+        {
+          "name": "Transportation",
+          "ID": "55a0b7ee-5aba-442b-b0f2-19ad645f03a3"
+        },
+        {
+          "name": "Marketing-6",
+          "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+        }
+      ]
+    },
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp10@v3android.domain",
+    "phone": "14254778884",
+    "ID": "5c2eca3910b47b4e743537a8",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Ten Foo",
+      "ruleID": "5c2eca3910b47b4e743537a8-da",
+      "ID": "5c2eca3910b47b4e743537a8"
+    },
+    "costCenters": [
+      {
+        "name": "Droid-7",
+        "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+      },
+      {
+        "name": "Meals",
+        "ID": "acef9ead-e5f7-48d0-a208-78feff150351"
+      },
+      {
+        "name": "Watchmen",
+        "ID": "fa94f732-5e6a-45bd-a190-3b19bc3988cf"
+      },
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      },
+      {
+        "name": "Con-bot 2000",
+        "ID": "47712a97-0d30-4aac-9967-08b35b456129"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Seven - Tanya ",
+    "cards": [
+      {
+        "ID": "aed7f2bc-ac14-41dd-abd9-29101695a715"
+      }
+    ],
+    "loginID": "sp07@v3android.domain",
+    "roles": ["SP", "EA"],
+    "delegateOf": [],
+    "defaultCostCenter": {
+      "name": "Mobile",
+      "ID": "a886ae35-b5b5-4351-9c2d-1fbd5e5e59c1"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp07@v3android.domain",
+    "phone": "5555556666",
+    "ID": "5c2ec9ff3598bf227f190b2b",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "39b0d241-c6f1-4a71-be9e-acaeae9c61b7",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Dennis44",
+        "ID": "17778547-20f5-4d96-bc25-1b854c64fa3c"
+      },
+      {
+        "name": "Rover",
+        "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+      },
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      },
+      {
+        "name": "Mobile",
+        "ID": "a886ae35-b5b5-4351-9c2d-1fbd5e5e59c1"
+      },
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      }
+    ]
+  },
+  {
+    "lastName": "Five",
+    "cards": [
+      {
+        "ID": "d0574bcc-1682-4df5-89f3-6ea3de04d8a6"
+      },
+      {
+        "ID": "e74c61d4-e40e-4ca9-9470-8e724db3380c"
+      }
+    ],
+    "loginID": "sp05@v3android.domain",
+    "roles": ["expenseDelegate", "insightsViewer", "SP", "EA"],
+    "delegateOf": [
+      {
+        "ID": "5c2ec9ed3598bf227f190b27",
+        "firstName": "Android",
+        "lastName": "Spender Six"
+      },
+      {
+        "ID": "5c2ec93ff7c9b913e782cdcf",
+        "firstName": "Number",
+        "lastName": "One"
+      },
+      {
+        "ID": "5c2ec9ff3598bf227f190b2b",
+        "firstName": "Android Spender",
+        "lastName": "Seven - Tanya "
+      }
+    ],
+    "defaultCostCenter": {
+      "name": "IT",
+      "ID": "5d3b2ed0-0974-4bb2-a3e7-df2933b78c8d"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": [
+        {
+          "name": "Rover",
+          "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+        },
+        {
+          "name": "Utilities",
+          "ID": "49b3e10f-fdfe-414e-9a85-5d51dbadb115"
+        },
+        {
+          "name": "Software",
+          "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+        }
+      ]
+    },
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp05@v3android.domain",
+    "phone": "2982222222",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "ID": "5c2ec9d8cb1a407c7a85e275",
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "ae83646a-a416-4fc5-ac96-65afa7d62e7a",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Generic",
+        "ID": "c081fb0c-9226-4c86-8fdb-40c5884a4e8f"
+      },
+      {
+        "name": "IT",
+        "ID": "5d3b2ed0-0974-4bb2-a3e7-df2933b78c8d"
+      },
+      {
+        "name": "iOS-renamed ",
+        "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+      },
+      {
+        "name": "Rover",
+        "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+      },
+      {
+        "name": "42",
+        "ID": "f45a2240-3360-418c-96b5-0fc6d8c1fcee"
+      }
+    ]
+  },
+  {
+    "lastName": "Eleven",
+    "cards": [],
+    "loginID": "sp11@v3android.domain",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Drone",
+      "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp11@v3android.domain",
+    "phone": "15555555555",
+    "ID": "5cbf784b574e9c0f36197ab2",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5cbf784b574e9c0f36197ab2-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Nine",
+    "cards": [
+      {
+        "ID": "02b88504-753a-45bb-b23c-490aaac2c7a9"
+      }
+    ],
+    "loginID": "sp09@v3android.domain",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Ewoks",
+      "ID": "622198af-1352-4e02-bb13-59978836bee7"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp09@v3android.domain",
+    "phone": "12345678900",
+    "ID": "5c2eca27c99ead0210900fa4",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Ten Foo",
+      "ruleID": "5c2eca27c99ead0210900fa4-da",
+      "ID": "5c2eca3910b47b4e743537a8"
+    },
+    "costCenters": [
+      {
+        "name": "Android",
+        "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+      },
+      {
+        "name": "Ewoks",
+        "ID": "622198af-1352-4e02-bb13-59978836bee7"
+      },
+      {
+        "name": "Bot",
+        "ID": "a1b53bfb-59e4-4ba3-acd2-dfe973ba9e97"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Four",
+    "cards": [
+      {
+        "ID": "628435d9-730a-4e21-b425-3092f37a0911"
+      },
+      {
+        "ID": "cdad48f5-44f0-4f29-aada-13072dbe7022"
+      },
+      {
+        "ID": "87862dbc-df3b-4ffc-b613-10a603daac8e"
+      },
+      {
+        "ID": "3fe8d2fd-c17a-4d2b-a920-9ce4803747eb"
+      }
+    ],
+    "loginID": "sp04@v3android.domain",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Robot",
+      "ID": "b5cc7943-10cf-4320-b3e8-234ffdfb41ed"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp04@v3android.domain",
+    "phone": "2223333338",
+    "ID": "5c2ec9c07620fa30d1bee3d4",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5c2ec9c07620fa30d1bee3d4-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Robot",
+        "ID": "b5cc7943-10cf-4320-b3e8-234ffdfb41ed"
+      },
+      {
+        "name": "Android",
+        "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Eight",
+    "cards": [
+      {
+        "ID": "e6ad4d3b-911b-470f-b5ed-aaee67161acf"
+      },
+      {
+        "ID": "1a2194fd-1a3c-4eda-8a24-072f1d7354cc"
+      }
+    ],
+    "loginID": "sp08@v3android.domain",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Wookiees",
+      "ID": "6d35509f-4473-45b9-b91c-d5addbd67e71"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp08@v3android.domain",
+    "ID": "5c2eca147e5da976e1e8cb33",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "ruleID": "5c2eca147e5da976e1e8cb33-da"
+    },
+    "costCenters": [
+      {
+        "name": "Android",
+        "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+      },
+      {
+        "name": "Bot",
+        "ID": "a1b53bfb-59e4-4ba3-acd2-dfe973ba9e97"
+      },
+      {
+        "name": "Wookiees",
+        "ID": "6d35509f-4473-45b9-b91c-d5addbd67e71"
+      },
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "One",
+    "cards": [
+      {
+        "ID": "3bb244d7-b586-44d8-88c1-94c8be7c9b93"
+      }
+    ],
+    "loginID": "sp1@v3android.domain",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Android",
+      "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Android Spender",
+    "emailAddress": "sp1@v3android.domain",
+    "phone": "2222223333",
+    "ID": "5c2f9e06e8d4b10e77e2f53e",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5c2f9e06e8d4b10e77e2f53e-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Rover",
+        "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+      },
+      {
+        "name": "Generic",
+        "ID": "c081fb0c-9226-4c86-8fdb-40c5884a4e8f"
+      },
+      {
+        "name": "Office Supplies",
+        "ID": "6e69aa3b-7634-4ae8-8c53-617481beda5b"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Bash",
+    "cards": [],
+    "loginID": "katrina.sundy@gmail.com",
+    "roles": ["SP", "EA"],
+    "delegateOf": null,
+    "defaultCostCenter": {
+      "name": "Entertainment",
+      "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Bug",
+    "emailAddress": "katrina.sundy@gmail.com",
+    "ID": "5e4c5ea96c5f890e3dbb9aee",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #200",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "236651e6-8260-47b3-83a0-fa02e044fd3a",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Entertainment",
+        "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+      }
+    ]
+  },
+  {
+    "lastName": "King",
+    "cards": [],
+    "loginID": "dk@v3android.domain",
+    "roles": ["SP", "insightsViewer", "EA"],
+    "employeeID": "42",
+    "defaultCostCenter": {
+      "name": "Utilities",
+      "ID": "49b3e10f-fdfe-414e-9a85-5d51dbadb115"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": [
+        {
+          "name": "Droid",
+          "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+        },
+        {
+          "name": "Entertainment",
+          "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+        },
+        {
+          "name": "Rover",
+          "ID": "177d372f-b8cd-4396-9bdb-a088624b13e6"
+        }
+      ]
+    },
+    "emailVerified": false,
+    "firstName": "Delegate",
+    "emailAddress": "dk@v3android.domain",
+    "ID": "5ddd5ee07765ea0d2e95186b",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5ddd5ee07765ea0d2e95186b-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Software",
+        "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+      },
+      {
+        "name": "Utilities",
+        "ID": "49b3e10f-fdfe-414e-9a85-5d51dbadb115"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Montoya",
+    "cards": [],
+    "loginID": "iniegao@v3android.domain",
+    "roles": ["SP", "EA"],
+    "delegateOf": [],
+    "employeeID": "23423412",
+    "defaultCostCenter": {
+      "name": "Software",
+      "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Iniego",
+    "emailAddress": "iniegao@v3android.domain",
+    "phone": "555-1212",
+    "ID": "5e279b7b9cd8d80dd56cc8ba",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5e279b7b9cd8d80dd56cc8ba-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Software",
+        "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+      }
+    ]
+  },
+  {
+    "lastName": "Man",
+    "cards": [],
+    "loginID": "ironman@v3android.domain",
+    "roles": ["SP", "EA"],
+    "delegateOf": null,
+    "defaultCostCenter": {
+      "name": "Ewoks",
+      "ID": "622198af-1352-4e02-bb13-59978836bee7"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Iron",
+    "emailAddress": "ironman@v3android.domain",
+    "phone": "555-867-5309",
+    "ID": "5e5ec2648fce6e0d875db53d",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #200",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "895715e4-33a1-4110-8bd8-008459274282",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Entertainment",
+        "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+      },
+      {
+        "name": "Ewoks",
+        "ID": "622198af-1352-4e02-bb13-59978836bee7"
+      }
+    ]
+  },
+  {
+    "lastName": "Akron",
+    "cards": [],
+    "loginID": "jenny8675309@gmail.com",
+    "roles": ["SP", "EA"],
+    "delegateOf": null,
+    "employeeID": "33",
+    "defaultCostCenter": {
+      "name": "Marketing",
+      "ID": "044bf4a1-3de0-46e6-aefb-11c60209987e"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Jenny",
+    "emailAddress": "jenny8675309@gmail.com",
+    "ID": "5ebefdc032b9440cbb2f6a3b",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #200",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "9a49f494-28ac-4c5a-b00f-6afd09130bee",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Marketing",
+        "ID": "044bf4a1-3de0-46e6-aefb-11c60209987e"
+      }
+    ]
+  },
+  {
+    "lastName": "Jo",
+    "cards": [],
+    "loginID": "jojo@v3android.domain",
+    "roles": ["SP", "EA"],
+    "delegateOf": null,
+    "defaultCostCenter": {
+      "name": "iOS-renamed ",
+      "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Jo",
+    "emailAddress": "jojo@v3android.domain",
+    "ID": "5eac52fc75479519a065bcf7",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #200",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "f903bfa4-21e3-4455-ae98-c390636fa262",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "iOS-renamed ",
+        "ID": "33856cf9-c4b8-4981-8185-e64bbf533266"
+      }
+    ]
+  },
+  {
+    "lastName": "Wick",
+    "cards": [],
+    "loginID": "wick@v3android.domain",
+    "roles": ["SP", "expenseDelegate", "EA"],
+    "delegateOf": [
+      {
+        "ID": "5c2ec9ed3598bf227f190b27",
+        "firstName": "Android",
+        "lastName": "Spender Six"
+      }
+    ],
+    "defaultCostCenter": {
+      "name": "Dennis43",
+      "ID": "17778547-20f5-4d96-bc25-1b854c64fa3c"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "John",
+    "emailAddress": "wick@v3android.domain",
+    "ID": "5e29e01a01cf790de224fe26",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5e29e01a01cf790de224fe26-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": []
+  },
+  {
+    "lastName": "Maisel",
+    "cards": [],
+    "loginID": "mm@mmm.domain",
+    "roles": ["SP"],
+    "delegateOf": null,
+    "defaultCostCenter": {
+      "name": "Marketing",
+      "ID": "044bf4a1-3de0-46e6-aefb-11c60209987e"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Miriam",
+    "archived": true,
+    "emailAddress": "mm@mmm.domain",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #200",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "ID": "5ebd8a87dfa0270cbf5796d8",
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "39cb49c8-d77b-4438-9205-ea614b8b5e86",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Marketing",
+        "ID": "044bf4a1-3de0-46e6-aefb-11c60209987e"
+      }
+    ]
+  },
+  {
+    "lastName": "One",
+    "cards": [
+      {
+        "ID": "4f0ea2c2-2f74-4c3b-b37f-993f46f1e8d6"
+      }
+    ],
+    "loginID": "sp01@v3android.domain",
+    "roles": ["insightsViewer", "SP", "EA"],
+    "delegateOf": [],
+    "defaultCostCenter": {
+      "name": "Drone",
+      "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": [
+        {
+          "name": "Drone",
+          "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+        },
+        {
+          "name": "Droid-7",
+          "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+        },
+        {
+          "name": "Entertainment",
+          "ID": "07d930f5-586a-413f-aea2-602f85bb8498"
+        }
+      ]
+    },
+    "emailVerified": false,
+    "firstName": "Number",
+    "emailAddress": "taryn@centerid.com",
+    "phone": "13346662222",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "ID": "5c2ec93ff7c9b913e782cdcf",
+    "defaultApprover": {
+      "ruleID": "5c2ec93ff7c9b913e782cdcf-da"
+    },
+    "costCenters": [
+      {
+        "name": "Generic",
+        "ID": "c081fb0c-9226-4c86-8fdb-40c5884a4e8f"
+      },
+      {
+        "name": "Office Supplies",
+        "ID": "6e69aa3b-7634-4ae8-8c53-617481beda5b"
+      },
+      {
+        "name": "Transportation",
+        "ID": "55a0b7ee-5aba-442b-b0f2-19ad645f03a3"
+      },
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      },
+      {
+        "name": "Droid-7",
+        "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+      },
+      {
+        "name": "Software",
+        "ID": "2857562b-f36c-47e9-a390-425280b80ffc"
+      },
+      {
+        "name": "Marketing-6",
+        "ID": "2ddb69cc-5c30-4ee7-b28d-2278fdd8fe99"
+      }
+    ]
+  },
+  {
+    "lastName": "Test",
+    "cards": [],
+    "loginID": "pln7dev+12345@gmail.com",
+    "roles": ["SP"],
+    "defaultCostCenter": {
+      "name": "Humanoid",
+      "ID": "94ff9357-3fac-4375-81a0-2bafc69570ee"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Paulina",
+    "emailAddress": "pln7dev+12345@gmail.com",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "ID": "5cc8a68cf62fd6113d169217",
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "1ef29d07-41a6-45d6-9b34-0cc277be4718",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Robot",
+        "ID": "b5cc7943-10cf-4320-b3e8-234ffdfb41ed"
+      },
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Test",
+    "cards": [
+      {
+        "ID": "86ab82a8-d508-4ba2-87fe-24bd3ca8bb66"
+      }
+    ],
+    "loginID": "pavel.melnikov@centerid.com",
+    "roles": ["SP"],
+    "defaultCostCenter": {
+      "name": "Android",
+      "ID": "7a806714-0e3b-4b6f-8c3f-77d7a3aa8057"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Pavlo",
+    "emailAddress": "pavel.melnikov@centerid.com",
+    "phone": null,
+    "ID": "5cf1072dad97040e07c0f014",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5cf1072dad97040e07c0f014-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Seven Dev",
+    "cards": [],
+    "loginID": "pln7dev+098765@gmail.com",
+    "roles": ["SP", "EA"],
+    "defaultCostCenter": {
+      "name": "Drone",
+      "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "emailVerified": false,
+    "firstName": "Pln ",
+    "emailAddress": "pln7dev+098765@gmail.com",
+    "ID": "5d41f2a1748dc10dabc7e71c",
+    "billingAddress": {
+      "country": "USA",
+      "address": "855 106th Ave NE, #100",
+      "state": "WA",
+      "city": "Bellevue",
+      "postalCode": "98004"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5d41f2a1748dc10dabc7e71c-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Droid-7",
+        "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+      },
+      {
+        "name": "Drone",
+        "ID": "6cd69139-9990-4a8d-a306-3789fb0dfe08"
+      }
+    ],
+    "delegateOf": null
+  },
+  {
+    "lastName": "Hrynko7",
+    "cards": [],
+    "loginID": "sergey.greenko+007@gmail.com",
+    "roles": ["SP", "expenseDelegate"],
+    "delegateOf": [
+      {
+        "ID": "5c2ec956dda146475826cb1e",
+        "firstName": "Android Spender",
+        "lastName": "Two"
+      },
+      {
+        "ID": "5c2eb30b0d96bc7d190e5934",
+        "firstName": "Android",
+        "lastName": "FM V3"
+      }
+    ],
+    "defaultCostCenter": {
+      "name": "Droid-7",
+      "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+    },
+    "orgID": "a5b1eedd-de98-4e4d-b54f-a348ca9912cd",
+    "insightsViewerOf": {
+      "costCenters": []
+    },
+    "emailVerified": false,
+    "firstName": "Serhii",
+    "emailAddress": "sergey.greenko+007@gmail.com",
+    "phone": "7578391834",
+    "ID": "5e28e2f59279a00f233d32c9",
+    "billingAddress": {
+      "country": "USA",
+      "address": "8325 128th AVE Apt 302",
+      "state": "WA",
+      "city": "Kirkland",
+      "postalCode": "98033"
+    },
+    "defaultApprover": {
+      "name": "Android Spender Four",
+      "ruleID": "5e28e2f59279a00f233d32c9-da",
+      "ID": "5c2ec9c07620fa30d1bee3d4"
+    },
+    "costCenters": [
+      {
+        "name": "Droid-7",
+        "ID": "01813da5-6237-47d5-8ffc-0f5ed4886d71"
+      }
+    ]
+  }
+]

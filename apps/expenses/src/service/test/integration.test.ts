@@ -1,11 +1,11 @@
 import { S3 } from "aws-sdk";
-import type { AxiosResponse } from "axios";
 import _ from "lodash";
 import moment from "moment";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { BookingType, type IExpense } from "@core/center-sdk";
 import {
+  AxiosResponse,
   RoleCode,
   Services,
   Time,

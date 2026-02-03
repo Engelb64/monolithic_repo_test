@@ -36,26 +36,18 @@ const DashboardTableStyled = styled(DashboardTable)`
   }
 `;
 
-const Table = ({
-  data,
-  columns,
-  loading,
-  avatar,
-  showTotal,
-  pivotType,
-  onDrillDownClick,
-  ...rest
-}) => {
+const Table = ({ data, columns, loading, avatar, showTotal, pivotType, onDrillDownClick }) => {
   const [total, setTotal] = useState(0);
   const [initialData, setData] = useState(data);
   const [sortOrder, setSortOrder] = useState("descend");
-  useEffect(() => getTotalSpend(data), [data]);
 
   const getTotalSpend = (spendData) => {
     const totalAmount = spendData.reduce((curr, amt) => curr + amt.amount, 0);
     setData(spendData);
     return setTotal(totalAmount);
   };
+
+  useEffect(() => getTotalSpend(data), [data]);
 
   const getLabelContents = (id, label, amount) => {
     const transaction = amount === 1 ? "expense" : "expenses";
@@ -84,7 +76,6 @@ const Table = ({
 
   const renderTable = () => (
     <DashboardTableStyled
-      {...rest}
       rowKey="uid"
       dataSource={initialData}
       sortDirections={["ascend", "descend"]}
@@ -115,9 +106,33 @@ const Table = ({
           dataIndex: "amount",
           align: "right",
           defaultSortOrder: "descend",
-          sorter: (a, b) => (a.amount > b.amount ? 1 : -1),
+          sorter: (first, second) => (first.amount > second.amount ? 1 : -1),
           render: (val, rec) => <FormattedNumber value={val} currencyCode={rec.currencyCode} />,
           sortOrder,
+          onHeaderCell: () => ({
+            tabIndex: 0,
+            role: "button",
+            "aria-label": (() => {
+              if (sortOrder === "ascend") {
+                return `Sorted by ${columns[0]} ascending. Press Enter or Space to sort descending.`;
+              }
+              if (sortOrder === "descend") {
+                return `Sorted by ${columns[0]} descending. Press Enter or Space to sort ascending.`;
+              }
+              return `Sort by ${columns[0]}`;
+            })(),
+            "aria-sort": (() => {
+              if (sortOrder === "ascend") return "ascending";
+              if (sortOrder === "descend") return "descending";
+              return "none";
+            })(),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.currentTarget.click();
+              }
+            },
+          }),
         },
       ]}
       footer={() =>

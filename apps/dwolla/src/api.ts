@@ -5,7 +5,7 @@ import _ from "lodash";
 import type { Document } from "mongodb";
 import { v4 } from "uuid";
 
-import { Organizations } from "@core/center-sdk";
+import { Organizations, ReimbursementStatus, type ReimbursementStatusType } from "@core/center-sdk";
 import {
   ApiResponse,
   CIDError,
@@ -36,7 +36,6 @@ import { MongoDwollaTransfer, TransferAction } from "./MongoDwollaTransfer";
 import { Report } from "./report";
 import {
   DwollaEvent,
-  type DwollaPaymentStatus,
   type DwollaSecrets,
   type FindDwollaTransferParams,
   type ICreateCustomer,
@@ -397,8 +396,7 @@ export class API extends LambdaApi {
         return ApiResponse.invalidRequest("Invalid signature");
       }
 
-      // @ts-expect-error TS2322
-      let status: DwollaPaymentStatus = null;
+      let status: ReimbursementStatusType | undefined = undefined;
       let fundingSourceId = "";
 
       const customerId = getIdFromLink(webhook._links, "customer");
@@ -412,19 +410,19 @@ export class API extends LambdaApi {
       switch (webhook.topic) {
         // Webhooks for transfer status
         case DwollaEvent.CUSTOMER_TRANSFER_CREATED:
-          status = "Pending Payment";
+          status = ReimbursementStatus.pendingPayment;
           break;
         case DwollaEvent.CUSTOMER_TRANSFER_COMPLETED:
-          status = "Paid - Direct";
+          status = ReimbursementStatus.paidDirect;
           break;
         case DwollaEvent.CUSTOMER_BANK_TRANSFER_CANCELLED:
         case DwollaEvent.CUSTOMER_TRANSFER_CANCELLED:
-          status = "Payment Cancelled";
+          status = ReimbursementStatus.paymentCancelled;
           break;
         case DwollaEvent.CUSTOMER_BANK_TRANSFER_CREATION_FAILED:
         case DwollaEvent.CUSTOMER_BANK_TRANSFER_FAILED:
         case DwollaEvent.CUSTOMER_TRANSFER_FAILED:
-          status = "Payment Error";
+          status = ReimbursementStatus.paymentError;
           break;
 
         // Webhooks for funding sources
@@ -1130,7 +1128,7 @@ export class API extends LambdaApi {
 
         await Dwolla.summarizeTransferNotification(
           ctx?.user?.orgID,
-          [DwollaEvent.CUSTOMER_TRANSFER_CREATED],
+          new Set([DwollaEvent.CUSTOMER_TRANSFER_CREATED]),
           ctx,
           originalTransfer?.batchID,
         );
@@ -1317,11 +1315,11 @@ export class API extends LambdaApi {
     }
     await Dwolla.summarizeTransferNotification(
       orgID,
-      [
+      new Set([
         DwollaEvent.CUSTOMER_TRANSFER_CREATED,
         DwollaEvent.CUSTOMER_TRANSFER_COMPLETED,
         DwollaEvent.CUSTOMER_TRANSFER_FAILED,
-      ],
+      ]),
       ctx,
     );
     return ApiResponse.noContent();

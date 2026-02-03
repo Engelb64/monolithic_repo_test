@@ -75,7 +75,11 @@ export const CardScheduledEventIcon = ({ event }: Props) => {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="flex size-5 items-center justify-center rounded-full bg-primary-300">
+          <div
+            role="img"
+            aria-label={getText(event)}
+            className="flex size-5 cursor-help items-center justify-center rounded-full bg-primary-300"
+          >
             {Icon && <Icon className="fill-none text-primary-400" size="0.75rem" />}
           </div>
         </TooltipTrigger>

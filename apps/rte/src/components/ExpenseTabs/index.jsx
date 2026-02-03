@@ -42,6 +42,46 @@ const media = generateMedia({ large: `${largeSize}px` });
 const SEARCH_BAR_POSITION_ABOVE = "above";
 const SEARCH_BAR_POSITION_ADJ = "adjacent";
 
+const TabsWrapper = styled.div`
+  overflow: visible !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+`;
+
+const TabsBarWrapper = styled.div`
+  align-items: flex-end !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  margin-bottom: 1.5rem !important;
+
+  ${media.lessThan("large")`
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  `};
+`;
+
+const SearchBarWrapper = styled.div`
+  line-height: 20px !important;
+  order: 2 !important;
+
+  ${media.lessThan("large")`
+    width: 100%;
+    order: 1;
+    margin-bottom: 1rem;
+  `};
+`;
+
+const TabsNavWrapper = styled.div`
+  float: none !important;
+  order: 1 !important;
+
+  ${media.lessThan("large")`
+    order: 2;
+    width: 100% !important;
+  `};
+`;
+
 // Dictionary to get a viewName by renderView and tab id
 export const viewNames = {
   hub: {
@@ -58,8 +98,8 @@ export const viewNames = {
     archived: ExpensesViewNames.InsightsArchived,
     all: ExpensesViewNames.InsightsAll,
   },
+  /** @deprecated This section should be blocked in the UI but is still tightly integrated into tests. */
   myApprovals: {
-    todo: ExpensesViewNames.EAToDo,
     done: ExpensesViewNames.EADone,
   },
 };
@@ -87,37 +127,13 @@ const TabsStyled = styled(Tabs)`
     }
   }
 
-  .ant-tabs-extra-content {
-    line-height: 20px !important;
-    float: none !important;
-    order: 2 !important;
-
-    ${media.lessThan("large")`
-      width: 100%;
-      order: 1;
-    `};
-  }
-
   .ant-tabs-bar {
-    align-items: flex-end !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    margin-bottom: 1.5rem !important;
-
-    ${media.lessThan("large")`
-      flex-direction: column !important;
-      align-items: flex-start !important;
-    `};
+    margin-bottom: 0 !important;
   }
 
-  .ant-tabs-nav-container {
-    float: none !important;
-    order: 1 !important;
-
-    ${media.lessThan("large")`
-      order: 2 !important;
-      width: 100% !important;
-    `};
+  .ant-tabs-bar:focus-visible .ant-tabs-tab-active {
+    outline: auto;
+    outline-offset: 4px;
   }
 `;
 
@@ -394,23 +410,39 @@ const ExpenseTabs = ({
               })}
             </Section>
           )}
-          <TabsStyled
-            tabBarExtraContent={
-              searchBarPosition === SEARCH_BAR_POSITION_ADJ &&
-              renderSearchBar({
-                styling: {
-                  marginBottom: isMobile ? "1rem" : ".5rem",
-                  width: isMobile ? "100%" : "40rem",
-                },
-              })
-            }
-            defaultActiveKey={filter.selectedTab}
-            animated={false}
-            destroyInactiveTabPane
-            onChange={handleSelectTab}
-          >
-            {getTabs()}
-          </TabsStyled>
+          {searchBarPosition === SEARCH_BAR_POSITION_ADJ ? (
+            <TabsWrapper>
+              <TabsBarWrapper>
+                <TabsNavWrapper>
+                  <TabsStyled
+                    defaultActiveKey={filter.selectedTab}
+                    animated={false}
+                    destroyInactiveTabPane
+                    onChange={handleSelectTab}
+                  >
+                    {getTabs()}
+                  </TabsStyled>
+                </TabsNavWrapper>
+                <SearchBarWrapper>
+                  {renderSearchBar({
+                    styling: {
+                      marginBottom: isMobile ? "1rem" : ".5rem",
+                      width: isMobile ? "100%" : "40rem",
+                    },
+                  })}
+                </SearchBarWrapper>
+              </TabsBarWrapper>
+            </TabsWrapper>
+          ) : (
+            <TabsStyled
+              defaultActiveKey={filter.selectedTab}
+              animated={false}
+              destroyInactiveTabPane
+              onChange={handleSelectTab}
+            >
+              {getTabs()}
+            </TabsStyled>
+          )}
         </>
       )}
     </MediaQuery>

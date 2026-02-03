@@ -1665,7 +1665,7 @@ describe("Project bookings", () => {
     /**
      * Endpoint can simulate good enough match scenarios
      */
-    describe("good scenario", () => {
+    describe("good scenario", { retry: 1 }, () => {
       it("should be able to create good card scenario for airfare", async () => {
         const bookingType = BookingType.airfare;
         const body = {

@@ -2,9 +2,9 @@
   "extends": "@core/tsconfig/base.json",
   "include": ["."],
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "moduleResolution": "node"
+    "emitDecoratorMetadata": true
   }
 }

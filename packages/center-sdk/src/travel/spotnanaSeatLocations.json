@@ -1,0 +1,12 @@
+{
+  "seatLocations": [
+    {
+      "ID": "AISLE",
+      "name": "Aisle"
+    },
+    {
+      "ID": "WINDOW",
+      "name": "Window"
+    }
+  ]
+}

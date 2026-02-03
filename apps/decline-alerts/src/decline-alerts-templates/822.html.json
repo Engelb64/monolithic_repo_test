@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}} - Wrong CVV2",
+  "subject": "CenterCard Decline Notification - Wrong CVV2",
   "plainText": "Hello {{fname}},\n\nWe noticed your recent transaction of ${{amount}} at {{merchant}} was declined due to an incorrect CVV2 (three-digit security code) being entered. To resolve this issue, please verify the CVV2 code:\n\n\tFor your physical card, check the code on the back of the card.\n\tFor virtual cards, you can find this information in the CenterCard app:\n\t\tCenterCard app: Go to Cards > click on the card image > show card number.\n\t\tCenterCard web: Go to Spend > Card > show card number.\n\nIf you require further assistance, please don’t hesitate to reach out to Center Support at {{supportEmail}} or call us at {{supportPhone}}.\n\nThanks,\nCenter Team",
   "sendCopy": false,
   "notifySupport": true

@@ -1,9 +1,14 @@
 import _ from "lodash";
 
 import { getCycleFrequencyText, type ICard, type ICardProgramInstance } from "@core/cards-sdk";
-import { Card, Organizations, type IOrganization } from "@core/center-sdk";
 import {
-  AWSUtils,
+  Card,
+  IUserCommunicationPreferences,
+  Organizations,
+  type IOrganization,
+} from "@core/center-sdk";
+import {
+  CIDError,
   getLambdaServiceRequest,
   RoleCode,
   S3UtilsV2,
@@ -38,13 +43,13 @@ export const DeclineCodes = {
   cycleAmountLimit: "787",
   mccNotAvailable: "790",
 } as const;
+const advancedDeclineCodes = new Set<string>(Object.values(DeclineCodes));
 
 export type IMessageFields = {
-  appLink: string;
   accountcode: string;
   amount: string;
+  appLink: string;
   cardLastFour: string;
-  cardholder: string;
   chemail: string;
   chfirstname: string;
   chlastname: string;
@@ -56,22 +61,6 @@ export type IMessageFields = {
   manager?: string;
 };
 
-type IUserCommunicationEmailPreferences = {
-  allowDeclineAlerts?: boolean;
-  alternateEmail?: string;
-  optOut?: boolean;
-};
-
-type IUserCommunicationPreferences = {
-  emails: IUserCommunicationEmailPreferences;
-  isDeleted: boolean;
-  orgID: string;
-  pushNotifications: {
-    optOut?: boolean;
-  };
-  userID: string;
-};
-
 type INotificationPreferences = {
   isEnabled: boolean;
   recipients: string[];
@@ -79,22 +68,21 @@ type INotificationPreferences = {
 };
 
 const INVALID_DATE_DECLINE_CODE = "784";
+
 export class Utils {
-  ctx: IContext;
-  region: string;
-  bucket: string;
-  S3: S3UtilsV2;
+  private ctx: IContext;
+  private bucket: string;
+  private S3: S3UtilsV2;
 
   constructor(ctx: IContext) {
     const configBucket = ctx.config.buckets?.config;
     if (!configBucket) {
       throw new Error("Config bucket is not defined");
     }
-
-    this.region = ctx.config.region;
     this.bucket = configBucket;
+
     this.ctx = ctx;
-    this.S3 = new S3UtilsV2(ctx);
+    this.S3 = new S3UtilsV2(this.ctx);
   }
 
   // contains card.orgID and card.cardholderID so we know org and user
@@ -104,7 +92,9 @@ export class Utils {
     } catch (err) {
       // @ts-expect-error TS2322
       if (err.statusCode !== 404) {
-        this.ctx.logger.error(`Error occurred while card ${cardToken}`, { error: err });
+        this.ctx.logger.error(`Error occurred while card ${cardToken}`, {
+          error: CIDError.exposeErrorProperties(err),
+        });
       }
       return undefined;
     }
@@ -180,34 +170,35 @@ export class Utils {
     request.queryParams = { orgid: orgID };
     request.checkOrg = true; // required for orgID to be used
 
-    this.ctx.logger.info(
+    this.ctx.logger.verbose(
       `getCommPref request calling as ${this.ctx.user.ID} in org ${this.ctx.user.orgID}`,
-      request,
+      { request: _.omit(request, ["ctx"]) },
     );
-    let commPref: IUserCommunicationPreferences[] = [];
 
     try {
       const response = await request.send();
-      commPref = response?.items;
+      const commPref: IUserCommunicationPreferences[] = response?.items ?? [];
+      return commPref;
     } catch (err) {
       // @ts-expect-error TS18046
       if (err.statusCode !== 404) {
-        this.ctx.logger.error(`Error occurred while getting comm prefs for org ${orgID}`, err);
+        this.ctx.logger.error(`Error occurred while getting comm prefs for org ${orgID}`, {
+          err: CIDError.exposeErrorProperties(err),
+        });
       }
+      return [];
     }
-
-    return commPref;
   }
 
   private getCommPref(
     userId: string,
     orgCommPrefs: IUserCommunicationPreferences[],
-  ): IUserCommunicationPreferences {
+  ): IUserCommunicationPreferences | undefined {
     const commPref: any = _.find(orgCommPrefs, (entry) => {
       return entry.userID == userId;
     });
     if (commPref) {
-      commPref.emails = commPref.emails || {};
+      commPref.emails ||= {};
     }
 
     return commPref;
@@ -215,11 +206,11 @@ export class Utils {
 
   private async checkTemplateExists(tplName: string): Promise<boolean> {
     try {
-      await AWSUtils.createS3(this.ctx).headObject({ Bucket: this.bucket, Key: tplName }).promise();
-
-      return true;
+      return await this.S3.fileExists(this.bucket, tplName, { throwError: true });
     } catch (error) {
-      this.ctx.logger.error("Failed to get metadata for template", { error });
+      this.ctx.logger.error("Failed to get metadata for template", {
+        error: CIDError.exposeErrorProperties(error),
+      });
 
       return false;
     }
@@ -274,7 +265,7 @@ export class Utils {
   static isFMValid = (user) =>
     user.roles.includes(RoleCode.FM) && user.emailStatus === "deliverable";
 
-  async prepareEmail(ctx: IContext, message: IDeclineMessage): Promise<void> {
+  async prepareEmail(message: IDeclineMessage): Promise<void> {
     const { cardToken, amount, merchant, expirationDate } = message;
     let { declineCode } = message;
 
@@ -285,26 +276,41 @@ export class Utils {
     const { ignoreCodes, validCardStatus } = generalSettings;
 
     if (ignoreCodes.includes(declineCode.toString())) {
-      this.ctx.logger.info(`Declined code ${declineCode} is ignore`);
+      this.ctx.logger.info(`Declined code '${declineCode}' is ignored`);
       return;
     }
 
     const card = await this.getCard(cardToken);
-    const cardLastFour = card?.last4;
-
     if (!card) {
-      this.ctx.logger.warn(`Cannot find card ${cardToken} in env ${this.ctx.env}.`);
+      this.ctx.logger.warn(`Cannot find card '${cardToken}' in env ${this.ctx.env}.`);
+      return;
+    }
+
+    const disableNotifications = await this.ctx.params!.featureFlags!.getFlagValue(
+      {
+        organization: { key: card.orgID },
+      },
+      "kill-switch-disable-notifications",
+    );
+    if (disableNotifications) {
+      this.ctx.logger.info(
+        `Notifications are disabled for org ${card.orgID}, skipping email send.`,
+      );
       return;
     }
 
     this.ctx.logger.info(`Have been found ${card.cardReferenceID} card in ${card.orgID} org.`);
     this.ctx.user.orgID = card.orgID;
 
-    const cardExpirationYYMM = card.expirationYYMM;
-    if (declineCode.toString() === INVALID_DATE_DECLINE_CODE && cardExpirationYYMM) {
+    if (!validCardStatus.includes(card.statusCode)) {
+      this.ctx.logger.info(`Card status '${card.statusCode}' is ignored: not valid`);
+      return;
+    }
+
+    if (declineCode.toString() === INVALID_DATE_DECLINE_CODE && card.expirationYYMM) {
       const [year, month] = [
-        Number.parseInt(cardExpirationYYMM?.slice(0, 2), 10),
-        Number.parseInt(cardExpirationYYMM?.slice(2), 10),
+        Number.parseInt(card.expirationYYMM.slice(0, 2), 10),
+        Number.parseInt(card.expirationYYMM.slice(2), 10),
       ];
 
       if (`${year - 4}${month}` === expirationDate) {
@@ -312,29 +318,21 @@ export class Utils {
       }
     }
 
-    if (!validCardStatus.includes(card.statusCode)) {
-      this.ctx.logger.info(`${card.statusCode} status is ignore`);
-      return;
-    }
-
     const cardholder = await this.getCardholder(card.cardholderID, card.orgID);
     const org: IOrganization = await this.getOrg(card.orgID);
 
-    const advancedCardDeclineNotificationsEnabled = await ctx.params?.featureFlags?.getFlagValue(
-      {
-        organization: { key: card.orgID },
-        user: { key: cardholder.ID, email: cardholder.emailAddress },
-      },
-      "release-advanced-card-decline-notifications",
-    );
-
-    const advancedDeclineCodes = Object.values(DeclineCodes);
+    const advancedCardDeclineNotificationsEnabled =
+      await this.ctx.params?.featureFlags?.getFlagValue(
+        {
+          organization: { key: card.orgID },
+          user: { key: cardholder.ID, email: cardholder.emailAddress },
+        },
+        "release-advanced-card-decline-notifications",
+      );
 
     if (
       advancedCardDeclineNotificationsEnabled &&
-      advancedDeclineCodes.includes(
-        declineCode.toString() as (typeof DeclineCodes)[keyof typeof DeclineCodes],
-      )
+      advancedDeclineCodes.has(declineCode.toString())
     ) {
       declineCode = `${declineCode}_advanced`;
     }
@@ -385,12 +383,11 @@ export class Utils {
     });
 
     const fields: IMessageFields = {
-      appLink: `${Utils.getBaseUrl(ctx.env)}/login?orgid=${encodeURIComponent(card.orgID)}`,
+      appLink: `${Utils.getBaseUrl(this.ctx.env)}/login?orgid=${encodeURIComponent(card.orgID)}`,
       merchant,
       amount: Number.parseFloat(amount).toLocaleString(),
       spender: `${cardholder.firstName} ${cardholder.lastName} (${cardholder.emailAddress})`,
-      cardholder: `${cardholder.firstName} ${cardholder.lastName}`,
-      cardLastFour: cardLastFour || "",
+      cardLastFour: card.last4 || "",
       code: declineCode,
       cycleFrequency: getCycleFrequencyText(card),
       orgname: org.name,

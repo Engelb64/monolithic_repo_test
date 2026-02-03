@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useContext,
+  useMemo,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
@@ -32,13 +33,24 @@ const CheckboxInner = memo(
     isLocked,
     handleCheck,
     shouldShowLoadingSpinner,
+    date,
+    merchantName,
   }: {
     checked: boolean;
     handleCheck: () => void;
     shouldShowLoadingSpinner: boolean;
+    date?: string;
     isLocked?: boolean;
+    merchantName?: string;
   }) => {
     const { ref, inView } = useInView();
+
+    const ariaLabel = useMemo(() => {
+      const parts = ["Select expense"];
+      if (merchantName) parts.push(merchantName);
+      if (date) parts.push(date);
+      return parts.join(" ");
+    }, [merchantName, date]);
 
     return (
       <div ref={ref}>
@@ -47,9 +59,11 @@ const CheckboxInner = memo(
             <Checkbox
               disabled={isLocked}
               checked={checked}
+              // eslint-disable-next-line tailwindcss/no-custom-classname
               className={shouldShowLoadingSpinner ? "checkbox-loading" : ""}
               onChange={handleCheck}
               onClick={(e) => e.stopPropagation()}
+              aria-label={ariaLabel}
             />
           </ConditionalToolTip>
         )}
@@ -60,7 +74,13 @@ const CheckboxInner = memo(
 
 type ExpenseCheckboxProps = {
   checked: boolean;
-  record: ExpenseRecord;
+  record: ExpenseRecord & {
+    dateTime?: string;
+    merchant?: {
+      name?: string;
+    };
+    postedDateTime?: string;
+  };
   setSelectedRowKeys: Dispatch<SetStateAction<string[]>>;
   setSelectedRows: Dispatch<SetStateAction<ExpenseRecord[]>>;
 };
@@ -71,7 +91,10 @@ export const ExpenseCheckbox = ({
   setSelectedRows,
   setSelectedRowKeys,
 }: ExpenseCheckboxProps) => {
-  const { ID: userID } = useContext(AuthUserContext);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  const authUserContext = useContext(AuthUserContext);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+  const userID = authUserContext?.ID;
 
   const handleCheck = useCallback(() => {
     setSelectedRows((prevRows) =>
@@ -86,12 +109,17 @@ export const ExpenseCheckbox = ({
 
   const shouldShowLoadingSpinner = !!(isLocked && (!originatorId || originatorId === userID));
 
+  const merchantName = record.merchant?.name;
+  const date = record.postedDateTime || record.dateTime;
+
   return (
     <CheckboxInner
       checked={checked}
       isLocked={isLocked}
       handleCheck={handleCheck}
       shouldShowLoadingSpinner={shouldShowLoadingSpinner}
+      date={date}
+      merchantName={merchantName}
     />
   );
 };

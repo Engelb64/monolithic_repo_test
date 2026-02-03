@@ -4,7 +4,7 @@
   "description": "Service for GLobal Policy Run",
   "scripts": {
     "prebuild": "rm -rf dist",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
@@ -24,6 +24,7 @@
     "@core/service": "workspace:*",
     "@core/sqs": "workspace:*",
     "aws-sdk": "2.1502.0",
+    "cross-spawn": "7.0.6",
     "minimist": "~1.2.5",
     "uuid": "^9.0.1",
     "zod": "~3.24.4"
@@ -42,7 +43,7 @@
     "esbuild": "^0.19.9",
     "source-map-support": "^0.5.21",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9"
   },
   "eslintConfig": {

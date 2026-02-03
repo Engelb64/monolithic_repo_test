@@ -18,9 +18,13 @@ import type {
   UserMigrationData,
 } from "./types";
 
+const canBeRetried = (error) =>
+  error.statusCode === 429 || error.code === "TooManyRequestsException";
+
 const BACKOFF_OPTIONS = {
-  startingDelay: 60_000,
-  retry: (error) => error instanceof AuthProviderApiError && error.statusCode === 429,
+  delayFirstAttempt: true,
+  startingDelay: 100,
+  retry: canBeRetried,
 };
 
 const main = async (): Promise<void> => {
@@ -65,10 +69,14 @@ const processCenterDynamoUsers = async (
   const { ctx, fronteggClient } = scriptDependencies;
   const users = await Fetch.dynamoUsersByOrgID(ctx, organization.ID);
 
-  const migrationDataLimit = pLimit(100);
+  const migrationDataLimit = pLimit(1);
 
   const rawMigrationData = await Promise.all(
-    users.map((user) => migrationDataLimit(() => getMigrationData(scriptDependencies, user))),
+    users.map((user) =>
+      migrationDataLimit(() =>
+        backOff(() => getMigrationData(scriptDependencies, user), BACKOFF_OPTIONS),
+      ),
+    ),
   );
 
   const migrationData = rawMigrationData.filter(Boolean) as UserMigrationData[];
@@ -94,7 +102,7 @@ const processCenterDynamoUsers = async (
     await waitForBulkUsersCreation(scriptDependencies, processID);
   }
 
-  const updateUsersLimit = pLimit(10);
+  const updateUsersLimit = pLimit(1);
 
   await Promise.allSettled(
     migrationData.map((userData) =>
@@ -142,17 +150,21 @@ const getMigrationData = async (
       Fetch.cognitoUserByEmail(ctx, user.loginID),
     ]);
 
+    ctx.logger.info(`Migration data gathered for user '${user.loginID}'`);
+
     return {
       cognitoUser,
       sameEmailUsers,
       user,
     };
   } catch (error) {
+    if (canBeRetried(error)) {
+      throw error;
+    }
+
     ctx.logger.error(`Error processing user '${user.loginID}'`, { error });
 
     return undefined;
-  } finally {
-    ctx.logger.info(`Migration data gathered for user '${user.loginID}'`);
   }
 };
 
@@ -195,11 +207,9 @@ const updateUserInFrontegg = async (
 
     ctx.logger.info(`User '${migrationData.user.loginID}' updated in Frontegg`);
   } catch (error) {
-    if (error instanceof AuthProviderApiError && error.statusCode === 429) {
-      throw error;
+    if (!canBeRetried(error)) {
+      ctx.logger.error(`Error updating user '${migrationData.user.loginID}'`, { error });
     }
-
-    ctx.logger.error(`Error updating user '${migrationData.user.loginID}'`, { error });
 
     throw error;
   }

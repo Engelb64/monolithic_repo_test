@@ -1,5 +1,5 @@
 import { AssertionError } from "assert";
-import { SessionProvider } from "@intacct/intacct-sdk";
+import * as IA from "@intacct/intacct-sdk";
 import type { IFunction } from "@intacct/intacct-sdk/dist/Functions";
 import { ReadByQuery, ReadMore } from "@intacct/intacct-sdk/dist/Functions/Common";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -79,6 +79,8 @@ describe("IntacctClient", () => {
     });
 
     it("should return an instance of IntacctClient when all params are provided", async () => {
+      vi.spyOn(IA.SessionProvider, "factory").mockResolvedValue({} as unknown as IA.ClientConfig);
+      vi.spyOn(IA, "OnlineClient").mockReturnValue({} as unknown as IA.OnlineClient);
       try {
         const client = await IntacctClient.getClient(ctx, {
           senderID: "someIntacctSenderID",
@@ -90,12 +92,12 @@ describe("IntacctClient", () => {
         });
         expect(client);
       } catch (err) {
-        expect(err).to.exist;
+        expect(err).to.not.exist;
       }
     });
 
     it("should throw auth error when invalid credentials are provided", async () => {
-      vi.spyOn(SessionProvider, "factory").mockImplementation(() => {
+      vi.spyOn(IA.SessionProvider, "factory").mockImplementation(() => {
         throw new Error(String(ERR_CODE.AUTH_ERROR));
       });
       try {
@@ -115,7 +117,7 @@ describe("IntacctClient", () => {
 
     it("should throw unhandled error when error code isn't auth error", async () => {
       const message = "Sign-in error with unknown error code XL00000001";
-      vi.spyOn(SessionProvider, "factory").mockImplementation(() => {
+      vi.spyOn(IA.SessionProvider, "factory").mockImplementation(() => {
         throw new Error(message);
       });
       try {

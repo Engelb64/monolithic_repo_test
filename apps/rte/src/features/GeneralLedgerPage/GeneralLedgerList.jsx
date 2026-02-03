@@ -16,11 +16,17 @@ import DrillDownLink from "../../components/Dashboards/DrillDownLink";
 
 const { TABLET_LANDSCAPE } = MQBreakPoints;
 
-const ActionBtn = styled.div`
+const ActionBtn = styled.button`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const MutedSpan = styled.span`
@@ -50,9 +56,9 @@ const GeneralLedgerList = (props) => {
     (account) => {
       let conn = null;
       if (account.connectorID) {
-        conn = erpConnectors.find((c) => c.ID === account.connectorID);
+        conn = erpConnectors.find((connector) => connector.ID === account.connectorID);
       } else if (account.connectorTypeCode) {
-        conn = erpConnectors.find((c) => c.type === account.connectorTypeCode);
+        conn = erpConnectors.find((connector) => connector.type === account.connectorTypeCode);
       }
       return conn ? conn.name : "";
     },
@@ -112,143 +118,205 @@ const GeneralLedgerList = (props) => {
     />
   );
 
-  const renderTable = () => {
-    const columns = () => {
-      const renderActions = (rec) => {
-        const { ID, name } = rec;
-        const getActionItems = () => {
-          const menuItems = [];
+  const getColumns = () => {
+    const renderActions = (rec) => {
+      const { ID } = rec;
+      const getActionItems = () => {
+        const menuItems = [];
 
-          menuItems.push({
-            actionLabel: "Edit GL account",
-            onClick: () => handleEdit(ID),
-          });
+        menuItems.push({
+          actionLabel: "Edit GL account",
+          onClick: () => handleEdit(ID),
+        });
 
-          return menuItems.map((m) => {
-            const id = `${m.actionLabel}-${ID}`;
-            return (
-              <Menu.Item key={id} id={id} disabled={m.disabled} onClick={m.onClick}>
-                {m.actionLabel}
-              </Menu.Item>
-            );
-          });
-        };
-        const actionsMenu = <Menu>{getActionItems()}</Menu>;
-        return (
-          <Dropdown
-            id={`actions-${ID}`}
-            overlay={actionsMenu}
-            trigger={["click"]}
-            placement="bottomRight"
-            getPopupContainer={() => document.querySelector("#general-ledger-table")}
-            disabled={disabled}
-          >
-            <ActionBtn $disabled={disabled}>
-              <EllipsisImage role="img" aria-label={`Actions menu for GL account ${name}`} />
-            </ActionBtn>
-          </Dropdown>
-        );
+        return menuItems.map((menuItem) => {
+          const id = `${menuItem.actionLabel}-${ID}`;
+          return (
+            <Menu.Item key={id} id={id} disabled={menuItem.disabled} onClick={menuItem.onClick}>
+              {menuItem.actionLabel}
+            </Menu.Item>
+          );
+        });
       };
-
-      const cols = [
-        {
-          title: "GL code",
-          dataIndex: "code",
-          key: "code",
-          defaultSortOrder: "ascend",
-          sortOrder: codeSortOrder,
-          sorter: (a, b) => {
-            const codeA = a.code.toLowerCase();
-            const codeB = b.code.toLowerCase();
-            return codeA.localeCompare(codeB);
-          },
-          render: (val, rec) => (
-            <DrillDownLink
-              data-testid="gl-code-link"
-              onClick={() => {
-                handleEdit(rec.ID);
-              }}
-              style={{
-                maxWidth: "100px",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {renderHighlighter(val)}
-            </DrillDownLink>
-          ),
-        },
-        {
-          title: "GL name",
-          dataIndex: "name",
-          key: "name",
-          className: "wrap-text",
-          sortOrder: nameSortOrder,
-          sorter: (a, b) => {
-            const nameA = a.name.toLowerCase();
-            const nameB = b.name.toLowerCase();
-            return nameA.localeCompare(nameB);
-          },
-          render: (val, rec) => (
-            <span
-              data-testid="gl-name"
-              onClick={() => {
-                handleEdit(rec.ID);
-              }}
-            >
-              {renderHighlighter(val)}
-            </span>
-          ),
-        },
-        {
-          title: "Connected ERP",
-          dataIndex: "externalID",
-          key: "externalID",
-          sortOrder: connectorSortOrder,
-          sorter: (a, b) => {
-            const nameA = lookupErpName(a).toLowerCase();
-            const nameB = lookupErpName(b).toLowerCase();
-            return nameA.localeCompare(nameB);
-          },
-          hide: !integrationEnabled,
-          render: (val, acc) => {
-            const erpName = lookupErpName(acc);
-            return erpName ? (
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions
-              <span data-testid="gl-connected-erp" onClick={() => handleEdit(acc.ID)}>
-                {renderHighlighter(erpName)}
-              </span>
-            ) : (
-              <MutedSpan
-                data-testid="gl-connected-erp"
-                onClick={() => {
-                  handleEdit(acc.ID);
-                }}
-              >
-                {renderHighlighter("Not linked")}
-              </MutedSpan>
-            );
-          },
-        },
-        {
-          key: "actions",
-          width: "4%",
-          hideOnSmall: true,
-          render: (val, rec) => renderActions(rec),
-        },
-      ];
-      return cols.filter(
-        ({ hideOnSmall = false, hide = false }) => !(isDesktopOrLaptop && hideOnSmall) && !hide,
+      const actionsMenu = <Menu>{getActionItems()}</Menu>;
+      return (
+        <Dropdown
+          id={`actions-${ID}`}
+          overlay={actionsMenu}
+          trigger={["click"]}
+          placement="bottomRight"
+          getPopupContainer={() => document.querySelector("#general-ledger-table")}
+          disabled={disabled}
+        >
+          <ActionBtn
+            type="button"
+            data-testid={`invoke-actions-btn-${ID}`}
+            $disabled={disabled}
+            aria-label="More options"
+            aria-haspopup="menu"
+          >
+            <EllipsisImage role="img" />
+          </ActionBtn>
+        </Dropdown>
       );
     };
 
+    const cols = [
+      {
+        title: "GL code",
+        dataIndex: "code",
+        key: "code",
+        defaultSortOrder: "ascend",
+        sortOrder: codeSortOrder,
+        sorter: (first, second) => {
+          const codeA = first.code.toLowerCase();
+          const codeB = second.code.toLowerCase();
+          return codeA.localeCompare(codeB);
+        },
+        onHeaderCell: () => ({
+          tabIndex: 0,
+          role: "button",
+          "aria-label": (() => {
+            if (codeSortOrder === "ascend") {
+              return "Sorted by GL code ascending. Press Enter or Space to sort descending.";
+            }
+            if (codeSortOrder === "descend") {
+              return "Sorted by GL code descending. Press Enter or Space to sort ascending.";
+            }
+            return "Sort by GL code";
+          })(),
+          "aria-sort": (() => {
+            if (codeSortOrder === "ascend") return "ascending";
+            if (codeSortOrder === "descend") return "descending";
+            return "none";
+          })(),
+          onKeyDown: (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              event.currentTarget.click();
+            }
+          },
+        }),
+        render: (val, rec) => (
+          <DrillDownLink
+            data-testid="gl-code-link"
+            onClick={() => {
+              handleEdit(rec.ID);
+            }}
+            style={{
+              maxWidth: "100px",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {renderHighlighter(val)}
+          </DrillDownLink>
+        ),
+      },
+      {
+        title: "GL name",
+        dataIndex: "name",
+        key: "name",
+        className: "wrap-text",
+        sortOrder: nameSortOrder,
+        sorter: (first, second) => {
+          const nameA = first.name.toLowerCase();
+          const nameB = second.name.toLowerCase();
+          return nameA.localeCompare(nameB);
+        },
+        onHeaderCell: () => ({
+          tabIndex: 0,
+          role: "button",
+          "aria-label": (() => {
+            if (nameSortOrder === "ascend") {
+              return "Sorted by GL name ascending. Press Enter or Space to sort descending.";
+            }
+            if (nameSortOrder === "descend") {
+              return "Sorted by GL name descending. Press Enter or Space to sort ascending.";
+            }
+            return "Sort by GL name";
+          })(),
+          "aria-sort": (() => {
+            if (nameSortOrder === "ascend") return "ascending";
+            if (nameSortOrder === "descend") return "descending";
+            return "none";
+          })(),
+          onKeyDown: (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              event.currentTarget.click();
+            }
+          },
+        }),
+        render: (val, rec) => (
+          <span
+            data-testid="gl-name"
+            onClick={() => {
+              handleEdit(rec.ID);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleEdit(rec.ID);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+          >
+            {renderHighlighter(val)}
+          </span>
+        ),
+      },
+      {
+        title: "Connected ERP",
+        dataIndex: "externalID",
+        key: "externalID",
+        sortOrder: connectorSortOrder,
+        sorter: (first, second) => {
+          const nameA = lookupErpName(first).toLowerCase();
+          const nameB = lookupErpName(second).toLowerCase();
+          return nameA.localeCompare(nameB);
+        },
+        hide: !integrationEnabled,
+        render: (val, acc) => {
+          const erpName = lookupErpName(acc);
+          return erpName ? (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions
+            <span data-testid="gl-connected-erp" onClick={() => handleEdit(acc.ID)}>
+              {renderHighlighter(erpName)}
+            </span>
+          ) : (
+            <MutedSpan
+              data-testid="gl-connected-erp"
+              onClick={() => {
+                handleEdit(acc.ID);
+              }}
+            >
+              {renderHighlighter("Not linked")}
+            </MutedSpan>
+          );
+        },
+      },
+      {
+        key: "actions",
+        width: "4%",
+        hideOnSmall: true,
+        render: (val, rec) => renderActions(rec),
+      },
+    ];
+    return cols.filter(
+      ({ hideOnSmall = false, hide = false }) => !(isDesktopOrLaptop && hideOnSmall) && !hide,
+    );
+  };
+
+  const renderTable = () => {
     return (
       <Table
         id="general-ledger-table"
         data-testid="general-ledger-table"
         dataSource={generalLedger}
-        columns={columns()}
+        columns={getColumns()}
         rowKey="ID"
         loading={loading}
         emptyStateParams={{ description: "No GL codes yet" }}

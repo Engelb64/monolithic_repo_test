@@ -89,12 +89,16 @@ export class Reimbursement {
         // Check if we're past the cutoff for the last day of the month
         const lastDayOfMonth = dateFn.lastDayOfMonth(thisFifteenth);
         tzOffset =
-          getTimezoneOffset("America/Chicago", new Date(Date.UTC(year, month, lastDayOfMonth.getUTCDate(), 12))) /
+          getTimezoneOffset(
+            "America/Chicago",
+            new Date(Date.UTC(year, month, lastDayOfMonth.getUTCDate(), 12)),
+          ) /
           60 /
           60 /
           1000;
-        const lastDayCutoff = new Date(Date.UTC(year, month, lastDayOfMonth.getUTCDate(), CENTRAL_CUTOFF_TIME - tzOffset));
-        
+        const lastDayCutoff = new Date(
+          Date.UTC(year, month, lastDayOfMonth.getUTCDate(), CENTRAL_CUTOFF_TIME - tzOffset),
+        );
         if (now < lastDayCutoff) {
           payday = lastDayOfMonth;
         } else {
@@ -103,12 +107,18 @@ export class Reimbursement {
           const nextMonthYear = nextMonth.getUTCFullYear();
           const nextMonthMonth = nextMonth.getUTCMonth();
           tzOffset =
-            getTimezoneOffset("America/Chicago", new Date(Date.UTC(nextMonthYear, nextMonthMonth, 15, 12))) /
+            getTimezoneOffset(
+              "America/Chicago",
+              new Date(Date.UTC(nextMonthYear, nextMonthMonth, 15, 12)),
+            ) /
             60 /
             60 /
             1000;
-          payday = new Date(Date.UTC(nextMonthYear, nextMonthMonth, 15, CENTRAL_CUTOFF_TIME - tzOffset));
+          payday = new Date(
+            Date.UTC(nextMonthYear, nextMonthMonth, 15, CENTRAL_CUTOFF_TIME - tzOffset),
+          );
         }
+
         break;
       }
 

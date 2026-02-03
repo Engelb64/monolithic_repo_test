@@ -37,18 +37,18 @@ export type DefaultApproverBulkUpdateRequest = {
 };
 
 export type UserDefaultApprover = {
-  userID: string;
   defaultApproverID: string | null;
+  userID: string;
   approverName?: string;
   schedule?: Schedule[];
 };
 
 export type Schedule = {
-  approverName?: string;
   defaultApproverID: string | null;
   effectiveDate: string;
   fromEffectiveDate: boolean;
   ID?: string;
+  approverName?: string;
 };
 
 export type DefaultApproverEventBridgeSQSMessage = {

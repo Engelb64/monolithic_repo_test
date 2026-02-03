@@ -21,11 +21,17 @@ import DeactivateCostCenterModal from "../CostCenterCreatePage/DeactivateCostCen
 
 const { TABLET_LANDSCAPE } = MQBreakPoints;
 
-const ActionBtn = styled.div`
+const ActionBtn = styled.button`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const HighlighterStyled = sansProps(styled, { isDeactivated: true })(Highlighter)`
@@ -155,8 +161,12 @@ const CostCenterList = (props) => {
             placement="bottomRight"
             getPopupContainer={() => document.querySelector("#costcenter-table")}
           >
-            <ActionBtn $disabled={!hasAdminAccess}>
-              <EllipsisIcon role="img" aria-label={`Actions menu for cost center ${name}`} />
+            <ActionBtn
+              data-testid={`invoke-actions-btn-${ID}`}
+              $disabled={!hasAdminAccess}
+              aria-label="More options"
+            >
+              <EllipsisIcon role="img" />
             </ActionBtn>
           </Dropdown>
         );

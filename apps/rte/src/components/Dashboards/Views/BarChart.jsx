@@ -170,9 +170,9 @@ const BarChart = ({
           const labelsWidth = page ? 90 * page.length : 0;
           const chartWidth = chartEl.current ? chartEl.current.parentNode.clientWidth : 0;
           if (labelsWidth > chartWidth) {
-            return `<div style='width: 75px; padding-top: 12px; text-align: right; font-size: 0.75rem; color: #849099; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(-30deg) translateX(-40%);'>${text}</div>`;
+            return `<div style='width: 75px; padding-top: 12px; text-align: right; font-size: 0.75rem; color: #5C6B7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(-30deg) translateX(-40%);'>${text}</div>`;
           }
-          return `<div style='width: 75px; padding-top: 12px; text-align: center; font-size: 0.75rem; color: #849099; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(0deg) translateX(0%);'>${text}</div>`;
+          return `<div style='width: 75px; padding-top: 12px; text-align: center; font-size: 0.75rem; color: #5C6B7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(0deg) translateX(0%);'>${text}</div>`;
         },
       }}
     />
@@ -183,7 +183,7 @@ const BarChart = ({
       name="y"
       label={{
         textStyle: {
-          fill: "#849099",
+          fill: "#5C6B7A",
         },
         formatter: (val) =>
           formatNumber({
@@ -197,7 +197,62 @@ const BarChart = ({
   );
 
   const renderTooltip = () => (
-    <ChartTooltip g2-tooltip={{ minWidth: "200px" }} crosshairs={false} />
+    <ChartTooltip
+      g2-tooltip={{
+        minWidth: "200px",
+        // Ensure tooltip is accessible to screen readers
+        container: "body",
+        // Use HTML content for better accessibility
+        htmlContent: (title, items) => {
+          const tooltipContent = items
+            .map((item) => {
+              const value = formatNumber({
+                value: item.value,
+                style: "currency",
+                currencyCode: authUser.organization.currencyCode,
+              });
+              return `<div style="padding: 4px 0; font-size: clamp(12px, 1rem, 16px); line-height: 1.4;">
+              <span style="color: ${item.color}; font-weight: bold;">●</span>
+              <span style="margin-left: 8px;">${item.name}: ${value}</span>
+            </div>`;
+            })
+            .join("");
+
+          const announcementText = `${title} - ${items
+            .map((item) => {
+              const value = formatNumber({
+                value: item.value,
+                style: "currency",
+                currencyCode: authUser.organization.currencyCode,
+              });
+              return `${item.name}: ${value}`;
+            })
+            .join(", ")}`;
+
+          // Update live region for screen readers
+          setTimeout(() => {
+            const liveRegion = document.querySelector("#bar-chart-announcements");
+            if (liveRegion) {
+              liveRegion.textContent = announcementText;
+            }
+          }, 0);
+
+          return `<div style="
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 12px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: clamp(12px, 1rem, 16px);
+          ">
+            <div style="font-weight: bold; margin-bottom: 8px; color: #262626;">${title}</div>
+            ${tooltipContent}
+          </div>`;
+        },
+      }}
+      crosshairs={false}
+    />
   );
 
   const renderPagination = () => (
@@ -216,29 +271,50 @@ const BarChart = ({
 
   const renderChart = () => (
     <div ref={chartEl}>
-      <Chart height={386} data={page} forceFit>
-        {renderXAxis()}
-        {renderYAxis()}
-        {renderTooltip()}
-        <Geom
-          type="interval"
-          position="x*y"
-          color={["color", (color) => color]}
-          tooltip={[
-            "x*y*tx",
-            (x, y, tx) => ({
-              title: x,
-              name: `${tx} Expenses`,
-              value: `${formatNumber({
-                value: y,
-                style: "currency",
-                currencyCode: authUser.organization.currencyCode,
-              })} in Spend`,
-            }),
-          ]}
-        />
-      </Chart>
+      <div id="bar-chart-long-description" className="sr-only">
+        This bar chart displays spending data grouped by categories. Each bar represents a category
+        with its corresponding spending amount. The chart shows the distribution of expenses and
+        allows filtering through the associated table. The vertical axis shows spending amounts in
+        currency, and the horizontal axis shows the category names.
+      </div>
+      <div
+        role="img"
+        aria-label="Bar chart showing spending data by category"
+        aria-describedby="bar-chart-long-description"
+        aria-roledescription="bar chart"
+      >
+        <Chart height={386} data={page} forceFit>
+          {renderXAxis()}
+          {renderYAxis()}
+          {renderTooltip()}
+          <Geom
+            type="interval"
+            position="x*y"
+            color={["color", (color) => color]}
+            tooltip={[
+              "x*y*tx",
+              (x, y, tx) => ({
+                title: x,
+                name: `${tx} Expenses`,
+                value: `${formatNumber({
+                  value: y,
+                  style: "currency",
+                  currencyCode: authUser.organization.currencyCode,
+                })} in Spend`,
+              }),
+            ]}
+          />
+        </Chart>
+      </div>
       {renderPagination()}
+      {/* Accessible live region for screen readers */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        id="bar-chart-announcements"
+      />
     </div>
   );
 
@@ -256,6 +332,7 @@ const BarChart = ({
               onChange={(e) => {
                 handleOnCheckboxAllChange(e);
               }}
+              aria-label="Select all items"
             />
           ),
           dataIndex: "check",
@@ -269,6 +346,7 @@ const BarChart = ({
               onChange={(e) => {
                 handleOnCheckboxChange(e);
               }}
+              aria-label={`Select ${rec.x}`}
             />
           ),
         },

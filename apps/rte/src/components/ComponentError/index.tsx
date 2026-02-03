@@ -32,16 +32,31 @@ const Text = styled(Heading)`
   margin-bottom: 1rem !important;
 `;
 
+const OopsText = styled.p`
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 2rem;
+`;
+
 const Description = styled.p`
   white-space: normal;
 `;
 
 const AnchorStyled = styled.a`
   color: ${Colors.link_blue};
+  text-decoration: underline;
 
   :hover {
     color: ${Colors.link_blue};
     opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  :focus {
+    text-decoration: underline;
+    outline: 2px solid ${Colors.link_blue};
+    outline-offset: 2px;
   }
 `;
 
@@ -73,9 +88,9 @@ const ComponentError = (props) => {
     <Card {...rest}>
       <CenteredPageTemplateStyled>
         <Wrapper>
-          <Heading as="h1">Oops!</Heading>
+          <OopsText>Oops!</OopsText>
           <Emoji alt="Error emoji" src={emoji4} width={140} />
-          <Text as="h4">Error loading</Text>
+          <Text as="h2">Error loading</Text>
           {text}
         </Wrapper>
       </CenteredPageTemplateStyled>

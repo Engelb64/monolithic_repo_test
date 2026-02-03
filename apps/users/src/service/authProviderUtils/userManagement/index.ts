@@ -1,5 +1,6 @@
-import type { IContext } from "@core/common";
+import type { IContext, IUser } from "@core/common";
 
+import { UserUtilities } from "../../utils";
 import Auth0UserManagement from "./auth0UserManagement";
 import CognitoUserManagement from "./cognitoUserManagement";
 import CombinedUserManagement from "./combinedUserManagement";
@@ -7,29 +8,21 @@ import FronteggUserManagement from "./fronteggUserManagement";
 import type { UserManagementService } from "./types";
 
 export default class AuthProviderUserManagementServiceFactory {
-  public static async create(ctx: IContext): Promise<UserManagementService> {
-    const featureFlagsClient = ctx.params?.featureFlags;
-    if (!featureFlagsClient) {
-      throw new Error("Feature flags client is missing");
-    }
-
-    const migrationStatus = await featureFlagsClient.getFlagValue(
-      {
-        organization: { key: ctx.user.orgID },
-        user: { key: ctx.user.ID, email: ctx.user.emailAddress },
-      },
-      "migration-cognito-to-frontegg",
-    );
+  public static async create(
+    ctx: IContext,
+    user?: Pick<IUser, "ID" | "orgID" | "emailAddress">,
+  ): Promise<UserManagementService> {
+    const migrationStatus = await UserUtilities.getMigrationStatus(ctx, { user: user ?? ctx.user });
 
     if (migrationStatus === "off") {
       return new CombinedUserManagement(ctx, [
         {
-          service: new Auth0UserManagement(ctx),
-          ignoreErrors: true,
-        },
-        {
           service: new CognitoUserManagement(ctx),
           ignoreErrors: false,
+        },
+        {
+          service: new Auth0UserManagement(ctx),
+          ignoreErrors: true,
         },
       ]);
     }
@@ -37,12 +30,12 @@ export default class AuthProviderUserManagementServiceFactory {
     if (migrationStatus === "shadow") {
       return new CombinedUserManagement(ctx, [
         {
-          service: new Auth0UserManagement(ctx),
-          ignoreErrors: true,
-        },
-        {
           service: new CognitoUserManagement(ctx),
           ignoreErrors: false,
+        },
+        {
+          service: new Auth0UserManagement(ctx),
+          ignoreErrors: true,
         },
         {
           service: new FronteggUserManagement(ctx),
@@ -54,16 +47,16 @@ export default class AuthProviderUserManagementServiceFactory {
     if (migrationStatus === "live") {
       return new CombinedUserManagement(ctx, [
         {
+          service: new FronteggUserManagement(ctx),
+          ignoreErrors: false,
+        },
+        {
           service: new Auth0UserManagement(ctx),
           ignoreErrors: true,
         },
         {
           service: new CognitoUserManagement(ctx),
           ignoreErrors: true,
-        },
-        {
-          service: new FronteggUserManagement(ctx),
-          ignoreErrors: false,
         },
       ]);
     }

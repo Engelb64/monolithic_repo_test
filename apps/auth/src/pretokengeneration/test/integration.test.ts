@@ -1,8 +1,10 @@
 import { SecretsManager } from "aws-sdk";
-import axios from "axios";
 import { beforeAll, describe, it } from "vitest";
 
-const ENV = (process.env.TSID_ENVIRONMENT || "stage").toLowerCase();
+import { Env, getHttpClient } from "@core/common";
+import { Expect } from "@core/test-utils";
+
+const ENV = (process.env.TSID_ENVIRONMENT || Env.stage).toLowerCase();
 const REGION = "us-west-2";
 const SECRET_KEY = `test.${ENV}.protokengeneration`;
 
@@ -12,7 +14,7 @@ const credentials: {
   password?: string;
 } = {};
 
-describe("Pre-Token Generation Integration Tests", { timeout: 30_000, retry: 2 }, () => {
+describe("Pre-Token Generation Integration Tests", { timeout: 30_000, retry: 1 }, () => {
   beforeAll(async () => {
     const sm = new SecretsManager({ region: REGION });
     const results = await sm.getSecretValue({ SecretId: SECRET_KEY }).promise();
@@ -28,13 +30,16 @@ describe("Pre-Token Generation Integration Tests", { timeout: 30_000, retry: 2 }
   }, 20_000);
 
   it("should return a JWT with custom claims encoded in it", async ({ expect }) => {
+    Expect.exists(credentials.oauthURL);
+    Expect.exists(credentials.loginID);
+    Expect.exists(credentials.password);
     const encodedCredentials = Buffer.from(
       `${credentials.loginID}:${credentials.password}`,
     ).toString("base64");
 
-    const response = await axios({
-      method: "POST",
-      url: credentials.oauthURL,
+    Expect.exists(credentials.oauthURL);
+
+    const response = await getHttpClient().post(credentials.oauthURL, undefined, {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
         Accept: "application/json",

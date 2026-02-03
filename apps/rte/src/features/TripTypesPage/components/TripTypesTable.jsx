@@ -227,8 +227,8 @@ const TripTypesTable = (props) => {
           placement="bottomRight"
           getPopupContainer={() => document.getElementById(TRIP_TYPE_TABLE)}
         >
-          <ActionBtn data-testid={`actions-${name}`}>
-            <EllipsisImage role="img" aria-label={`Actions menu for trip type ${name}`} />
+          <ActionBtn data-testid={`actions-${name}`} aria-label="More options">
+            <EllipsisImage role="img" />
           </ActionBtn>
         </Dropdown>
       );

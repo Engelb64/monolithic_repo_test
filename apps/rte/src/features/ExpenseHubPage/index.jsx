@@ -186,12 +186,24 @@ const ExpenseHubPage = ({ authUser, history }) => {
 
   const renderModals = () => (
     <>
-      {showExportModal && <ExpenseExportModal onClose={toggleExportModal} />}
+      {showExportModal && (
+        <ExpenseExportModal
+          onClose={toggleExportModal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="export-modal-title"
+          aria-label="Export expense report options"
+        />
+      )}
       {!!emailReminder && (
         <EmailReminderModal
           onClose={handleCloseSendEmailReminder}
           reminderType={emailReminder}
           searchBarFilter={searchBarFilter}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="email-reminder-title"
+          aria-label="Send email reminder options"
         />
       )}
       {showSyncModalFor && (
@@ -200,6 +212,10 @@ const ExpenseHubPage = ({ authUser, history }) => {
           erpConnector={connectedErpConnector}
           erpType={connectedErpConnector.type}
           isConfigured={hasConfiguredErp}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="integration-sync-title"
+          aria-label={`Sync with ${connectedErpConnector.shortName}`}
         />
       )}
     </>
@@ -219,6 +235,8 @@ const ExpenseHubPage = ({ authUser, history }) => {
           type="button"
           variant="secondary"
           text="Reports"
+          role="button"
+          aria-label="View expense reports"
         />
       </InsufficientPermissionLevelTooltip>,
     );
@@ -231,7 +249,12 @@ const ExpenseHubPage = ({ authUser, history }) => {
           disabled={!canSyncWithErp && !canExportReports}
           overlay={
             <Menu>
-              <Menu.Item disabled={shouldDisableExpenseExport} onClick={toggleExportModal}>
+              <Menu.Item
+                disabled={shouldDisableExpenseExport}
+                onClick={toggleExportModal}
+                role="menuitem"
+                aria-label="Export expense report"
+              >
                 Export report
               </Menu.Item>
               {hasConnectedErp && (
@@ -245,6 +268,8 @@ const ExpenseHubPage = ({ authUser, history }) => {
                       setShowERPConnectionInvalidCredentialsFlow(true);
                     }
                   }}
+                  role="menuitem"
+                  aria-label={`Sync with ${connectedErpConnector.shortName}`}
                 >
                   Sync with {connectedErpConnector.shortName}
                 </Menu.Item>
@@ -271,6 +296,8 @@ const ExpenseHubPage = ({ authUser, history }) => {
             type="button"
             iconNameRight="ChevronDown"
             iconPosition="right"
+            aria-haspopup="true"
+            aria-expanded="false"
           />
         </Dropdown>,
       );
@@ -295,11 +322,18 @@ const ExpenseHubPage = ({ authUser, history }) => {
   };
 
   return (
-    <Wrapper id="page-wrapper" $isSafari={isSafari}>
-      <PageTitle className="[&_ul]:items-center" actions={renderActions()}>
+    <Wrapper id="page-wrapper" $isSafari={isSafari} role="main" aria-label="Expense Hub page">
+      <PageTitle
+        className="[&_ul]:items-center"
+        actions={renderActions()}
+        role="banner"
+        aria-label="Expense Hub page title"
+        tabIndex={0}
+      >
         Expense Hub
       </PageTitle>
       <ExpenseTabs
+        tabIndex={0}
         showKpiTile
         onExpenseClick={handleExpenseClick}
         onSendEmailReminder={isFM ? handleSendEmailReminderModal : null}

@@ -19,11 +19,9 @@ const getImageVersion = async (k8sApi: CoreV1Api, namespace: string, service: st
 };
 
 export const fetchK8sVersions = async (service: string) => {
-  const devStageK8sApi = getK8sApi(
-    "arn:aws:eks:us-west-2:563373298995:cluster/cid-dev-facing-2022",
-  );
+  const devStageK8sApi = getK8sApi("arn:aws:eks:us-west-2:563373298995:cluster/core-k8s-stage");
   const stageImageVersion = await getImageVersion(devStageK8sApi, "cloud-stage", service);
-  const prodK8sApi = getK8sApi("arn:aws:eks:us-west-2:563373298995:cluster/cid-eks");
+  const prodK8sApi = getK8sApi("arn:aws:eks:us-west-2:563373298995:cluster/core-k8s-prod");
   const prodImageVersion = await getImageVersion(prodK8sApi, "cloud-prod", service);
 
   return {

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo } from "react";
+import { forwardRef, useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "react-apollo";
 
 import { useFlag } from "@core/feature-flags/clients";
@@ -62,6 +62,44 @@ const VirtualCardsPage = forwardRef(
     const adjustedCardRequestRefetch = useCallback(async () => {
       await refetchCardRequests();
     }, [refetchCardRequests]);
+
+    // Workaround to make tabs keyboard accessible
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        const tabElements = document.querySelectorAll(".ant-tabs-tab");
+
+        tabElements.forEach((tab) => {
+          if (!tab.hasAttribute("tabindex")) {
+            tab.setAttribute("tabindex", "0");
+          }
+
+          const handleKeyDown = (e: Event) => {
+            const keyboardEvent = e as KeyboardEvent;
+            if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+              keyboardEvent.preventDefault();
+              (tab as HTMLElement).click();
+            }
+          };
+
+          tab.addEventListener("keydown", handleKeyDown);
+
+          const tabWithHandler = tab as HTMLElement & { _keydownHandler?: (e: Event) => void };
+          tabWithHandler._keydownHandler = handleKeyDown;
+        });
+      }, 100);
+
+      return () => {
+        clearTimeout(timer);
+        const tabElements = document.querySelectorAll(".ant-tabs-tab");
+        tabElements.forEach((tab) => {
+          const tabWithHandler = tab as HTMLElement & { _keydownHandler?: (e: Event) => void };
+          const handler = tabWithHandler._keydownHandler;
+          if (handler) {
+            tab.removeEventListener("keydown", handler);
+          }
+        });
+      };
+    }, []);
 
     return (
       <VirtualCardTabsStyled

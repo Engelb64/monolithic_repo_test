@@ -1,11 +1,12 @@
 import type { Operation } from "fast-json-patch";
 import _ from "lodash";
 
-import { CardStatus } from "@core/cards-sdk";
+import { CardProgramType, CardStatus, type ICard } from "@core/cards-sdk";
 import { Organizations } from "@core/center-sdk";
 import {
   AccessChecker,
   ApiResponse,
+  CIDError,
   FeatureTogglesV2,
   highestRole,
   Permissions,
@@ -26,7 +27,9 @@ import { ShippingPreference } from "@core/common/src/interfaces/CardReissuance";
 import { SanctionStatus } from "@core/common/src/interfaces/User";
 import type { IDBEventItem } from "@core/dynamodb";
 import { Validators } from "@core/service";
+import { CountryValidator } from "@core/service/src/classes/Validators";
 
+import { UserSanctionLock } from "../../../../apps/utils/src/userSanctionLock";
 import DefaultApproverAPI from "../default-approver/api";
 import type {
   Schedule as DefaultApproverSchedule,
@@ -73,6 +76,8 @@ type GetDeltaInput = {
   userID: string;
   address?: IAddress;
 };
+
+type UserSanctionStatus = Pick<IUserWithData, "ID" | "emailAddress" | "sanctionStatus">;
 
 export default class PutUser {
   /*
@@ -354,15 +359,17 @@ export default class PutUser {
 
       const userID = ctx.user.ID;
       const orgID = UserUtilities.getSafeOrgID(request, ctx);
-      const data = await Promise.all([
-        UserUtilities.getUserProjection(ctx, {
+      let user: IUser | undefined;
+      try {
+        const result = await UserUtilities.getUserProjection(ctx, {
           orgID,
           userID,
-        }),
-        UserUtilities.getUserCards(userID, ctx),
-      ]);
+        });
+        ({ user } = result);
+      } catch (error) {
+        throw ApiResponse.fromError(error);
+      }
 
-      const [{ user }] = data;
       if (!user) {
         return ApiResponse.notFound();
       }
@@ -385,8 +392,17 @@ export default class PutUser {
         user: { key: user.ID },
       });
 
-      const [, cards] = data;
-      if (!cards || cards.length === 0) {
+      let cards: ICard[];
+      try {
+        cards = await UserUtilities.getUserCards(userID, ctx);
+      } catch (error) {
+        if ((error as ApiResponse).statusCode === 404) {
+          cards = [];
+        } else {
+          throw ApiResponse.fromError(error);
+        }
+      }
+      if (!cards?.length) {
         return ApiResponse.invalidRequest(
           "User does not have any cards, cannot enroll for fraud alert.",
         );
@@ -397,54 +413,53 @@ export default class PutUser {
         return (
           card.statusCode ===
             (CardStatus.Open || CardStatus.Inactive || CardStatus.IssuedInactive) &&
-          card.type != "debit"
+          card.type != CardProgramType.debit
         );
       });
 
-      if (activeCards.length === 0) {
+      if (!activeCards?.length) {
         return ApiResponse.invalidRequest(
           "User does not have an active credit card, cannot enroll for fraud alert.",
         );
       }
 
-      let success = false;
+      const errors: unknown[] = [];
       for (const card of activeCards) {
         const userProfile = user;
         userProfile.fraudEnrolled = request.requestBody.enable;
-        await UserUtilities.enrollFraudAlert(user, card, ctx)
-          .then(() => {
-            ctx.logger.verbose(
-              `Card ID ${card.ID} is now ${
-                userProfile.fraudEnrolled ? "enrolled for" : "unenrolled from"
-              } fraud alert.`,
-            );
-            success = true;
-          })
-          .catch(() => {
-            ctx.logger.error(`Failed to enroll card ID ${card.ID} for fraud alert.`);
-          });
+        try {
+          await UserUtilities.enrollFraudAlert(user, card, ctx);
+          ctx.logger.verbose(
+            `Card ID ${card.ID} is now ${
+              userProfile.fraudEnrolled ? "enrolled for" : "unenrolled from"
+            } fraud alert.`,
+          );
+        } catch (error) {
+          ctx.logger.error(`Failed to enroll card ID ${card.ID} for fraud alert.`, { error });
+          errors.push(error);
+        }
       }
 
-      if (success) {
-        const patch: Operation = {
-          op: "add",
-          path: "/fraudEnrolled",
-          value: request.requestBody.enable,
-        };
-
-        ctx.logger.verbose("Going to write user patch event");
-        await UserUtilities.addPatchEvent(ctx, {
-          orgID: user.orgID,
-          userID: user.ID,
-          operations: [patch],
-        });
-      } else {
-        ctx.logger.error("Failed to update fraud alert enrollment");
+      if (errors.length) {
+        ctx.logger.error("Failed to update fraud alert enrollment", { errors });
 
         return ApiResponse.serverError();
       }
 
-      ctx.logger.error("Successfully set fraud alert for user..");
+      const patch: Operation = {
+        op: "add",
+        path: "/fraudEnrolled",
+        value: request.requestBody.enable,
+      };
+
+      ctx.logger.verbose("Going to write user patch event");
+      await UserUtilities.addPatchEvent(ctx, {
+        orgID: user.orgID,
+        userID: user.ID,
+        operations: [patch],
+      });
+
+      ctx.logger.verbose("Successfully set fraud alert for user.");
 
       return ApiResponse.noContent();
     } catch (err) {
@@ -582,7 +597,7 @@ export default class PutUser {
 
       return ApiResponse.ok({ usersCount: rowCount, totalRows });
     } catch (err) {
-      ctx.logger.error("import delegates error", { error: err });
+      ctx.logger.error("import delegates error", { error: CIDError.exposeErrorProperties(err) });
       // @ts-expect-error TS2339
       if (err?.statusCode) {
         throw err;
@@ -656,6 +671,20 @@ export default class PutUser {
         changes.push(fieldName);
       }
     });
+
+    // Auto-set the loginDecommissioned property
+    const isLoginDecommissioned = await ctx.params?.featureFlags?.getFlagValue(
+      {
+        organization: { key: user.orgID },
+        user: { key: user.ID, email: user.loginID },
+      },
+      "kill-switch-decommissioned-org",
+    );
+    if (isLoginDecommissioned?.enabled !== current.loginDecommissioned) {
+      delta.loginDecommissioned = Boolean(isLoginDecommissioned?.enabled);
+      updated = true;
+      changes.push("loginDecommissioned");
+    }
 
     const isSpotnanaDefaultApproverEnabled = await ctx.params?.featureFlags?.getFlagValue(
       {
@@ -1224,7 +1253,7 @@ export default class PutUser {
         changes.push("loginID", "emailStatus");
       } catch (err) {
         ctx.logger.error("Failed to update user email in Auth0. Will not update emailAddress.", {
-          error: err,
+          error: CIDError.exposeErrorProperties(err),
         });
         const message =
           // @ts-expect-error TS18046
@@ -1266,7 +1295,7 @@ export default class PutUser {
       } catch (error) {
         ctx.logger.error(
           `Failed to ${actionName} user in ${authProviderUserManagement.getType()}.`,
-          { error },
+          { error: CIDError.exposeErrorProperties(error) },
         );
 
         throw ApiResponse.serverError(error);
@@ -1501,7 +1530,7 @@ export default class PutUser {
 
       return ApiResponse.noContent();
     } catch (err) {
-      ctx.logger.error("bulkUpdate error:", { error: err });
+      ctx.logger.error("bulkUpdate error:", { error: CIDError.exposeErrorProperties(err) });
       // @ts-expect-error TS2339
       if (err?.statusCode) {
         throw err;
@@ -1622,7 +1651,9 @@ export default class PutUser {
 
       return ApiResponse.noContent();
     } catch (err) {
-      ctx.logger.error("Failed update user address", { error: err });
+      ctx.logger.error("Failed update user address", {
+        error: CIDError.exposeErrorProperties(err),
+      });
       throw err;
     }
   }
@@ -1630,7 +1661,7 @@ export default class PutUser {
   public static async updateIncrementalInfo(
     request: Api.IRequest,
     ctx: IContext,
-  ): Promise<ApiResponse<undefined>> {
+  ): Promise<ApiResponse<{ sanctionStatus: string }>> {
     const validator = new Validators.RequestValidator(swagger.definitions, "UserIncrementalInfo");
     await validator.validate(request.requestBody);
     try {
@@ -1656,31 +1687,148 @@ export default class PutUser {
         throw ApiResponse.forbidden();
       }
 
-      if (user.sanctionStatus !== SanctionStatus.IncrementalInfoRequested) {
+      const canFillIncrementalInfo =
+        user.sanctionStatus === SanctionStatus.IncrementalInfoRequested ||
+        (user.sanctionStatus === SanctionStatus.Screened && (!user.DOB || !user.homeAddress));
+
+      if (!canFillIncrementalInfo) {
         throw ApiResponse.invalidRequest(
-          "Can only provide additional sanction screening information when requested to do so",
+          "Can only provide additional sanction screening information when requested to do so or when missing required information",
         );
       }
+
+      const isAllowedCountry = CountryValidator.isValid(homeAddress.country);
+
+      ctx.logger.info("SANCTION SCREENING - Starting incremental info processing", {
+        userID,
+        orgID,
+        currentSanctionStatus: user.sanctionStatus,
+        country: homeAddress.country,
+        isAllowedCountry,
+        hasDOB: !!DOB,
+        hasHomeAddress: !!homeAddress,
+        homeAddressDetails: {
+          address1: homeAddress.address1,
+          city: homeAddress.city,
+          state: homeAddress.state,
+          postalCode: homeAddress.postalCode,
+          country: homeAddress.country,
+        },
+      });
+
+      const isUpdateScreened = user.sanctionStatus === SanctionStatus.Screened && isAllowedCountry;
+
+      ctx.logger.info("SANCTION SCREENING - Processing logic decision", {
+        userID,
+        isUpdateScreened,
+        reason: isUpdateScreened
+          ? "User already screened and country is allowed - maintaining Screened status"
+          : "User needs sanction status update based on country validation",
+      });
+
+      if (isUpdateScreened) {
+        user.sanctionStatus = SanctionStatus.Screened;
+
+        ctx.logger.info("SANCTION SCREENING - User status maintained as Screened", {
+          userID,
+          previousStatus: SanctionStatus.Screened,
+          newStatus: user.sanctionStatus,
+          action: "No status change - user already screened with valid country",
+        });
+
+        ctx.logger.info("SANCTION SCREENING - Adding user event", {
+          userID,
+          eventType: "update",
+          sanctionStatus: user.sanctionStatus,
+          hasDOB: !!DOB,
+          hasHomeAddress: !!homeAddress,
+        });
+
+        await UserUtilities.addUserEvent(ctx, {
+          param: {
+            ...user,
+            DOB,
+            homeAddress,
+            sanctionStatus: user.sanctionStatus,
+          },
+          eventType: "update",
+          skipEvent: false,
+        });
+
+        ctx.logger.info("SANCTION SCREENING - Process completed successfully (Screened user)", {
+          userID,
+          finalStatus: user.sanctionStatus,
+          action: "Returning NoContent - no further processing needed",
+        });
+
+        return ApiResponse.ok({ sanctionStatus: user.sanctionStatus });
+      }
+
+      const previousStatus = user.sanctionStatus;
+
+      user.sanctionStatus = isAllowedCountry
+        ? SanctionStatus.IncrementalInfoCollected
+        : SanctionStatus.RegionBlocked;
+
+      ctx.logger.info("SANCTION SCREENING - User status updated", {
+        userID,
+        previousStatus,
+        newStatus: user.sanctionStatus,
+        countryValidation: isAllowedCountry ? "PASSED" : "FAILED",
+        reason: isAllowedCountry
+          ? "Country is allowed - setting to IncrementalInfoCollected"
+          : "Country is blocked - setting to RegionBlocked",
+      });
+
+      const users = [
+        {
+          ID: userID,
+          sanctionStatus: user.sanctionStatus,
+        },
+      ] as UserSanctionStatus[];
+
+      ctx.logger.info("SANCTION SCREENING - Updating user segments", {
+        userID,
+        sanctionStatus: user.sanctionStatus,
+        segmentsToUpdate: users.length,
+      });
+
+      await UserSanctionLock.updateAllUserSegments(users, ctx);
 
       await UserUtilities.addUserEvent(ctx, {
         param: {
           ...user,
           DOB,
           homeAddress,
-          // LD flag state does not change and we checked current sanction status above,
-          // so we can skip calling utils service
-          sanctionStatus: SanctionStatus.IncrementalInfoCollected,
+          sanctionStatus: user.sanctionStatus,
         },
         eventType: "update",
         skipEvent: false,
       });
 
-      return ApiResponse.noContent();
-    } catch (error) {
-      if (ApiResponse.isApiResponse(error)) throw error;
+      ctx.logger.info("SANCTION SCREENING - User segments updated successfully", {
+        userID,
+        sanctionStatus: user.sanctionStatus,
+      });
 
-      ctx.logger.error("Failed to update additional sanction screening information", { error });
-      throw ApiResponse.serverError(error);
+      return ApiResponse.ok({ sanctionStatus: user.sanctionStatus });
+    } catch (error) {
+      if (ApiResponse.isApiResponse(error)) {
+        ctx.logger.error("SANCTION SCREENING - API Error occurred", {
+          userID: ctx.user?.ID,
+          errorType: (error as Error).constructor.name,
+          errorMessage: (error as Error).message,
+          statusCode: (error as any).statusCode,
+        });
+        throw error;
+      }
+
+      ctx.logger.error("SANCTION SCREENING - Unexpected error occurred", {
+        userID: ctx.user?.ID,
+        error: CIDError.exposeErrorProperties(error as Error),
+        action: "Throwing server error response",
+      });
+      throw ApiResponse.serverError(error as Error);
     }
   }
 }

@@ -6,7 +6,7 @@ import * as kx from "@pulumi/kubernetesx";
 import * as pulumi from "@pulumi/pulumi";
 import AWS from "aws-sdk";
 
-import { commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
+import { awsRegion, commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
 
 import { getIamPolicy } from "./iam-policy";
 
@@ -40,7 +40,6 @@ const configureK8sDeployment = ({
   coreNS,
   domainName,
   env,
-  region,
   serviceName,
   shaResult,
 }: {
@@ -52,7 +51,6 @@ const configureK8sDeployment = ({
   coreNS: string;
   domainName: string;
   env: string;
-  region: string;
   serviceName: string;
   shaResult: string;
 }) => {
@@ -66,7 +64,7 @@ const configureK8sDeployment = ({
         name: serviceName,
         env: [
           { name: "TSID_ENVIRONMENT", value: env },
-          { name: "AWS_DEFAULT_REGION", value: region },
+          { name: "AWS_DEFAULT_REGION", value: awsRegion },
           { name: "AWS_ACCESS_KEY_ID", value: accessKey.id },
           { name: "AWS_SECRET_ACCESS_KEY", value: accessKey.secret },
           { name: "CID_CONFIG_BUCKET", value: bucket },
@@ -83,12 +81,18 @@ const configureK8sDeployment = ({
         },
         terminationMessagePath: "/dev/termination-log",
         terminationMessagePolicy: "File",
+        securityContext: {
+          seccompProfile: { type: "RuntimeDefault" },
+          runAsNonRoot: true,
+          runAsUser: 1337,
+          readOnlyRootFilesystem: true,
+          allowPrivilegeEscalation: false,
+        },
       },
     ],
     dnsPolicy: "ClusterFirst",
     restartPolicy: "Always",
     schedulerName: "default-scheduler",
-    securityContext: {},
     terminationGracePeriodSeconds: 30,
   });
 
@@ -238,7 +242,6 @@ export = async () => {
 
   const config = new pulumi.Config();
   const env = config.require("env") as string; // dev/stage/prod will be same across prod or new accounts
-  const region = config.require("region") as string;
   const domainName = config.require("domainName") as string;
 
   const serviceName = `tools-${env}`;
@@ -266,7 +269,7 @@ export = async () => {
   void pulumi.log.info(`cognitoUserPoolName: ${cognitoUserPoolName}`);
   void pulumi.log.info(`commitSha: ${shaResult}`);
 
-  const policy = getIamPolicy({ serviceName, env, region, configBucketArn });
+  const policy = getIamPolicy({ serviceName, env, configBucketArn });
 
   new aws.dynamodb.Table(
     `ToolsJobs_${env}`,
@@ -356,7 +359,6 @@ export = async () => {
     coreNS,
     domainName,
     env,
-    region,
     serviceName,
     shaResult,
   });

@@ -17,6 +17,8 @@ import UnknownTypeModal from "./UnknownTypeModal";
 
 const ITEMS_PER_PAGE = 50;
 
+const getFileNameWithoutExtension = (fileName) => fileName?.slice(0, fileName.lastIndexOf("."));
+
 const FileInfoStyled = styled.div`
   display: flex;
   align-items: center;
@@ -168,6 +170,16 @@ const ActionIconStyled = styled(Icon)`
   margin-left: 1rem;
 `;
 
+const ActionButtonStyled = styled.button`
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const FilesTable = ({
   dataSource,
   paginationParams,
@@ -212,38 +224,34 @@ const FilesTable = ({
     setErrorFilePath(rec.errorFilePath);
   };
 
-  const onConfirmDeleteFiles = () => {
+  const onConfirmDeleteFiles = async () => {
     setLoader(true);
-    deleteSftpFilesRequest({
-      variables: { originalFilePath, errorFilePath },
-    })
-      .then(() => {
-        Notifier.notification({
-          type: "success",
-          message: "Success",
-          description: `Files have been successfully deleted.`,
-        });
-      })
-      .catch(() => {
-        Notifier.notification({
-          type: "error",
-          message: "Error",
-          description: `Failed to delete files.`,
-        });
-      })
-      .finally(() => {
-        setOriginalFilePath("");
-        setErrorFilePath("");
-        setLoader(false);
+    try {
+      await deleteSftpFilesRequest({
+        variables: { originalFilePath, errorFilePath },
       });
+      Notifier.notification({
+        type: "success",
+        message: "Success",
+        description: `Files have been successfully deleted.`,
+      });
+    } catch {
+      Notifier.notification({
+        type: "error",
+        message: "Error",
+        description: `Failed to delete files.`,
+      });
+    } finally {
+      setOriginalFilePath("");
+      setErrorFilePath("");
+      setLoader(false);
+    }
   };
 
   const onCancelDeleteFiles = () => {
     setOriginalFilePath("");
     setErrorFilePath("");
   };
-
-  const getFileNameWithoutExtension = (fileName) => fileName?.slice(0, fileName.lastIndexOf("."));
 
   const renderEmptyState = () => (
     <TableInfoWrapperStyled>
@@ -336,11 +344,11 @@ const FilesTable = ({
         onClick: () => onDeleteFiles(rec),
       });
 
-      return menuItems.map((m) => {
-        const id = `${kebabCase(m.actionLabel)}`;
+      return menuItems.map((menuItem) => {
+        const id = `${kebabCase(menuItem.actionLabel)}`;
         return (
-          <StyledMenuItem key={id} id={id} disabled={m.disabled} onClick={m.onClick}>
-            {m.actionLabel}
+          <StyledMenuItem key={id} id={id} disabled={menuItem.disabled} onClick={menuItem.onClick}>
+            {menuItem.actionLabel}
           </StyledMenuItem>
         );
       });
@@ -354,7 +362,14 @@ const FilesTable = ({
           trigger={["click"]}
           placement="bottomRight"
         >
-          <ActionIconStyled type="ellipsis" role="img" data-testid={`sftp-actions-${rec.ID}`} />
+          <ActionButtonStyled
+            type="button"
+            data-testid={`sftp-actions-${rec.ID}`}
+            aria-label="More options"
+            aria-haspopup="menu"
+          >
+            <ActionIconStyled type="ellipsis" role="img" aria-hidden="true" />
+          </ActionButtonStyled>
         </Dropdown>
       </ActionWrapperStyled>
     );
@@ -368,6 +383,25 @@ const FilesTable = ({
       width: "10%",
       sorter: () => {},
       sortOrder: sorter?.columnKey === "date" && sorter.order,
+      onHeaderCell: () => ({
+        tabIndex: 0,
+        role: "button",
+        "aria-label":
+          sorter?.columnKey === "date" && sorter.order
+            ? `Sorted by Date Received ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+            : "Sort by Date Received",
+        "aria-sort": (() => {
+          if (sorter?.columnKey === "date" && sorter.order === "ascend") return "ascending";
+          if (sorter?.columnKey === "date" && sorter.order === "descend") return "descending";
+          return "none";
+        })(),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }),
       render: (_, rec) => renderDateColumn(rec),
     },
     {
@@ -376,6 +410,25 @@ const FilesTable = ({
       sortDirections: ["ascend", "descend", "ascend"],
       sorter: () => {},
       sortOrder: sorter?.columnKey === "fileName" && sorter.order,
+      onHeaderCell: () => ({
+        tabIndex: 0,
+        role: "button",
+        "aria-label":
+          sorter?.columnKey === "fileName" && sorter.order
+            ? `Sorted by File Name ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+            : "Sort by File Name",
+        "aria-sort": (() => {
+          if (sorter?.columnKey === "fileName" && sorter.order === "ascend") return "ascending";
+          if (sorter?.columnKey === "fileName" && sorter.order === "descend") return "descending";
+          return "none";
+        })(),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }),
       render: (_, rec) => renderFileNameColumn(rec),
     },
     {
@@ -384,6 +437,25 @@ const FilesTable = ({
       sortDirections: ["ascend", "descend", "ascend"],
       sorter: () => {},
       sortOrder: sorter?.columnKey === "type" && sorter.order,
+      onHeaderCell: () => ({
+        tabIndex: 0,
+        role: "button",
+        "aria-label":
+          sorter?.columnKey === "type" && sorter.order
+            ? `Sorted by Type ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+            : "Sort by Type",
+        "aria-sort": (() => {
+          if (sorter?.columnKey === "type" && sorter.order === "ascend") return "ascending";
+          if (sorter?.columnKey === "type" && sorter.order === "descend") return "descending";
+          return "none";
+        })(),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }),
       render: (_, rec) => renderTypeColumn(rec),
     },
     {
@@ -392,6 +464,27 @@ const FilesTable = ({
       sortDirections: ["ascend", "descend", "ascend"],
       sorter: () => {},
       sortOrder: sorter?.columnKey === "importLogicType" && sorter.order,
+      onHeaderCell: () => ({
+        tabIndex: 0,
+        role: "button",
+        "aria-label":
+          sorter?.columnKey === "importLogicType" && sorter.order
+            ? `Sorted by Import Logic ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+            : "Sort by Import Logic",
+        "aria-sort": (() => {
+          if (sorter?.columnKey === "importLogicType" && sorter.order === "ascend")
+            return "ascending";
+          if (sorter?.columnKey === "importLogicType" && sorter.order === "descend")
+            return "descending";
+          return "none";
+        })(),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }),
       render: (_, rec) => renderImportLogicType(rec),
     },
     {
@@ -400,6 +493,25 @@ const FilesTable = ({
       sortDirections: ["ascend", "descend", "ascend"],
       sorter: () => {},
       sortOrder: sorter?.columnKey === "status" && sorter.order,
+      onHeaderCell: () => ({
+        tabIndex: 0,
+        role: "button",
+        "aria-label":
+          sorter?.columnKey === "status" && sorter.order
+            ? `Sorted by File Status ${sorter.order === "ascend" ? "ascending" : "descending"}. Press Enter or Space to change sort order.`
+            : "Sort by File Status",
+        "aria-sort": (() => {
+          if (sorter?.columnKey === "status" && sorter.order === "ascend") return "ascending";
+          if (sorter?.columnKey === "status" && sorter.order === "descend") return "descending";
+          return "none";
+        })(),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }),
       render: (_, rec) => renderFileStatusColumn(rec),
     },
     {

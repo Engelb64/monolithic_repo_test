@@ -3,24 +3,18 @@ import * as k8s from "@pulumi/kubernetes";
 import * as kx from "@pulumi/kubernetesx";
 import * as pulumi from "@pulumi/pulumi";
 
-import { commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
+import { awsRegion, commitSha, dopplerValue, ProjectName, requireOutputValue } from "@core/pulumi";
 
 import { getIamPolicy } from "./iam-policy";
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
 
   const current = aws.getCallerIdentity({});
   const accountId = (await current.then((c) => c.accountId)) as string;
 
   const config = new pulumi.Config();
   const env = config.require("env");
-  const region = config.require("region");
   const isTriggerEnabled = config.require("is-trigger-enabled") === "true";
 
   // app - cards-sync
@@ -74,7 +68,6 @@ export = async () => {
   const policy = getIamPolicy({
     serviceName,
     env,
-    region,
     sqsQueueArns: [
       cardsSyncQueue.arn as unknown as string,
       `arn:aws:sqs:us-west-2:${accountId}:notifications-processor_${env}`,
@@ -122,7 +115,7 @@ export = async () => {
         env: [
           { name: "TSID_ENVIRONMENT", value: env },
           { name: "CID_LOG_LEVEL", value: "verbose" },
-          { name: "AWS_DEFAULT_REGION", value: region },
+          { name: "AWS_DEFAULT_REGION", value: awsRegion },
           { name: "AWS_ACCESS_KEY_ID", value: accessKey.id },
           { name: "AWS_SECRET_ACCESS_KEY", value: accessKey.secret },
           { name: "FEATURE_FLAGS_SDK_KEY", value: FEATURE_FLAGS_SDK_KEY },
@@ -139,12 +132,18 @@ export = async () => {
         },
         terminationMessagePath: "/dev/termination-log",
         terminationMessagePolicy: "File",
+        securityContext: {
+          seccompProfile: { type: "RuntimeDefault" },
+          runAsNonRoot: true,
+          runAsUser: 1337,
+          readOnlyRootFilesystem: true,
+          allowPrivilegeEscalation: false,
+        },
       },
     ],
     dnsPolicy: "ClusterFirst",
     restartPolicy: "Always",
     schedulerName: "default-scheduler",
-    securityContext: {},
     terminationGracePeriodSeconds: 30,
   });
 

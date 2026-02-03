@@ -1,4 +1,10 @@
-import type { IAttendee, IExpense, ITripsRelatedExpenses, TEventData } from "@core/center-sdk";
+import type {
+  IAttendee,
+  IExpense,
+  ITripsRelatedExpenses,
+  TEventData,
+  TUserWithReimbursementExpenses,
+} from "@core/center-sdk";
 import type { IContext } from "@core/common";
 import type { EventStoreBase, IDBEventItem } from "@core/dynamodb";
 import type { IESPagedResponse } from "@core/elastic";
@@ -16,7 +22,6 @@ import type {
   IStaleAuthorizedParams,
   IStatusCodeResponse,
   IUpdateUserNameParams,
-  IUserWithExpenses,
   MergeExpenseTypeRecommenderDataOptions,
   PropsSpenderKPI,
   RecommendationOutput,
@@ -210,7 +215,7 @@ export abstract class ExpenseRepository {
       targetDateTime: string | null;
       userID: string | null;
     },
-  ): Promise<IUserWithExpenses[]> {
+  ): Promise<TUserWithReimbursementExpenses[]> {
     ctx.logger.verbose("Getting reimbursement expenses not from mongo", {
       orgID,
       status,

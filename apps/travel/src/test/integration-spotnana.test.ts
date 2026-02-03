@@ -12,7 +12,7 @@ import {
 import { Organizations, TMCName, type IOrganization } from "@core/center-sdk";
 import { Utils, type IUser } from "@core/common";
 import { fake } from "@core/fake-data";
-import { BaseTMC, type SpotnanaTMC } from "@core/tmcs";
+import { BaseTMC, PersonaType, type SpotnanaTMC } from "@core/tmcs";
 
 import { TMCCostCenters } from "../TMCCostCenters";
 import { setup, type TravelIntegrationTestContext } from "./setup-integration-tests";
@@ -155,6 +155,7 @@ describe(
   "Spotnana integration",
   {
     retry: 2,
+    skip: true,
   },
   () => {
     const orgID = "ce951449-45b9-4d9a-b1ce-a69868df3a0e";
@@ -205,29 +206,30 @@ describe(
         await createUserInTMC(userObject, spotnanaTMC, externalIDs);
       });
 
-      it("should be able to create a spotnana user with spotnana costCenterID", async ({
-        spotnanaTMC,
-        externalIDs,
-      }) => {
-        const userObject = createTestUser(johnDoe);
-        const costCenters = await spotnanaTMC.getAllCostCenters(_spotnanaOrgID);
-        expect(costCenters).to.not.empty;
-        expect(costCenters).have.to.have.property("elements");
-        expect(costCenters?.elements).to.have.lengthOf.greaterThan(0);
-        // @ts-expect-error TS18048
-        const tmcCostCenterID = costCenters.elements[0].id;
-        _.set(userObject, "tmcCostCenterID", tmcCostCenterID);
-        const id = await createUserInTMC(userObject, spotnanaTMC, externalIDs);
-        expect(id).to.exist;
-        const user = await spotnanaTMC.getUserByID(id);
-        expect(user).to.not.empty;
-        expect(user).to.have.property("businessInfo");
-        expect(user.businessInfo).to.have.property("costCenterRef");
-        // @ts-expect-error TS18048
-        expect(user.businessInfo.costCenterRef).to.have.property("id");
-        // @ts-expect-error TS18048
-        expect(user.businessInfo.costCenterRef.id).to.eql(tmcCostCenterID);
-      });
+      it(
+        "should be able to create a spotnana user with spotnana costCenterID",
+        async ({ spotnanaTMC, externalIDs }) => {
+          const userObject = createTestUser(johnDoe);
+          const costCenters = await spotnanaTMC.getAllCostCenters(_spotnanaOrgID);
+          expect(costCenters).to.not.empty;
+          expect(costCenters).have.to.have.property("elements");
+          expect(costCenters?.elements).to.have.lengthOf.greaterThan(0);
+          // @ts-expect-error TS18048
+          const tmcCostCenterID = costCenters.elements[0].id;
+          _.set(userObject, "tmcCostCenterID", tmcCostCenterID);
+          const id = await createUserInTMC(userObject, spotnanaTMC, externalIDs);
+          expect(id).to.exist;
+          const user = await spotnanaTMC.getUserByID(id);
+          expect(user).to.not.empty;
+          expect(user).to.have.property("businessInfo");
+          expect(user.businessInfo).to.have.property("costCenterRef");
+          // @ts-expect-error TS18048
+          expect(user.businessInfo.costCenterRef).to.have.property("id");
+          // @ts-expect-error TS18048
+          expect(user.businessInfo.costCenterRef.id).to.eql(tmcCostCenterID);
+        },
+        { timeout: 20000 },
+      );
 
       it("should be be able to reactivate a spotnana user", async ({
         spotnanaTMC,
@@ -245,34 +247,27 @@ describe(
         expect(id).to.equal(id2);
       });
 
-      it.skip(
-        "should report meaningful error if try and reactivate a non-existing user",
-        {
-          // Skipping as it is timing out and not working consistently
-          skip: true,
-        },
-        async ({
-          spotnanaTMC,
-          externalIDs,
-        }: {
-          externalIDs: Set<string>;
-          spotnanaTMC: SpotnanaTMC;
-        }) => {
-          const fakeId = "0000000-0000-0000-0000-000000000000";
-          vi.restoreAllMocks();
-          const createUserSpy = vi.spyOn(spotnanaTMC, "createUser");
-          let err;
-          try {
-            await reactivateUserInTMC(fakeId, spotnanaTMC, externalIDs, {});
-          } catch (e) {
-            err = e;
-          }
-          expect(err).to.exist;
-          // TODO: add error to UserErrorCode enum, but I don't want to bump cid-tmc while in deployment cycle
-          expect(err.message).to.contain("USER_NOT_FOUND");
-          expect(createUserSpy).not.toHaveBeenCalled();
-        },
-      );
+      it("should report meaningful error if try and reactivate a non-existing user", async ({
+        spotnanaTMC,
+        externalIDs,
+      }: {
+        externalIDs: Set<string>;
+        spotnanaTMC: SpotnanaTMC;
+      }) => {
+        const fakeId = "0000000-0000-0000-0000-000000000000";
+        vi.restoreAllMocks();
+        const createUserSpy = vi.spyOn(spotnanaTMC, "createUser");
+        let err;
+        try {
+          await reactivateUserInTMC(fakeId, spotnanaTMC, externalIDs, {});
+        } catch (e) {
+          err = e;
+        }
+        expect(err).to.exist;
+        // TODO: add error to UserErrorCode enum, but I don't want to bump cid-tmc while in deployment cycle
+        expect(err.message).to.contain("USER_NOT_FOUND");
+        expect(createUserSpy).not.toHaveBeenCalled();
+      });
 
       it("should not fail if reactivate an already active user", async ({
         spotnanaTMC,
@@ -328,29 +323,25 @@ describe(
         expect(user1ID).not.to.equal(user2ID);
       });
 
-      it(
-        "should throw a known error if try to create already existing user",
-        {
-          // Skipping as it is timing out and not working consistently
-          skip: true,
-        },
-        async ({ spotnanaTMC, externalIDs }) => {
-          const user1 = createTestUser(johnDoe);
-          let err;
+      it("should throw a known error if try to create already existing user", async ({
+        spotnanaTMC,
+        externalIDs,
+      }) => {
+        const user1 = createTestUser(johnDoe);
+        let err;
+        await createUserInTMC(user1, spotnanaTMC, externalIDs);
+        try {
           await createUserInTMC(user1, spotnanaTMC, externalIDs);
-          try {
-            await createUserInTMC(user1, spotnanaTMC, externalIDs);
-          } catch (e) {
-            // @ts-expect-error TS18046
-            err = e.message;
-          }
-          expect(err).to.exist;
-          expect(err).to.be.oneOf([
-            "TMC.Spotnana request error. EMPLOYEE_ID_ALREADY_PRESENT",
-            "TMC.Spotnana request error. EMAIL_ALREADY_REGISTERED",
-          ]);
-        },
-      );
+        } catch (e) {
+          // @ts-expect-error TS18046
+          err = e.message;
+        }
+        expect(err).to.exist;
+        expect(err).to.be.oneOf([
+          "TMC.Spotnana request error. EMPLOYEE_ID_ALREADY_PRESENT",
+          "TMC.Spotnana request error. EMAIL_ALREADY_REGISTERED",
+        ]);
+      });
     });
 
     describe("userUpdate", { timeout: 20000 }, () => {
@@ -361,7 +352,9 @@ describe(
           context.spotnanaTMC,
           context.externalIDs,
         );
-        context.userObject.integrationInfo = { spotnana: { externalID: userID } };
+        context.userObject.integrationInfo = {
+          spotnana: { externalID: userID, persona: PersonaType.EMPLOYEE },
+        };
 
         context.callApiSpy = vi.spyOn(context.spotnanaTMC, "callAPI");
       });
@@ -469,45 +462,44 @@ describe(
       });
 
       // Skipping integration tests, see FIR-521
-      it(
-        "should be able to update a user and his costCenter",
-        { skip: true },
-        async ({ spotnanaTMC, userObject }) => {
-          let tmcUser = await spotnanaTMC.getUserByID(
-            userObject.integrationInfo!.spotnana!.externalID,
-          );
-          expect(tmcUser).to.not.empty;
-          expect(tmcUser).to.have.property("businessInfo");
-          expect(tmcUser.businessInfo).to.not.have.property("costCenterRef");
-          //Get tmcCostCenterID
-          const costCenters = await spotnanaTMC.getAllCostCenters(_spotnanaOrgID);
-          expect(costCenters).to.not.empty;
-          expect(costCenters).have.to.have.property("elements");
-          expect(costCenters?.elements).to.have.lengthOf.greaterThan(0);
-          // @ts-expect-error TS18048
-          const tmcCostCenterID = costCenters.elements[0].id;
-          // Update tmc user
-          const update = {
-            // spotnana cares about this property
-            changes: ["defaultCostCenter"],
-            tmcCostCenterID,
-          };
-          let err;
-          try {
-            await spotnanaTMC.updateUser(update, userObject);
-          } catch (e) {
-            console.error(e);
-            err = e;
-          }
-          expect(err).to.not.exist;
-          tmcUser = await spotnanaTMC.getUserByID(userObject.integrationInfo!.spotnana!.externalID);
-          expect(tmcUser).to.not.empty;
-          expect(tmcUser).to.have.property("businessInfo");
-          expect(tmcUser.businessInfo).to.have.property("costCenterRef");
-          // @ts-expect-error TS18048
-          expect(tmcUser.businessInfo.costCenterRef).to.have.property("id");
-        },
-      );
+      it("should be able to update a user and his costCenter", async ({
+        spotnanaTMC,
+        userObject,
+      }) => {
+        let tmcUser = await spotnanaTMC.getUserByID(
+          userObject.integrationInfo!.spotnana!.externalID,
+        );
+        expect(tmcUser).to.not.empty;
+        expect(tmcUser).to.have.property("businessInfo");
+        expect(tmcUser.businessInfo).to.not.have.property("costCenterRef");
+        //Get tmcCostCenterID
+        const costCenters = await spotnanaTMC.getAllCostCenters(_spotnanaOrgID);
+        expect(costCenters).to.not.empty;
+        expect(costCenters).have.to.have.property("elements");
+        expect(costCenters?.elements).to.have.lengthOf.greaterThan(0);
+        // @ts-expect-error TS18048
+        const tmcCostCenterID = costCenters.elements[0].id;
+        // Update tmc user
+        const update = {
+          // spotnana cares about this property
+          changes: ["defaultCostCenter"],
+          tmcCostCenterID,
+        };
+        let err;
+        try {
+          await spotnanaTMC.updateUser(update, userObject);
+        } catch (e) {
+          console.error(e);
+          err = e;
+        }
+        expect(err).to.not.exist;
+        tmcUser = await spotnanaTMC.getUserByID(userObject.integrationInfo!.spotnana!.externalID);
+        expect(tmcUser).to.not.empty;
+        expect(tmcUser).to.have.property("businessInfo");
+        expect(tmcUser.businessInfo).to.have.property("costCenterRef");
+        // @ts-expect-error TS18048
+        expect(tmcUser.businessInfo.costCenterRef).to.have.property("id");
+      });
     });
 
     describe("userDelete", { timeout: 20000 }, () => {

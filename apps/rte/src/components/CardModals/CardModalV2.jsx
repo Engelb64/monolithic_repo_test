@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Mutation } from "react-apollo";
 
@@ -32,6 +32,7 @@ const CardModalV2 = ({
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isBtnDisabled, setIsBtnDisabled] = useState(true);
+  const previousActiveElementRef = useRef(null);
   const [formData, setFormData] = useState({
     limit: null,
     cardHolderFirstName: user?.firstName,
@@ -45,6 +46,12 @@ const CardModalV2 = ({
 
   const childRef = useRef();
 
+  useEffect(() => {
+    if (!previousActiveElementRef.current) {
+      previousActiveElementRef.current = document.activeElement;
+    }
+  }, []);
+
   const handleSelectCardTypeNext = (issueCard) => {
     if (issueCard) {
       childRef.current.handleUpdateStep(issueCard);
@@ -54,7 +61,15 @@ const CardModalV2 = ({
   };
 
   const handleIssueCardSuccess = () => {
+    const element = previousActiveElementRef.current;
     onCancel();
+    if (element && document.body.contains(element)) {
+      setTimeout(() => {
+        if (element && document.body.contains(element)) {
+          element.focus();
+        }
+      }, 100);
+    }
     Notifier.notification({
       type: "success",
       message: `Cards successfully issued`,
@@ -68,12 +83,32 @@ const CardModalV2 = ({
   };
 
   const handleIssueCardError = () => {
+    const element = previousActiveElementRef.current;
     onCancel();
+    if (element && document.body.contains(element)) {
+      setTimeout(() => {
+        if (element && document.body.contains(element)) {
+          element.focus();
+        }
+      }, 100);
+    }
     Notifier.notification({
       type: "error",
       message: `Error`,
       description: `There was an error in processing your request. Please try again.`,
     });
+  };
+
+  const handleCancel = () => {
+    const element = previousActiveElementRef.current;
+    onCancel();
+    if (element && document.body.contains(element)) {
+      setTimeout(() => {
+        if (element && document.body.contains(element)) {
+          element.focus();
+        }
+      }, 100);
+    }
   };
 
   const wizardSteps = [
@@ -172,15 +207,41 @@ const CardModalV2 = ({
 
   const renderModalTitle = () => (
     <IssueCardHeaderModal>
-      <StepsWrapper>
-        {wizardSteps.map((step, index) => (
-          <StepItemWrapper key={step.title} onClick={() => handleSetCurrentStep(index)}>
-            <StepItem isActive={currentStep === index}>{index + 1}</StepItem>
-            <StepTitle isActive={currentStep === index}>{step.title}</StepTitle>
-          </StepItemWrapper>
-        ))}
+      <StepsWrapper as="ol">
+        {wizardSteps.map((step, index) => {
+          const isCompletedStep = index < currentStep;
+          const isCurrentStep = index === currentStep;
+          let ariaLabelText = `${step.title}, pending`;
+          if (isCurrentStep) {
+            ariaLabelText = `${step.title}, current step`;
+          } else if (isCompletedStep) {
+            ariaLabelText = `${step.title}, completed`;
+          }
+          return (
+            <StepItemWrapper key={step.title} as="li" onClick={() => handleSetCurrentStep(index)}>
+              <StepItem
+                isActive={currentStep === index}
+                aria-current={isCurrentStep ? "step" : undefined}
+                aria-label={ariaLabelText}
+              >
+                {index + 1}
+              </StepItem>
+              <StepTitle isActive={currentStep === index}>{step.title}</StepTitle>
+            </StepItemWrapper>
+          );
+        })}
       </StepsWrapper>
-      <IssueCardCloseIcon onClick={onCancel} />
+      <IssueCardCloseIcon
+        onClick={handleCancel}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleCancel();
+          }
+        }}
+        aria-label="Close"
+      />
     </IssueCardHeaderModal>
   );
 

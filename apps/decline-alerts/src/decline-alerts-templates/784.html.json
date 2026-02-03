@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}} - Invalid Expiration Date",
+  "subject": "CenterCard Decline Notification - Invalid Expiration Date",
   "plainText": "Hello {{fname}},\n\nWe noticed that your recent transaction of ${{amount}} at {{merchant}} was declined due to incorrect expiration date.\n\nTo resolve this issue, please verify the expiration date:\n\n\tFor your physical card, check the date on the back of the card.\n\tFor both physical and virtual cards, you can find this information in the CenterCard app:\n\t\tCenterCard app: Go to Cards > click on the card image.\n\t\tCenterCard web: Go to Spend > Card.\n\nOnce you have confirmed the correct expiration date, please reattempt the transaction.\n\nIf you require further assistance, please don’t hesitate to reach out to Center Support at {{supportEmail}} or call us at {{supportPhone}}.\n\nThanks,\nCenter Team",
   "sendCopy": false,
   "notifySupport": true

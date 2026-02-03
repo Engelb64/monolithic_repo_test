@@ -455,7 +455,7 @@ describe("POST /v3.0/thumbnails", () => {
 
     // @ts-expect-error TS2345 mock private method
     vi.spyOn(Service, "getSignedURI").mockImplementation((_requestCtx, { key }) => {
-      return Promise.resolve(key);
+      return key;
     });
     // @ts-expect-error TS2345 mock private method
     vi.spyOn(Service, "getThumbnailFromS3").mockResolvedValue(

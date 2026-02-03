@@ -43,7 +43,7 @@ export class Events implements IEventsRequest {
     return events.filter((event) => {
       if (
         event.entityType?.toLowerCase() === "costcenter" &&
-        event.eventType.toLowerCase() === "update"
+        event.eventType?.toLowerCase() === "update"
       )
         return true;
 
@@ -67,12 +67,12 @@ export class Events implements IEventsRequest {
             const conditions = e?.conditions?.filter?.(
               (x) => x.property === "userID" && x.operator === "eq",
             );
-            eventUser = conditions?.length && conditions[0].value;
+            eventUser = conditions?.length ? conditions[0].value : undefined;
           }
           break;
       }
 
-      return eventUser === userID;
+      return String(eventUser ?? "") === String(userID ?? "");
     });
   }
 
@@ -82,15 +82,21 @@ export class Events implements IEventsRequest {
     data,
     since = Date.now() - 1000 * 60 * 60 * 24,
   }: GetByUserIDInput): Promise<Record<string, unknown>> {
-    const entityTypes = ["user", "card", "costCenter", "rule"];
     const timeStamp = new Date(since).toISOString();
 
     const params = {
       TableName: this.eventStoreName,
       KeyConditionExpression: "#key = :key and #timeStamp > :time",
-      FilterExpression: "contains (:entityTypes, #entityType)",
+      FilterExpression: "#entityType IN (:t1, :t2, :t3, :t4)",
       ConsistentRead: true,
-      ExpressionAttributeValues: { ":entityTypes": entityTypes, ":key": orgID, ":time": timeStamp },
+      ExpressionAttributeValues: {
+        ":t1": "user",
+        ":t2": "card",
+        ":t3": "costcenter",
+        ":t4": "rule",
+        ":key": orgID,
+        ":time": timeStamp,
+      },
       ExpressionAttributeNames: {
         "#entityType": "entityType",
         "#key": "key",
@@ -102,9 +108,16 @@ export class Events implements IEventsRequest {
 
     if (events && events.length > 0) {
       events = this.filterEvents(events, userID);
-      events = events.sort(
-        (a, b) => new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime(),
-      );
+      events = events.sort((a, b) => {
+        const timeA = new Date(a.timeStamp).getTime();
+        const timeB = new Date(b.timeStamp).getTime();
+
+        // Handle invalid timestamps by placing them at the end
+        if (isNaN(timeA)) return 1;
+        if (isNaN(timeB)) return -1;
+
+        return timeB - timeA;
+      });
     }
 
     data.events = events;

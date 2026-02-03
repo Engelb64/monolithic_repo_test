@@ -2,9 +2,11 @@ import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
 import {
+  awsRegion,
   CloudDashboardBuilder,
   createServiceLambdaResources,
   DATADOG_LAMBDA_METRIC_TYPE_CONCURRENT_EXECUTIONS,
+  dopplerValue,
   env,
 } from "@core/pulumi";
 
@@ -22,13 +24,8 @@ import * as IAM from "./IAM";
 
 const cfg = new pulumi.Config();
 
-if (!aws.config.region) {
-  throw new Error("no aws region set in config!");
-}
-
 const EXPENSES_LAMBDA_FILE_CODE_PATH = "service";
 
-const { region } = aws.config;
 const slot = env.PULUMI_STAGE;
 const code = "expenses";
 const accountId = cfg.require("accountId") as string;
@@ -40,14 +37,10 @@ const baseDomain = cfg.require("baseDomain") as string;
 const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
+
   const { lambda, lambdaRole, arn } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -99,151 +92,151 @@ export = async () => {
   IAM.apply(lambda, lambdaRoleId);
 
   new aws.sns.TopicSubscription("sns-subscription-expense-level-2-data-matched", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-level2datamatched-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-level2datamatched-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-add-comment", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-addcomment-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-addcomment-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("expense-add-flag-topic", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-addflag-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-addflag-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("expense-adjust-amount-topic", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-adjustamount-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-adjustamount-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-approve", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-approve-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-approve-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-batch", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-batch-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-batch-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-create", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-create-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-create-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-delete", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-delete-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-delete-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-lock", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-lock-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-lock-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-post", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-post-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-post-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-reject", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-reject-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-reject-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-remove-flag", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-removeflag-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-removeflag-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-send-back", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-sendback-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-sendback-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-set-approver", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-setapprover-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-setapprover-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-settle", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-settle-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-settle-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-submit", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-submit-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-submit-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-expense-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-expense-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-expense-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-booking-created", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-booking-created-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-booking-created-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-booking-updated", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-booking-updated-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-booking-updated-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-reimbursement-status", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-reimbursement-status-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-reimbursement-status-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("subscribe-to-receipt-attach-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-attach-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-attach-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("subscribe-to-receipt-detach-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-detach-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-detach-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("subscribe-to-receipt-detach-last-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-receipt-detachlast-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-receipt-detachlast-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("subscribe-to-update-user-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-user-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-user-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
   new aws.sns.TopicSubscription("sns-subscription-list-item-update", {
-    topic: `arn:aws:sns:${region}:${accountId}:eventbus-listitem-update-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-listitem-update-${environment}`,
     protocol: "lambda",
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -254,7 +247,7 @@ export = async () => {
       batchSize: 5,
       enabled: true,
       functionResponseTypes: ["ReportBatchItemFailures"],
-      eventSourceArn: `arn:aws:sqs:${region}:${accountId}:cid-${environment}-expenses-processor`,
+      eventSourceArn: `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-expenses-processor`,
       functionName: lambda.arn.apply((v: string) => `${v}:stable`),
     },
     {
@@ -263,9 +256,9 @@ export = async () => {
   );
 
   new aws.sns.TopicSubscription("subscribe-to-web-hooks-transaction-event", {
-    topic: `arn:aws:sns:${region}:${accountId}:card-transaction-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-${environment}`,
     protocol: "lambda",
-    redrivePolicy: `{"deadLetterTargetArn":"arn:aws:sqs:${region}:${accountId}:card-transaction-${environment}-dlq"}`,
+    redrivePolicy: `{"deadLetterTargetArn":"arn:aws:sqs:${awsRegion}:${accountId}:card-transaction-${environment}-dlq"}`,
     endpoint: lambda.arn.apply((v: string) => `${v}:stable`),
   });
 
@@ -277,12 +270,12 @@ export = async () => {
           Effect: "Allow",
           Action: ["sqs:SendMessage"],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:receipts-automation-data-processor_${environment}`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-data-processor_${environment}`,
           ],
         },
       ],
     },
-    queueUrl: `https://sqs.${region}.amazonaws.com/${accountId}/receipts-automation-generator_${environment}`,
+    queueUrl: `https://sqs.${awsRegion}.amazonaws.com/${accountId}/receipts-automation-generator_${environment}`,
   });
 
   new aws.iam.RolePolicy("expenses-sqs-tinybird", {
@@ -294,8 +287,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["sqs:SendMessage", "sqs:GetQueueAttributes"],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-tinybird-expenses-queue`,
-            `arn:aws:sqs:${region}:${accountId}:receipts-automation-data-processor_${environment}`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-tinybird-expenses-queue`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:receipts-automation-data-processor_${environment}`,
           ],
         },
       ],
@@ -303,14 +296,14 @@ export = async () => {
   });
   const cloudDashboardBuilder: CloudDashboardBuilder = new CloudDashboardBuilder(
     EXPENSES_BULK_ACTIONS_DASHBOARD_NAME,
-    region,
+    awsRegion,
     accountId,
     serviceName,
     environment,
   );
 
   const bulkActionsConfig: BulkActionsProps = {
-    region,
+    region: awsRegion,
     accountId,
     code,
     serviceName,
@@ -324,7 +317,7 @@ export = async () => {
   };
 
   const expenseTypeRecommenderConfig: ExpenseTypeRecommenderDataProps = {
-    region,
+    region: awsRegion,
     accountId,
     code,
     serviceName,

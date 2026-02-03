@@ -255,8 +255,8 @@ export class MongoMerchant {
     return [
       { [SORT_FIELD]: { [sortOperator]: sortValue } },
       {
-        [SORT_FIELD]: { ["$eq"]: sortValue },
-        ["_id"]: { [sortOperator]: transformedIdSortValue },
+        [SORT_FIELD]: { $eq: sortValue },
+        _id: { [sortOperator]: transformedIdSortValue },
       },
     ];
   }

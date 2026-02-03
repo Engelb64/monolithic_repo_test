@@ -1,0 +1,37 @@
+{
+  "name": "@scripts/organization-export",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.ts",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "exec": "AWS_SDK_LOAD_CONFIG=1 ts-node ./src/index",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
+  },
+  "keywords": [],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@core/common": "workspace:^",
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "@types/node": "^20.17.47",
+    "aws-sdk": "2.1502.0",
+    "esbuild": "^0.19.9",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

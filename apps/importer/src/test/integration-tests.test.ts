@@ -1,14 +1,15 @@
 import fs from "fs";
-import axios, { type AxiosResponse } from "axios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   ContentType,
   CORS_PROXY,
+  HttpClient,
   RoleCode,
   S3UtilsV2,
   Services,
   Utils,
+  type AxiosResponse,
   type IUser,
   type IUserExternal,
 } from "@core/common";
@@ -81,11 +82,12 @@ class Users {
   }
 
   static async uploadFile(url: string, file: Buffer, expectedStatusCode: number): Promise<void> {
-    const client = axios.create();
+    const client = new HttpClient();
     const response = await client.put(`${CORS_PROXY}/${url}`, file, {
       headers: {
         "Content-Type": ContentType.csv,
-        origin: CORS_PROXY,
+        // This MUST be one of the approved origins. See core/docs/cors-server.md
+        origin: "https://my.app-center.com",
       },
     });
     expect(response?.status).to.equal(expectedStatusCode);
@@ -159,22 +161,20 @@ describe(
   () => {
     beforeAll(async () => {
       expect(environment).to.equal("stage");
-      try {
-        //FM User Auth
-        fmToken = await getAuthToken(ctx, TestCredentials.importer.FM);
-        fmUser = await Test.Users.getMe(ctx.env, "v3.0", fmToken);
+      //FM User Auth
+      fmToken = await getAuthToken(ctx, TestCredentials.importer.FM);
+      fmUser = await Test.Users.getMe(ctx.env, "v3.0", fmToken);
 
-        //CR User Auth
-        crToken = await getAuthToken(ctx, TestCredentials.CR.CR);
-      } catch (error) {
-        console.error(error);
-      }
-    }, 300_000);
+      //CR User Auth
+      crToken = await getAuthToken(ctx, TestCredentials.CR.CR);
+    }, 60_000);
 
     afterAll(async () => {
+      // Test was not successful, nothing to clean up
+      if (!userID) return;
+
       //Delete user
       let user: IUser | undefined;
-      Expect.exists(userID, "userID variable should exist in afterAll");
       try {
         await Users.deleteUser(userID, fmToken, 204);
         user = await Users.getUserByID(userID, fmToken, 200);
@@ -184,7 +184,7 @@ describe(
 
       expect(user).to.exist;
       expect(user?.archived).to.equal(true);
-    }, 300000);
+    }, 300_000);
 
     it("Run importer", async () => {
       //Upload file
@@ -195,7 +195,7 @@ describe(
       //Run job importer
       const { ID: jobID } = await Jobs.importUsers(crToken, fileID, 200);
 
-      let response: AxiosResponse | undefined;
+      let response: AxiosResponse | undefined = undefined;
       do {
         response = await Jobs.checkStatus(fmToken, jobID);
 
@@ -219,8 +219,7 @@ describe(
 
       //Check user
       const user = await Users.getUserByEmail(userData.emailAddress, fmToken, 200);
-      expect(user).to.exist;
-      expect(user?.ID).to.exist;
+      Expect.exists(user?.ID);
       userID = user.ID;
       expect(user?.employeeID).to.equal(userData.employeeID);
       expect(user?.orgID).to.equal(userData.orgID);

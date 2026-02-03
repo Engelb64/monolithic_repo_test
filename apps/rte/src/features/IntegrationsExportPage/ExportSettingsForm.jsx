@@ -181,7 +181,7 @@ const ExportSettingsForm = ({ form, connectorName, connectorType, onSaveComplete
             };
           }
           if (key && key.includes("export")) {
-            input.advancedSettings[key] = value && value;
+            input.advancedSettings[key] = value;
           }
           return result;
         },

@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}} - Old Expiration Date",
+  "subject": "CenterCard Decline Notification - Old Expiration Date",
   "plainText": "Hello {{fname}},\n\nOops! It seems like there was a hiccup with your {{merchant}} transaction using your CenterCard ending in {{cardLastFour}}. It looks like the  expiration date entered was incorrect, causing the decline. No worries, though! Simply try again with the correct expiration date, and you should be good to go.\n\nIf you have not received your new CenterCard, let us know at {{supportEmail}}.\n\nThanks,\nCenter Team",
   "sendCopy": false,
   "notifySupport": true

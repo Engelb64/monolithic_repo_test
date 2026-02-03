@@ -971,21 +971,31 @@ export class API extends LambdaApi {
       ) {
         const user = await Users.getByID_private(card.cardholderID, ctx);
         if (user) {
-          const userFullname = `${user.firstName} ${user.lastName}`;
-          const emailRequest = Utils.getLambdaServiceRequest(
-            "emails",
-            3,
-            0,
-            "POST",
-            "/v3.0/locked-card-email/private",
-            ctx,
-          );
-          emailRequest.body = {
-            name: userFullname,
-            last4: card.last4,
-            emailAddress: user.emailAddress,
-          };
-          await emailRequest.send();
+          const areNotificationsDisabled =
+            (await ctx.params!.featureFlags!.getFlagValue(
+              {
+                organization: { key: user.orgID },
+                user: { key: user.ID, email: user.emailAddress },
+              },
+              "kill-switch-disable-notifications",
+            )) ?? false;
+          if (!areNotificationsDisabled) {
+            const userFullname = `${user.firstName} ${user.lastName}`;
+            const emailRequest = Utils.getLambdaServiceRequest(
+              "emails",
+              3,
+              0,
+              "POST",
+              "/v3.0/locked-card-email/private",
+              ctx,
+            );
+            emailRequest.body = {
+              name: userFullname,
+              last4: card.last4,
+              emailAddress: user.emailAddress,
+            };
+            await emailRequest.send();
+          }
         }
       }
 
@@ -1084,6 +1094,7 @@ export class API extends LambdaApi {
     return ApiResponse.ok(securityInfo);
   }
 
+  /* @deprecated - not used. TODO: remove this endpoint */
   static async getCardsBalanceByOrgID(request: Api.IRequest, ctx: IContext) {
     try {
       const { orgID, ID: userID } = ctx.user;
@@ -1302,13 +1313,49 @@ export class API extends LambdaApi {
         profileLimits,
       });
       const comdataCard = await Service.getRawCardProfileByCard(ctx, card);
-      const rawLimit = comdataCard.amountLimits?.cycleAmountLimit;
-      const rawBalance = comdataCard.amountLimits?.cycleAmountLimitAvailable;
+      const rawLimit = comdataCard.amountLimits?.cycleAmountLimit.toString();
+      const rawBalance = comdataCard.amountLimits?.cycleAmountLimitAvailable.toString();
+
+      if (!rawLimit || !rawBalance) {
+        ctx.logger.warn(
+          "Updated card limits were not returned from Corpay. Assuming card balance is reset to full limit.",
+          {
+            cardReferenceID: card.cardReferenceID,
+            amountLimits: comdataCard.amountLimits,
+            limit,
+          },
+        );
+      }
 
       const balance = rawBalance ? i2cMsg.i2cAmountToPennies(rawBalance) : limit;
 
+      // Looks like there is a small chance that Corpay will return previous limit
+      // in the "get" call right after a limit change.
+      // This can explain why we ignore value set in the next line
+      // and always save to the database value passed to the "set" call.
+      // Still we return this potentially outdated value back to the caller.
       card.limit = rawLimit ? i2cMsg.i2cAmountToPennies(rawLimit) : limit;
       card.balance = balance;
+
+      if (Number.isNaN(card.limit) || Number.isNaN(card.balance)) {
+        ctx.logger.warn(
+          "Card balance or limit is NaN. This means returned raw values were not strings",
+          {
+            rawLimit,
+            rawLimitType: typeof rawLimit,
+            rawBalance,
+            rawBalanceType: typeof rawBalance,
+          },
+        );
+      }
+
+      if (card.limit !== limit) {
+        ctx.logger.warn(
+          `Card limit after update does not match requested limit. Requested: ${limit}, Retrieved: ${card.limit}`,
+          { cardReferenceID: card.cardReferenceID },
+        );
+      }
+
       card.balanceLastSyncedAt = Time.now();
 
       await Service.persistCardLimits(ctx, {
@@ -2306,6 +2353,10 @@ export class API extends LambdaApi {
     }
 
     Service.checkCardStatus(card);
+
+    if (card.statusCode === CardStatus.Inactive && card.lockInfo?.isAdminLocked) {
+      throw ApiResponse.forbidden("Spender can not change admin locked card status");
+    }
 
     const validator = new CardActivationRequestValidator(card.type);
     await validator.validate(request.requestBody);

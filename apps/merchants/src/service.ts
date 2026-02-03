@@ -1,9 +1,14 @@
-import axios from "axios";
 import * as _ from "lodash";
 import moment from "moment";
 
 import { MILEAGE_MERCHANT_NAME, type IMerchant, type TParsedMerchantName } from "@core/center-sdk";
-import { ApiResponse, CIDError, type IApiResponse, type IContext } from "@core/common";
+import {
+  ApiResponse,
+  CIDError,
+  getHttpClient,
+  type IApiResponse,
+  type IContext,
+} from "@core/common";
 
 import { MongoMerchant } from "./MongoMerchant";
 import { MongoMerchantRule } from "./MongoMerchantRule";
@@ -99,7 +104,7 @@ export async function updateLogo(
 
   try {
     // TODO COR-2033: add metrics how much time takes; queue so it doesn't wait for updates
-    const response = await axios.get(thirdPartyLogoUrl, {
+    const response = await getHttpClient(ctx).get(thirdPartyLogoUrl, {
       responseType: "arraybuffer",
     });
 

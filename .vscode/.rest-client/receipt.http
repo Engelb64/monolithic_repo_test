@@ -1,0 +1,4 @@
+GET {{$dotenv WORKSPACE_API_URL}}/receipts/list?expenseId=fa7aef31-9299-4828-a874-4c756f8a4013
+//Center-version: 2023-07-14
+Content-Type: application/json
+Authorization: Bearer {{$dotenv WORKSPACE_API_TOKEN}}

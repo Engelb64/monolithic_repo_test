@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+/* eslint-disable unicorn/consistent-function-scoping */
 import { useState } from "react";
 import PropTypes from "prop-types";
 import styled from "styled-components";
@@ -88,6 +90,12 @@ const RadioStyled = styled(Radio)`
 const FormText = styled.p`
   padding-bottom: 0.5rem;
   margin: 0;
+`;
+
+const ErrorMessage = styled.div`
+  color: #d93025;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
 `;
 
 const columnHeadingLookup = { Attendees: "Attendee", Approvers: "Approver" };
@@ -239,6 +247,7 @@ const AddNewColumnModal = ({
   const [columnHeading, setColumnHeading] = useState("");
   const [columnTypePropertyName, setColumnTypePropertyName] = useState("");
   const [columnDescription, setColumnDescription] = useState("");
+  const [columnTypeError, setColumnTypeError] = useState("");
 
   const createColumn = () => {
     form.validateFields(async (err, values) => {
@@ -293,11 +302,17 @@ const AddNewColumnModal = ({
             size: "large",
             mode: "multiple",
             placeholder: "Expense field/properties",
+            "aria-label": "Expense field/properties",
+            "aria-required": "true",
+            "aria-describedby": "expense-properties-help",
             children: expenseFieldsList.filter(
               ({ property }) => !fieldsWithMultipleColumns.includes(property),
             ),
           }}
         />
+        <span id="expense-properties-help" className="sr-only">
+          Select multiple expense fields or properties to concatenate into a single column
+        </span>
       </FieldWrapper>
       <FieldWrapper>
         <Form.Field
@@ -312,8 +327,13 @@ const AddNewColumnModal = ({
           element={{
             size: "large",
             placeholder: "Set delimiter ex: ' - ' or '/'",
+            "aria-label": "Delimiter between concatenated fields",
+            "aria-describedby": "delimiter-help",
           }}
         />
+        <span id="delimiter-help" className="sr-only">
+          Enter a character or string to separate concatenated values
+        </span>
       </FieldWrapper>
     </>
   );
@@ -321,7 +341,9 @@ const AddNewColumnModal = ({
   const renderLocationFields = () => (
     <>
       <FieldWrapper>
-        <HeadingStyled as="h6">Location</HeadingStyled>
+        <HeadingStyled as="h6" id="location-heading">
+          Location
+        </HeadingStyled>
         <Form.Field
           as={RadioGroup}
           options={{
@@ -332,11 +354,27 @@ const AddNewColumnModal = ({
             form,
           }}
           element={{
+            "aria-labelledby": "location-heading",
             children: (
               <>
-                <RadioStyled value={LOCATION_OPTIONS.moveTo}>Move to</RadioStyled>
-                <RadioStyled value={LOCATION_OPTIONS.sendToBottom}>Send to bottom</RadioStyled>
-                <RadioStyled value={LOCATION_OPTIONS.sendToTop}>Send to top</RadioStyled>
+                <RadioStyled
+                  value={LOCATION_OPTIONS.moveTo}
+                  aria-label="Move column to specific position"
+                >
+                  Move to
+                </RadioStyled>
+                <RadioStyled
+                  value={LOCATION_OPTIONS.sendToBottom}
+                  aria-label="Send column to bottom of list"
+                >
+                  Send to bottom
+                </RadioStyled>
+                <RadioStyled
+                  value={LOCATION_OPTIONS.sendToTop}
+                  aria-label="Send column to top of list"
+                >
+                  Send to top
+                </RadioStyled>
               </>
             ),
           }}
@@ -367,8 +405,14 @@ const AddNewColumnModal = ({
             element={{
               size: "large",
               placeholder: "AA",
+              "aria-label": "Column letter position (e.g., AA)",
+              "aria-describedby": "move-to-location-help",
+              "aria-invalid": form.getFieldError("moveToLocation") ? "true" : "false",
             }}
           />
+          <span id="move-to-location-help" className="sr-only">
+            Enter one or two letters representing the column position, like A or AA
+          </span>
         </FieldWrapper>
       )}
     </>
@@ -382,7 +426,9 @@ const AddNewColumnModal = ({
       false;
     return (
       <FieldWrapper>
-        <HeadingStyled as="h6">Child Field Options</HeadingStyled>
+        <HeadingStyled as="h6" id="child-field-options-heading">
+          Child Field Options
+        </HeadingStyled>
         <Form.Field
           as={RadioGroup}
           options={{
@@ -393,17 +439,21 @@ const AddNewColumnModal = ({
             form,
           }}
           element={{
+            "aria-labelledby": "child-field-options-heading",
+            "aria-describedby": "child-field-options-help",
             children: (
               <>
                 <RadioStyled
                   value={CHILD_FIELD_OPTIONS.separateColumns}
                   disabled={!isChildFieldIncluded}
+                  aria-label="Create separate columns for each child field"
                 >
                   Separate columns
                 </RadioStyled>
                 <RadioStyled
                   value={CHILD_FIELD_OPTIONS.concatenated}
                   disabled={!isChildFieldIncluded}
+                  aria-label="Concatenate child fields into a single column"
                 >
                   Concatenated
                 </RadioStyled>
@@ -411,6 +461,9 @@ const AddNewColumnModal = ({
             ),
           }}
         />
+        <span id="child-field-options-help" className="sr-only">
+          Choose whether to display child fields in separate columns or concatenated into one column
+        </span>
       </FieldWrapper>
     );
   };
@@ -443,6 +496,7 @@ const AddNewColumnModal = ({
               }}
               element={{
                 children: "Approval action",
+                "aria-label": "Include approval action field",
               }}
             />
             <Form.Field
@@ -457,6 +511,7 @@ const AddNewColumnModal = ({
               }}
               element={{
                 children: "Approval date",
+                "aria-label": "Include approval date field",
               }}
             />
           </>
@@ -475,6 +530,7 @@ const AddNewColumnModal = ({
             }}
             element={{
               children: "Business relationship",
+              "aria-label": "Include business relationship field",
             }}
           />
         );
@@ -514,12 +570,22 @@ const AddNewColumnModal = ({
             min: 1,
             size: "large",
             placeholder: getFieldsCountLabel(columnTypePropertyName),
+            "aria-label": getFieldsCountLabel(columnTypePropertyName),
+            "aria-describedby": "fields-count-help",
+            "aria-invalid": form.getFieldError("fieldsCount") ? "true" : "false",
           }}
         />
+        <span id="fields-count-help" className="sr-only">
+          Enter the number of columns to create for this field type, between 1 and 99
+        </span>
       </FieldWrapper>
       <CheckboxGroupWrapper>
-        <HeadingStyled as="h6">Include Child Fields</HeadingStyled>
-        {getChildFieldList(columnTypePropertyName)}
+        <HeadingStyled as="h6" id="include-child-fields-heading">
+          Include Child Fields
+        </HeadingStyled>
+        <div role="group" aria-labelledby="include-child-fields-heading">
+          {getChildFieldList(columnTypePropertyName)}
+        </div>
       </CheckboxGroupWrapper>
       {renderChildFieldOptions()}
     </>
@@ -536,10 +602,17 @@ const AddNewColumnModal = ({
         setColumnDescription("");
       }}
       type="quaternary"
+      aria-label="Cancel adding new column"
     >
       Cancel
     </Button>,
-    <Button key="submit" id="create-column-button" type="primary" onClick={createColumn}>
+    <Button
+      key="submit"
+      id="create-column-button"
+      type="primary"
+      onClick={createColumn}
+      aria-label="Create new column"
+    >
       Create column
     </Button>,
   ];
@@ -550,8 +623,13 @@ const AddNewColumnModal = ({
       width="34.25rem"
       title="Add new column"
       footer={getAddNewColumnFooter()}
+      aria-labelledby="modal-title"
+      role="dialog"
     >
-      <FormText>
+      <h2 id="modal-title" className="sr-only">
+        Add new column
+      </h2>
+      <FormText id="modal-description">
         Select an existing expense field or property to add to the CSV export. You can also create
         blank, concatenated or custom fields.
       </FormText>
@@ -561,6 +639,9 @@ const AddNewColumnModal = ({
         onSubmit={(e) => {
           e.preventDefault();
         }}
+        role="form"
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
       >
         <FieldWrapper>
           <Form.Field
@@ -570,7 +651,18 @@ const AddNewColumnModal = ({
               rules: [
                 {
                   required: true,
-                  message: "Enter the column type",
+                  message: "Column type is required. Please select a type from the list.",
+                  validator: (_, value, callback) => {
+                    if (value) {
+                      setColumnTypeError("");
+                      callback();
+                    } else {
+                      setColumnTypeError(
+                        "Column type is required. Please select a type from the list.",
+                      );
+                      callback("Column type is required");
+                    }
+                  },
                 },
               ],
             }}
@@ -603,9 +695,29 @@ const AddNewColumnModal = ({
                 setColumnHeading(columnHeadingLookup[field?.name] ?? field?.name);
                 setColumnTypePropertyName(field?.property);
                 setColumnDescription(getColumnDescriptionText(field?.property ?? field?.name));
+                setColumnTypeError("");
+                form.setFields({
+                  columnType: {
+                    value: fieldID,
+                    errors: null,
+                  },
+                });
               },
+              "aria-label": "Column type",
+              "aria-required": "true",
+              "aria-invalid": !!columnTypeError,
+              "aria-describedby": columnTypeError ? "columnType-error" : "columnType-help",
             }}
           />
+          <span id="columnType-help" className="sr-only">
+            Select a field from the list or choose Blank, Concatenated, or Custom for special column
+            types
+          </span>
+          {columnTypeError && (
+            <ErrorMessage id="columnType-error" role="alert" aria-live="polite">
+              {columnTypeError}
+            </ErrorMessage>
+          )}
         </FieldWrapper>
         {form.getFieldValue("columnType") === CUSTOM_COLUMN_TYPE && (
           <FieldWrapper>
@@ -620,6 +732,9 @@ const AddNewColumnModal = ({
                 form,
               }}
               element={{
+                "aria-label":
+                  "Parent expenses only - Include only parent expense items, excluding child items",
+                "aria-describedby": "parent-only-tooltip",
                 children: (
                   <>
                     Parent expenses only{" "}
@@ -628,11 +743,13 @@ const AddNewColumnModal = ({
                       title={parentOnlyTooltipTitle}
                       placement="topLeft"
                       getPopupContainer={(trigger) => trigger.parentElement}
+                      id="parent-only-tooltip"
                     >
                       <Icon
                         style={{ color: Colors.monumental }}
                         type="question-circle"
                         role="img"
+                        aria-label="More information about parent expenses only"
                       />
                     </Tooltip>
                   </>
@@ -661,8 +778,12 @@ const AddNewColumnModal = ({
             element={{
               size: "large",
               placeholder: "Column heading",
+              "aria-label": "Column heading",
             }}
           />
+          <span id="column-heading-help" className="sr-only">
+            Enter the heading that will appear for this column in the export
+          </span>
         </FieldWrapper>
         {form.getFieldValue("columnType") === EXPORT_FIELD_UI_TYPES.concatenated &&
           renderConcatenatedFields()}
@@ -686,8 +807,15 @@ const AddNewColumnModal = ({
               element={{
                 size: "large",
                 placeholder: "Mapping field/property",
+                "aria-label": "Mapping field/property",
+                "aria-required": "true",
+                "aria-describedby": "mapping-property-help",
+                "aria-invalid": form.getFieldError("property") ? "true" : "false",
               }}
             />
+            <span id="mapping-property-help" className="sr-only">
+              Enter the technical property name for custom field mapping
+            </span>
           </FieldWrapper>
         )}
         {isMultipleField(columnTypePropertyName) && renderMultipleSection()}

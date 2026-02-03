@@ -1,6 +1,4 @@
-import axios from "axios";
-
-import type { IContext } from "@core/common";
+import { getHttpClient, type IContext } from "@core/common";
 
 import type { IResultParams } from "../data-access/Receipts";
 import type IParsedReceipt from "./IParsedReceipt";
@@ -113,7 +111,7 @@ async function downloadReceiptData(input: {
   ctx.logger.info(`GET ${URL}...`);
 
   try {
-    const response = await axios.get(URL);
+    const response = await getHttpClient(ctx).get(URL);
 
     return response.data;
   } catch (error) {
@@ -135,7 +133,7 @@ async function uploadReceipt({
     formData.append("file", new Blob([buffer]), "test.jpg");
     formData.append("documentType", "receipt"); // receipt (default), invoice, auto
 
-    const response = await axios.post(`${baseURL}/${apiKey}/process`, formData);
+    const response = await getHttpClient(ctx).post(`${baseURL}/${apiKey}/process`, formData);
 
     return response.data;
   } catch (error) {

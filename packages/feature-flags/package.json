@@ -1,0 +1,39 @@
+{
+  "name": "@core/feature-flags",
+  "version": "0.0.0",
+  "description": "Feature flags package to get flags for users/organizations",
+  "exports": {
+    "./clients": "./src/clients/index.ts",
+    "./src/server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "typecheck": "tsc"
+  },
+  "keywords": [],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@types/react": "^17.0.2",
+    "react": "^17.0.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  },
+  "dependencies": {
+    "@launchdarkly/node-server-sdk": "^9.2.0",
+    "launchdarkly-api-typescript": "16.1.1",
+    "launchdarkly-react-client-sdk": "^3.0.10"
+  }
+}

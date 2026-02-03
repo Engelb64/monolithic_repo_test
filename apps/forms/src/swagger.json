@@ -1429,6 +1429,12 @@
           },
           {
             "$ref": "#/parameters/sort"
+          },
+          {
+            "$ref": "#/parameters/returnupdatedvisibilityrulefields"
+          },
+          {
+            "$ref": "#/parameters/insertbusinesspurposeitemsforuserid"
           }
         ],
         "responses": {
@@ -2160,8 +2166,8 @@
       },
       "delete": {
         "tags": ["fields"],
-        "summary": "Delete field item by field and item ID",
-        "description": "Use this endpoint to delete field item by fieldID and itemID",
+        "summary": "Soft deletes field item by field and item ID.",
+        "description": "Use this endpoint to soft delete field item by fieldID and itemID",
         "security": [
           {
             "Authorizer": []
@@ -3688,6 +3694,20 @@
       "description": "Controls should Center managed fields be included into form's field objects and all fields list",
       "required": false,
       "type": "boolean"
+    },
+    "returnupdatedvisibilityrulefields": {
+      "name": "returnupdatedvisibilityrulefields",
+      "in": "query",
+      "description": "Controls should updated list of fields used in visibility rules be included into all fields in the list",
+      "required": false,
+      "type": "boolean"
+    },
+    "insertbusinesspurposeitemsforuserid": {
+      "name": "insertbusinesspurposeitemsforuserid",
+      "in": "query",
+      "description": "Controls should business purpose items for specified user ID be included into all fields in the list",
+      "required": false,
+      "type": "string"
     },
     "ruleids": {
       "name": "ruleids",

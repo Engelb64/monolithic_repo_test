@@ -1,0 +1,27 @@
+export type IRawCardDetails = {
+  accountCode: string;
+  cardBlockReasonCode: string;
+  cardBlockReasonDesc: string;
+  cardExpiration: string;
+  cardFirstName: string;
+  cardLastName: string;
+  cardStatus: string;
+  cardToken: string;
+  customerId: string;
+  discretionaryData: string;
+  driverLicenseNumber: string;
+  driverLicenseState: string;
+  employeeNumber: string;
+  miscellaneous1: string;
+  miscellaneous2: string;
+  profileDescription: string;
+  profileFlag: string;
+  profileValue: string;
+  registrationExpiration: string;
+  trackingNumber: string;
+  tripNumber: string;
+  vehicleDescription: string;
+  vehicleLicensePlateNumber: string;
+  vehicleNumber: string;
+  vehicleVINNumber: string;
+};

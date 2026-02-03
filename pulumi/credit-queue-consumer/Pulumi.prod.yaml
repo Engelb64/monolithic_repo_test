@@ -1,4 +1,3 @@
 config:
   aws:region: us-west-2
-  credit-queue-consumer:region: us-west-2
   credit-queue-consumer:env: prod

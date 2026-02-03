@@ -4,7 +4,7 @@ import { createMemoryHistory } from "history";
 import { cloneDeep, orderBy } from "lodash";
 import { MemoryRouter } from "react-router-dom";
 
-import { RoleCode } from "@core/common";
+import { RoleCode } from "@core/access-checker";
 import { Notifier } from "@core/ui-legacy";
 
 import GuestTravelersPage from "..";

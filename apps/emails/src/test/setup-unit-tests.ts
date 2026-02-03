@@ -3,7 +3,11 @@ import { vi, beforeEach as vitestBeforeEach, it as vitestIt, type Context } from
 
 import { S3UtilsV2, type IContext, type IDependencies } from "@core/common";
 import type { ConfigRecord } from "@core/common/src/classes/Config";
-import type { LaunchDarklyClient } from "@core/feature-flags/src/server";
+import type {
+  FeatureFlag,
+  FeatureFlagContext,
+  LaunchDarklyClient,
+} from "@core/feature-flags/src/server";
 import { Mocks } from "@core/test-utils";
 
 import { domainsToIgnore, fakeDbGet, fakeDbPut, FakeS3, MockServiceRequest, smtp } from "./utils";
@@ -31,7 +35,13 @@ export const setup = (context: EmailsTestContext) => {
           getAllFlags: async function () {
             return Promise.resolve({});
           },
-          getFlagValue: async function () {
+          getFlagValue: async function <T extends FeatureFlag>(
+            _featureFlagContext: FeatureFlagContext,
+            key: T,
+          ) {
+            if (key === "kill-switch-disable-notifications") {
+              return Promise.resolve(false);
+            }
             return Promise.resolve({});
           },
         } as unknown as LaunchDarklyClient,

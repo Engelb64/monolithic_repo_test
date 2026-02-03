@@ -10,11 +10,10 @@ Script can be run with CR credentials.
 
 1. **Install Dependencies**: Run `pnpm i` to install the necessary dependencies.
 
-2. **Provide Input**: Populate the `input.json` file with the required information including `env`, `expenseIDs`, `login`, `password` and `orgID`.
+2. **Provide Input**: Populate the `input.json` file with the required information including `env`, `expenseIDs`, `login`, `password` and `orgID`. You can use SSO by setting `login` to `sso` and omitting the `password`, and performing an `aws configure sso` before running the script.
 
-3. **Build the Script**: Run `pnpm run bundle` to compile the script.
-
-4. **Run the Script**: Execute `pnpm run unsync-expenses` to initiate the script. It will process each expense ID provided in `input.json`, attempting to roll back the exports.
+3. **Run the Script**: Execute `pnpm run unsync-expenses` to initiate the script. It will process each expense ID provided in `input.json`, attempting to roll back the exports.
+   Note: If you get error about self signed certificate, try adding `NODE_TLS_REJECT_UNAUTHORIZED=0` to `unsync-expenses` script in `package.json`
 
 ## Rollback Process
 

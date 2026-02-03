@@ -10,7 +10,6 @@ import {
   CIDError,
   Utils,
   type IContext,
-  type IDependencies,
   type ILambdaContext,
   type IUser,
 } from "@core/common";
@@ -81,7 +80,7 @@ export class Service extends MicroService {
     ctx.logger.set("requestid", requestID);
     ctx.requestID = requestID;
     ctx.logger.set({ requestid: ctx.requestID });
-    ctx.params = this.params as IDependencies;
+    ctx.params = this.params!;
     ctx.user = {
       ID: "COMDATA_ASSET_FETCHER_SERVICE",
       loginID: "comdata-asset-fetcher-service@centerid.com",
@@ -107,15 +106,16 @@ export class Service extends MicroService {
     try {
       await sftp.connect(config);
     } catch (err) {
-      const code = _.get(err, "code");
+      const error = CIDError.exposeErrorProperties(err);
+      const code = _.get(error, "code");
       if (code == "ERR_GENERIC_CLIENT") {
-        const msg = _.get(err, "message");
+        const msg = _.get(error, "message");
         if (msg == "connect: Timed out while waiting for handshake after 2 attempts") {
-          ctx.logger.warn("FTP timeout. Job should retry.", { error: err });
+          ctx.logger.warn("SFTP timeout. Job should retry.", { error });
         }
       }
 
-      ctx.logger.error("FTP connect failed", { error: err });
+      ctx.logger.error("SFTP connect failed", { error });
 
       return undefined;
     }
@@ -252,8 +252,6 @@ export class Service extends MicroService {
                 // Ignore this error. It's already logged and we want to try the next one
               }
             }
-
-            await Service.copyACxToRemoteBucket(fileName, uploadKey, ctx);
           })
           .catch((err: unknown) => {
             ctx.logger.warn(`Failed to retrieve file ${remotePath} from SFTP server`, {
@@ -264,45 +262,6 @@ export class Service extends MicroService {
     } finally {
       await sftp.end();
     }
-  }
-
-  private static async copyACxToRemoteBucket(
-    fileName: string,
-    filePath: string,
-    ctx: IContext,
-  ): Promise<void> {
-    if (!isACxx(fileName)) {
-      return;
-    }
-
-    const cfg = ctx.queryConfig && (await ctx.queryConfig("assets-fetcher").catch(() => null));
-
-    if (!cfg?.remoteBucket) {
-      return;
-    }
-
-    const sourceStatementPath = `${ctx.config?.buckets?.statements}/${filePath}`;
-    const filename = filePath.split("/").pop() || "";
-    const [, , acx, date] = filename.split(".");
-    const year = date?.slice(4);
-    const month = date?.slice(0, 2);
-    const day = date?.slice(2, 4);
-    const acType = acx?.slice(5);
-    const destination = `ac${acType}/${year}/${month}/${day}/${filename}`;
-
-    try {
-      if (!ctx.params?.s3UtilsV2) {
-        throw new Error("ctx.params.s3UtilsV2 should not be empty");
-      }
-      await ctx.params.s3UtilsV2.copyFile(sourceStatementPath, cfg.remoteBucket, destination);
-    } catch (err) {
-      ctx.logger.error(
-        `Failed to copy ${filePath} to S3 location ${cfg.remoteBucket}/${destination}`,
-        { error: err },
-      );
-    }
-
-    return;
   }
 
   private static async copyPDFStatementToOrgDirectory(
@@ -365,8 +324,7 @@ export class Service extends MicroService {
         ctx.logger.info(
           `File ${fileName} successfully copied to org specific S3 location reports/${destinationStatementPath}`,
         );
-        // @ts-expect-error TS2322
-        return null;
+        return;
       } catch (err) {
         ctx.logger.error(
           `Failed to copy ${fileName} to S3 location reports/${destinationStatementPath} for org ${orgID}`,
@@ -376,8 +334,7 @@ export class Service extends MicroService {
       }
     } else {
       ctx.logger.warn(`ignoring file with unrecognized name format ${fileName}`);
-      // @ts-expect-error TS2322
-      return null;
+      return;
     }
   }
 

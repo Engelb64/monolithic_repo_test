@@ -84,8 +84,20 @@ const GlobalStyles = createGlobalStyle`
   }
 
   a {
-    :focus {
-      text-decoration: none;
+    text-decoration: underline;
+
+    :hover {
+      text-decoration: underline;
+    }
+
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    :focus-visible {
+      text-decoration: underline;
+      outline: 2px solid var(--cen-colors-primary-500);
+      outline-offset: 2px;
     }
   }
 
@@ -108,10 +120,20 @@ const GlobalStyles = createGlobalStyle`
       }
   }
 
-  input:focus,
-  textarea:focus,
-  select:focus,
-  div[role="combobox"] {
+  input:focus:not(:focus-visible),
+  textarea:focus:not(:focus-visible),
+  select:focus:not(:focus-visible),
+  div[role="combobox"]:focus:not(:focus-visible) {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  div[role="combobox"]:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
     box-shadow: none !important;
   }
 
@@ -166,6 +188,16 @@ const GlobalStyles = createGlobalStyle`
     .ant-select-dropdown-menu-item-active,
     .ant-select-dropdown-menu-item:hover:not(.ant-select-dropdown-menu-item-disabled) {
       background-color: ${Colors.sky}!important;
+    }
+
+    .ant-select-dropdown-menu-item:focus-visible {
+      outline: 2px solid var(--cen-colors-primary-500);
+      outline-offset: -2px;
+    }
+
+    .ant-select-item-option-active:focus-visible {
+      outline: 2px solid var(--cen-colors-primary-500);
+      outline-offset: -2px;
     }
   }
 
@@ -486,8 +518,18 @@ const GlobalStyles = createGlobalStyle`
     background-color: #EDEFF4;
   }
 
-  .ant-checkbox-wrapper:hover .ant-checkbox-inner, .ant-checkbox:hover .ant-checkbox-inner, .ant-checkbox-input:focus + .ant-checkbox-inner {
+  .ant-checkbox-wrapper:hover .ant-checkbox-inner, .ant-checkbox:hover .ant-checkbox-inner {
     border-color: var(--cen-colors-primary-500);
+  }
+
+  .ant-checkbox-input:focus:not(:focus-visible) + .ant-checkbox-inner {
+    border-color: var(--cen-colors-primary-500);
+  }
+
+  .ant-checkbox-input:focus-visible + .ant-checkbox-inner {
+    border-color: var(--cen-colors-primary-500);
+    outline: 2px solid var(--cen-colors-primary-500);
+    outline-offset: 2px;
   }
 
   .ant-checkbox-checked::after {
@@ -506,6 +548,94 @@ const GlobalStyles = createGlobalStyle`
     display: none !important;
     visibility: hidden !important;
     pointer-events: none;
+  }
+
+  button:focus:not(:focus-visible),
+  [role="button"]:focus:not(:focus-visible),
+  [tabindex]:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  button:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+  }
+
+  .ant-btn:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  .ant-btn:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+  }
+
+  .ant-table-tbody > tr:focus-visible,
+  .ant-table-thead > tr > th:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: -2px !important;
+  }
+
+  .ant-tabs-tab:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  .ant-tabs-tab:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+    border-radius: 4px !important;
+  }
+
+  .ant-pagination-item:focus:not(:focus-visible),
+  .ant-pagination-prev:focus:not(:focus-visible),
+  .ant-pagination-next:focus:not(:focus-visible),
+  .ant-pagination-jump-prev:focus:not(:focus-visible),
+  .ant-pagination-jump-next:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  .ant-pagination-item:focus-visible,
+  .ant-pagination-prev:focus-visible,
+  .ant-pagination-next:focus-visible,
+  .ant-pagination-jump-prev:focus-visible,
+  .ant-pagination-jump-next:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+  }
+
+  .ant-modal-close:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  .ant-modal-close:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+    border-radius: 4px !important;
+  }
+
+  .ant-menu-item:focus:not(:focus-visible),
+  .ant-menu-submenu-title:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  .ant-menu-item:focus-visible,
+  .ant-menu-submenu-title:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
+  }
+
+  [role="switch"]:focus:not(:focus-visible),
+  [role="radio"]:focus:not(:focus-visible),
+  [role="tab"]:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  [role="switch"]:focus-visible,
+  [role="radio"]:focus-visible,
+  [role="tab"]:focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500) !important;
+    outline-offset: 2px !important;
   }
 `;
 

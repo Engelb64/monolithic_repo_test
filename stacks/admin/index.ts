@@ -2,6 +2,7 @@ import { StaticSite, type StackContext } from "sst/constructs";
 
 import { isProd } from "../packages/environments";
 import { getDomainName } from "../packages/environments/getDomain";
+import { baseResponseHeaders } from "../shared/policies";
 import { getEnvironment } from "./environment";
 
 export const AdminStack = (ctx: StackContext) => {
@@ -20,6 +21,13 @@ export const AdminStack = (ctx: StackContext) => {
       hostedZone: domainName,
     },
     environment,
+    cdk: {
+      distribution: {
+        defaultBehavior: {
+          responseHeadersPolicy: baseResponseHeaders(ctx),
+        },
+      },
+    },
   });
 
   ctx.stack.addOutputs({

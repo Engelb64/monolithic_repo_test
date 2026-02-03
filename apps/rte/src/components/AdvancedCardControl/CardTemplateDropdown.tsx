@@ -11,6 +11,11 @@ export const CardTemplateDropdown = ({
     : options;
 
   return (
-    <Dropdown onChange={onChange} value={value || dropdownOptions[0]} options={dropdownOptions} />
+    <Dropdown
+      onChange={onChange}
+      value={value || dropdownOptions[0]}
+      options={dropdownOptions}
+      noOptionsMessage="No results"
+    />
   );
 };

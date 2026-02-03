@@ -2,11 +2,10 @@ import { readFileSync } from "fs";
 import path from "path";
 import * as fileLogger from "@scripts/file-logger";
 import { getCtxMock } from "@scripts/mock";
-import axios from "axios";
 
 import type { ICardProgramInstance } from "@core/cards-sdk";
 import type { IOrganization } from "@core/center-sdk";
-import { RoleCode, Utils } from "@core/common";
+import { createAxios, RoleCode, Utils } from "@core/common";
 import { MongoInstance, toMongoUUID } from "@core/mongo";
 
 let migrationParams: Record<string, any>;
@@ -85,7 +84,7 @@ const main = async () => {
               })}`,
             );
 
-            const response = await axios.post<{ expirationYYMM: string }>(
+            const response = await createAxios().post<{ expirationYYMM: string }>(
               getUrl(orgId),
               {
                 orgID: orgId,

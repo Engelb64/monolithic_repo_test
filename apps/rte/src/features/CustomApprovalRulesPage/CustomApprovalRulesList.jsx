@@ -20,11 +20,17 @@ export const UPDATE_POLICY_RULE_ORDER = gql`
   }
 `;
 
-const ActionBtn = styled.div`
+const ActionBtn = styled.button`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
   opacity: ${({ $disabled }) => ($disabled ? 0.3 : 1)};
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const DimContent = styled.span`
@@ -167,8 +173,12 @@ const CustomApprovalRulesList = ({
         placement="bottomRight"
         getPopupContainer={() => document.querySelector("#custom-approval-rules-table")}
       >
-        <ActionBtn data-testid={`invoke-actions-btn-${ID}`} $disabled={!hasAdminAccess}>
-          <EllipsisIcon role="img" aria-label={`Actions menu for rule ${ID}`} />
+        <ActionBtn
+          data-testid={`invoke-actions-btn-${ID}`}
+          $disabled={!hasAdminAccess}
+          aria-label="More options"
+        >
+          <EllipsisIcon role="img" />
         </ActionBtn>
       </Dropdown>
     );

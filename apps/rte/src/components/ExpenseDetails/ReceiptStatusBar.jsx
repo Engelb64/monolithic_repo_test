@@ -187,6 +187,8 @@ const ReceiptStatusBar = ({
       onClick={openFileDialog}
       inline
       isSmall={isSmall}
+      role="button"
+      aria-label="Upload a receipt"
     >
       {text}
     </StyledSimpleButton>
@@ -206,8 +208,8 @@ const ReceiptStatusBar = ({
     }
 
     return (
-      <span>
-        {activeIndex + 1} of {receipts.length}
+      <span role="status" aria-live="polite">
+        Receipt {activeIndex + 1} of {receipts.length}
       </span>
     );
   };
@@ -269,7 +271,12 @@ const ReceiptStatusBar = ({
         trigger={["click"]}
         placement="bottomRight"
       >
-        <IconStyled type="ellipsis" role="img" data-testid="receipt-actions" />
+        <IconStyled
+          type="ellipsis"
+          role="img"
+          data-testid="receipt-actions"
+          aria-label="More options"
+        />
       </Dropdown>
     ) : null;
   };
@@ -312,7 +319,12 @@ const ReceiptStatusBar = ({
       </CarouselHeaderTopLabel>
       <StatusBarActionsWrapper>
         {dataReady && receipts.length > 0 && !getIsPDF(activeReceipt.type) && (
-          <RotateLeftIcon component={RotateLeftSVG} onClick={handleRotateLeft} />
+          <RotateLeftIcon
+            component={RotateLeftSVG}
+            onClick={handleRotateLeft}
+            role="button"
+            aria-label="Rotate receipt left"
+          />
         )}
         {renderReceiptActions()}
       </StatusBarActionsWrapper>

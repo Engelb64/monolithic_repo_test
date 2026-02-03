@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}}",
+  "subject": "CenterCard Decline Notification",
   "plainText": "Hey {{fname}},\n\nWe noticed your ${{amount}} {{merchant}} transaction on your card ending in {{cardLastFour}} was declined. If you continue to have trouble with this transaction, please reach out to us at {{fromEmailAddress}} and we will help resolve any issues you are facing.\n\nThanks,\nCenter Team",
   "sendCopy": false,
   "notifySupport": true

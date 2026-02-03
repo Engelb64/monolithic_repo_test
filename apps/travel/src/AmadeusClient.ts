@@ -1,5 +1,8 @@
+import { type ClientRequest } from "node:http";
+import https, { type RequestOptions } from "node:https";
 import Amadeus from "amadeus";
 import { SecretsManager } from "aws-sdk";
+import { ProxyAgent } from "proxy-agent";
 
 import { Airlines, type IFlightDetails, type ILevel2Flight } from "@core/center-sdk";
 import { Time, type IContext } from "@core/common";
@@ -22,7 +25,24 @@ export default class AmadeusClient {
   private client: any;
 
   constructor(creds: IAmadeusCredentials) {
-    this.client = new Amadeus(creds);
+    const proxyUrl =
+      process.env.HTTPS_PROXY ||
+      process.env.https_proxy ||
+      process.env.HTTP_PROXY ||
+      process.env.http_proxy;
+    const amadeusHttpClient = proxyUrl
+      ? {
+          request: (config: RequestOptions): ClientRequest => {
+            const agent = new ProxyAgent();
+            return https.request({
+              ...config,
+              agent,
+            });
+          },
+        }
+      : undefined;
+
+    this.client = new Amadeus({ ...creds, http: amadeusHttpClient });
   }
 
   public static async getCredentials(

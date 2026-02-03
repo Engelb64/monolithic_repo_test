@@ -1,11 +1,12 @@
 import { PassThrough, pipeline as pipelineCb } from "stream";
 import { promisify } from "util";
-import type { DynamoDB } from "aws-sdk";
+import { type DynamoDB } from "aws-sdk";
 import moment from "moment";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import {
   FeatureTogglesV2,
+  IUserWithData,
   RoleCode,
   S3UtilsV2,
   Time,
@@ -35,14 +36,6 @@ import { Auth0Mock } from "./external-services";
 process.env.USER_PASSWORD_RESET_KEY = Utils.newID();
 
 const pipeline = promisify(pipelineCb);
-
-type IStoredUser = {
-  data: IUser;
-  key: string;
-  loginID: string;
-  orgID: string;
-  timeStamp: string;
-};
 
 export type ISnapshot = {
   ID: string;
@@ -255,6 +248,9 @@ class MockRequest extends Mocks.ServiceRequest {
         if (this.httpMethod == "DELETE" && this.resourcePath == "/v3.0/emails/suppressed/{email}") {
           return {};
         }
+        if (this.httpMethod == "POST" && this.resourcePath == "/v3.0/users/sanction/status") {
+          return {};
+        }
         break;
       }
       case "cards": {
@@ -297,6 +293,7 @@ export const ctx = Mocks.getMockContext({
     featureFlags: new MockFeatureFlagsClient({
       keys: {
         "release-bulk-admin-lock-and-one-time-card-enhancements": false,
+        "kill-switch-decommissioned-org": { enabled: false, message: "" },
         "migration-cognito-to-frontegg": "off",
         "release-effective-approver": false,
         "release-email-change": false,
@@ -305,6 +302,7 @@ export const ctx = Mocks.getMockContext({
         "release-card-reissuance-backend": false,
         "release-scheduled-card-limits": false,
         "release-advanced-card-controls-and-templates": false,
+        "release-user-screening-timestamp": false,
       },
     }),
   },
@@ -476,6 +474,8 @@ export const createUser = (
       ID: id,
       lastName,
       loginID: email.toLowerCase(),
+      loginDecommissioned: false,
+      loginRestricted: false,
       orgID,
       roles,
       cards: [],
@@ -789,7 +789,7 @@ const populateTables = async () => {
 
       case "UsersMapping_dev":
         {
-          for (const item of testTables.UsersMapping_dev.entries as IStoredUser[]) {
+          for (const item of testTables.UsersMapping_dev.entries) {
             await db.write({
               tableName: "UsersMapping",
               itemToPut: item,
@@ -869,8 +869,8 @@ export const refreshTables = async function () {
 };
 
 export const addMockSnapshot = async (projection: IUser) => {
-  const snapshot: IStoredUser = {
-    data: projection,
+  const snapshot: IUserWithData = {
+    ...projection,
     key: projection.ID,
     loginID: projection.loginID.toLowerCase(),
     orgID: projection.orgID,

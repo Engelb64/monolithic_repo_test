@@ -1,4 +1,3 @@
 config:
   aws:region: us-west-2
-  global-policy-run:region: us-west-2
   global-policy-run:env: stage

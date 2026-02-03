@@ -1,3 +1,4 @@
+/* stylelint-disable selector-pseudo-element-no-unknown, selector-pseudo-class-no-unknown */
 
 @tailwind base;
 @tailwind components;
@@ -5,8 +6,63 @@
 
 @layer base {
   html {
-    font-family: "var(--cen-font-family)", "Whitney A", "Whitney B", system-ui, -apple-system,
-      BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans",
-      "Droid Sans", "Helvetica Neue", sans-serif;
+    font-family:
+      "var(--cen-font-family)",
+      "Whitney A",
+      "Whitney B",
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      Oxygen,
+      Ubuntu,
+      Cantarell,
+      "Fira Sans",
+      "Droid Sans",
+      "Helvetica Neue",
+      sans-serif;
+  }
+
+  :root {
+    --cen-colors-placeholder-500: var(--cen-colors-text-400, var(--cen-colors-text-500));
+  }
+
+  .dark {
+    --cen-colors-placeholder-500: var(--cen-colors-text-400, var(--cen-colors-text-500));
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--cen-colors-placeholder-500) !important;
+    opacity: 1 !important;
+  }
+
+  input::input-placeholder,
+  textarea::input-placeholder {
+    color: var(--cen-colors-placeholder-500) !important;
+    opacity: 1 !important;
+  }
+
+  input:input-placeholder,
+  textarea:input-placeholder,
+  input::input-placeholder {
+    color: var(--cen-colors-placeholder-500) !important;
+    opacity: 1 !important;
+  }
+
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--cen-colors-primary-500);
+    outline-offset: 2px;
   }
 }

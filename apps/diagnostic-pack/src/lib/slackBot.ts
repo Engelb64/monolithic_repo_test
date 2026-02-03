@@ -1,7 +1,6 @@
 import { parse, stringify } from "querystring";
-import axios from "axios";
 
-import { RoleCode, Utils, type Api, type IContext } from "@core/common";
+import { HttpClient, RoleCode, Utils, type Api, type IContext } from "@core/common";
 import { ApiResponse } from "@core/service";
 
 import { Ducktective, type IParams } from "./classes";
@@ -203,7 +202,8 @@ export async function respondToBot(request: Api.IRequest, ctx: IContext): Promis
       response_type: "ephemeral",
     };
 
-    await axios.post(responseUrl, data);
+    const httpClient = new HttpClient();
+    await httpClient.post(responseUrl, data);
 
     return ApiResponse.noContent();
   }
@@ -226,8 +226,10 @@ export async function respondToBot(request: Api.IRequest, ctx: IContext): Promis
 
   ctx.logger.verbose("Trying to upload additional data with params:", data);
 
+  const httpClient = new HttpClient();
+
   try {
-    await axios.post("https://slack.com/api/files.upload", stringify(message), { headers });
+    await httpClient.post("https://slack.com/api/files.upload", stringify(message), { headers });
   } catch (err) {
     ctx.logger.error("Error occurred while uploading additional data.", err);
 
@@ -236,7 +238,7 @@ export async function respondToBot(request: Api.IRequest, ctx: IContext): Promis
       response_type: "ephemeral",
     };
 
-    await axios.post(responseUrl, payload);
+    await httpClient.post(responseUrl, payload);
   }
 
   return ApiResponse.noContent();

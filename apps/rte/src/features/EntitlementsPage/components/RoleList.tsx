@@ -9,7 +9,7 @@ type RoleListProps = {
 };
 
 const HeaderCell = ({ children }: PropsWithChildren<unknown>) => (
-  <th scope="col" className="pb-2 text-xs uppercase text-[#849099]">
+  <th scope="col" className="pb-2 text-xs uppercase text-[#5C6B7A]">
     {children}
   </th>
 );

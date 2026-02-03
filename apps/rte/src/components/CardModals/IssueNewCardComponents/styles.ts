@@ -90,7 +90,7 @@ export const CardDescription = styled.div`
 export const StyledInput = styled(Input)`
   border-width: 1px;
   border-style: solid;
-  border-color: ${({ $hasError }) => ($hasError ? Colors.danger_red : Colors.fog_gray)};
+  border-color: ${({ $hasError }) => ($hasError ? Colors.danger_red : "#E4E7ED")};
   border-radius: 0.25rem;
   width: 100%;
   max-width: 18.844rem;
@@ -125,7 +125,7 @@ export const StyledSelect = styled(Select)`
   border-style: solid;
   border-radius: 0.25rem;
   max-width: 18.844rem;
-  border-color: ${({ $hasError }) => ($hasError ? Colors.danger_red : Colors.fog_gray)};
+  border-color: ${({ $hasError }) => ($hasError ? Colors.danger_red : "#E4E7ED")};
 
   div {
     border: none;
@@ -198,12 +198,16 @@ export const IssueCardCloseIcon = styled(CloseIcon)`
   cursor: pointer;
 `;
 
-export const StepsWrapper = styled.div`
+export const StepsWrapper = styled.div.attrs(() => ({
+  role: "list",
+}))`
   display: flex;
   gap: 0 1.25rem;
 `;
 
-export const StepItemWrapper = styled.div`
+export const StepItemWrapper = styled.div.attrs(() => ({
+  role: "listitem",
+}))`
   display: flex;
   gap: 0 0.5rem;
   align-items: center;

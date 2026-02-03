@@ -310,7 +310,6 @@ export class API extends LambdaApi {
         field.visibilityRuleFields = [...visibilityRuleFields];
       }
     }
-
     if (insertBusinessPurposeItemsForUserID && _.isString(insertBusinessPurposeItemsForUserID)) {
       for (const field of fields) {
         // Only process fields that have visibility rules
@@ -318,18 +317,17 @@ export class API extends LambdaApi {
           continue;
         }
 
-        const userRulesIDs =
-          field.visibilityRules
-            .filter(
-              (rule) =>
-                rule.conditions &&
-                Array.isArray(rule.conditions) &&
-                rule.conditions.length > 0 &&
-                rule.conditions[0]?.property === "userID" &&
-                rule.conditions[0].value === insertBusinessPurposeItemsForUserID &&
-                rule.conditions[0].operator === ConditionOperator.EQ,
-            )
-            .map((rule) => rule.ID);
+        const userRulesIDs = field.visibilityRules
+          .filter(
+            (rule) =>
+              rule.conditions &&
+              Array.isArray(rule.conditions) &&
+              rule.conditions.length > 0 &&
+              rule.conditions[0]?.property === "userID" &&
+              rule.conditions[0].value === insertBusinessPurposeItemsForUserID &&
+              rule.conditions[0].operator === ConditionOperator.EQ,
+          )
+          .map((rule) => rule.ID);
 
         if (userRulesIDs.length > 0) {
           const response = await Fields.getListItemsByField({
@@ -346,8 +344,6 @@ export class API extends LambdaApi {
 
           field.values = response.items;
         }
-        // If no matching rules found, don't modify field.values
-        // This preserves values that were set by insertListItems or other mechanisms
       }
     }
 

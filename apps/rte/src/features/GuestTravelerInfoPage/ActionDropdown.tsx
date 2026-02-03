@@ -76,7 +76,7 @@ const ActionDropdown = ({ handleActionClick, card, isUserFM }: ActionDropdownPro
         trigger={["click"]}
         placement="bottomRight"
       >
-        <EditCardButton type="quaternary">
+        <EditCardButton type="quaternary" aria-label="More options">
           Edit
           <IconStyled type="down" dropdownVisible={visible} />
         </EditCardButton>

@@ -1,0 +1,177 @@
+[
+  {
+    "amount": 368,
+    "approvals": [],
+    "costCenterID": "Engineering",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-26T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": true,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6624",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7523",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Bruce Mac",
+    "userID": "Bruce Mac"
+  },
+  {
+    "amount": 222,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6624",
+    "isTransactionSettled": true,
+    "postedDateTime": "2019-01-26T19:40:48.000Z",
+    "requiresAttention": true,
+    "status": "unsubmitted",
+    "userFullName": "Naveen Singh",
+    "userID": "59823d0131a8ee3c6b8b8df8",
+    "merchant": {
+      "categoryCode": "7523",
+      "name": "UBER                     HELP.UBER.COMCA"
+    }
+  },
+  {
+    "amount": 268,
+    "approvals": [],
+    "costCenterID": "Sales",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-27T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": false,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6625",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7524",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Eugene K",
+    "userID": "Eugene K"
+  },
+  {
+    "amount": 300,
+    "approvals": [],
+    "costCenterID": "Sales",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-27T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": false,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6626",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7523",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Eugene K",
+    "userID": "Eugene K"
+  },
+  {
+    "amount": 700,
+    "approvals": [],
+    "costCenterID": "Marketing",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-28T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": true,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6627",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7524",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Bruce Mac",
+    "userID": "Bruce Mac"
+  },
+  {
+    "amount": 477,
+    "approvals": [],
+    "costCenterID": "Sales",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-29T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": true,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6628",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7524",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Eugene K",
+    "userID": "Eugene K"
+  },
+  {
+    "amount": 100,
+    "approvals": [],
+    "costCenterID": "Marketing",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-29T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": true,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6629",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7523",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Bruce Mac",
+    "userID": "Bruce Mac"
+  },
+  {
+    "amount": 0,
+    "approvals": [],
+    "costCenterID": "Marketing",
+    "currencyCode": "USD",
+    "dateTime": "2019-01-30T00:06:29.000Z",
+    "events": [],
+    "expenseTypeID": "a2dd4373-20fb-4b49-a99c-c48e0a9bdbda",
+    "hasReceipts": true,
+    "ID": "dc28ae77-be9a-49ad-a5ec-fdc0f51a6629",
+    "isPersonal": false,
+    "isTransactionSettled": false,
+    "merchant": {
+      "categoryCode": "7523",
+      "name": "UBR* PENDING.UBER.COM    SAN FRANCISCOCA"
+    },
+    "requiresAttention": true,
+    "splits": [],
+    "status": "pendingSettlement",
+    "transactionID": "929677",
+    "userFullName": "Bruce Mac",
+    "userID": "Bruce Mac"
+  }
+]

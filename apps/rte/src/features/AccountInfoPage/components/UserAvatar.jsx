@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 
-import { Avatar, Col, Notifier, OverlineLabel, Radio, Row } from "@core/ui-legacy";
+import { Avatar, Col, Notifier, OverlineLabel, Row } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
 import { AVATAR_COLORS, getColorFromString } from "@core/ui-legacy/utils/getColorFromString";
 
@@ -25,11 +25,6 @@ const UserAvatar = ({ user }) => {
   const [color, setColor] = useState(initialColor);
   const { updateUserColor, loading } = useUpdateUserColor();
   const colors = AVATAR_COLORS;
-
-  const onChange = (e) => {
-    const colorNumber = e.target.value;
-    setColor(colors[colorNumber]);
-  };
 
   const changeColor = () => setEditMode(true);
 
@@ -64,8 +59,21 @@ const UserAvatar = ({ user }) => {
     }
   };
 
+  const handleSelectColor = (index) => {
+    const selectedColor = colors[index];
+    setColor(selectedColor);
+  };
+
+  const handleKeyDown = (event, index) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleSelectColor(index);
+    }
+  };
+
   const showSelected = (index) => {
-    const display = colors.indexOf(color) === index;
+    const selectedIndex = colors.indexOf(color);
+    const display = selectedIndex === index;
     if (!display) return null;
     return (
       <CheckIcon
@@ -76,26 +84,32 @@ const UserAvatar = ({ user }) => {
       />
     );
   };
-  const colorTable = () => {
+
+  const showColorTable = () => {
     const rowList = [];
     const rowCount = Number.parseInt(Math.sqrt(colors.length), 10);
     const colCount = colors.length / rowCount;
+    const selectedIndex = colors.indexOf(color);
 
-    // Constructs rows
     for (let i = 0; i < rowCount; i++) {
       const colList = [];
-      // Constructs columns
       for (let j = 0; j < colCount; j++) {
         const colorIndex = i + rowCount * j;
+        const isSelected = selectedIndex === colorIndex;
+
         colList.push(
           <Col span={4} id={`col-${colorIndex}`} key={`col-${colorIndex}`}>
             <CellStyled
-              value={`${colorIndex}`}
+              role="radio"
+              aria-checked={isSelected}
+              aria-label={`Avatar color option ${colorIndex + 1}`}
+              tabIndex={0}
               background={colors[colorIndex]}
               key={`radio-${colorIndex}`}
               id={`radio-${colorIndex}`}
               data-testid={`radio-${colorIndex}`}
-              onClick={onChange}
+              onClick={() => handleSelectColor(colorIndex)}
+              onKeyDown={(event) => handleKeyDown(event, colorIndex)}
             >
               {showSelected(colorIndex)}
             </CellStyled>
@@ -118,6 +132,7 @@ const UserAvatar = ({ user }) => {
     }
     return <>{rowList}</>;
   };
+
   return (
     <>
       <Wrapper>
@@ -141,7 +156,7 @@ const UserAvatar = ({ user }) => {
         </Title>
         {isEditMode ? (
           <Block>
-            <OverlineLabel label="Change Color" align="left" />
+            <OverlineLabel label="Change Color" align="left" id="change-color-label" />
           </Block>
         ) : (
           <ProfileButton
@@ -156,9 +171,9 @@ const UserAvatar = ({ user }) => {
       </Block>
       <Block>
         {isEditMode ? (
-          <Radio.Group id="choose-color-table" onChange={onChange} value={color}>
-            {colorTable()}
-          </Radio.Group>
+          <div id="choose-color-table" role="radiogroup" aria-labelledby="change-color-label">
+            {showColorTable()}
+          </div>
         ) : null}
       </Block>
 

@@ -485,7 +485,7 @@ const UserInfoPage: IUserInfoPage = ({ match, authUser }: IUserInfoPageProps) =>
         <Row gutter={48}>
           <Desktop>
             <Col md={10} lg={7}>
-              <img alt="User CenterCard" src={cardImg} width="100%" />
+              <img alt="CenterCard illustration showing card details" src={cardImg} width="100%" />
             </Col>
           </Desktop>
           <Col md={14} lg={17}>
@@ -621,7 +621,7 @@ const UserInfoPage: IUserInfoPage = ({ match, authUser }: IUserInfoPageProps) =>
                 disabled: !hasEditAccess,
               }}
             >
-              <Icon {...{ component: MailIcon }} />
+              <Icon {...{ component: MailIcon }} aria-label="Send welcome email" />
               Send welcome email
             </ButtonLegacy>
           )
@@ -657,8 +657,8 @@ const UserInfoPage: IUserInfoPage = ({ match, authUser }: IUserInfoPageProps) =>
             placement="bottomRight"
             disabled={!hasEditAccess}
           >
-            <ActionBtn $disabled={!hasEditAccess}>
-              <EllipsisImage role="img" />
+            <ActionBtn $disabled={!hasEditAccess} aria-label="More options">
+              <EllipsisImage role="img" aria-label="More options menu" />
             </ActionBtn>
           </Dropdown>
         )}
@@ -940,7 +940,7 @@ const UserInfoPage: IUserInfoPage = ({ match, authUser }: IUserInfoPageProps) =>
       >
         {fullName}
         &nbsp;
-        {isUserDisabled && <StyledLock type="lock" theme="filled" />}
+        {isUserDisabled && <StyledLock type="lock" theme="filled" aria-label="User is disabled" />}
       </PageTitleStyled>
       {virtualCardsFeatureFlag ? (
         <VirtualCardsPage

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 import {
   ReferenceObject,
   SchemaObject,
@@ -39,6 +40,7 @@ export function createZodDto<
     public static schema = schema;
 
     public static _OPENAPI_METADATA_FACTORY(): Record<string, unknown> | undefined {
+      // @ts-ignore
       const schemaObject = zodToOpenAPI(this.schema);
       return updateRequiredProp(schemaObject.properties, schemaObject.required);
     }

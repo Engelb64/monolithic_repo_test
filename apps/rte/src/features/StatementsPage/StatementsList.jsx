@@ -35,6 +35,10 @@ const YearSelector = styled(Select)`
   ${media.greaterThan("small")`
     max-width: 9.375rem !important;
   `};
+
+  .ant-select-arrow {
+    color: #666 !important;
+  }
 `;
 
 class StatementsList extends PureComponent {
@@ -68,14 +72,28 @@ class StatementsList extends PureComponent {
       width: "10%",
       align: "right",
       render: (resourceId, rec) =>
-        this.renderLink("exportCsvBtn", resourceId, "csv", rec.period, MIME_TYPES.csv),
+        this.renderLink(
+          "exportCsvBtn",
+          resourceId,
+          "csv",
+          rec.period,
+          rec.periodLabel,
+          MIME_TYPES.csv,
+        ),
     },
     {
       dataIndex: "resourcePdf",
       width: "10%",
       align: "right",
       render: (resourceId, rec) =>
-        this.renderLink("exportPdfBtn", resourceId, "pdf", rec.period, MIME_TYPES.pdf),
+        this.renderLink(
+          "exportPdfBtn",
+          resourceId,
+          "pdf",
+          rec.period,
+          rec.periodLabel,
+          MIME_TYPES.pdf,
+        ),
     },
   ];
 
@@ -96,13 +114,17 @@ class StatementsList extends PureComponent {
       });
   };
 
-  renderLink = (id, resourceId, type, period, mime) => {
+  renderLink = (id, resourceId, type, period, periodLabel, mime) => {
     if (!resourceId) return null;
+    const ariaLabel = periodLabel
+      ? `Export statement ${type.toUpperCase()} for ${periodLabel}`
+      : `Export statement ${type.toUpperCase()} for ${period}`;
     return (
       <ApolloConsumer>
         {(client) => (
           <Action
             id={id}
+            aria-label={ariaLabel}
             onClick={() => this.handleDownload(client, { resourceId, period, type, mime })}
           >{`Export.${type}`}</Action>
         )}
@@ -112,14 +134,36 @@ class StatementsList extends PureComponent {
 
   renderYearSelect = () => {
     const { selectedYear } = this.state;
+    const yearSelectId = "year-select";
+    const yearLabelId = `${yearSelectId}-label`;
     return (
       <OverlineLabel
         label="Year"
+        labelId={yearSelectId}
         text={
           <YearSelector
+            id={yearSelectId}
+            aria-labelledby={yearLabelId}
             defaultValue={selectedYear}
             onChange={(value) => this.setState({ selectedYear: value })}
             size="large"
+            onDropdownVisibleChange={(open) => {
+              if (open) {
+                setTimeout(() => {
+                  const dropdownMenu = document.querySelector(
+                    `.ant-select-dropdown:not(.ant-select-dropdown-hidden)`,
+                  );
+                  if (dropdownMenu) {
+                    const firstOption = dropdownMenu.querySelector(
+                      ".ant-select-dropdown-menu-item:first-child",
+                    );
+                    if (firstOption) {
+                      firstOption.focus();
+                    }
+                  }
+                }, 100);
+              }
+            }}
           >
             {this.years &&
               this.years.map((year) => (

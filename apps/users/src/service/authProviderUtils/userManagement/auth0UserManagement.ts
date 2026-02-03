@@ -2,6 +2,7 @@ import type { IContext } from "@core/common";
 
 import { Auth0 } from "../../auth0";
 import type {
+  SyncUserOrganizationsResults,
   UpdateUserEmailInput,
   UpdateUserNameInput,
   UpdateUserStatusInput,
@@ -51,6 +52,11 @@ export default class Auth0UserManagement implements UserManagementService {
 
       throw error;
     }
+  }
+
+  public syncUserOrganizations(_email: string): Promise<SyncUserOrganizationsResults> {
+    // Unused by this auth provider
+    return Promise.resolve("auth0 syncUserOrganizations is unused");
   }
 
   public updateUserName(_input: UpdateUserNameInput): Promise<void> {

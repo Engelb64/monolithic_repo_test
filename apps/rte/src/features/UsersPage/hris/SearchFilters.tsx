@@ -162,7 +162,7 @@ export const SearchFilters = ({
           onChange: handleSearch,
         }}
       />
-      <StyledCheckbox checked={allSelected} onChange={handleSelectAll}>
+      <StyledCheckbox checked={allSelected} onChange={handleSelectAll} aria-label="Select all">
         Select All
       </StyledCheckbox>
       <HeadingStyled as="h6">Teams</HeadingStyled>
@@ -174,7 +174,10 @@ export const SearchFilters = ({
               as={StyledCheckbox}
               options={{ id: group.id, valuePropName: "checked" }}
               item={{ form }}
-              element={{ children: group.name }}
+              element={{
+                children: group.name,
+                "aria-label": `Select: ${group.name}`,
+              }}
             />
           ))}
         </Items>

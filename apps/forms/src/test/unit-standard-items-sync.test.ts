@@ -21,11 +21,11 @@ import { TestUtils } from "./utils";
 
 const generalExpenseFormName = standardGeneralExpenseForm.name;
 
-describe("Utils tests", function () {
+describe("Utils tests", { timeout: 20_000 }, () => {
   beforeAll(setup);
 
-  describe("POST /v3.0/utils/standard-items", function () {
-    it("should sync standard fields, messages and actions", async function () {
+  describe("POST /v3.0/utils/standard-items", () => {
+    it("should sync standard fields, messages and actions", async () => {
       const fieldsToCreate = [
         "fields.travel.travelerID",
         "fields.travel.booking.type",
@@ -73,7 +73,7 @@ describe("Utils tests", function () {
       }
     });
 
-    it("should fail sync on non-existing properties", async function () {
+    it("should fail sync on non-existing properties", async () => {
       const itemsToSyncBody = {
         fields: ["non-existingField"],
         actions: ["non-existingAction"],
@@ -91,7 +91,7 @@ describe("Utils tests", function () {
       expect(syncedItems.messages.failed[0]).to.equal(itemsToSyncBody.messages[0]);
     });
 
-    it("should be able to sync only one kind of item", async function () {
+    it("should be able to sync only one kind of item", async () => {
       const messagesToCreate = ["message.travel.waitForL2Airfare"];
 
       // Since we are auto-creating snapshots, we need to delete some fields beforehand
@@ -121,7 +121,7 @@ describe("Utils tests", function () {
       }
     });
 
-    it("should create only one record with the same ID", async function () {
+    it("should create only one record with the same ID", async () => {
       const messagesToCreate = ["message.travel.waitForL2Airfare"];
       const actionsToCreate = ["action.travel.isBooking"];
       const fieldsToCreate = ["fields.travel.booking.type"];
@@ -194,7 +194,7 @@ describe("Utils tests", function () {
       }
     });
 
-    it("should be able to support multiple standard org IDs", async function () {
+    it("should be able to support multiple standard org IDs", async () => {
       // Sync some items to the standard org 0000
       const messagesToCreate = ["message.travel.waitForL2Airfare"];
       const actionsToCreate = ["action.travel.isBooking"];
@@ -245,11 +245,11 @@ describe("Utils tests", function () {
   });
 });
 
-describe("Syncing standard sections", function () {
+describe("Syncing standard sections", { timeout: 20_000 }, () => {
   beforeAll(setup);
 
   let orgBookingSection;
-  beforeEach(async function () {
+  beforeEach(async () => {
     vi.restoreAllMocks();
 
     const orgSections = await StandardItemsSync.getSections(ctx.user.orgID, ctx);
@@ -270,7 +270,7 @@ describe("Syncing standard sections", function () {
     orgBookingSection = orgSectionsAfter.find((section) => section.name === SectionName.BOOKING);
   });
 
-  it("should get standard org sections, make sure they get created in a new org", async function () {
+  it("should get standard org sections, make sure they get created in a new org", async () => {
     const newOrgID = Utils.newID();
 
     // Getting sections will always succeed because we substitute own org sections with standard org sections
@@ -319,7 +319,7 @@ describe("Syncing standard sections", function () {
     expect(responseNoUpdates.body).to.deep.equal({ dryRun: false });
   });
 
-  it("should update org booking section properties if it is out of date with standard items booking section properties", async function () {
+  it("should update org booking section properties if it is out of date with standard items booking section properties", async () => {
     const updatedStandardSection = _.cloneDeep(standardBookingSection);
     const updatedOrgSection = _.cloneDeep(orgBookingSection);
     updatedStandardSection.description = "BooBoking Section Updated";
@@ -351,7 +351,7 @@ describe("Syncing standard sections", function () {
     expect(orgSection.isCenterManaged).to.equal(true);
   });
 
-  it("should update org section fields if it is out of date with standard items form fields", async function () {
+  it("should update org section fields if it is out of date with standard items form fields", async () => {
     const updatedStandardSection = _.cloneDeep(standardBookingSection);
     const newCondition = {
       operator: ConditionOperator.INCLUDES,
@@ -383,7 +383,7 @@ describe("Syncing standard sections", function () {
     TestUtils.compareSectionFields(section, updatedStandardSection);
   });
 
-  it("should update org section fields if field does not exist in org section but does exist on standard org", async function () {
+  it("should update org section fields if field does not exist in org section but does exist on standard org", async () => {
     const [newField] = await Fields.getByProperty("0000", "fields.travel.isTrip", ctx);
 
     const updatedStandardSection = _.cloneDeep(standardBookingSection);
@@ -411,7 +411,7 @@ describe("Syncing standard sections", function () {
     TestUtils.compareSectionFields(section, updatedStandardSection, newField);
   });
 
-  it("should update org section fields if section field does not exist in org section but does exist on standard org", async function () {
+  it("should update org section fields if section field does not exist in org section but does exist on standard org", async () => {
     const newSection = {
       name: "TEST",
       type: FormFieldItemType.SECTION,
@@ -469,7 +469,7 @@ describe("Syncing standard sections", function () {
     TestUtils.compareSectionFields(section, updatedStandardSection, newSection);
   });
 
-  it("should reorder org section fields if it is out of date with the order in standard items form fields", async function () {
+  it("should reorder org section fields if it is out of date with the order in standard items form fields", async () => {
     // @ts-expect-error TS18048
     vi.spyOn(Fields, "getByID").mockImplementation([]);
     const updatedStandardSection = _.cloneDeep(standardBookingSection);
@@ -509,7 +509,7 @@ describe("Syncing standard sections", function () {
     }
   });
 
-  it("should not update org section fields if the only difference is missing fields - should show warning instead", async function () {
+  it("should not update org section fields if the only difference is missing fields - should show warning instead", async () => {
     const updatedStandardSection = _.cloneDeep(standardBookingSection);
     const mockField = {
       name: "New Field",
@@ -548,7 +548,7 @@ describe("Syncing standard sections", function () {
     );
   });
 
-  it("should not update locked fields when standard items and org locked fields are the same", async function () {
+  it("should not update locked fields when standard items and org locked fields are the same", async () => {
     const getExpenseFieldByID = vi.spyOn(Fields, "getByProperty");
 
     getExpenseFieldByID
@@ -581,7 +581,7 @@ describe("Syncing standard sections", function () {
     expect(response.updates).to.deep.equal({});
   });
 
-  it("should update locked fields when there is a difference between standard items and org locked fields", async function () {
+  it("should update locked fields when there is a difference between standard items and org locked fields", async () => {
     const getExpenseFieldsByProperty = vi.spyOn(Fields, "getByProperty");
     const bookingTypeField = { ID: "123", property: "fields.travel.booking.type" };
     const bookingPlatformField = { ID: "456", property: "fields.travel.booking.platform" };
@@ -630,7 +630,7 @@ describe("Syncing standard sections", function () {
     ]);
   });
 
-  it("should not update sections if there is not difference in standard sections and org sections", async function () {
+  it("should not update sections if there is not difference in standard sections and org sections", async () => {
     // @ts-expect-error TS18048
     vi.spyOn(Fields, "getByID").mockImplementation(() => Promise.resolve([]));
     const response = await StandardItemsSync.checkDifferencesAndUpdateSectionAndForms({
@@ -645,11 +645,11 @@ describe("Syncing standard sections", function () {
   });
 });
 
-describe("Syncing standard forms", function () {
+describe("Syncing standard forms", { timeout: 20_000 }, () => {
   beforeAll(setup);
 
   let orgGEForm;
-  beforeEach(async function () {
+  beforeEach(async () => {
     vi.resetAllMocks(); // remove any existing spies or stubs
 
     const orgForms = await Snapshots.getAllBy({
@@ -705,7 +705,7 @@ describe("Syncing standard forms", function () {
     orgGEForm = resp.body;
   });
 
-  it("should update org form properties if it is out of date with standard items form properties", async function () {
+  it("should update org form properties if it is out of date with standard items form properties", async () => {
     const updatedStandardForm = _.cloneDeep(standardGeneralExpenseForm);
     const updatedOrgForm = _.cloneDeep(orgGEForm);
 
@@ -724,7 +724,7 @@ describe("Syncing standard forms", function () {
     expect(realForm.body.description).to.equal(updatedStandardForm.description);
   });
 
-  it("should update org form fields if it is out of date with standard items form fields", async function () {
+  it("should update org form fields if it is out of date with standard items form fields", async () => {
     const updatedStandardForm = _.cloneDeep(standardGeneralExpenseForm);
     const updatedOrgForm = _.cloneDeep(orgGEForm);
     const newCondition = {
@@ -781,7 +781,7 @@ describe("Syncing standard forms", function () {
     expect(responseTripDetailsSections.rules[0].conditions).to.include(newCondition);
   });
 
-  it("should reorder org form fields if it is out of date with the order in standard items form fields", async function () {
+  it("should reorder org form fields if it is out of date with the order in standard items form fields", async () => {
     // stub(Fields, 'getByProperty').resolves([]);
     let mockTripDetailsSection;
     const updatedOrgForm = _.cloneDeep(orgGEForm);
@@ -829,7 +829,7 @@ describe("Syncing standard forms", function () {
     ).to.equal(responseTransactionDetailsSection);
   });
 
-  it("should show warning if Transaction Details and Trip Details section does not exist in org", async function () {
+  it("should show warning if Transaction Details and Trip Details section does not exist in org", async () => {
     let mockTripDetailsSection;
     const updatedStandardForm: any = _.cloneDeep(standardGeneralExpenseForm);
     const updatedGEForm = _.cloneDeep(orgGEForm);
@@ -866,7 +866,7 @@ describe("Syncing standard forms", function () {
     );
   });
 
-  it("should show warning if Transaction Details and update Trip Details section if it does exist", async function () {
+  it("should show warning if Transaction Details and update Trip Details section if it does exist", async () => {
     const updatedOrgForm = _.cloneDeep(orgGEForm);
     const updatedStandardForm = _.cloneDeep(standardGeneralExpenseForm);
     updatedStandardForm.lockedFields = [];
@@ -950,7 +950,7 @@ describe("Syncing standard forms", function () {
     );
   });
 
-  it("should find section from org if it does not exist on the current org GE form", async function () {
+  it("should find section from org if it does not exist on the current org GE form", async () => {
     const updatedOrgForm = _.cloneDeep(orgGEForm);
     updatedOrgForm.fields = orgGEForm.fields.filter(
       (field) => field.name !== SectionName.TRIP_DETAILS,
@@ -1006,7 +1006,7 @@ describe("Syncing standard forms", function () {
       response.updates.updatedSectionOrFormFields[responseTripDetailsSectionIndex - 1],
     ).to.equal(responseTransactionDetailsSection);
   });
-  it("should not update locked fields when standard items and org locked fields are the same", async function () {
+  it("should not update locked fields when standard items and org locked fields are the same", async () => {
     const getFields = vi.spyOn(Fields, "getByProperty");
 
     getFields
@@ -1040,7 +1040,7 @@ describe("Syncing standard forms", function () {
     expect(response.updates).to.deep.equal({});
   });
 
-  it("should update locked fields when there is a difference between standard items and org locked fields", async function () {
+  it("should update locked fields when there is a difference between standard items and org locked fields", async () => {
     const getFields = vi.spyOn(Fields, "getByProperty");
     const isPersonalField = { ID: "123", property: "isPersonal" };
     const expenseTypeIDField = { ID: "890", property: "expenseTypeID" };
@@ -1081,7 +1081,7 @@ describe("Syncing standard forms", function () {
     ]);
   });
 
-  it("should not update forms if there is not difference in standard forms and org forms", async function () {
+  it("should not update forms if there is not difference in standard forms and org forms", async () => {
     const response = await StandardItemsSync.checkDifferencesAndUpdateSectionAndForms({
       ctx,
       standardSectionOrForm: standardGeneralExpenseForm,

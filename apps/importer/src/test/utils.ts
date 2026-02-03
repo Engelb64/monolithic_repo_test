@@ -56,6 +56,12 @@ export class MockRequest extends Mocks.ServiceRequest {
         }
         break;
       }
+      case "emails": {
+        if (this.httpMethod === "POST" && this.resourcePath === "/v3.0/welcomeemaillist/private") {
+          return Promise.resolve([]);
+        }
+        break;
+      }
     }
 
     throw new Error(`unimplemented mock service handler ${this.lambdaFunctionName}`);

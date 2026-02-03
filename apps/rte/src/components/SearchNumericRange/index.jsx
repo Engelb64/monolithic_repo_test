@@ -253,6 +253,7 @@ const NumericRange = ({ containerID, onChange, currencyCode, transform, defaultV
         trigger="click"
         placement="bottomRight"
         getPopupContainer={() => document.getElementById(containerID)}
+        visible={isFormVisible}
         onVisibleChange={onVisibleChange}
       >
         <OverlineLabel
@@ -265,14 +266,29 @@ const NumericRange = ({ containerID, onChange, currencyCode, transform, defaultV
             fontWeight: 700,
           }}
           text={
-            <NumericRangeStyled
-              prefix={currencyCode && <Icon component={DollarIcon} />}
-              placeholder="Amount Min   ~   Max"
-              size="large"
-              readOnly
-              defaultValue={renderMinMaxLabel()}
-              value={renderMinMaxLabel()}
-            />
+            <span
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              aria-expanded={isFormVisible}
+              aria-label={renderMinMaxLabel() || "Filter by amount range"}
+              onClick={() => setFormVisibility(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setFormVisibility(true);
+                }
+              }}
+            >
+              <NumericRangeStyled
+                prefix={currencyCode && <Icon component={DollarIcon} />}
+                placeholder="Amount Min   ~   Max"
+                size="large"
+                readOnly
+                defaultValue={renderMinMaxLabel()}
+                value={renderMinMaxLabel()}
+              />
+            </span>
           }
         />
       </Popover>

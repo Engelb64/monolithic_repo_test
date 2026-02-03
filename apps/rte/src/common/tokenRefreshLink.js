@@ -41,48 +41,6 @@ export class OperationQueuing {
   };
 }
 
-const throwServerError = (response, result, message) => {
-  const error = new Error(message);
-
-  error.response = response;
-  error.statusCode = response.status;
-  error.result = result;
-
-  throw error;
-};
-
-const parseAndCheckResponse = () => (response) =>
-  response
-    .text()
-    .then((bodyText) => {
-      if (typeof bodyText !== "string" || !bodyText.length) {
-        // return empty body immediately
-        return bodyText || "";
-      }
-
-      try {
-        return JSON.parse(bodyText);
-      } catch (err) {
-        const parseError = err;
-        parseError.response = response;
-        parseError.statusCode = response.status;
-        parseError.bodyText = bodyText;
-        return Promise.reject(parseError);
-      }
-    })
-    .then((parsedBody) => {
-      if (response.status >= 300) {
-        // Network error
-        throwServerError(
-          response,
-          parsedBody,
-          `Response not successful: Received status code ${response.status}`,
-        );
-      }
-
-      return parsedBody;
-    });
-
 export class TokenRefreshLink extends ApolloLink {
   constructor(params) {
     super();
@@ -92,7 +50,6 @@ export class TokenRefreshLink extends ApolloLink {
     this.isTokenValidOrUndefined = params.isTokenValidOrUndefined;
     this.fetchAccessToken = params.fetchAccessToken;
     this.handleFetch = params.handleFetch;
-    this.handleResponse = params.handleResponse || parseAndCheckResponse;
     this.handleError =
       typeof params.handleError === "function" ? params.handleError : (err) => console.error(err);
 
@@ -112,19 +69,7 @@ export class TokenRefreshLink extends ApolloLink {
     }
 
     if (!this.fetching) {
-      this.fetching = true;
-      this.fetchAccessToken()
-        .then(this.handleResponse(operation, this.accessTokenField))
-        .then((body) => {
-          body.expires_on = moment.utc().add(body.expires_in, "seconds").format();
-          return body;
-        })
-        .then(this.handleFetch)
-        .then(() => {
-          this.fetching = false;
-          this.queue.consumeQueue();
-        })
-        .catch(this.handleError);
+      void this.fetchToken();
     }
 
     return this.queue.enqueueRequest({
@@ -133,16 +78,41 @@ export class TokenRefreshLink extends ApolloLink {
     });
   }
 
-  /**
-   * An attempt to extract token from body.data. This allows us to use apollo query
-   * for auth token refreshing
-   * @param body {Object} response body
-   * @return {string} access token
-   */
-  extractToken = (body) => {
-    if (body.data) {
-      return body.data[this.accessTokenField];
+  async fetchToken() {
+    try {
+      this.fetching = false;
+      const response = await this.fetchAccessToken();
+      const bodyText = (await response?.text()) ?? "";
+
+      let body;
+      try {
+        body = JSON.parse(bodyText);
+      } catch (err) {
+        const parseError = err;
+        parseError.response = response;
+        parseError.statusCode = response.status;
+        parseError.bodyText = bodyText;
+        throw parseError;
+      }
+
+      if (response.status >= 300) {
+        const error = new Error(`Response not successful: Received status code ${response.status}`);
+
+        error.response = response;
+        error.statusCode = response.status;
+        error.result = body;
+
+        throw error;
+      }
+
+      body.expires_on = moment.utc().add(body.expires_in, "seconds").format();
+
+      await this.handleFetch(body);
+
+      this.fetching = false;
+      this.queue.consumeQueue();
+    } catch (err) {
+      this.handleError(err);
     }
-    return body[this.accessTokenField];
-  };
+  }
 }

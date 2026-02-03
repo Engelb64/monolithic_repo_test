@@ -30,8 +30,8 @@
             "required": false,
             "in": "query",
             "description": "Number of items per page",
-            "example": 10,
             "schema": {
+              "example": 10,
               "type": "number"
             }
           }

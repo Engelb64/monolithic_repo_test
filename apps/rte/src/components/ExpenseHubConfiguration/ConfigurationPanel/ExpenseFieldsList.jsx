@@ -37,7 +37,14 @@ const ExpenseFieldsList = () => {
       >
         {localSelectedFields.map((field, idx) => (
           <StyledListItemDraggable {...{ key: field.ID, index: idx }}>
-            <Checkbox {...{ onChange: () => deselectField(field), checked: true }}>
+            <Checkbox
+              {...{
+                onChange: () => deselectField(field),
+                checked: true,
+                id: `selected-field-${field.ID}`,
+                "aria-label": `Deselect field ${field.name}`,
+              }}
+            >
               <span>{field.name}</span>
             </Checkbox>
           </StyledListItemDraggable>
@@ -51,6 +58,10 @@ const ExpenseFieldsList = () => {
                 onChange: () => selectField(field),
                 checked: false,
                 disabled: maxSelectedFieldsReached,
+                id: `unselected-field-${field.ID}`,
+                "aria-label": maxSelectedFieldsReached
+                  ? `Select field ${field.name} (disabled: maximum fields reached)`
+                  : `Select field ${field.name}`,
               }}
             >
               <span>{field.name}</span>

@@ -1,3 +1,8 @@
+console.error("Account 594264067293 no longer exists. This script needs to be updated/deleted.");
+
+process.exit(1);
+
+/*
 process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = "1";
 
 const fs = require("fs").promises;
@@ -70,3 +75,5 @@ async function downloadAC29Files() {
 
 
 downloadAC29Files().then().catch(e => console.log(e));
+
+*/

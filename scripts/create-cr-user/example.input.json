@@ -1,0 +1,11 @@
+{
+  "dryRun": true,
+  "env": "stage",
+  "users": [
+    {
+      "loginID": "stage-cr@centerid.com",
+      "firstName": "Center",
+      "lastName": "Root"
+    }
+  ]
+}

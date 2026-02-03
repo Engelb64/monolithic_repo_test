@@ -211,6 +211,7 @@ const SearchInput = ({
           notFoundContent={null}
           getPopupContainer={() => document.getElementById(containerID)}
           onDropdownVisibleChange={(visible) => !visible && reset()}
+          aria-label={placeholder || "Search expenses"}
           menuItemSelectedIcon={
             <span>
               Enter to search <Icon type="enter" />

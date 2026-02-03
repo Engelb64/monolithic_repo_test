@@ -19,12 +19,12 @@ const ctx = Mocks.getMockContext({
 
 const environment = ctx.env;
 
-describe("GeneralLedger 3.0", { sequential: true, retry: 2, timeout: 30000 }, () => {
+describe("GeneralLedger 3.0", { sequential: true, retry: 2, timeout: 30_000 }, () => {
   let fmToken;
 
   beforeAll(async () => {
     fmToken = await getAuthToken(ctx, TestCredentials.v3test.FM);
-  });
+  }, 20_000);
 
   // Actual tests
   it("should get GL's", async () => {
@@ -37,7 +37,7 @@ describe("GeneralLedger 3.0", { sequential: true, retry: 2, timeout: 30000 }, ()
 
     for (const entry of gls.items) {
       const response2 = await service.deleteEntry(entry.ID, entry.orgID);
-      Expect.axiosSuccess(response2);
+      Expect.axiosNoContent(response2);
     }
 
     console.log("deletes complete");

@@ -1,14 +1,14 @@
 import { v4 as uuidv4 } from "uuid";
 
-import { ApiResponse, loadConfig, RoleCode } from "@core/common";
+import { ApiResponse, CIDError, loadConfig, RoleCode, type IDependencies } from "@core/common";
 import { MicroService } from "@core/service";
 
 import { Utils } from "./utils";
 
 export class SNSService extends MicroService {
-  params: any;
+  params: IDependencies;
 
-  constructor(packageJSON: any, params?: any) {
+  constructor(packageJSON: any, params: IDependencies) {
     super(packageJSON);
     this.params = params;
   }
@@ -27,36 +27,40 @@ export class SNSService extends MicroService {
     let message = SNS.Message;
 
     if (typeof message !== "string") {
-      ctx.logger.error("Got unexpected message:", message);
+      ctx.logger.error("Got unexpected message:", { message });
       return; // log error and proceed to the next event (no retry)
     }
 
     try {
       message = JSON.parse(message);
     } catch (err) {
-      ctx.logger.error("Cannot parse message.", err);
+      ctx.logger.error("Cannot parse message.", { err: CIDError.exposeErrorProperties(err) });
       return; // log error and proceed to the next event (no retry)
     }
 
     ctx.logger.verbose(
-      `decline-alerts using ctx user who hasRole(CR): ${ctx.user.hasRole("CR")}`,
-      ctx.user,
+      `decline-alerts using ctx user who hasRole(CR): ${ctx.user.hasRole(RoleCode.CR)}`,
+      {
+        user: ctx.user,
+      },
     );
 
     if (!message.declineCode) {
       return;
     }
 
-    ctx.logger.info("Got message", SNS.Message);
+    ctx.logger.info("Got message", { message: SNS.Message });
 
     try {
       const utils = new Utils(ctx);
-      await utils.prepareEmail(ctx, message);
+      await utils.prepareEmail(message);
       return;
     } catch (err) {
-      // @ts-expect-error TS18046
-      ctx.logger.error("Error on processing declined transaction", err.message || err);
-      throw ApiResponse.serverError();
+      ctx.logger.error("Error on processing declined transaction", {
+        message: (err as Error).message,
+        error: CIDError.exposeErrorProperties(err),
+      });
+      throw ApiResponse.serverError(err);
     }
   }
 }

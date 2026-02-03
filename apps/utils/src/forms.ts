@@ -68,7 +68,7 @@ export class Forms {
     try {
       orgFields = await FormsService.getExpenseFields(ctx, {
         orgID,
-        insertVisibilityRules: true,
+        returnUpdatedVisibilityRuleFields: true,
       });
     } catch (error) {
       ctx.logger.error("Failed to get fields", {});
@@ -79,21 +79,15 @@ export class Forms {
       const fieldIDs: string[] = [];
       for (const field of orgFields) {
         fieldIDs.push(field.ID);
-        const visibilityRuleFields = new Set<string>();
-        field?.visibilityRules?.forEach((fieldEval) => {
-          fieldEval?.conditions?.forEach(({ property }) => {
-            if (property) visibilityRuleFields.add(property);
-          });
-        });
         ctx.logger.verbose("migrating refresh list fields", { field });
-        if (visibilityRuleFields.size > 0 && !dryRun) {
+        if (field.visibilityRuleFields && field.visibilityRuleFields.length > 0 && !dryRun) {
           try {
             await FormsService.updateField(ctx, {
-              updates: { visibilityRuleFields: [...visibilityRuleFields] },
+              updates: { visibilityRuleFields: field.visibilityRuleFields },
               orgID,
               fieldID: field.ID,
             });
-            cache[field.ID] = [...visibilityRuleFields];
+            cache[field.ID] = [...field.visibilityRuleFields];
           } catch (error) {
             ctx.logger.error(
               `Error migrating refresh list fields ${field.property} - ${field.ID}`,

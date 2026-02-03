@@ -250,7 +250,7 @@ export class API extends LambdaApi {
       );
     else ctx.logger.verbose(`Getting singed URL to delete unattached file ${fileID}...`);
 
-    const result = await Service.getDeletionURI(ctx, fileID);
+    const result = Service.getDeletionURI(ctx, fileID);
     return ApiResponse.ok(result);
   }
 
@@ -594,7 +594,7 @@ export class API extends LambdaApi {
         ctx.logger.verbose(`Getting singed URL to upload unattached file ${fileName}...`);
       }
 
-      const result = await Service.getUploadURI(ctx, { fileName, contentType, isMapScreenshot });
+      const result = Service.getUploadURI(ctx, { fileName, contentType, isMapScreenshot });
 
       return ApiResponse.ok(result);
     } catch (err) {

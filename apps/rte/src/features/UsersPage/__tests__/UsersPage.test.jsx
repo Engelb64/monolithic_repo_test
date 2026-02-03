@@ -1656,10 +1656,10 @@ describe("UsersPage component", () => {
   });
 
   it("should show deactivated users", async () => {
-    const { findAllByRole, getAllByTestId, getByTestId } = render(
+    const { findAllByTestId, getAllByTestId, getByTestId } = render(
       <TestComponent mocks={[...getUsersSuccessMock, ...getAllUsersSuccessMock]} />,
     );
-    let flyouts = await findAllByRole("img", { name: /actions menu/i });
+    let flyouts = await findAllByTestId(/invoke-actions-btn-/);
     const toggle = getByTestId("toggle-showing-users");
     const spin = getAllByTestId("loading-spin");
     let links = getAllByTestId("user-link");
@@ -1672,7 +1672,7 @@ describe("UsersPage component", () => {
     fireEvent.click(toggle);
     expect(spin[0]).toHaveClass("ant-spin-nested-loading");
 
-    flyouts = await findAllByRole("img", { name: /actions menu/i });
+    flyouts = await findAllByTestId(/invoke-actions-btn-/);
     links = getAllByTestId("user-link");
     expect(toggle).toBeChecked();
     expect(flyouts.length).toEqual(userItems.length);

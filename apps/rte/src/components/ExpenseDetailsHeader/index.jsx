@@ -193,7 +193,7 @@ const ActionBar = ({
     isExpenseReimbursable &&
     user.reimbursementPolicy !== "indirect";
 
-  const isDenied = bubbles.some((elem) => elem.title === "Denied Payment");
+  const isDenied = bubbles?.some((elem) => elem.title === "Denied Payment");
 
   const handleOnCompleted = () => {
     setModal(null);
@@ -275,10 +275,10 @@ const ActionBar = ({
         }}
         expenseID={ID}
         hasOrgBankAccount={Boolean(
-          orgDwollaCustomerData?.orgDwollaCustomerInfo?.fundingSources.length > 0,
+          orgDwollaCustomerData?.orgDwollaCustomerInfo?.fundingSources?.length > 0,
         )}
         hasSpenderBankAccount={Boolean(
-          userDwollaCustomerData?.userDwollaCustomerInfo?.fundingSources.length > 0,
+          userDwollaCustomerData?.userDwollaCustomerInfo?.fundingSources?.length > 0,
         )}
         refetchTransferByExpense={[
           shouldRefetchTransferByExpense,
@@ -406,8 +406,9 @@ const ActionBar = ({
         if (
           prioritizeRole !== RoleCode.FM &&
           prioritizeRole !== RoleCode.EA &&
+          authUser &&
           (authUser.ID === user.ID ||
-            authUser?.delegateOf.some((delegatee) => delegatee.ID === user.ID))
+            authUser.delegateOf?.some((delegatee) => delegatee && delegatee.ID === user.ID))
         ) {
           return renderUndoSubmitButton();
         }

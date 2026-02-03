@@ -2,24 +2,27 @@
   "name": "@core/pulumi-eks-cluster",
   "main": "src/index.ts",
   "scripts": {
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "lint:all": "eslint .",
     "pulumi:deploy:shared": "pulumi stack select -s prod-stage -c && pulumi up -s prod-stage -y",
     "pulumi:ci:shared": "pulumi stack select -s $PULUMI_STACK -c && pulumi up -s $PULUMI_STACK -y",
     "pulumi": "pulumi",
+    "gather-falcon-info": "doppler run ./gather-falcon-info.sh",
+    "kubeconfig-prod": "aws eks update-kubeconfig --region us-west-2 --name core-k8s-prod",
+    "kubeconfig-stage": "aws eks update-kubeconfig --region us-west-2 --name core-k8s-stage",
     "typecheck": "tsc"
   },
   "devDependencies": {
     "@core/eslint-config": "workspace:*",
     "@core/tsconfig": "workspace:*",
     "@types/node": "^20.17.47",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "dependencies": {
     "@core/pulumi": "workspace:*",
-    "@pulumi/aws": "^6.81.0",
-    "@pulumi/eks": "^3.9.1",
+    "@pulumi/aws": "^6.83.0",
+    "@pulumi/eks": "^4.0.1",
     "@pulumi/kubernetes": "^4.23.0",
     "@pulumi/kubernetes-cert-manager": "^0.2.0",
     "@pulumi/pulumi": "~3.112.0"

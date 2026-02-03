@@ -9,7 +9,6 @@
 import "dd-trace/init";
 
 import * as AWS from "aws-sdk";
-import axios from "axios";
 
 import { Services, type Api, type Lambda } from "@core/common";
 import { LaunchDarklyClient } from "@core/feature-flags/src/server";
@@ -22,7 +21,6 @@ import OpenAPI from "./swagger.json";
 // Make sure we use only a single instance of our API so we don't trigger the
 // file descriptor leak described at https://bahr.dev/2021/06/03/lambda-emfile/
 const api = new API({
-  axios,
   S3: AWS.S3,
   SNS: AWS.SNS,
   LambdaServiceRequest: Services.LambdaServiceRequest,

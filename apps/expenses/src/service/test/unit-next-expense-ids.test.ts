@@ -1,9 +1,9 @@
 import _ from "lodash";
 import moment from "moment";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { IExpense } from "@core/center-sdk";
-import { Utils } from "@core/common";
+import { RoleCode, Utils } from "@core/common";
 import { Expect } from "@core/test-utils";
 
 import { NextExpensesRequestPage, ViewName, type NextExpenseIDsRequestParams } from "../Types";
@@ -276,7 +276,7 @@ describe(
               pageName: NextExpensesRequestPage.ExpenseHub,
               limit: 1,
               searchParams: {
-                prioritizeRole: "FM",
+                prioritizeRole: RoleCode.FM,
                 viewName: ViewName.FMInReview,
                 sort,
               },
@@ -299,7 +299,7 @@ describe(
             pageName: NextExpensesRequestPage.ExpenseHub,
             limit: 1,
             searchParams: {
-              prioritizeRole: "FM",
+              prioritizeRole: RoleCode.FM,
               viewName: ViewName.FMInReview,
               sort,
             },
@@ -326,7 +326,7 @@ describe(
             pageName: NextExpensesRequestPage.ExpenseHub,
             limit: 1,
             searchParams: {
-              prioritizeRole: "FM",
+              prioritizeRole: RoleCode.FM,
               viewName: ViewName.FMInReview,
             },
           };
@@ -402,7 +402,7 @@ describe(
         let expenses: IExpense[] = [];
         const searchParams = {
           filter: "status[eq]:submitted;isTransactionSettled[eq]:true",
-          prioritizerole: "EA",
+          prioritizerole: RoleCode.EA,
           approvalStatus: "pending",
           sort,
         };
@@ -415,6 +415,10 @@ describe(
           expenses.forEach((expense) => {
             expect(expense.userID).to.equal(testUsers.spender.ID);
           });
+        });
+
+        afterEach(() => {
+          ctx.user = testUsers.spender;
         });
 
         it(`My Approvals with sort = ${sort}`, async () => {
@@ -446,9 +450,8 @@ describe(
             pageName: NextExpensesRequestPage.MyApprovals,
             limit: 1,
             searchParams: {
-              prioritizeRole: "FM",
-              limit: 1,
-              searchParams,
+              prioritizeRole: RoleCode.FM,
+              // searchParams,
             },
           };
           const response = await Expenses.getNextExpenseIDs(nextExpensesRequestBody);
@@ -456,15 +459,17 @@ describe(
         });
       });
       it("Should return correct nextExpenseId with default sort", async () => {
+        ctx.user = testUsers.financeManager;
+        const response = await Expenses.getExpensesByView(ViewName.FMInReview);
+        expectItemsSortedByPostedDateTime(response.body.items, true);
+
         let expenses: IExpense[] = [];
         ctx.user = testUsers.approver1;
         const searchParams = {
           filter: "status[eq]:submitted;isTransactionSettled[eq]:true",
-          prioritizerole: "EA",
+          prioritizerole: RoleCode.EA,
           approvalStatus: "pending",
         };
-        const response = await Expenses.getExpensesByView(ViewName.FMInReview);
-        expectItemsSortedByPostedDateTime(response.body.items, true);
         expenses = response.body.items;
         expect(expenses).to.have.lengthOf(6);
         expenses.forEach((expense) => {
@@ -498,6 +503,8 @@ describe(
 
         describe.each(SORT_FILTERS)("Sort filter: $sort", ({ sort }) => {
           beforeAll(async () => {
+            ctx.user = testUsers.financeManager;
+
             const response = await Expenses.getExpensesByViewAndQuery(ViewName.FMInReview, {
               sort,
             });
@@ -512,6 +519,9 @@ describe(
                 splitsInDraft.push(expense.ID);
               }
             });
+          });
+          beforeEach(() => {
+            ctx.user = testUsers.financeManager;
           });
           it(`Should return all expenses with sort = ${sort}`, async () => {
             ctx.user = testUsers.financeManager;
@@ -537,7 +547,7 @@ describe(
                 pageName: NextExpensesRequestPage.ExpenseHub,
                 limit: 1,
                 searchParams: {
-                  prioritizeRole: "FM",
+                  prioritizeRole: RoleCode.FM,
                   viewName: ViewName.FMInReview,
                   sort,
                   filter: "amount[range]:125,200",
@@ -570,7 +580,7 @@ describe(
                 pageName: NextExpensesRequestPage.ExpenseHub,
                 limit: 1,
                 searchParams: {
-                  prioritizeRole: "FM",
+                  prioritizeRole: RoleCode.FM,
                   viewName: ViewName.FMInReview,
                   sort,
                   filter,
@@ -602,7 +612,7 @@ describe(
                 pageName: NextExpensesRequestPage.ExpenseHub,
                 limit: 1,
                 searchParams: {
-                  prioritizeRole: "FM",
+                  prioritizeRole: RoleCode.FM,
                   viewName: ViewName.FMInReview,
                   sort,
                   filter,
@@ -627,7 +637,7 @@ describe(
         describe.each(SORT_FILTERS)("Sort filter: $sort", ({ sort }) => {
           const searchParams = {
             filter: "status[eq]:submitted;isTransactionSettled[eq]:true",
-            prioritizerole: "EA",
+            prioritizeRole: RoleCode.EA,
             approvalStatus: "pending",
             sort,
           };

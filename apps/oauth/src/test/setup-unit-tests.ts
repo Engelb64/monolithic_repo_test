@@ -1,4 +1,3 @@
-import type { AxiosStatic } from "axios";
 import { vi, beforeEach as vitestBeforeEach, it as vitestIt, type Context } from "vitest";
 
 import type { FronteggClient } from "@core/auth-provider";
@@ -20,14 +19,12 @@ import { Mongo } from "../mongo";
 import Swagger from "../swagger.json";
 import { Users as ServiceUsers } from "../Users";
 import { CognitoMock, MockServiceRequest, Users } from "./external-services";
-import {
-  configBucket,
-  fakeOrgID,
-  mockAuth0Request,
-  mockLoginSettings,
-  MockSecretsManager,
-  publicKey,
-} from "./utils";
+import { configBucket, fakeOrgID, mockLoginSettings, MockSecretsManager, publicKey } from "./utils";
+
+/**
+ * We don't want our SSO endpoints to actually resolve
+ */
+export const SSO_ENDPOINT = "https://sso.url.invalid";
 
 export type OauthTestContext = {
   callApi: IApiCaller;
@@ -39,12 +36,12 @@ export const it = vitestIt<OauthTestContext>;
 export const beforeEach = vitestBeforeEach<OauthTestContext>;
 
 export const featureFlagsClient = {
-  getAllFlags: function () {
+  getAllFlags: () => {
     return Promise.resolve({});
   },
-  getFlagValue: function () {
-    // will override it in tests
-    return Promise.resolve(false);
+  /** Tests should mock/override this method if they need a specific flag value. */
+  getFlagValue: () => {
+    return undefined;
   },
 } as unknown as LaunchDarklyClient;
 
@@ -54,7 +51,6 @@ export const setup = async (context: OauthTestContext) => {
     service,
     useLogger: true,
     params: {
-      axios: mockAuth0Request as unknown as AxiosStatic,
       // @ts-expect-error TS2322 (force the mock past IDependencies hard typing to AWS SDK v2)
       S3: Mocks.S3,
       // @ts-expect-error TS2322 (force the mock past IDependencies hard typing to AWS SDK v2)
@@ -65,8 +61,7 @@ export const setup = async (context: OauthTestContext) => {
       OpenAPI: Swagger,
       featureFlags: featureFlagsClient,
       authProvider: {
-        getOrganizationSAMLConfigs: async () =>
-          Promise.resolve([{ ssoEndpoint: "https://sso.url" }]),
+        getOrganizationSAMLConfigs: async () => Promise.resolve([{ ssoEndpoint: SSO_ENDPOINT }]),
       } as unknown as FronteggClient,
     },
     mockConfigs: {

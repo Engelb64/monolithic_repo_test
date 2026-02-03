@@ -1,13 +1,18 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createCloudQueue, createServiceLambdaResources, env } from "@core/pulumi";
+import {
+  awsRegion,
+  createCloudQueue,
+  createServiceLambdaResources,
+  dopplerValue,
+  env,
+} from "@core/pulumi";
 
 import swagger from "../../../apps/notifications/src/swagger.json";
 
 const cfg = new pulumi.Config();
 const accountId = cfg.require("accountId") as string;
-const { region } = aws.config;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
 const configBucket = cfg.require("configBucket") as string;
@@ -17,14 +22,10 @@ const slotDomain = cfg.require("slotDomain") as string;
 const slackErrorsWebHook = cfg.get("slackErrorsWebHook")!;
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
+
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -53,8 +54,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/UsersMapping_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/UsersMapping_${environment}/index/*`,
           ],
         },
       ],
@@ -70,8 +71,8 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/FeatureToggles_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/FeatureToggles_${environment}/index/*`,
           ],
         },
       ],
@@ -101,12 +102,12 @@ export = async () => {
           Effect: "Allow",
           Action: ["SNS:Publish"],
           Resource: [
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase`,
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase_Stage`,
-            `arn:aws:sns:${region}:${accountId}:app/GCM/Firebase_Dev`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS_STAGE`,
-            `arn:aws:sns:${region}:${accountId}:app/APNS/APNS_DEV`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase_Stage`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/GCM/Firebase_Dev`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS_STAGE`,
+            `arn:aws:sns:${awsRegion}:${accountId}:app/APNS/APNS_DEV`,
           ],
         },
       ],
@@ -121,7 +122,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["SNS:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:emails-send-reminders-${environment}`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:emails-send-reminders-${environment}`],
         },
       ],
     },
@@ -137,7 +138,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:expenses-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:expenses-v3-0-${environment}*`,
           ],
         },
       ],
@@ -158,7 +159,7 @@ export = async () => {
 
   for (const topic of eventbusTopics) {
     new aws.sns.TopicSubscription(`sns-subscription-${topic}`, {
-      topic: `arn:aws:sns:${region}:${accountId}:eventbus-${topic}-${environment}`,
+      topic: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-${topic}-${environment}`,
       protocol: "lambda",
       endpoint: lambda.arn.apply((v) => `${v}:stable`),
     });
@@ -167,15 +168,15 @@ export = async () => {
       action: "lambda:InvokeFunction",
       function: lambda.arn.apply((v) => `${v}:stable`),
       principal: "sns.amazonaws.com",
-      sourceArn: `arn:aws:sns:${region}:${accountId}:eventbus-${topic}-${environment}`,
+      sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:eventbus-${topic}-${environment}`,
     });
   }
 
   new aws.sns.TopicSubscription("sns-subscription-decline-topic", {
-    topic: `arn:aws:sns:${region}:${accountId}:card-transaction-declined-${environment}`,
+    topic: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-declined-${environment}`,
     protocol: "lambda",
     redrivePolicy: JSON.stringify({
-      deadLetterTargetArn: `arn:aws:sqs:${region}:${accountId}:card-transaction-declined-${environment}-dlq`,
+      deadLetterTargetArn: `arn:aws:sqs:${awsRegion}:${accountId}:card-transaction-declined-${environment}-dlq`,
     }),
     endpoint: lambda.arn.apply((v) => `${v}:stable`),
   });
@@ -185,7 +186,7 @@ export = async () => {
     function: lambda.arn,
     qualifier: "stable",
     principal: "sns.amazonaws.com",
-    sourceArn: `arn:aws:sns:${region}:${accountId}:card-transaction-declined-${environment}`,
+    sourceArn: `arn:aws:sns:${awsRegion}:${accountId}:card-transaction-declined-${environment}`,
   });
 
   new aws.iam.RolePolicy("invoke-cards-lambdas-policy", {
@@ -196,7 +197,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:cards-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:cards-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -210,7 +213,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:emails-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:emails-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -225,7 +230,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -240,7 +245,9 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
-          Resource: [`arn:aws:lambda:${region}:${accountId}:function:users-v3-0-${environment}*`],
+          Resource: [
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:users-v3-0-${environment}*`,
+          ],
         },
       ],
     },
@@ -261,8 +268,8 @@ export = async () => {
             "dynamodb:Query",
           ],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/Notifications_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Notifications_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Notifications_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Notifications_${environment}/index/*`,
           ],
         },
       ],
@@ -287,7 +294,7 @@ export = async () => {
     createCloudQueue({
       accountId,
       environment,
-      region: region || "us-west-2",
+      region: awsRegion || "us-west-2",
       serviceName,
       name: "processor",
     });

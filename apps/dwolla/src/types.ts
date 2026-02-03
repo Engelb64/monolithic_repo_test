@@ -1,7 +1,14 @@
 import type { Document } from "mongodb";
 
-import type { IOrganization, TNotificationType, TReimbursementEventType } from "@core/center-sdk";
-import type { IDwollaIntegretion, IUser } from "@core/common";
+import type {
+  IOrganization,
+  NotificationRecipient,
+  ReimbursementStatusType,
+  TNotificationType,
+  TReimbursementEventType,
+  TUserWithReimbursementExpenses,
+} from "@core/center-sdk";
+import type { IDwollaIntegration, IUser } from "@core/common";
 import type { MongoUUID } from "@core/mongo";
 
 export type DwollaSecrets = {
@@ -18,15 +25,11 @@ export type BusinessClassification = {
 };
 export type BusinessClassifications = BusinessClassification[];
 
-export type IUserDetails = {
-  ID: string;
+export type IUserDetails = NotificationRecipient & {
   archived: boolean;
-  avatarBackgroundColor: string;
-  avatarURI: string;
-  dwollaIntegration: IDwollaIntegretion;
-  emailAddress: string;
-  firstName: string;
-  lastName: string;
+  dwollaIntegration: IDwollaIntegration;
+  avatarBackgroundColor?: string;
+  avatarURI?: string;
 };
 
 export type ITransfer = {
@@ -375,16 +378,6 @@ export type CurrencyCode =
   | "XPT"
   | "XAG";
 
-/** @type Dwolla payment types: https://developers.dwolla.com/api-reference/transfers#transfer-resource */
-export type DwollaPaymentStatus =
-  | "Unpaid"
-  | "Paid - Direct"
-  | "Paid - Indirect"
-  | "Pending Payment"
-  | "Payment Cancelled"
-  | "Payment Error"
-  | "Payment Requested";
-
 /** @type limit for single mass payment is $10_000 batch per spender exceeding is paid partially */
 export type TransferType = "fullyPaid" | "partialPaid";
 
@@ -430,7 +423,7 @@ export type MongoDwollaTransferDoc = {
       orgID: MongoUUID;
     };
   };
-  status: DwollaPaymentStatus;
+  status: ReimbursementStatusType;
   // TODO: BigInt is safer
   totalAmount: number;
   updatedDateTime: Date;
@@ -470,7 +463,7 @@ export type IDwollaTransfer = {
   orgID: string;
   sourceFundingSourceId: string | null;
   spender: IDwollaSpender;
-  status: DwollaPaymentStatus;
+  status: ReimbursementStatusType;
   // TODO: BigInt is safer
   totalAmount: number;
   type: TransferType;
@@ -520,19 +513,11 @@ export type IDwollaSpender = {
 };
 
 export type ExpenseFinderResponse = {
-  data: Transfer[];
+  data: TUserWithReimbursementExpenses[];
 };
 
-export type Transfer = {
-  expenses: ReimbursementExpense[];
-  orgID: string;
-  userID: string;
-  batchID?: string;
-};
-
-export type ReimbursementExpense = {
-  ID: string;
-  amount: number;
+export type Transfer = TUserWithReimbursementExpenses & {
+  batchID: string;
 };
 
 export type FindDwollaTransferParams = {
@@ -550,7 +535,12 @@ export type ExpenseFinderParams = {
   orgID: string;
   scheduledPaymentDateTime: string;
 };
+
+/**
+ * @see https://developers.dwolla.com/docs/webhook-events
+ */
 export const DwollaEvent = {
+  CUSTOMER_ACTIVATED: "customer_activated",
   CUSTOMER_CREATED: "customer_created",
   CUSTOMER_VERIFIED: "customer_verified",
   CUSTOMER_SUSPENDED: "customer_suspended",
@@ -566,11 +556,14 @@ export const DwollaEvent = {
   CUSTOMER_MICRODEPOSITS_ADDED: "customer_microdeposits_added",
   CUSTOMER_MICRODEPOSITS_FAILED: "customer_microdeposits_failed",
   CUSTOMER_MICRODEPOSITS_COMPLETED: "customer_microdeposits_completed",
+  CUSTOMER_MICRODEPOSITS_MAXATTEMPTS: "customer_microdeposits_maxattempts",
   CUSTOMER_TRANSFER_CREATED: "customer_transfer_created",
   CUSTOMER_TRANSFER_CANCELLED: "customer_transfer_cancelled",
   CUSTOMER_TRANSFER_FAILED: "customer_transfer_failed",
   CUSTOMER_TRANSFER_COMPLETED: "customer_transfer_completed",
   CUSTOMER_BANK_TRANSFER_CANCELLED: "customer_bank_transfer_cancelled",
+  CUSTOMER_BANK_TRANSFER_COMPLETED: "customer_bank_transfer_completed",
+  CUSTOMER_BANK_TRANSFER_CREATED: "customer_bank_transfer_created",
   CUSTOMER_BANK_TRANSFER_FAILED: "customer_bank_transfer_failed",
   CUSTOMER_BANK_TRANSFER_CREATION_FAILED: "customer_bank_transfer_creation_failed",
 } as const;
@@ -582,13 +575,13 @@ export type IReimbursementParams = {
   notificationType: TNotificationType;
   //orgName
   orgID: string;
-  recipients: Partial<IUser>[];
+  recipients: (NotificationRecipient & Partial<IUser>)[];
   bankAccountNickName?: string;
   customerName?: string;
   eventType?: TReimbursementEventType;
   financialInstitutionName?: string;
   fmCustomerName?: string;
-  fmRecipients?: Partial<IUser>[];
+  fmRecipients?: (NotificationRecipient & Partial<IUser>)[];
   organizationName?: string;
   spenderBankAccountNickName?: string;
   spenderBatchedTransferAmount?: string;
@@ -654,19 +647,17 @@ export type IEventData = {
 };
 
 export type ITransferSummary = {
-  status: DwollaPaymentStatus;
+  status: ReimbursementStatusType;
   totalAmount: number;
 };
 
+/**
+ * Dwolla events matching those in this list may also be sent to the FM.
+ * HUGE Caveat: The code to actually send the events is likely disabled in `apps/emails/src/api/index.ts`
+ */
 export const overlapDwollaEvents = new Set<string>([
   DwollaEvent.CUSTOMER_CREATED,
   DwollaEvent.CUSTOMER_SUSPENDED,
-  DwollaEvent.CUSTOMER_FUNDING_SOURCE_ADDED,
-  DwollaEvent.CUSTOMER_FUNDING_SOURCE_VERIFIED,
-  DwollaEvent.CUSTOMER_FUNDING_SOURCE_REMOVED,
-  DwollaEvent.CUSTOMER_MICRODEPOSITS_ADDED,
-  DwollaEvent.CUSTOMER_MICRODEPOSITS_COMPLETED,
-  DwollaEvent.CUSTOMER_MICRODEPOSITS_FAILED,
   DwollaEvent.CUSTOMER_TRANSFER_CREATED,
   DwollaEvent.CUSTOMER_TRANSFER_COMPLETED,
   DwollaEvent.CUSTOMER_TRANSFER_FAILED,

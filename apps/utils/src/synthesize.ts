@@ -860,7 +860,7 @@ export class Synthesize {
     if (isAmountBelowThreshold) {
       overrides.amount = Math.ceil(
         tolerance.incidentalThresholdAmount -
-          Math.floor(Math.random() * (tolerance.incidentalThresholdAmount - 1)),
+          Math.max(1, Math.floor(Math.random() * (tolerance.incidentalThresholdAmount - 1))),
       );
       ctx.logger.info(`Amount ${overrides.amount} is below threshold`);
     }

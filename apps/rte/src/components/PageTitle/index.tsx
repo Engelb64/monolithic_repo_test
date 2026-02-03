@@ -100,8 +100,14 @@ const PageTitle = ({
   return (
     <Section className={className}>
       {goBack && (
-        <GoBackBtn layoutV2={layoutV2} id="go-back-btn" onClick={goBack}>
-          <IconStyled type="left" /> {goBackTitle || "Back"}
+        <GoBackBtn
+          layoutV2={layoutV2}
+          id="go-back-btn"
+          onClick={goBack}
+          role="button"
+          aria-label={`Go back to ${goBackTitle || "previous page"}`}
+        >
+          <IconStyled type="left" aria-hidden="true" /> {goBackTitle || "Back"}
         </GoBackBtn>
       )}
       <InlineStyled

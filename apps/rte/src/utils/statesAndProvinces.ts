@@ -9,6 +9,7 @@ export const statesAndProvincesList = [
   "CO",
   "CT",
   "DE",
+  "DC",
   "FL",
   "GA",
   "HI",

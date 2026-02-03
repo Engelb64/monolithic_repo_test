@@ -4,7 +4,7 @@
   "description": "Fetch the assets from Comdata FTP server",
   "scripts": {
     "prebuild": "rm -rf dist",
-    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "test": "vitest",
@@ -20,6 +20,7 @@
     "@core/common": "workspace:*",
     "@core/logger": "workspace:*",
     "@core/service": "workspace:*",
+    "cross-spawn": "7.0.6",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
     "readline-transform": "~1.0.0",
@@ -39,7 +40,7 @@
     "esbuild": "^0.19.9",
     "source-map-support": "^0.5.21",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9"
   },
   "eslintConfig": {

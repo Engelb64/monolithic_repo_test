@@ -7,7 +7,13 @@ import { sansProps } from "@core/ui-legacy/utils/styledSansProps";
 export const DeactivateMenuItem = sansProps(styled, { isDisabled: true })("span")`
   color: ${({ isDisabled }) => (isDisabled ? Colors.monumental : Colors.danger_red)};
 `;
-
+export const MenuWrapper = styled.div`
+  /* Focus ring for keyboard users */
+  &:focus-visible {
+    outline: 2px solid ${Colors.sky};
+    outline-offset: 2px;
+  }
+`;
 export const MenuStyled = styled(Menu)`
   ${({ virtualMultiCardEnabled }) =>
     virtualMultiCardEnabled &&
@@ -30,8 +36,14 @@ export const MenuStyled = styled(Menu)`
     `}
 `;
 
-export const ActionBtn = styled.div`
+export const ActionBtn = styled.button`
   cursor: pointer;
   width: 2.5rem;
   text-align: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;

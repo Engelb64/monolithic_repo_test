@@ -5,6 +5,7 @@ import { FeatureTogglesV2, type IContext } from "@core/common";
 
 import { UserUtilities } from "../../utils";
 import type {
+  SyncUserOrganizationsResults,
   UpdateUserEmailInput,
   UpdateUserNameInput,
   UpdateUserStatusInput,
@@ -101,15 +102,15 @@ export default class FronteggUserManagement implements UserManagementService {
     await this.authProvider.setUserOrganizations(authProviderUser.ID, newOrganizationMetadata);
   }
 
-  public async syncUserOrganizations(email: string): Promise<void> {
+  public async syncUserOrganizations(email: string): Promise<SyncUserOrganizationsResults> {
     const authProviderUser = await this.authProvider.getUserByEmail(email);
     if (!authProviderUser) {
       this.ctx.logger.warn(`User ${email} does not exist in the auth provider`);
-      return;
+      return "user not in auth provider";
     }
 
-    const organizationMetadata = await this.getOrganizationMetadata(email, "");
-    await this.authProvider.setUserOrganizations(authProviderUser.ID, organizationMetadata);
+    const organizationMetadata = await this.getOrganizationMetadata(email);
+    return await this.authProvider.setUserOrganizations(authProviderUser.ID, organizationMetadata);
   }
 
   public async updateUserName(input: UpdateUserNameInput): Promise<void> {
@@ -195,11 +196,17 @@ export default class FronteggUserManagement implements UserManagementService {
 
   private async getOrganizationMetadata(
     loginID: string,
-    orgIDToFilter: string,
+    orgIDToExclude?: string,
   ): Promise<OrganizationMetadata> {
     const usersWithSameEmail = await UserUtilities.getAllUsersByLoginID(this.ctx, loginID);
     const entries = usersWithSameEmail
-      .filter((user) => user.orgID !== orgIDToFilter)
+      .filter(
+        (user) =>
+          user.orgID !== orgIDToExclude &&
+          !user.archived &&
+          !user.loginDecommissioned &&
+          !user.loginRestricted,
+      )
       .map((user) => [user.orgID, user.ID]);
 
     return Object.fromEntries(entries);

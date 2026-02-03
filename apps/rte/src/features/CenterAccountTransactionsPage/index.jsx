@@ -54,6 +54,14 @@ class CenterAccountTransactionsPage extends PureComponent {
 
   state = { dateRange: getDefaultDateRange() };
 
+  componentDidMount() {
+    document.title = "Account Transactions - Center Expense";
+  }
+
+  componentWillUnmount() {
+    document.title = "Center Expense";
+  }
+
   handleShowPending = (showPending, setShowPendingActivities) => {
     setShowPendingActivities({
       variables: { visible: showPending },

@@ -11,9 +11,9 @@ config:
     orgId: 611c5cf5c57384128914f999
     projectName: CenterProd
     clusterName: ProdCluster
-    majorVersion: "6.0"
+    majorVersion: "7.0"
     clusterType: REPLICASET
-    providerInstanceSizeName: M50
+    providerInstanceSizeName: M60
     numShards: 1
     diskSizeGb: 160
     advancedConfiguration:

@@ -1,0 +1,15 @@
+{
+  "Zone": "us",
+  "OrgId": "249766",
+  "WorkspaceId": "ed91b292-5fe9-49d4-8174-9d75f1838e82",
+  "SourceId": "a4763db9-041e-43b5-8ab1-0bf43a2ea929",
+  "Branch": "main",
+  "Version": "10.0.0",
+  "VersionId": "ce2c0b8f-8416-48ef-b346-0b1ef8bff6c3",
+  "OmitApiKeys": true,
+  "Runtime": "browser:typescript-ampli-v2",
+  "Platform": "Browser",
+  "Language": "TypeScript",
+  "SDK": "@amplitude/analytics-browser@^1.0",
+  "Path": "./ampli"
+}

@@ -27,7 +27,10 @@ export const prepareTemplate = (fileName: string) => {
   const initialTemplate = readFileSync(vtlFilePath(fileName)).toString("utf8");
   return sharedTemplateNames.reduce(
     (template, key) =>
-      template.replace(new RegExp(`#parse\\s*\\(\\s*"${key}"\\s*\\)`, "g"), sharedTemplates[key]),
+      template.replace(
+        new RegExp(`#parse\\s*\\(\\s*"${key}"\\s*\\)`, "g"),
+        String(sharedTemplates[key]),
+      ),
     initialTemplate,
   );
 };

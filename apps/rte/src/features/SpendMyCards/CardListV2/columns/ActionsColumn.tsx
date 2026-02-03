@@ -106,6 +106,7 @@ export const ActionsColumn = ({ card, handleOpenActionModal }: ActionsColumnProp
             iconName="Ellipsis"
             iconPosition="only"
             size="medium"
+            aria-label="More options"
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-40 px-0 py-3">{actions}</DropdownMenuContent>

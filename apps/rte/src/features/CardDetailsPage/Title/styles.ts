@@ -48,6 +48,38 @@ export const EditCardButton = styled(Button)<{ $isUserDetailsPage: boolean }>`
   }
 `;
 
+export const AccessibleEditButton = styled.button<{ $isUserDetailsPage: boolean }>`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: ${({ $isUserDetailsPage }) =>
+    $isUserDetailsPage ? "0.25rem 0.75rem" : "0.5rem 0.75rem"};
+  height: ${({ $isUserDetailsPage }) => ($isUserDetailsPage ? "2rem" : "2.5rem")};
+  width: ${({ $isUserDetailsPage }) => ($isUserDetailsPage ? "4.5rem" : "5.125rem")};
+  background: transparent;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  span {
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+
+  &[disabled] {
+    border: none !important;
+    background-color: ${Colors.fog_gray} !important;
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+`;
+
 export const IconStyled = styled(Icon)<{ dropdownVisible: boolean }>`
   margin: 0 !important;
   width: 1.5rem;
@@ -63,13 +95,24 @@ export const IconStyled = styled(Icon)<{ dropdownVisible: boolean }>`
   }
 `;
 
-export const MenuItemStyled = styled(Menu.Item)`
+export const MenuItemStyled = styled(Menu.Item)<{ $isFocused?: boolean }>`
   padding: 0.5rem 1rem;
+  transition:
+    background-color 0.2s,
+    outline 0.2s;
 
   &:hover {
     background-color: ${Colors.sky};
     font-weight: 600;
   }
+
+  ${({ $isFocused }) =>
+    $isFocused &&
+    `
+    background-color: #e6f7ff !important;
+    outline: 2px solid #1890ff !important;
+    outline-offset: -2px;
+  `}
 `;
 
 export const MenuStyle: React.CSSProperties = {

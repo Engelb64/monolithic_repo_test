@@ -1,15 +1,15 @@
+import type { IUserCommunicationPreferences } from "@core/center-sdk";
 import type { IContext } from "@core/common";
 import { EventStoreV1, type IDBEventItem } from "@core/dynamodb";
 
-import type { CommunicationPreferences } from "../model";
 import CommunicationPreferencesProjector from "../projector/CommunicationPreferencesProjector";
 
 export default class EventStore {
   static async project(
-    snapshot: CommunicationPreferences,
+    snapshot: IUserCommunicationPreferences,
     events: IDBEventItem[],
     ctx: IContext,
-  ): Promise<CommunicationPreferences> {
+  ): Promise<IUserCommunicationPreferences> {
     const prefs = await new CommunicationPreferencesProjector(ctx).project(
       {
         [snapshot.userID]: snapshot,

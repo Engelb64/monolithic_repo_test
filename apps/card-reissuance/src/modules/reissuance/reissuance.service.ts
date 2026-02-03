@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { plainToInstance } from "class-transformer";
-import { ConditionsOrFilters } from "dynamodb-toolbox/dist/cjs/classes/Entity/types";
 
 import { CardProgramReissuanceScenarios } from "@core/cards-sdk";
 import { Card } from "@core/center-sdk";
@@ -275,8 +274,9 @@ export class ReissuanceService {
   ): Promise<ReissuanceDto[]> {
     // query the dynamodb table and stop until there's no lastEvaluatedKey
     this.logger.verbose(ctx, "getAllEntities", { startdate, enddate, status });
-    let filters: ConditionsOrFilters | undefined = undefined;
-    if (startdate && enddate) filters = { attr: "expirationDate", between: [startdate, enddate] };
+    // Should be of type ConditionsOrFilters from dynamodb-toolbox but there is no direct import available.
+    const filters =
+      startdate && enddate ? { attr: "expirationDate", between: [startdate, enddate] } : undefined;
     try {
       const data = await this.reissuanceRepository.table.scan<ICardReissuanceSchema>({
         index: "GSI1",

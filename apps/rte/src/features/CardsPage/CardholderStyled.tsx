@@ -28,13 +28,14 @@ const getCardIcon = (
 const CardImageV2 = ({ card }: { card: CardType }) => {
   const { cardFormat, cardBehavior, isProvisioning } = card;
   const CardIcon = getCardIcon(cardFormat, cardBehavior);
+
   return (
     <div
       className={`flex size-8 items-center justify-center rounded-3xl border border-solid border-neutrals-300 bg-neutrals-100 ${
         isProvisioning ? "opacity-40" : "opacity-100"
       }`}
     >
-      <CardIcon />
+      <CardIcon aria-label="Center master card" />
     </div>
   );
 };
@@ -49,7 +50,11 @@ const CardholderStyled = ({
       <CardImageV2 card={card} />
     ) : (
       <CardImageWrapper {...{ $isCardProvisioning: card.isProvisioning }}>
-        {card.cardFormat === CARD_TYPE.VIRTUAL ? <VirtualCardImage /> : <PhysicalCardImage />}
+        {card.cardFormat === CARD_TYPE.VIRTUAL ? (
+          <VirtualCardImage aria-label="Virtual Center master card" />
+        ) : (
+          <PhysicalCardImage aria-label="Center master card" />
+        )}
       </CardImageWrapper>
     )}
 

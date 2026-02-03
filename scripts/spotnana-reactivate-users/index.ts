@@ -5,6 +5,7 @@ import { getCtxMock } from "@scripts/mock";
 
 import { Organizations, TMCName, type IOrganization } from "@core/center-sdk";
 import { RoleCode, Services, type IContext, type IUser, type IUserWithData } from "@core/common";
+import type { SpotnanaIntegrationInfo } from "@core/common/src/interfaces/User";
 import { DynamoDBClient } from "@core/dynamodb";
 import { BaseTMC } from "@core/tmcs";
 
@@ -92,7 +93,7 @@ const main = async function () {
         integrationInfo: {
           ...dbUser?.integrationInfo,
           spotnana: {
-            ...dbUser?.integrationInfo?.spotnana,
+            ...(dbUser?.integrationInfo?.spotnana as unknown as SpotnanaIntegrationInfo),
             externalID: currentActiveUserInSpotnana.id,
           },
         },

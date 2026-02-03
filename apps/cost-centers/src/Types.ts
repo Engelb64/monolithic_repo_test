@@ -1,12 +1,12 @@
 import type { ISpenderWithName } from "@core/center-sdk";
-import type { IIntergrationInfo } from "@core/common";
+import type { TIntegrationInfo } from "@core/common";
 
 export type ICostCenter = {
   ID: string;
   archived: boolean;
   name: string;
   externalID?: string;
-  integrationInfo?: IIntergrationInfo;
+  integrationInfo?: TIntegrationInfo;
   lastEventTimeStamp?: string;
   parent?: string;
   parentID?: string;

@@ -1,0 +1,37 @@
+{
+  "name": "@scripts/reset-reimbursement-mileage-field",
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "reset-reimbursement-mileage-field": "AWS_SDK_LOAD_CONFIG=1 ts-node src/index"
+  },
+  "dependencies": {
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/forms": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@scripts/console": "workspace:*",
+    "@scripts/mock": "workspace:*",
+    "zod": "~3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.47",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

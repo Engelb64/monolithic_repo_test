@@ -1,13 +1,12 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 import swagger from "../../../apps/master-funding-account/src/swagger.json";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -18,7 +17,7 @@ const slotDomain = cfg.require("slotDomain") as string;
 
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -62,7 +61,7 @@ export = async () => {
           Action: ["lambda:InvokeFunction"],
           Resource: [
             lambda.arn,
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -94,10 +93,10 @@ export = async () => {
           Effect: "Allow",
           Action: ["dynamodb:BatchGetItem", "dynamodb:GetItem", "dynamodb:Query"],
           Resource: [
-            `arn:aws:dynamodb:${region}:${accountId}:table/i2cNotifications`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/i2cNotifications/index/*`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}`,
-            `arn:aws:dynamodb:${region}:${accountId}:table/Cards_${environment}/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/i2cNotifications`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/i2cNotifications/index/*`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}`,
+            `arn:aws:dynamodb:${awsRegion}:${accountId}:table/Cards_${environment}/index/*`,
           ],
         },
       ],

@@ -24,6 +24,8 @@ import {
 import {
   ApiResponse,
   FeatureTogglesV2,
+  isUUID,
+  RoleCode,
   Time,
   Utils,
   type Api,
@@ -309,7 +311,7 @@ export class API extends LambdaApi {
 
   //Standard org endpoints.
   static async createOrg(request: Api.IRequest, ctx: IContext): Promise<any> {
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       throw ApiResponse.forbidden();
     }
 
@@ -393,7 +395,7 @@ export class API extends LambdaApi {
     if (!orgID) return ApiResponse.parameterRequired("organizationID");
 
     // only CR can delete an org
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       throw ApiResponse.forbidden();
     }
 
@@ -438,7 +440,7 @@ export class API extends LambdaApi {
 
     // only CR can view all orgs
     let callerOrgOnly = false;
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       // non-CR cannot query
       const isQuery = prefix || status || accountCode || enriched || tmc;
       if (isQuery) throw ApiResponse.forbidden();
@@ -703,8 +705,14 @@ export class API extends LambdaApi {
 
     if (!orgIDs) throw ApiResponse.parameterRequired("orgIDs");
     if (!Array.isArray(orgIDs)) {
-      throw ApiResponse.invalidParameter("orgIDs must be an array");
+      throw ApiResponse.invalidRequest("orgIDs must be an array");
     }
+    for (const orgID of orgIDs) {
+      if (!isUUID(orgID)) {
+        throw ApiResponse.invalidRequest("Values in orgIDs must be formatted as UUIDs");
+      }
+    }
+
     if (properties?.length && !properties.includes("ID")) {
       // Always add ID to requested props just in case
       properties.push("ID");
@@ -731,7 +739,7 @@ export class API extends LambdaApi {
    */
   static async getOrgByID(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const orgID = _.get(request, "pathParams.organizationID") as string;
-    if (ctx.user.orgID != orgID && !ctx.user.hasRole("CR")) {
+    if (ctx.user.orgID != orgID && !ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to access org that is not yours
       throw ApiResponse.forbidden();
     }
@@ -751,7 +759,7 @@ export class API extends LambdaApi {
       ? `${body.comdataID.accountCode}|${body.comdataID.customerID}`
       : Utils.newID();
     const orgID = request.pathParams?.organizationID;
-    if (ctx.user.orgID != orgID && !ctx.user.hasRole("CR")) {
+    if (ctx.user.orgID != orgID && !ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to access org that is not yours
       throw ApiResponse.forbidden();
     }
@@ -913,7 +921,7 @@ export class API extends LambdaApi {
     const instanceID = decodeURIComponent(rawInstanceID);
     const body = request.requestBody;
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       // only CR users can do that
       throw ApiResponse.forbidden();
     }
@@ -977,7 +985,7 @@ export class API extends LambdaApi {
 
     const instanceID = decodeURIComponent(rawInstanceID);
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       // only CR users can do that
       throw ApiResponse.forbidden();
     }
@@ -1007,7 +1015,7 @@ export class API extends LambdaApi {
   static async getCardProgramInstances(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     const orgID = request.pathParams?.organizationID;
 
-    if (ctx.user.orgID != orgID && !ctx.user.hasRole("CR")) {
+    if (ctx.user.orgID != orgID && !ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to access org that is not yours
       throw ApiResponse.forbidden();
     }
@@ -1043,7 +1051,7 @@ export class API extends LambdaApi {
     //EUR-2295
     const orgID = request.pathParams?.organizationID;
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to set KYC
       throw ApiResponse.forbidden();
     }
@@ -1065,7 +1073,7 @@ export class API extends LambdaApi {
     let skipEvent = _.get(request, "queryParams.skipevent");
     skipEvent = skipEvent ? Utils.asBool(skipEvent) : undefined;
 
-    if (ctx.user.orgID != orgID && !ctx.user.hasRole("CR")) {
+    if (ctx.user.orgID != orgID && !ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to access org that is not yours
       throw ApiResponse.forbidden();
     }
@@ -1212,7 +1220,7 @@ export class API extends LambdaApi {
     if (!rawInstanceID) {
       throw ApiResponse.invalidRequest("instanceID is required.");
     }
-    if (ctx.user.orgID != orgID && !ctx.user.hasRole("CR")) {
+    if (ctx.user.orgID != orgID && !ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to access org that is not yours
       throw ApiResponse.forbidden();
     }
@@ -1236,7 +1244,7 @@ export class API extends LambdaApi {
   static async updateOrgStatus(request: Api.IRequest, ctx: IContext): Promise<ApiResponse> {
     ctx.logger.verbose("Validating request...");
 
-    if (!ctx.user.hasRole("CR")) {
+    if (!ctx.user.hasRole(RoleCode.CR)) {
       // must be CR to set status
       throw ApiResponse.forbidden();
     }

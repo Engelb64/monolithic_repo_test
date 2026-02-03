@@ -7,7 +7,7 @@ import { FieldUIType } from "../Types";
 import { Fields, setup } from "./setup-unit-tests";
 import { TestUtils } from "./utils";
 
-describe.sequential("Download CSV with list items", { timeout: 30000 }, () => {
+describe("Download CSV with list items", { sequential: true, timeout: 30000 }, () => {
   let fieldID;
   const filePath = `${__dirname}/filesForTests/test-fileName.csv`;
 
@@ -25,7 +25,7 @@ describe.sequential("Download CSV with list items", { timeout: 30000 }, () => {
     ...Array.from({ length: 10_025 }, (__, i) => ({ name: `test-${i}` })),
   ];
 
-  beforeAll(async function () {
+  beforeAll(async () => {
     await setup();
     // Create new field
     const fieldBody = {
@@ -43,7 +43,7 @@ describe.sequential("Download CSV with list items", { timeout: 30000 }, () => {
     );
   }, 30000);
 
-  afterAll(async function () {
+  afterAll(async () => {
     await Fields.delete(fieldID, 204);
     if (fs.existsSync(filePath)) {
       try {
@@ -54,7 +54,7 @@ describe.sequential("Download CSV with list items", { timeout: 30000 }, () => {
     }
   });
 
-  it("should create a buffer suitable for file creation and reading", async function () {
+  it("should create a buffer suitable for file creation and reading", async () => {
     const { body: checkField } = await Fields.getByID(fieldID, 200);
     expect(checkField.totalValuesSize).to.equal(itemsToAdd.length);
     const exportResponse = await Fields.exportListItems(fieldID, 200);
@@ -71,7 +71,7 @@ describe.sequential("Download CSV with list items", { timeout: 30000 }, () => {
     expect(bufferFromFile.length).to.not.equal(0);
   });
 
-  it("should export list item duplicates that are different by newline characters", async function () {
+  it("should export list item duplicates that are different by newline characters", async () => {
     const fieldBody = {
       values: [
         { name: "4 . 0. 2 | Developer-Caused Delays Per/Day (Verified Documentation)" },

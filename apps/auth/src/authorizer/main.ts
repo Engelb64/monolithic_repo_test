@@ -6,6 +6,7 @@ import type { APIGatewayAuthorizerResult } from "aws-lambda";
 import { Permissions } from "@core/center-sdk";
 import {
   ApiResponse,
+  CIDError,
   getCtx,
   loadConfig,
   RoleCode,
@@ -20,9 +21,9 @@ import { ApiGateway, Authorizer, UserAuthorizer } from "@core/service";
 
 import packageJSON from "../../package.json";
 import { UnauthorizedError } from "./errors";
+import { SessionTrustManager } from "./session-trust-manager";
 import { handleToken } from "./token-handling/main";
 import { authorizerApply, injectParsedUserAgent } from "./utils";
-import { SessionTrustManager } from "./session-trust-manager";
 
 const featureFlags = new LaunchDarklyClient({
   sdkKey: process.env.FEATURE_FLAGS_SDK_KEY,
@@ -50,21 +51,31 @@ export const handler = wrapLambdaHandler(
 
     const { alias } = Utils.parseARN(context.invokedFunctionArn);
     ctx.alias = alias;
-    ctx.logger.set("alias", ctx.alias);
-    ctx.logger.set({ env: ctx.env });
+    ctx.logger.set({
+      alias: ctx.alias,
+      env: ctx.env,
+    });
 
     try {
       if (event.type === "REQUEST") {
         event.authorizationToken = ApiGateway.getHeaderValue(event.headers, "Authorization");
       }
-      if (!event.authorizationToken) throw "No authorization header passed to authorizer.";
+      if (!event.authorizationToken) {
+        throw "No authorization header passed to authorizer.";
+      }
 
       const parts = event.authorizationToken.split(" ");
-      if (parts.length !== 2) throw 'Authorization header is not in the format "bearer {JWT}".';
+      if (parts.length !== 2) {
+        throw 'Authorization header is not in the format "bearer {JWT}".';
+      }
       const [tokenType, token] = parts;
-      if (tokenType?.toUpperCase() !== "BEARER") throw "Invalid scheme. Must be 'bearer'.";
+      if (tokenType?.toUpperCase() !== "BEARER") {
+        throw "Invalid scheme. Must be 'bearer'.";
+      }
 
-      if (!token) throw "JWT missing from authorization header.";
+      if (!token) {
+        throw "JWT missing from authorization header.";
+      }
 
       const {
         dynamoUserID: userID,
@@ -73,28 +84,35 @@ export const handler = wrapLambdaHandler(
         authProviderKind,
       } = await handleToken(ctx, token, event);
 
-      if (!isEnabledInAuthProvider) {
-        ctx.logger.info("User is disabled", { userAlias });
-
+      if (!userID) {
+        ctx.logger.info("User does not exist", { userAlias });
         throw new UnauthorizedError();
       }
 
-      // Trust existing sessions more than IP geolocation data
-      // This implements the requirement: "trust an already initiated session more than IP geolocation data"
+      if (!isEnabledInAuthProvider) {
+        ctx.logger.info("User is disabled", { userID, userAlias });
+        throw new UnauthorizedError();
+      }
+
+      /* This implements the requirement: "trust an already initiated session more than IP geolocation data"
+      Trust existing sessions more than IP geolocation data */
       if (authProviderKind === "frontegg") {
         try {
           // Get client IP using existing ApiGateway utility
-          const currentIP = ApiGateway.getHeaderValue(event.headers, "X-Forwarded-For") || 
-                           ApiGateway.getHeaderValue(event.headers, "X-Real-IP") || 
-                           "unknown";
-          
-          // For Frontegg, we trust existing sessions more than IP geolocation
-          // This helps prevent false impossible travel alerts from token refresh events
-          ctx.logger.info("Trusting existing Frontegg session over IP geolocation data", {
-            userAlias,
-            currentIP,
-            note: "This helps prevent false impossible travel alerts from token refresh events"
-          });
+          const currentIP =
+            ApiGateway.getHeaderValue(event.headers, "X-Forwarded-For") ||
+            ApiGateway.getHeaderValue(event.headers, "X-Real-IP") ||
+            "unknown";
+          const sessionInfo = SessionTrustManager.createSessionInfo(
+            await handleToken(ctx, token, event),
+          );
+          if (SessionTrustManager.shouldTrustExistingSession(currentIP, sessionInfo, ctx)) {
+            ctx.logger.info("Trusting existing session over IP geolocation data", {
+              userId: sessionInfo.userId,
+              sessionAgeHours: sessionInfo.sessionAge / 60,
+              currentIP,
+            });
+          }
         } catch (error) {
           // Log error but don't fail authorization - this is just for monitoring
           ctx.logger.warn("Failed to process session trust logic", { error });
@@ -112,9 +130,6 @@ export const handler = wrapLambdaHandler(
       injectParsedUserAgent(ctx, userAgent);
 
       try {
-        if (!userID) {
-          throw ApiResponse.invalidRequest("User does not exist.");
-        }
         const userObject = await UserAuthorizer.getUserForAuthorizer(userID, ctx);
         if (!userObject) {
           throw ApiResponse.invalidRequest("User does not exist.");
@@ -122,6 +137,11 @@ export const handler = wrapLambdaHandler(
 
         if (userObject.archived) {
           throw ApiResponse.forbidden("User is archived.");
+        }
+
+        // Make sure restricted/decommissioned users are logged out
+        if (userObject.loginRestricted || userObject.loginDecommissioned) {
+          throw new UnauthorizedError();
         }
 
         // Authorizer lambda should return as fast as possible,
@@ -153,7 +173,9 @@ export const handler = wrapLambdaHandler(
 
         ctx.user = userObject;
       } catch (error) {
-        if (error instanceof ApiResponse) throw error;
+        if (ApiResponse.isApiResponse(error)) {
+          throw error;
+        }
         ctx.logger.error("Failed to get user.", { error });
         throw ApiResponse.serverError(error);
       }
@@ -170,7 +192,11 @@ export const handler = wrapLambdaHandler(
       if (ctx.user.hasRole(RoleCode.CR)) {
         ctx.logger.verbose("User has the Center Root role. Granting permission to all APIs.");
         authorizer.allowAll();
-      } else if (ctx.user.sanctionStatus === SanctionStatus.IncrementalInfoRequested) {
+      } else if (
+        ctx.user.sanctionStatus === SanctionStatus.IncrementalInfoRequested &&
+        ctx.user.userScreenedTimestamp
+      ) {
+        // This if statement should only apply for new users (userScreenedTimestamp field defined) that have been marked as IncrementalInfoRequested, because backbook users should have access to the system as they did before unless they are Rejected/RegionBlocked/etc
         const apiId = {
           prod: {
             users: "t2kvvmgapf",
@@ -220,13 +246,13 @@ export const handler = wrapLambdaHandler(
         ctx.user.constraints = constraints;
         authorizer.setUser(ctx.user);
 
-        allowPermissions.forEach((permission) => {
+        for (const permission of allowPermissions) {
           authorizerApply(authorizer, permission, allowedRoutes);
-        });
+        }
 
-        denyPermissions.forEach((permission) => {
+        for (const permission of denyPermissions) {
           authorizerApply(authorizer, permission, allowedRoutes);
-        });
+        }
       }
 
       const authResponse = authorizer.getResponse();
@@ -237,7 +263,11 @@ export const handler = wrapLambdaHandler(
       }
 
       return authResponse;
-    } catch (error) {
+    } catch (err) {
+      // Remap any upstream error that wasn't thrown as the correct
+      // form of UnauthorizedError.
+      const error = (err as ApiResponse).statusCode == 401 ? new UnauthorizedError() : err;
+
       if (error instanceof UnauthorizedError) {
         Trace.ignoreErrors();
         // Intentionally throw an error here to receive a response with a status of 401 (for the token expired case).
@@ -245,7 +275,7 @@ export const handler = wrapLambdaHandler(
       }
 
       // Don't turn to verbose, we want to know when this happens
-      ctx.logger.error("Authorization Error", { error });
+      ctx.logger.error("Authorization Error", { error: CIDError.exposeErrorProperties(error) });
 
       return {
         principalId: "authorizer",

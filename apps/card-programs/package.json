@@ -2,11 +2,10 @@
   "name": "@core/card-programs",
   "version": "0.0.0",
   "description": "CardPrograms Lambda for Center ID Cloud",
-  "author": "Bruce MacKenzie",
   "scripts": {
     "prebuild": "rm -rf dist",
     "build": "node ./build.mjs",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint:all": "eslint .",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "test": "vitest",
@@ -22,6 +21,7 @@
     "@core/logger": "workspace:*",
     "@core/service": "workspace:*",
     "aws-sdk": "2.1502.0",
+    "cross-spawn": "7.0.6",
     "lodash": "^4.17.21"
   },
   "devDependencies": {
@@ -33,9 +33,9 @@
     "@types/lodash": "^4.14.195",
     "@types/node": "^20.17.47",
     "@vitest/coverage-v8": "^2.1.9",
-    "dd-trace": "^5.24.0",
+    "dd-trace": "~5.64.0",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9"
   },
   "eslintConfig": {

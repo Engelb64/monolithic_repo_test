@@ -63,7 +63,7 @@ const main = async function () {
         ({ offset } = pagination);
       }
     }
-    console.log(JSON.stringify(Object.values(fieldsWithoutExternalID)));
+    console.log(JSON.stringify(Object.values(fieldsWithoutExternalID), null, 4));
   } catch (err) {
     console.log("error", { err });
   }

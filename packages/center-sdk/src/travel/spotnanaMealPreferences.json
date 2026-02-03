@@ -1,0 +1,88 @@
+{
+  "inclMealPrefs": [
+    {
+      "ID": "AVML",
+      "name": "Asian vegetarian meal"
+    },
+    {
+      "ID": "BLML",
+      "name": "Bland meal"
+    },
+    {
+      "ID": "CHML",
+      "name": "Child meal"
+    },
+    {
+      "ID": "DBML",
+      "name": "Diabetic meal"
+    },
+    {
+      "ID": "FPML",
+      "name": "Fruit platter"
+    },
+    {
+      "ID": "GFML",
+      "name": "Gluten intolerant"
+    },
+    {
+      "ID": "HNML",
+      "name": "Hindu meal"
+    },
+    {
+      "ID": "KSML",
+      "name": "Kosher"
+    },
+    {
+      "ID": "LCML",
+      "name": "Low calorie"
+    },
+    {
+      "ID": "LFML",
+      "name": "Low fat meal"
+    },
+    {
+      "ID": "LSML",
+      "name": "Low salt meal"
+    },
+    {
+      "ID": "MOML",
+      "name": "Muslim meal"
+    },
+    {
+      "ID": "NLML",
+      "name": "Low lactose meal"
+    },
+    {
+      "ID": "NSML",
+      "name": "No meal required"
+    },
+    {
+      "ID": "PFML",
+      "name": "Peanut free meal"
+    },
+    {
+      "ID": "RVML",
+      "name": "Veg raw meal"
+    },
+    {
+      "ID": "SFML",
+      "name": "Seafood meal"
+    },
+    {
+      "ID": "SPML",
+      "name": "Special meal request"
+    },
+    {
+      "ID": "VGML",
+      "name": "Veg vegan meal"
+    },
+    {
+      "ID": "VLML",
+      "name": "Veg jain meal"
+    },
+    {
+      "ID": "VOML",
+      "name": "Veg oriental meal"
+    }
+  ]
+}

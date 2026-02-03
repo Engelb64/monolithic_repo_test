@@ -1,5 +1,4 @@
 config:
   aws:region: us-west-2
-  importer:region: us-west-2
   importer:env: prod
   importer:clusterStackReference: center/cid-eks/prod

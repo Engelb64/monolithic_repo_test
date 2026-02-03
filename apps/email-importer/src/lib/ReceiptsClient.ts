@@ -1,9 +1,9 @@
 import { cloneDeep } from "lodash";
 
+import type { DirectoryEntry } from "@core/center-sdk";
 import { Utils, type IContext } from "@core/common";
 
 import type { IAttachment } from "../types/local-types";
-import type { DirectoryEntry } from "./EmailImporter";
 import S3 from "./S3";
 
 type GetSubmissionURLInput = {

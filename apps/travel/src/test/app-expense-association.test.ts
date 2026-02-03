@@ -64,7 +64,7 @@ describe.sequential("Expense Association", () => {
     // mock some common functionality
     context.expenseGetByIDStub = vi.spyOn(ExpenseService, "getByID");
     context.expenseGetByIDStub.mockImplementation(() => {
-      throw new Error("unit test failed to implement expenseGetByIDStub");
+      throw new Error(`unit test failed to implement expenseGetByIDStub: ${context.task.name}`);
     });
 
     vi.spyOn(MerchantsService, "getMerchantByKeywords").mockImplementation(

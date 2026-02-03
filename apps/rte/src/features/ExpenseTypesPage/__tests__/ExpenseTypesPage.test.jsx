@@ -339,10 +339,10 @@ describe("ExpenseTypesPage component", () => {
   it("should redirect to edit page when clicking on flyout menu", async () => {
     const history = createMemoryHistory();
     jest.spyOn(history, "push");
-    const { findAllByRole, getByText } = render(
+    const { findAllByTestId, getByText } = render(
       <TestComponent mocks={getExpenseTypesSuccessMock} history={history} />,
     );
-    const flyouts = await findAllByRole("img", { name: /actions menu/i });
+    const flyouts = await findAllByTestId(/invoke-actions-btn-/);
     fireEvent.click(flyouts[0]);
 
     fireEvent.click(getByText("Edit expense type"));
@@ -358,7 +358,7 @@ describe("ExpenseTypesPage component", () => {
   it("should deactivate expense type", async () => {
     const history = createMemoryHistory();
     jest.spyOn(history, "push");
-    const { getAllByRole, getByText, queryByText, getByTestId, findByText } = render(
+    const { getAllByTestId, getByText, queryByText, getByTestId, findByText } = render(
       <TestComponent
         mocks={[...getExpenseTypesSuccessMock, getDeactivateExpenseTypeSuccessMock]}
         history={history}
@@ -372,7 +372,7 @@ describe("ExpenseTypesPage component", () => {
       "Are you sure you want to deactivate this expense type? This expense type will be removed from the list of expense types shown on the expense form.";
 
     const openModal = () => {
-      const flyouts = getAllByRole("img", { name: /actions menu/i });
+      const flyouts = getAllByTestId(/invoke-actions-btn-/);
       fireEvent.click(flyouts[0]);
 
       expect(getByText(deactivateMenuItem)).toBeInTheDocument();
@@ -430,7 +430,7 @@ describe("ExpenseTypesPage component", () => {
       },
     };
 
-    const { getByText, findAllByRole, findByTestId, findByText } = render(
+    const { getByText, findAllByTestId, findByTestId, findByText } = render(
       <TestComponent mocks={[...getExpenseTypesSuccessMock, deactivateExpenseTypeFailureMock]} />,
     );
 
@@ -443,7 +443,7 @@ describe("ExpenseTypesPage component", () => {
       "Are you sure you want to deactivate this expense type? This expense type will be removed from the list of expense types shown on the expense form.";
 
     const openModal = async () => {
-      const flyouts = await findAllByRole("img", { name: /actions menu/i });
+      const flyouts = await findAllByTestId(/invoke-actions-btn-/);
       fireEvent.click(flyouts[0]);
 
       expect(getByText(deactivateMenuItem)).toBeInTheDocument();
@@ -507,12 +507,12 @@ describe("ExpenseTypesPage component", () => {
   });
 
   it("should show deactivated expense types", async () => {
-    const { findAllByRole, getAllByTestId, findByTestId, container } = render(
+    const { findAllByTestId, getAllByTestId, findByTestId, container } = render(
       <TestComponent mocks={getExpenseTypesSuccessMock} />,
     );
     const toggle = await findByTestId("toggle-showing-expense-type");
     const spin = container.querySelectorAll(".ant-spin-nested-loading");
-    let flyouts = await findAllByRole("img", { name: /actions menu/i });
+    let flyouts = await findAllByTestId(/invoke-actions-btn-/);
     let links = getAllByTestId("expense-type-link");
     expect(flyouts.length).toEqual(expenseTypesMock.length);
     expect(links.length).toEqual(expenseTypesMock.length);
@@ -522,7 +522,7 @@ describe("ExpenseTypesPage component", () => {
     fireEvent.click(toggle);
     expect(spin[0]).toBeVisible();
 
-    flyouts = await findAllByRole("img", { name: /actions menu/i });
+    flyouts = await findAllByTestId(/invoke-actions-btn-/);
     links = getAllByTestId("expense-type-link");
     expect(toggle).toBeChecked();
     expect(flyouts.length).toEqual(expenseTypesMock.length);

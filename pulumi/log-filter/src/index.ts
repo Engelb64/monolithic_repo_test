@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -18,7 +17,7 @@ const subscribedServices = cfg.get("subscribedServices")!;
 export = async () => {
   const { lambda, lambdaRole } = await createServiceLambdaResources({
     swagger: null,
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -44,8 +43,8 @@ export = async () => {
     action: "lambda:InvokeFunction",
     function: lambda.arn,
     qualifier: "stable",
-    principal: `logs.${region}.amazonaws.com`,
-    sourceArn: `arn:aws:logs:${region}:${accountId}:log-group:*`,
+    principal: `logs.${awsRegion}.amazonaws.com`,
+    sourceArn: `arn:aws:logs:${awsRegion}:${accountId}:log-group:*`,
   });
 
   new aws.iam.RolePolicy("lambda-publish-to-sns-topic-policy", {
@@ -56,7 +55,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["SNS:Publish"],
-          Resource: [`arn:aws:sns:${region}:${accountId}:log-exporting-dlq-${environment}`],
+          Resource: [`arn:aws:sns:${awsRegion}:${accountId}:log-exporting-dlq-${environment}`],
         },
       ],
     },

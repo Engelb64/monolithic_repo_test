@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 import { useQuery } from "react-apollo";
 import styled from "styled-components";
 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui";
 import {
   Checkbox,
   Col,
@@ -17,7 +18,6 @@ import {
   Modal,
   Radio,
   Row,
-  Tooltip,
 } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
 
@@ -63,8 +63,25 @@ const HeadingStyled = styled(Heading)`
   line-height: 1.25rem;
 `;
 
-const HelpTooltip = styled(Tooltip)`
-  color: ${Colors.monumental} !important;
+const HelpTooltipButton = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  color: ${Colors.monumental};
+  margin-left: 0.25rem;
+`;
+
+const TooltipContentStyled = styled(TooltipContent)`
+  font-size: 12px;
+  min-width: 330px;
+  max-width: 330px;
+`;
+
+const TooltipText = styled.p`
+  margin: 0;
 `;
 
 const RadioStyled = styled(Radio)`
@@ -110,6 +127,19 @@ const CollapseStyled = styled(Collapse)`
     font-size: 0.875rem !important;
     font-weight: 400 !important;
     text-decoration: underline;
+    border-radius: 4px;
+    transition: outline 0.2s ease;
+    outline: none;
+
+    &:focus {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 1px !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #1890ff !important;
+      outline-offset: 1px !important;
+    }
   }
 `;
 
@@ -171,6 +201,7 @@ const ExpenseExportModal = ({
   const [, upsertAsyncJob] = useAsyncJobs();
   const [dateRange, setDateRange] = useState(FilterByDate.postedDateTime);
   const [isOnlyOOP, setIsOnlyOOP] = useState(false);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const { data: expenseFieldsData } = useQuery(GET_EXPENSE_FIELDS, {
     fetchPolicy: "cache-and-network",
   });
@@ -295,8 +326,8 @@ const ExpenseExportModal = ({
             ? isReimbursableExpenses && !isCCTransaction
             : variables.isOOP;
 
-        // Check if we should chunk the date range (13+ months)
-        const exportPromise = shouldChunkDateRange(start, end, 13)
+        // Check if we should chunk the date range (12+ months)
+        const exportPromise = shouldChunkDateRange(start, end, 12)
           ? createChunkedExportJobs(
               upsertAsyncJob,
               { ...variables, jobType },
@@ -411,21 +442,37 @@ const ExpenseExportModal = ({
       <RadioStyled value={FilterByDate.dateTime}>By transaction date</RadioStyled>
       <RadioStyled id="by-approval-date" value={FilterByDate.approvedDateTime}>
         By approval date
-        <HelpTooltip
-          overlayStyle={{
-            fontSize: "12px",
-            minWidth: "330px",
-          }}
-          align={{
-            offset: [-13, 0],
-          }}
-          title="Only fully approved expenses will be included. The date of
-                approval by the last approver will be used."
-          getPopupContainer={() => document.querySelector("#dateRange")}
-          placement="topLeft"
-        >
-          <Icon id="approved-expenses-help-message" type="question-circle" />
-        </HelpTooltip>
+        <TooltipProvider delayDuration={300}>
+          <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
+            <TooltipTrigger asChild>
+              <HelpTooltipButton
+                type="button"
+                aria-label="Information about approval date filtering"
+                id="approved-expenses-help-message"
+                onMouseEnter={() => setTooltipOpen(true)}
+                onMouseLeave={() => setTooltipOpen(false)}
+                onFocus={() => setTooltipOpen(true)}
+                onBlur={() => setTooltipOpen(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setTooltipOpen(!tooltipOpen);
+                  } else if (e.key === "Escape") {
+                    setTooltipOpen(false);
+                  }
+                }}
+              >
+                <Icon type="question-circle" />
+              </HelpTooltipButton>
+            </TooltipTrigger>
+            <TooltipContentStyled side="top" align="start" sideOffset={5}>
+              <TooltipText>
+                Only fully approved expenses will be included. The date of approval by the last
+                approver will be used.
+              </TooltipText>
+            </TooltipContentStyled>
+          </Tooltip>
+        </TooltipProvider>
       </RadioStyled>
       <RadioStyled value={FilterByDate.lockedDateTime}>By archive date</RadioStyled>
     </>
@@ -515,6 +562,7 @@ const ExpenseExportModal = ({
             onChange: handleDateRangeChange,
             allowClear: false,
             format: dateFormat,
+            "aria-label": "Date range: Start date and End date",
           }}
         />
         {isRangeError && (
@@ -554,7 +602,7 @@ const ExpenseExportModal = ({
           />
         </Col>
         <CollapseStyled bordered={false} expandIconPosition="left">
-          <Panel header="Custom options">
+          <Panel header="Custom options" tabIndex={0}>
             {!isJobTypeExpensesExportsInsights && (
               <FormText>
                 Please note that change reports are unavailable for custom exports.

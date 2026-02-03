@@ -643,6 +643,15 @@ type Address {
   timestamp: String
 }
 
+type HomeAddress {
+  zipCode: String
+  country: String
+  state: String
+  line2: String
+  city: String
+  line1: String
+}
+
 type ActionRun {
   actionID: String
   result: AWSJSON
@@ -2480,6 +2489,7 @@ input UpdateUserInput {
   travelArrangerOfInfo: UserTravelArrangerOfInput
   travelPolicies: [ID!]
   spotnanaPersonaType: SpotnanaPersonaType
+  loginDecommissioned: Boolean
   loginRestricted: Boolean
   reimbursementPolicy: String
   office: String
@@ -2546,7 +2556,10 @@ type User {
   flags: [String]
   expenseHubConfiguredFields: [String!]
   cardOrdering: CardOrderingInfo
+  userScreenedTimestamp: String
   sanctionStatus: String
+  homeAddress: HomeAddress
+  DOB: String
   travelArrangerOf: [Delegate]
   travelPolicies: [ID!]
   travelArrangerOfInfo: UserTravelArrangerOfInfo

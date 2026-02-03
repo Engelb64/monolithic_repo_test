@@ -469,6 +469,7 @@ const DataSelector = ({
           });
         }
       }, 300),
+
     [
       paginationOffset,
       totalMatches,

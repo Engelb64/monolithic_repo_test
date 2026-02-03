@@ -66,8 +66,8 @@ export const PreviewContainer = styled.div<CardFormatInterface>`
   height: 6.25rem;
   background-image: ${({ cardFormat }) =>
     cardFormat === CARD_TYPE.VIRTUAL
-      ? `url('${VirtualCardTemplate}')`
-      : `url('${PhysicalCardTemplate}')`};
+      ? `url(${JSON.stringify(VirtualCardTemplate)})`
+      : `url(${JSON.stringify(PhysicalCardTemplate)})`};
 `;
 
 export const CurrencyStyled = styled(FormattedNumber)<CurrencyStyledInterface>`

@@ -93,7 +93,7 @@ export class SNSService extends MicroService {
     ctx.user = new UserBase({
       ID: "CARD_SERVICE",
       loginID: "cards-service@centerid.com",
-    });
+    } as unknown as IUser); // ok to override the required fields here
 
     const requestMeta = this.getRequestMeta(event);
     ctx.logger.set({ requestmeta: requestMeta });
@@ -195,14 +195,13 @@ export class SNSService extends MicroService {
         }
 
         if (card && cardChange.cardLimits) {
-          await SNSService.processCardAmounts(ctx, {
+          await SNSService.processCardAmounts(ctx, card, {
             cycleAmountLimit: cardChange.cardLimits.cycleAmountLimit.toString(),
             cycleAmountLimitAvailable: cardChange.cardLimits.cycleAmountLimitAvailable.toString(),
             cycleAmountLimitHold: cardChange.cardLimits.cycleAmountLimitHold.toString(),
             cycleTxnLimit: cardChange.cardLimits.cycleTransactionLimit.toString(),
             cycleTxnLimitHold: cardChange.cardLimits.cycleTransactionLimitHold.toString(),
             cycleTxnLimitAvailable: cardChange.cardLimits.cycleTransactionLimitAvailable.toString(),
-            card,
           });
         }
 
@@ -256,13 +255,24 @@ export class SNSService extends MicroService {
   ): Promise<ApiResponse> {
     try {
       const response = await Service.getCardRaw(ctx, event.cardToken);
-      const centerCard = response.body?.dynamo;
-      const comdataCard = response.body?.comdata;
+      const card = response.body?.dynamo;
+      const amountLimits = response.body?.comdata?.amountLimits;
 
-      if (comdataCard?.amountLimits && centerCard) {
-        await SNSService.processCardAmounts(ctx, {
-          ...comdataCard.amountLimits,
-          card: centerCard,
+      if (!amountLimits) {
+        ctx.logger.warn("No amount limits returned from Corpay for card transaction event.", {
+          cardToken: event.cardToken,
+        });
+      }
+
+      if (amountLimits && card) {
+        // Values in amountLimits are numbers now, so we convert them to strings
+        await SNSService.processCardAmounts(ctx, card, {
+          cycleAmountLimit: amountLimits.cycleAmountLimit.toString(),
+          cycleAmountLimitAvailable: amountLimits.cycleAmountLimitAvailable.toString(),
+          cycleAmountLimitHold: amountLimits.cycleAmountLimitHold.toString(),
+          cycleTxnLimit: amountLimits.cycleTxnLimit.toString(),
+          cycleTxnLimitHold: amountLimits.cycleTxnLimitHold.toString(),
+          cycleTxnLimitAvailable: amountLimits.cycleTxnLimitAvailable.toString(),
         });
       }
     } catch (e) {
@@ -277,6 +287,7 @@ export class SNSService extends MicroService {
 
   static async processCardAmounts(
     ctx: IContext,
+    card: ICardEntry,
     {
       cycleAmountLimit,
       cycleAmountLimitAvailable,
@@ -284,10 +295,7 @@ export class SNSService extends MicroService {
       cycleTxnLimit,
       cycleTxnLimitAvailable,
       cycleTxnLimitHold,
-      card,
-    }: {
-      card: ICard | ICardEntry;
-    } & Pick<
+    }: Pick<
       ComdataSOAP.IAmountLimits,
       | "cycleAmountLimit"
       | "cycleAmountLimitAvailable"

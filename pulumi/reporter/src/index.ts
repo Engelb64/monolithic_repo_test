@@ -3,19 +3,18 @@ import * as k8s from "@pulumi/kubernetes";
 import * as kx from "@pulumi/kubernetesx";
 import * as pulumi from "@pulumi/pulumi";
 
-import { commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
+import { awsRegion, commitSha, ProjectName, requireOutputValue } from "@core/pulumi";
 
 import { getIamPolicy } from "./iam-policy";
 
 export = async () => {
   const config = new pulumi.Config();
-  const env = config.get("env")!;
-  const region = config.get("region")!;
-  const memMax = config.get("memMax")!;
-  const cpuMax = config.get("cpuMax")!;
-  const memRequest = config.get("memRequest")!;
-  const cpuRequest = config.get("cpuRequest")!;
-  const loggingLevel = config.get("loggingLevel") ?? "info";
+  const env = config.require("env")!;
+  const memMax = config.require("memMax")!;
+  const cpuMax = config.require("cpuMax")!;
+  const memRequest = config.require("memRequest")!;
+  const cpuRequest = config.require("cpuRequest")!;
+  const loggingLevel = config.require("loggingLevel");
 
   const serviceName = `reporter-${env}`;
 
@@ -38,7 +37,7 @@ export = async () => {
     context: clusterName,
   });
 
-  const policy = getIamPolicy({ env, region, serviceName, configBucketArn });
+  const policy = getIamPolicy({ env, serviceName, configBucketArn });
 
   const user = new aws.iam.User(`cid-${serviceName}-user`, {
     name: `cid-${serviceName}-user`,
@@ -79,7 +78,7 @@ export = async () => {
         name: String(serviceName),
         env: [
           { name: "TSID_ENVIRONMENT", value: env },
-          { name: "AWS_DEFAULT_REGION", value: region },
+          { name: "AWS_DEFAULT_REGION", value: awsRegion },
           { name: "AWS_ACCESS_KEY_ID", value: accessKey.id },
           { name: "AWS_SECRET_ACCESS_KEY", value: accessKey.secret },
           { name: "CID_LOG_LEVEL", value: env === "dev" ? "verbose" : loggingLevel },
@@ -97,12 +96,18 @@ export = async () => {
         },
         terminationMessagePath: "/dev/termination-log",
         terminationMessagePolicy: "File",
+        securityContext: {
+          seccompProfile: { type: "RuntimeDefault" },
+          runAsNonRoot: true,
+          runAsUser: 1337,
+          readOnlyRootFilesystem: true,
+          allowPrivilegeEscalation: false,
+        },
       },
     ],
     dnsPolicy: "ClusterFirst",
     restartPolicy: "Always",
     schedulerName: "default-scheduler",
-    securityContext: {},
     terminationGracePeriodSeconds: 30,
   });
 

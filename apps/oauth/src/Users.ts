@@ -38,8 +38,7 @@ export class Users {
 
   static async getUserById(ctx: IContext, userId: string): Promise<IUser> {
     ctx.logger.verbose(`Getting user ${userId} from DB`);
-    // @ts-expect-error TS18048
-    const db = ctx.params.dbClient;
+    const db = ctx.params!.dbClient;
 
     const user: IDBEventItem = await db.get(USERS_TABLE, { key: userId });
 
@@ -49,14 +48,26 @@ export class Users {
   static async getUsersByLoginID(
     ctx: IContext,
     loginID: string,
-  ): Promise<Pick<IUser, "ID" | "orgID" | "firstName" | "lastName" | "loginRestricted">[]> {
+  ): Promise<
+    Pick<
+      IUser,
+      "ID" | "orgID" | "firstName" | "lastName" | "loginRestricted" | "loginDecommissioned"
+    >[]
+  > {
     try {
       ctx.logger.verbose(`Getting users ${loginID} from DB...`);
       const db = getDBClient(ctx);
       const params: IDBReadOptions = {
         indexName: "loginID-index",
         key: { loginID },
-        attributes: ["ID", "orgID", "firstName", "lastName", "loginRestricted"],
+        attributes: [
+          "ID",
+          "orgID",
+          "firstName",
+          "lastName",
+          "loginRestricted",
+          "loginDecommissioned",
+        ],
         filter: {
           archived: {
             "<>": true,
@@ -67,10 +78,10 @@ export class Users {
       if (users.length === 0) {
         throw ApiResponse.notFound();
       }
+
       return users;
     } catch (err) {
-      // @ts-expect-error TS18046
-      if (err.statusCode === 404) {
+      if ((err as ApiResponse).statusCode === 404) {
         throw err;
       }
       ctx.logger.error(`Failed to retrieve user with ID ${loginID}`, {

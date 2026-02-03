@@ -1,4 +1,4 @@
-import { fireEvent, render, wait, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryHistory } from "history";
 
 import { RoleCode } from "@core/access-checker";
@@ -70,7 +70,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       });
       jest.spyOn(history, "push");
 
-      const { getByText, getByRole } = render(
+      render(
         <TestComponent
           history={history}
           mocks={[
@@ -85,18 +85,16 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(async () => {
-        expect(getByText(/unsubmitted/i)).toBeInTheDocument();
-        const submitButton = getByRole("button", {
-          name: /Submit expense/i,
-        });
-        expect(submitButton).toBeInTheDocument();
+      expect(await screen.findByText(/unsubmitted/i)).toBeInTheDocument();
+      const submitButton = await screen.findByRole("button", {
+        name: /Submit expense/i,
       });
+      expect(submitButton).toBeInTheDocument();
     });
 
     it(`direct - In Review expense with status 'Unpaid', should have 'Send back', 'Deny' and 'Approve' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, findByText } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -113,13 +111,13 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       );
 
       // expect(await findByText(/Unpaid/i)).toBeInTheDocument();
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const denyButton = await findByText(/Deny expense/i);
+      const denyButton = await screen.findByText(/Deny expense/i);
       expect(denyButton).toBeInTheDocument();
 
-      const ApproveExpenseButton = await findByRole("button", {
+      const ApproveExpenseButton = await screen.findByRole("button", {
         name: /Approve expense/i,
       });
       expect(ApproveExpenseButton).toBeInTheDocument();
@@ -127,7 +125,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Pending Transfer', should have 'Send back' and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -143,9 +141,9 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -153,7 +151,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Pending Payment', should have the 'Archive' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { getByRole, queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -169,20 +167,18 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(async () => {
-        const archiveButton = getByRole("button", {
-          name: /Archive expense/i,
-        });
-        expect(archiveButton).toBeInTheDocument();
-
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      const archiveButton = await screen.findByRole("button", {
+        name: /Archive expense/i,
       });
+      expect(archiveButton).toBeInTheDocument();
+
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
     });
 
     it(`direct - Reviewed expense with status 'Paid - Direct', should have the 'Archive' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { getByRole, queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -197,20 +193,18 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
           }}
         />,
       );
-      await waitFor(async () => {
-        const archiveButton = getByRole("button", {
-          name: /Archive expense/i,
-        });
-        expect(archiveButton).toBeInTheDocument();
-
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      const archiveButton = await screen.findByRole("button", {
+        name: /Archive expense/i,
       });
+      expect(archiveButton).toBeInTheDocument();
+
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
     });
 
     it(`direct - Reviewed expense with status 'Denied', should have the 'Archive' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -225,15 +219,15 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const approveButton = await findByRole("button", {
+      const approveButton = await screen.findByRole("button", {
         name: /Approve expense/i,
       });
       expect(approveButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -241,7 +235,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Paid - Indirect', should have the 'Archive' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, findByText } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -255,8 +249,8 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
           }}
         />,
       );
-      expect(await findByText("Paid - Indirect")).toBeInTheDocument();
-      const archiveButton = await findByRole("button", {
+      expect(await screen.findByText("Paid - Indirect")).toBeInTheDocument();
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -264,7 +258,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Payment Error', should have 'Send back', Retry Payment', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -279,20 +273,20 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const retryButton = await findByRole("button", {
+      const retryButton = await screen.findByRole("button", {
         name: /Retry payment/i,
       });
       expect(retryButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -300,7 +294,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Payment Error' (with ORG Bank account REMOVED), should have 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, getByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -316,34 +310,31 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(() => {
-        const RetryPaymentButton = getByRole("button", {
-          name: /Retry payment/i,
-        });
-        expect(RetryPaymentButton).toBeInTheDocument();
-        expect(RetryPaymentButton).toBeDisabled();
-
-        fireEvent.mouseEnter(RetryPaymentButton);
+      const RetryPaymentButton = await screen.findByRole("button", {
+        name: /Retry payment/i,
       });
+      expect(RetryPaymentButton).toBeInTheDocument();
+      expect(RetryPaymentButton).toBeDisabled();
 
-      await waitFor(() => {
-        const retryPaymentTooltip = getByRole("tooltip");
-        expect(retryPaymentTooltip).toBeInTheDocument();
-        const tooltipText = within(retryPaymentTooltip).getByText(
-          "No verified bank account. Please connect a new bank account to Center.",
-        );
-        expect(retryPaymentTooltip).toBeVisible();
-      });
+      fireEvent.mouseEnter(RetryPaymentButton);
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const retryPaymentTooltip = await screen.findByRole("tooltip");
+      expect(retryPaymentTooltip).toBeInTheDocument();
+      const tooltipText = await within(retryPaymentTooltip).findByText(
+        "No verified bank account. Please connect a new bank account to Center.",
+      );
+      expect(tooltipText).toBeInTheDocument();
+      expect(retryPaymentTooltip).toBeVisible();
+
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -351,7 +342,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Payment Error' (with SPENDER Bank account REMOVED), should have 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { getByRole, findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -365,34 +356,31 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(() => {
-        const RetryPaymentButton = getByRole("button", {
-          name: /Retry payment/i,
-        });
-        expect(RetryPaymentButton).toBeInTheDocument();
-        expect(RetryPaymentButton).toBeDisabled();
-
-        fireEvent.mouseEnter(RetryPaymentButton);
+      const RetryPaymentButton = await screen.findByRole("button", {
+        name: /Retry payment/i,
       });
+      expect(RetryPaymentButton).toBeInTheDocument();
+      expect(RetryPaymentButton).toBeDisabled();
 
-      await waitFor(() => {
-        const retryPaymentTooltip = getByRole("tooltip");
-        expect(retryPaymentTooltip).toBeInTheDocument();
-        const tooltipText = within(retryPaymentTooltip).getByText(
-          "This user does not have a verified bank account connected to Center.",
-        );
-        expect(retryPaymentTooltip).toBeVisible();
-      });
+      fireEvent.mouseEnter(RetryPaymentButton);
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const retryPaymentTooltip = await screen.findByRole("tooltip");
+      expect(retryPaymentTooltip).toBeInTheDocument();
+      const tooltipText = await within(retryPaymentTooltip).findByText(
+        "This user does not have a verified bank account connected to Center.",
+      );
+      expect(tooltipText).toBeInTheDocument();
+      expect(retryPaymentTooltip).toBeVisible();
+
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -400,7 +388,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Reviewed expense with status 'Payment Error' (with 2 retries), should have 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, getByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -414,35 +402,32 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(() => {
-        const RetryPaymentButton = getByRole("button", {
-          name: /Retry payment/i,
-        });
-        expect(RetryPaymentButton).toBeInTheDocument();
-        expect(RetryPaymentButton).toBeDisabled();
-
-        fireEvent.mouseEnter(RetryPaymentButton);
+      const RetryPaymentButton = await screen.findByRole("button", {
+        name: /Retry payment/i,
       });
+      expect(RetryPaymentButton).toBeInTheDocument();
+      expect(RetryPaymentButton).toBeDisabled();
 
-      await waitFor(() => {
-        const retryPaymentTooltip = getByRole("tooltip");
-        expect(retryPaymentTooltip).toBeInTheDocument();
-        expect(retryPaymentTooltip).toBeVisible();
+      fireEvent.mouseEnter(RetryPaymentButton);
 
-        const tooltipText = within(retryPaymentTooltip).getByText(
-          "You can only retry payment twice within a 30 day period.",
-        );
-      });
+      const retryPaymentTooltip = await screen.findByRole("tooltip");
+      expect(retryPaymentTooltip).toBeInTheDocument();
+      expect(retryPaymentTooltip).toBeVisible();
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const tooltipText = await within(retryPaymentTooltip).findByText(
+        "You can only retry payment twice within a 30 day period.",
+      );
+      expect(tooltipText).toBeInTheDocument();
+
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -450,7 +435,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`direct - Archived expense with status 'Pending Payment' should have no actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -466,17 +451,17 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await wait(async () => {
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Mark Paid - Indirect/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Archive/ })).not.toBeInTheDocument();
-      });
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Mark Paid - Indirect/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive/ })).not.toBeInTheDocument();
     });
 
     it(`direct - Archived expense with status 'Paid - Direct' should have no actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -492,17 +477,17 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(async () => {
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Mark Paid - Indirect/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
-      });
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Mark Paid - Indirect/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`direct - Archived expense with status 'Paid - Indirect' should have no actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -518,17 +503,17 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(async () => {
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Mark Paid - Indirect/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
-        expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
-      });
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Mark Paid - Indirect/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`direct - Archived expense with status 'Payment Error', should have 'Retry Payment' and 'Mark Paid - Indirect' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole, getByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -542,26 +527,24 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(async () => {
-        const MarkPaidIndirectButton = getByRole("button", {
-          name: /Mark Paid - Indirect/i,
-        });
-        expect(MarkPaidIndirectButton).toBeInTheDocument();
-
-        const RetryPaymentButton = getByRole("button", {
-          name: /Retry payment/i,
-        });
-        expect(RetryPaymentButton).toBeInTheDocument();
-
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
-
-        expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+      const MarkPaidIndirectButton = await screen.findByRole("button", {
+        name: /Mark Paid - Indirect/i,
       });
+      expect(MarkPaidIndirectButton).toBeInTheDocument();
+
+      const RetryPaymentButton = await screen.findByRole("button", {
+        name: /Retry payment/i,
+      });
+      expect(RetryPaymentButton).toBeInTheDocument();
+
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`archived expense with status 'Payment Error' (with 2 retries), should have 'Mark Paid - Indirect' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole, findByRole, getByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -575,44 +558,41 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      await waitFor(() => {
-        const RetryPaymentButton = getByRole("button", {
-          name: /Retry payment/i,
-        });
-        expect(RetryPaymentButton).toBeInTheDocument();
-        expect(RetryPaymentButton).toBeDisabled();
-
-        fireEvent.mouseEnter(RetryPaymentButton);
+      const RetryPaymentButton = await screen.findByRole("button", {
+        name: /Retry payment/i,
       });
+      expect(RetryPaymentButton).toBeInTheDocument();
+      expect(RetryPaymentButton).toBeDisabled();
 
-      await waitFor(() => {
-        const retryPaymentTooltip = getByRole("tooltip");
-        expect(retryPaymentTooltip).toBeInTheDocument();
-        expect(retryPaymentTooltip).toBeVisible();
+      fireEvent.mouseEnter(RetryPaymentButton);
 
-        const tooltipText = within(retryPaymentTooltip).getByText(
-          "You can only retry payment twice within a 30 day period.",
-        );
-      });
+      const retryPaymentTooltip = await screen.findByRole("tooltip");
+      expect(retryPaymentTooltip).toBeInTheDocument();
+      expect(retryPaymentTooltip).toBeVisible();
 
-      const MarkPaidIndirectButton = await findByRole("button", {
+      const tooltipText = await within(retryPaymentTooltip).findByText(
+        "You can only retry payment twice within a 30 day period.",
+      );
+      expect(tooltipText).toBeInTheDocument();
+
+      const MarkPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(MarkPaidIndirectButton).toBeInTheDocument();
 
-      const retryButton = await findByRole("button", {
+      const retryButton = await screen.findByRole("button", {
         name: /Retry payment/i,
       });
       fireEvent.click(retryButton); // need to get check modal
 
-      expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`direct - Archived expense with status 'Denied' should have the NO actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -628,13 +608,15 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       );
 
       await waitFor(async () => {
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Mark Paid - Indirect/i })).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: /Mark Paid - Indirect/i }),
+        ).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
       });
     });
   });
@@ -651,7 +633,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       });
       jest.spyOn(history, "push");
 
-      const { findByText, findByRole } = render(
+      render(
         <TestComponent
           history={history}
           mocks={[
@@ -666,9 +648,9 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      expect(await findByText(/unsubmitted/i)).toBeInTheDocument();
+      expect(await screen.findByText(/unsubmitted/i)).toBeInTheDocument();
 
-      const submitButton = await findByRole("button", {
+      const submitButton = await screen.findByRole("button", {
         name: /Submit expense/i,
       });
       expect(submitButton).toBeInTheDocument();
@@ -676,7 +658,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`indirect - In Review expense with status 'Unpaid', should have 'Send back', 'Deny' and 'Approve' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, findByText } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -692,15 +674,15 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      expect(await findByText(/Unpaid/i)).toBeInTheDocument();
+      expect(await screen.findByText(/Unpaid/i)).toBeInTheDocument();
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const denyButton = await findByText(/Deny expense/i);
+      const denyButton = await screen.findByText(/Deny expense/i);
       expect(denyButton).toBeInTheDocument();
 
-      const ApproveExpenseButton = await findByRole("button", {
+      const ApproveExpenseButton = await screen.findByRole("button", {
         name: /Approve expense/i,
       });
       expect(ApproveExpenseButton).toBeInTheDocument();
@@ -708,7 +690,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`indirect - Reviewed expense with status 'Unpaid', should have the 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -724,25 +706,25 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
     });
 
     it(`indirect - Reviewed expense with status 'Denied', should have 'Send back', 'Approve', and 'Archive' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -757,15 +739,15 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const approveButton = await findByRole("button", {
+      const approveButton = await screen.findByRole("button", {
         name: /Approve expense/i,
       });
       expect(approveButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
@@ -773,7 +755,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
     it(`indirect - Reviewed expense with status 'Payment Error', should have 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -788,25 +770,25 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
     });
 
     it(`indirect - Reviewed expense with status 'Payment Error' (with 2 retries), should have 'Send back', 'Mark Paid - Indirect', and 'Archive' actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { findByRole, queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -820,25 +802,25 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const sendBackButton = await findByRole("button", { name: /Send back/i });
+      const sendBackButton = await screen.findByRole("button", { name: /Send back/i });
       expect(sendBackButton).toBeInTheDocument();
 
-      const markPaidIndirectButton = await findByRole("button", {
+      const markPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(markPaidIndirectButton).toBeInTheDocument();
 
-      const archiveButton = await findByRole("button", {
+      const archiveButton = await screen.findByRole("button", {
         name: /Archive expense/i,
       });
       expect(archiveButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
     });
 
     it(`indirect - Archived expense with status 'Unpaid' should have 'Mark Paid - Indirect' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole, findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -851,21 +833,21 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const MarkPaidIndirectButton = await findByRole("button", {
+      const MarkPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(MarkPaidIndirectButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Send basdfsadck/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Send basdfsadck/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`indirect - Archived expense with status 'Payment Error', should have 'Mark Paid - Indirect' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole, findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -879,21 +861,21 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const MarkPaidIndirectButton = await findByRole("button", {
+      const MarkPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(MarkPaidIndirectButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`indirect - Archived expense with status 'Payment Error' (with 2 retries), should have 'Mark Paid - Indirect' action`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole, findByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -907,21 +889,21 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
         />,
       );
 
-      const MarkPaidIndirectButton = await findByRole("button", {
+      const MarkPaidIndirectButton = await screen.findByRole("button", {
         name: /Mark Paid - Indirect/i,
       });
       expect(MarkPaidIndirectButton).toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
 
-      expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
     });
 
     it(`indirect - Archived expense with status 'Denied' should have the NO actions`, async () => {
       jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-      const { queryByRole } = render(
+      render(
         <TestComponent
           history={expenseHubExpenseDetailsHistory}
           path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -937,20 +919,22 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       );
 
       await waitFor(async () => {
-        expect(queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Send back/i })).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Mark Paid - Indirect/i })).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: /Mark Paid - Indirect/i }),
+        ).not.toBeInTheDocument();
 
-        expect(queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Archive expense/ })).not.toBeInTheDocument();
       });
     });
   });
 
   it("as Admin, clicking on the Mark Paid - Indirect button should open up modal with correct amount and expense count", async () => {
     jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-    const { getByText, getByRole } = render(
+    render(
       <TestComponent
         history={expenseHubExpenseDetailsHistory}
         path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -965,25 +949,23 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       />,
     );
 
-    await waitFor(() => {
-      const MarkPaidIndirectButton = getByRole("button", {
-        name: /Mark Paid - Indirect/i,
-      });
-      expect(MarkPaidIndirectButton).toBeInTheDocument();
-      fireEvent.click(MarkPaidIndirectButton);
-      const modal = getByText("Are you sure you want to mark as ‘paid-indirect’?");
-      expect(modal).toBeInTheDocument();
-      expect(
-        getByText("4 expenses with payment error statuses totaling $50.85", {
-          exact: false,
-        }),
-      ).toBeInTheDocument();
+    const MarkPaidIndirectButton = await screen.findByRole("button", {
+      name: /Mark Paid - Indirect/i,
     });
+    expect(MarkPaidIndirectButton).toBeInTheDocument();
+    fireEvent.click(MarkPaidIndirectButton);
+    const modal = await screen.findByText("Are you sure you want to mark as ‘paid-indirect’?");
+    expect(modal).toBeInTheDocument();
+    expect(
+      await screen.findByText("4 expenses with payment error statuses totaling $50.85", {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("as Admin, clicking on the Mark Paid - Indirect button on the Mark as indirect modal should update the transfer", async () => {
     jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-    const { getByRole, getByText } = render(
+    render(
       <TestComponent
         history={expenseHubExpenseDetailsHistory}
         path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -999,24 +981,18 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       />,
     );
 
-    await waitFor(() => {
-      const MarkPaidIndirectButton = getByRole("button", {
-        name: /Mark Paid - Indirect/i,
-      });
-      fireEvent.click(MarkPaidIndirectButton);
+    const MarkPaidIndirectButton = await screen.findByRole("button", {
+      name: /Mark Paid - Indirect/i,
     });
+    fireEvent.click(MarkPaidIndirectButton);
 
-    await waitFor(() => {
-      const modal = getByText("Are you sure you want to mark as ‘paid-indirect’?");
-      expect(modal).toBeInTheDocument();
-    });
+    const modal = await screen.findByText("Are you sure you want to mark as ‘paid-indirect’?");
+    expect(modal).toBeInTheDocument();
 
-    await waitFor(() => {
-      const MarkPaidIndirectConfirmButton = getByRole("button", {
-        name: /Mark ‘Paid - Indirect’/i,
-      });
-      fireEvent.click(MarkPaidIndirectConfirmButton); // click the mark paid indirect button on modal
+    const MarkPaidIndirectConfirmButton = await screen.findByRole("button", {
+      name: /Mark ‘Paid - Indirect’/i,
     });
+    fireEvent.click(MarkPaidIndirectConfirmButton); // click the mark paid indirect button on modal
 
     await waitFor(() => {
       const updateDwollaTransferMockMutation = updateDwollaTransferMock[0].result;
@@ -1026,7 +1002,7 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
 
   it("as Admin, clicking on the Retry payment button should open up modal with correct amount and expense count", async () => {
     jest.spyOn(expenseHubExpenseDetailsHistory, "push");
-    const { getByText, getAllByRole } = render(
+    const { getAllByRole } = render(
       <TestComponent
         history={expenseHubExpenseDetailsHistory}
         path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -1041,26 +1017,28 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       />,
     );
 
-    await waitFor(() => {
+    await waitFor(async () => {
       const [RetryPaymentButton] = getAllByRole("button", {
         name: /Retry payment/i,
       });
       expect(RetryPaymentButton).toBeInTheDocument();
+      expect(RetryPaymentButton).toBeEnabled();
       fireEvent.click(RetryPaymentButton);
-      const modal = getByText("Are you sure you want to retry payment?");
-      expect(modal).toBeInTheDocument();
-      expect(
-        getByText("4 expenses with payment error statuses totaling $50.85", {
-          exact: false,
-        }),
-      ).toBeInTheDocument();
     });
+
+    const modal = await screen.findByText("Are you sure you want to retry payment?");
+    expect(modal).toBeInTheDocument();
+    expect(
+      await screen.findByText("4 expenses with payment error statuses totaling $50.85", {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("retry button should not be visible if failure occurs for a spender which is archived. Mark Indirect, Send Back, and Archive buttons should be visible.", async () => {
     jest.spyOn(expenseHubExpenseDetailsHistory, "push");
 
-    const { queryByRole, getByRole } = render(
+    render(
       <TestComponent
         history={expenseHubExpenseDetailsHistory}
         path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -1080,27 +1058,25 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       />,
     );
 
-    await waitFor(() => {
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
-      const MarkPaidIndirectButton = getByRole("button", {
-        name: /Mark Paid - Indirect/i,
-      });
-      expect(MarkPaidIndirectButton).toBeInTheDocument();
-      const archiveButton = getByRole("button", {
-        name: /Archive expense/i,
-      });
-      expect(archiveButton).toBeInTheDocument();
-      const sendBackButton = getByRole("button", {
-        name: /Send back/i,
-      });
-      expect(sendBackButton).toBeInTheDocument();
+    const MarkPaidIndirectButton = await screen.findByRole("button", {
+      name: /Mark Paid - Indirect/i,
     });
+    expect(MarkPaidIndirectButton).toBeInTheDocument();
+    const archiveButton = await screen.findByRole("button", {
+      name: /Archive expense/i,
+    });
+    expect(archiveButton).toBeInTheDocument();
+    const sendBackButton = await screen.findByRole("button", {
+      name: /Send back/i,
+    });
+    expect(sendBackButton).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
   });
 
   it("retry button should not be visible if failure occurs for a spender which has user reimbursement policy of indirect. Mark Indirect, Send Back, and Archive buttons should be visible.", async () => {
     jest.spyOn(expenseHubExpenseDetailsHistory, "push");
 
-    const { queryByRole, getByRole } = render(
+    render(
       <TestComponent
         history={expenseHubExpenseDetailsHistory}
         path={EXPENSEHUB_EXPENSE_DETAILS}
@@ -1120,20 +1096,18 @@ describe("Reimbursement on ExpenseDetailsPage component", () => {
       />,
     );
 
-    await waitFor(() => {
-      expect(queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
-      const MarkPaidIndirectButton = getByRole("button", {
-        name: /Mark Paid - Indirect/i,
-      });
-      expect(MarkPaidIndirectButton).toBeInTheDocument();
-      const archiveButton = getByRole("button", {
-        name: /Archive expense/i,
-      });
-      expect(archiveButton).toBeInTheDocument();
-      const sendBackButton = getByRole("button", {
-        name: /Send back/i,
-      });
-      expect(sendBackButton).toBeInTheDocument();
+    const MarkPaidIndirectButton = await screen.findByRole("button", {
+      name: /Mark Paid - Indirect/i,
     });
+    expect(MarkPaidIndirectButton).toBeInTheDocument();
+    const archiveButton = await screen.findByRole("button", {
+      name: /Archive expense/i,
+    });
+    expect(archiveButton).toBeInTheDocument();
+    const sendBackButton = await screen.findByRole("button", {
+      name: /Send back/i,
+    });
+    expect(sendBackButton).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Retry payment/i })).not.toBeInTheDocument();
   });
 });

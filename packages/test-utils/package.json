@@ -1,0 +1,62 @@
+{
+  "name": "@core/test-utils",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "main": "src/index.ts",
+  "scripts": {
+    "format": "prettier --check \"**/*.{cjs,js,jsx,ts,tsx,md,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignoreg --cache --cache-location node_modules/.cache/.prettiercache",
+    "format:fix": "prettier --write \"**/*.{cjs,js,jsx,ts,tsx,md,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --cache --cache-location node_modules/.cache/.prettiercache",
+    "lint:all": "eslint .",
+    "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
+    "sync-dynamo-schemas": "./src/DynamoSchemas/sync_schemas.sh",
+    "test": "vitest --coverage",
+    "test:unit": "pnpm run test --exclude '**/integration*.test.ts'",
+    "test:integration": "vitest --no-coverage src/test/integration*.test.ts",
+    "test:ui": "vitest --watch --ui",
+    "test:watch": "vitest --watch --coverage",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@core/cards-sdk": "workspace:*",
+    "@core/center-sdk": "workspace:*",
+    "@core/common": "workspace:*",
+    "@core/dynamodb": "workspace:*",
+    "@core/fake-data": "workspace:*",
+    "@core/logger": "workspace:*",
+    "@core/processor-client": "workspace:*",
+    "@core/service": "workspace:*",
+    "@core/sqs": "workspace:*",
+    "@core/vitest-config": "workspace:*",
+    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/ui": "^2.1.9",
+    "aws-sdk": "2.1502.0",
+    "cuid": "^3.0.0",
+    "lodash": "^4.17.21",
+    "minimist": "~1.2.5",
+    "moment": "^2.29.4",
+    "query-string": "^7.1.1",
+    "uuid": "^9.0.1",
+    "vitest": "^2.1.9"
+  },
+  "devDependencies": {
+    "@core/eslint-config": "workspace:*",
+    "@core/tsconfig": "workspace:*",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.17.47",
+    "@types/uuid": "^9.0.7",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "parserOptions": {
+      "project": "./tsconfig.json",
+      "sourceType": "module"
+    },
+    "extends": [
+      "@core/eslint-config/node"
+    ]
+  }
+}

@@ -7,7 +7,7 @@ import CheckIcon from "../../assets/imgs/check.svg?react";
 import { CopyMessageContainer } from "./styles";
 import type { CopyToClipboardProps } from "./types";
 
-const CopyToClipboard = ({ text }: CopyToClipboardProps) => {
+const CopyToClipboard = ({ text, ariaLabel }: CopyToClipboardProps) => {
   const handleCopy = useCallback(() => {
     Notifier.notification({
       type: "plain",
@@ -19,7 +19,6 @@ const CopyToClipboard = ({ text }: CopyToClipboardProps) => {
       ),
       className: "copy-to-clipboard",
       placement: "top-center",
-      closeIcon: <></>,
     });
   }, []);
 
@@ -36,6 +35,7 @@ const CopyToClipboard = ({ text }: CopyToClipboardProps) => {
           size: "small",
           icon: "copy",
           "data-testid": "copy",
+          "aria-label": ariaLabel || "Copy to clipboard",
         }}
       />
     </Wrapper>

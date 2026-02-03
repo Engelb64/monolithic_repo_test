@@ -1,11 +1,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-import { createServiceLambdaResources, env } from "@core/pulumi";
+import { awsRegion, createServiceLambdaResources, dopplerValue, env } from "@core/pulumi";
 
 const cfg = new pulumi.Config();
 const stack = pulumi.getStack();
-const { region } = aws.config;
 const accountId = cfg.require("accountId") as string;
 const serviceName = cfg.require("serviceName") as string;
 const environment = cfg.require("env") as string;
@@ -17,14 +16,10 @@ const slotDomain = cfg.require("slotDomain") as string;
 const s3Stack = new pulumi.StackReference(`center/S3/${stack}`);
 
 export = async () => {
-  const { FEATURE_FLAGS_SDK_KEY } = process.env;
-  if (!FEATURE_FLAGS_SDK_KEY) {
-    throw new Error(
-      "FEATURE_FLAGS_SDK_KEY environment variable is not set. This should come from doppler",
-    );
-  }
+  const FEATURE_FLAGS_SDK_KEY = dopplerValue("FEATURE_FLAGS_SDK_KEY");
+
   const { lambda, lambdaRole } = await createServiceLambdaResources({
-    region,
+    region: awsRegion,
     accountId,
     serviceName,
     environment,
@@ -52,7 +47,7 @@ export = async () => {
           Effect: "Allow",
           Action: ["lambda:InvokeFunction"],
           Resource: [
-            `arn:aws:lambda:${region}:${accountId}:function:organizations-v3-0-${environment}*`,
+            `arn:aws:lambda:${awsRegion}:${accountId}:function:organizations-v3-0-${environment}*`,
           ],
         },
       ],
@@ -99,9 +94,9 @@ export = async () => {
           Effect: "Allow",
           Action: ["SNS:Publish"],
           Resource: [
-            `arn:aws:sns:${region}:${accountId}:expense-acx-level2-${environment}`,
-            `arn:aws:sns:${region}:${accountId}:expense-acx-verification-${environment}`,
-            `arn:aws:sns:${region}:${accountId}:credit-statement-arrived-${environment}`,
+            `arn:aws:sns:${awsRegion}:${accountId}:expense-acx-level2-${environment}`,
+            `arn:aws:sns:${awsRegion}:${accountId}:expense-acx-verification-${environment}`,
+            `arn:aws:sns:${awsRegion}:${accountId}:credit-statement-arrived-${environment}`,
           ],
         },
       ],
@@ -122,7 +117,7 @@ export = async () => {
             "sqs:GetQueueAttributes",
           ],
           Resource: [
-            `arn:aws:sqs:${region}:${accountId}:cid-${environment}-level2-data-processor.fifo`,
+            `arn:aws:sqs:${awsRegion}:${accountId}:cid-${environment}-level2-data-processor.fifo`,
           ],
         },
       ],
@@ -137,7 +132,7 @@ export = async () => {
         {
           Effect: "Allow",
           Action: ["secretsmanager:GetSecretValue"],
-          Resource: [`arn:aws:secretsmanager:${region}:${accountId}:secret:*`],
+          Resource: [`arn:aws:secretsmanager:${awsRegion}:${accountId}:secret:*`],
         },
       ],
     },

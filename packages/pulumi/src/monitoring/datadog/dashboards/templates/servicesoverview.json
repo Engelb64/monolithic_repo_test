@@ -1,0 +1,3078 @@
+{
+  "title": "CENTER AWS SERVICES",
+  "description": "This dashboard provides an overview of core AWS services to see at a glance the health and performance of the AWS Cloud Infrastructure.",
+  "widgets": [
+    {
+      "id": 6982345938303068,
+      "definition": {
+        "title": "Monitors",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 4170456040750488,
+            "definition": {
+              "title": "AWS Monitors",
+              "type": "manage_status",
+              "display_format": "countsAndList",
+              "color_preference": "background",
+              "hide_zero_counts": false,
+              "query": "metric:aws* $aws_account $service $env $functionname $statemachinename $queuename $apiname $tablename",
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0,
+              "summary_type": "monitors",
+              "show_priority": true,
+              "show_last_triggered": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 12, "height": 8 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 0, "width": 12, "height": 9 }
+    },
+    {
+      "id": 4416803053704070,
+      "definition": {
+        "title": "Lambda",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 6095654196498088,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 224728687692612,
+            "definition": {
+              "title": "Invocations",
+              "title_size": "16",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.enhanced.invocations{$aws_account,$service,$env,$functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": " ",
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 6948413355349358,
+            "definition": {
+              "title": "Max Concurrent Executions",
+              "title_size": "16",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 2000 },
+                    { "comparator": ">", "value": 1000, "palette": "white_on_yellow" },
+                    { "comparator": "<=", "value": 1000, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.lambda.concurrent_executions.maximum{$aws_account,$env,$service,$functionname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": " ",
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 724074683529484,
+            "definition": {
+              "title": "Error Rate",
+              "title_size": "16",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1 / query2 * 100" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 10 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 },
+                    { "comparator": "=", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.enhanced.errors{$aws_account,$env,$service,$functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.lambda.enhanced.invocations{$aws_account,$env,$service,$functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": " %",
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 6164263049739493,
+            "definition": {
+              "title": "Error Count",
+              "title_size": "16",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 50 },
+                    { "comparator": ">", "value": 0, "palette": "white_on_yellow" },
+                    { "comparator": "=", "value": 0, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.enhanced.errors{$aws_account,$env,$service,$functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": " ",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 6412397857516224,
+            "definition": {
+              "title": "Throttles",
+              "title_size": "16",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 10 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 5 },
+                    { "comparator": "<=", "palette": "white_on_green", "value": 5 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.throttles{$aws_account,$service,$env,$functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": " ",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 489253867357464,
+            "definition": {
+              "type": "note",
+              "content": "Invocations",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 6905299308719152,
+            "definition": {
+              "type": "note",
+              "content": "Cold Starts & Concurrent Executions",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 4, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 872854706301094,
+            "definition": {
+              "type": "note",
+              "content": "Errors & Throttles",
+              "background_color": "vivid_pink",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 8, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 5100450326896584,
+            "definition": {
+              "title": "Top Invoked Functions",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.lambda.enhanced.invocations{$aws_account,$service,$env,$functionname} by {functionname}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [{ "formula": "query1", "limit": { "count": 20, "order": "desc" } }]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 5079604618020532,
+            "definition": {
+              "title": "Top Сold-Starting Functions",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 500, "order": "desc" } }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.enhanced.invocations{cold_start:true,$aws_account,$service,$env,$functionname} by {functionname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 4, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 1935501521354604,
+            "definition": {
+              "title": "Errors by Function",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.lambda.enhanced.errors{$aws_account,$service,$env,$functionname} by {functionname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 8, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3573056233144086,
+            "definition": {
+              "title": "Slowest Functions",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.lambda.enhanced.duration{$aws_account,$service,$env,$functionname} by {functionname}",
+                      "data_source": "metrics",
+                      "name": "query3",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "Duration",
+                      "cell_display_mode": "bar",
+                      "formula": "query3",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ]
+                }
+              ],
+              "has_search_bar": "never"
+            },
+            "layout": { "x": 0, "y": 5, "width": 4, "height": 4 }
+          },
+          {
+            "id": 7186141281238326,
+            "definition": {
+              "title": "Max Concurrent Executions by Function",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "queries": [
+                    {
+                      "query": "max:aws.lambda.concurrent_executions.maximum{$aws_account,$service,$env,$functionname} by {functionname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ],
+                  "response_format": "scalar"
+                }
+              ],
+              "style": { "display": { "type": "stacked", "legend": "automatic" } }
+            },
+            "layout": { "x": 4, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 604442452454904,
+            "definition": {
+              "title": "Errors by Function (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.lambda.enhanced.errors{$aws_account,$service,$env,$functionname} by {functionname}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                }
+              ],
+              "yaxis": {
+                "label": "",
+                "scale": "linear",
+                "include_zero": true,
+                "min": "auto",
+                "max": "auto"
+              },
+              "custom_links": []
+            },
+            "layout": { "x": 8, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3501152204026442,
+            "definition": {
+              "title": "Concurrent Executions (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "max:aws.lambda.concurrent_executions.maximum{$aws_account,$service,$env,$functionname} by {functionname}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "label": "",
+                "min": "auto",
+                "max": "auto"
+              },
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3897152993910346,
+            "definition": {
+              "title": "Throttles by Function (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.lambda.throttles{$aws_account,$service,$env,$functionname} by {functionname}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                }
+              ],
+              "yaxis": {
+                "label": "",
+                "scale": "linear",
+                "include_zero": true,
+                "min": "auto",
+                "max": "auto"
+              },
+              "custom_links": []
+            },
+            "layout": { "x": 8, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 2828420252415878,
+            "definition": {
+              "title": "Function Error Logs",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "query": {
+                    "query_string": "status:error source:lambda $aws_account $service $env $functionname",
+                    "data_source": "logs_stream",
+                    "storage": "hot",
+                    "indexes": []
+                  },
+                  "response_format": "event_list",
+                  "columns": [
+                    { "field": "status_line", "width": "auto" },
+                    { "field": "timestamp", "width": "auto" },
+                    { "field": "functionname", "width": "auto" },
+                    { "field": "content", "width": "auto" }
+                  ]
+                }
+              ],
+              "type": "list_stream"
+            },
+            "layout": { "x": 0, "y": 9, "width": 12, "height": 6 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 9, "width": 12, "height": 16 }
+    },
+    {
+      "id": 4644616320826496,
+      "definition": {
+        "title": "API Gateway",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 5920642718365916,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 2870763272998630,
+            "definition": {
+              "title": "Total Requests",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": "req",
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 7697191264078614,
+            "definition": {
+              "title": "Total 5XX Errors",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 },
+                    { "comparator": "<=", "value": 0, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.apigateway.5xxerror{$aws_account,$service,$env,$apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": "err",
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 2791200735964674,
+            "definition": {
+              "title": "Total 4XX Errors",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 },
+                    { "comparator": "<=", "value": 0, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.apigateway.4xxerror{$aws_account,$service,$env,$apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": "err",
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8852142301312020,
+            "definition": {
+              "title": "Median Latency",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 1000 },
+                    { "comparator": ">=", "palette": "white_on_yellow", "value": 200 },
+                    { "comparator": "<", "palette": "white_on_green", "value": 200 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.apigateway.latency.p50{$aws_account,$service,$env,$apiname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": "ms",
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 5917151941390638,
+            "definition": {
+              "title": "p95 Latency",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 1000 },
+                    { "comparator": ">=", "palette": "white_on_yellow", "value": 200 },
+                    { "comparator": "<", "palette": "white_on_green", "value": 200 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.apigateway.latency.p95{$aws_account,$service,$env,$apiname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": "ms",
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 3134420979675778,
+            "definition": {
+              "type": "note",
+              "content": "Breakdown by API Name",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 6, "height": 1 }
+          },
+          {
+            "id": 48264726267266,
+            "definition": {
+              "type": "note",
+              "content": "Breakdown by Endpoint, Stage, Method ",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 6, "y": 2, "width": 6, "height": 1 }
+          },
+          {
+            "id": 3023951617818844,
+            "definition": {
+              "title": "Request Count by API",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname} by {apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "formulas": [
+                    {
+                      "cell_display_mode": "number",
+                      "formula": "query1",
+                      "limit": { "count": 25, "order": "desc" }
+                    }
+                  ]
+                }
+              ],
+              "has_search_bar": "never"
+            },
+            "layout": { "x": 0, "y": 3, "width": 6, "height": 3 }
+          },
+          {
+            "id": 6975752343885338,
+            "definition": {
+              "title": "Request Count by Endpoint, Method",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname} by {method,resource,stage,apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "response_format": "scalar"
+                }
+              ],
+              "style": {
+                "display": { "type": "stacked", "legend": "automatic" },
+                "palette": "datadog16"
+              }
+            },
+            "layout": { "x": 6, "y": 3, "width": 6, "height": 3 }
+          },
+          {
+            "id": 1075235254731996,
+            "definition": {
+              "title": "Slowest API's (p95)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "queries": [
+                    {
+                      "query": "avg:aws.apigateway.latency.p95{$aws_account,$service,$env,$apiname} by {apiname}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "formulas": [
+                    {
+                      "cell_display_mode": "bar",
+                      "formula": "query1",
+                      "limit": { "count": 10, "order": "desc" }
+                    }
+                  ]
+                }
+              ],
+              "has_search_bar": "auto"
+            },
+            "layout": { "x": 0, "y": 6, "width": 6, "height": 3 }
+          },
+          {
+            "id": 1369114545895982,
+            "definition": {
+              "title": "Request Count by Endpoint, Method (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname} by {method,resource,stage,apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ]
+            },
+            "layout": { "x": 6, "y": 6, "width": 6, "height": 3 }
+          },
+          {
+            "id": 6935561695857104,
+            "definition": {
+              "title": "Top API's by Error Rate",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "formula": "(query1 + query2) / query3",
+                      "limit": { "count": 10, "order": "desc" }
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": "<", "palette": "white_on_green", "value": 0.1 },
+                    { "comparator": ">", "palette": "white_on_red", "value": 0.9 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0.1 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.5xxerror{$aws_account,$service,$env,$apiname} by {apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.apigateway.4xxerror{$aws_account,$service,$env,$apiname} by {apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname} by {apiname}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query3",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 9, "width": 6, "height": 3 }
+          },
+          {
+            "id": 4884742331649602,
+            "definition": {
+              "title": "Top Operations by Error Rate",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "formula": "(query1 + query2) / query3",
+                      "limit": { "count": 10, "order": "desc" }
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": "<", "palette": "white_on_green", "value": 0.1 },
+                    { "comparator": ">", "palette": "white_on_red", "value": 0.9 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0.1 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.apigateway.5xxerror{$aws_account,$service,$env,$apiname} by {apiname,resource,method,stage}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.apigateway.4xxerror{$aws_account,$service,$env,$apiname} by {apiname,method,resource,stage}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.apigateway.count{$aws_account,$service,$env,$apiname} by {apiname,resource,method,stage}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query3",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 6, "y": 9, "width": 6, "height": 3 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 25, "width": 12, "height": 13 }
+    },
+    {
+      "id": 1144721001007892,
+      "definition": {
+        "title": "Step Functions",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 576279577258528,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 3778502039186632,
+            "definition": {
+              "title": "Executions Started",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_started{$aws_account,$service,$env,$statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 1320661909453758,
+            "definition": {
+              "title": "Executions Failed",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 20 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 },
+                    { "comparator": "=", "value": 0, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_failed{$aws_account,$service,$env,$statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8598685976951480,
+            "definition": {
+              "title": "Failure Rate",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1 / query2 * 100" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 0 },
+                    { "comparator": "<", "palette": "white_on_green", "value": 1 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_failed{$aws_account,$service,$env,$statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "query": "sum:aws.states.executions_started{$aws_account,$service,$env,$statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_unit": "%",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8326791600301782,
+            "definition": {
+              "title": "Executions Aborted",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 0 },
+                    { "comparator": "=", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_aborted{$aws_account,$service,$env,$statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 6112091638261508,
+            "definition": {
+              "title": "Slowest Execution",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 200000 },
+                    { "comparator": "<", "palette": "white_on_green", "value": 200000 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.states.execution_time.maximum{$aws_account,$service,$env,$statemachinename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 3711543222987010,
+            "definition": {
+              "type": "note",
+              "content": "Executions",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 893462933835900,
+            "definition": {
+              "type": "note",
+              "content": "Execution Time",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 4, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 2384519889360508,
+            "definition": {
+              "type": "note",
+              "content": "Failures & Timeouts",
+              "background_color": "vivid_pink",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 8, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 3796508380885148,
+            "definition": {
+              "title": "Top Invoked State Machines ",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_started{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "response_format": "scalar"
+                }
+              ],
+              "style": { "display": { "type": "stacked", "legend": "automatic" } }
+            },
+            "layout": { "x": 0, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 761921250170444,
+            "definition": {
+              "title": "Slowest State Machines (p95 execution time)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "style": { "palette": "dog_classic" },
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "avg:aws.states.execution_time.p95{$aws_account,$service,$env,$statemachinename} by {statemachinename}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [{ "formula": "query1", "limit": { "count": 10, "order": "desc" } }]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 4, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 1665334395281476,
+            "definition": {
+              "title": "Execution Issues by State Machine",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "style": { "palette": "dog_classic" },
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.executions_failed{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "query": "sum:aws.states.executions_aborted{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "query3",
+                      "query": "sum:aws.states.execution_throttled{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "query4",
+                      "query": "sum:aws.states.executions_timed_out{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "query1 + query2 + query3 + query4",
+                      "limit": { "count": 10, "order": "desc" }
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 8, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 827233910026362,
+            "definition": {
+              "title": "Executions Started  (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_started{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "bars"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 0, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 1059073273796252,
+            "definition": {
+              "title": "Average Execution Time By State Machine",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "avg:aws.states.execution_time{$aws_account,$service,$env,$statemachinename} by {statemachinename}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 8781963219343360,
+            "definition": {
+              "title": "Execution Issues by Lambda Steps",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "style": { "palette": "dog_classic" },
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.lambda_functions_failed{$aws_account,$service,$env,$statemachinename} by {lambdafunctionarn}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "query": "sum:aws.states.lambda_functions_timed_out{$aws_account,$service,$env,$statemachinename} by {lambdafunctionarn}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    { "formula": "query1 + query2", "limit": { "count": 10, "order": "desc" } }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 8, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 7887695849588908,
+            "definition": {
+              "title": "Executions Succeeded (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.states.executions_succeeded{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "bars"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 0, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3903197320558362,
+            "definition": {
+              "title": "p95 Execution Time by State Machine",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "avg:aws.states.execution_time.p95{$aws_account,$service,$env,$statemachinename} by {statemachinename}"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3531692911492398,
+            "definition": {
+              "title": "Execution Issues by Type (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.executions_aborted{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                },
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.executions_failed{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                },
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.execution_throttled{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                },
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:aws.states.executions_timed_out{$aws_account,$service,$env,$statemachinename} by {statemachinename}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "warm", "line_type": "solid", "line_width": "normal" },
+                  "display_type": "bars"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 8, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 2335114805919530,
+            "definition": {
+              "title": "State Machine Error Logs",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "query": {
+                    "query_string": "status:error source:stepfunction $aws_account $service $env $statemachinename ",
+                    "data_source": "logs_stream",
+                    "storage": "hot",
+                    "indexes": []
+                  },
+                  "response_format": "event_list",
+                  "columns": [
+                    { "field": "status_line", "width": "auto" },
+                    { "field": "timestamp", "width": "auto" },
+                    { "field": "functionname", "width": "auto" },
+                    { "field": "content", "width": "auto" }
+                  ]
+                }
+              ],
+              "type": "list_stream"
+            },
+            "layout": { "x": 0, "y": 9, "width": 12, "height": 6 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 38, "width": 12, "height": 16 }
+    },
+    {
+      "id": 6303425005381566,
+      "definition": {
+        "title": "EC2",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 7792985420539046,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8280538546620848,
+            "definition": {
+              "title": "Active EC2 Instances",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.ec2.host_ok{$aws_account,$env,$service,$instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_green" }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 93827850276802,
+            "definition": {
+              "title": "EC2s with Failed Status",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.ec2.status_check_failed{$aws_account,$env,$service,$instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" },
+                    { "comparator": "=", "value": 0, "palette": "white_on_green" }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 2737286530663078,
+            "definition": {
+              "title": "Avg CPU Utilization",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.ec2.cpuutilization{$aws_account,$env,$service,$instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 90, "palette": "white_on_red" },
+                    { "comparator": ">", "value": 80, "palette": "white_on_yellow" },
+                    { "comparator": "<=", "value": 80, "palette": "white_on_green" }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 7352110396665802,
+            "definition": {
+              "title": "Total Network In",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.ec2.network_in{$aws_account,$env,$service,$instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_green" }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "custom_links": [],
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 2115609460664776,
+            "definition": {
+              "title": "Total Network Out",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.ec2.network_out{$aws_account,$env,$service,$instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_green" }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "precision": 2,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 6747677886509906,
+            "definition": {
+              "type": "note",
+              "content": "CPU Utilization",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 1975555252897878,
+            "definition": {
+              "type": "note",
+              "content": "Type & Status",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 4, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 2065716001574134,
+            "definition": {
+              "type": "note",
+              "content": "Network",
+              "background_color": "purple",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 8, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 6760897048819480,
+            "definition": {
+              "title": "CPU Utilization by Instance",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.ec2.cpuutilization{$aws_account,$env,$service,$instance_id} by {instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "Usage",
+                      "conditional_formats": [
+                        { "value": 95, "comparator": ">", "palette": "black_on_light_red" },
+                        { "value": 85, "comparator": ">=", "palette": "black_on_light_yellow" }
+                      ],
+                      "cell_display_mode": "bar",
+                      "formula": "query1",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": { "x": 0, "y": 3, "width": 4, "height": 3 }
+          },
+          {
+            "id": 7800629142573948,
+            "definition": {
+              "title": "Active Instances by Type",
+              "type": "treemap",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.ec2.host_ok{$aws_account,$env,$service,$instance_id} by {instance-type}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": { "x": 4, "y": 3, "width": 4, "height": 3 }
+          },
+          {
+            "id": 5401812438581652,
+            "definition": {
+              "title": "Network In by Instance",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.ec2.network_in{$aws_account,$env,$service,$instance_id} by {instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "Average Bytes",
+                      "formula": "query1",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": { "x": 8, "y": 3, "width": 4, "height": 3 }
+          },
+          {
+            "id": 3450471570058128,
+            "definition": {
+              "title": "CPU Utilization by Instance (Timeline)",
+              "title_size": "13",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "horizontal",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "top(query1, 100, 'mean', 'desc')" }],
+                  "queries": [
+                    {
+                      "query": "avg:aws.ec2.cpuutilization{$aws_account,$env,$service,$instance_id} by {instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 0, "y": 6, "width": 4, "height": 3 }
+          },
+          {
+            "id": 4153613420918574,
+            "definition": {
+              "title": "EC2 Hosts Failing Status Check",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "formula": "cutoff_min(query1, 0.9)",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 1 },
+                    { "comparator": "<", "value": 1, "palette": "white_on_green" }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.ec2.status_check_failed{$aws_account,$env,$service,$instance_id} by {instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 4, "y": 6, "width": 4, "height": 3 }
+          },
+          {
+            "id": 4790910318459184,
+            "definition": {
+              "title": "Network Out by Host",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "query_table",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.ec2.network_out{$aws_account,$env,$service,$instance_id} by {instance_id}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "Average Bytes",
+                      "formula": "query1",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": { "x": 8, "y": 6, "width": 4, "height": 3 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 54, "width": 12, "height": 10 }
+    },
+    {
+      "id": 5041906311589140,
+      "definition": {
+        "title": " SQS",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 7663438900749936,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8900894394687046,
+            "definition": {
+              "title": "Messages Sent",
+              "title_size": "13",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_sent{$aws_account,$env,$service,$queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 1401551709117204,
+            "definition": {
+              "title": "Messages Received",
+              "title_size": "13",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_received{$aws_account,$env,$service,$queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8006545403355062,
+            "definition": {
+              "title": "Messages Deleted",
+              "title_size": "13",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_deleted{$aws_account,$env,$service,$queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 5926832138369404,
+            "definition": {
+              "title": "Empty Receives",
+              "title_size": "13",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 10 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_empty_receives{$aws_account,$env,$service,$queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "max"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": "",
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8218826891604294,
+            "definition": {
+              "title": "Messages In DLQ",
+              "title_size": "13",
+              "title_align": "center",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 5 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 },
+                    { "comparator": "<=", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.approximate_number_of_messages_visible{$aws_account,$env,$service,queuename:*dlq*}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": false,
+              "custom_unit": "",
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 0,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 2182793260570450,
+            "definition": {
+              "type": "note",
+              "content": "Queues Messages",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 1247125659432474,
+            "definition": {
+              "type": "note",
+              "content": "Performance",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 4, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 647485431144712,
+            "definition": {
+              "type": "note",
+              "content": "Deadletter Queues Messages",
+              "background_color": "vivid_pink",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 8, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 5526697506337796,
+            "definition": {
+              "title": "Messages Sent To Queues",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "style": { "palette": "grey" },
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_sent{$aws_account,$env,$service,$queuename} by {queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 6955175299887034,
+            "definition": {
+              "title": "Message Size By Queue",
+              "title_size": "13",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "horizontal",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "avg:aws.sqs.sent_message_size{$aws_account,$env,$service,$queuename} by {queuename}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "dog_classic" },
+                  "display_type": "line"
+                }
+              ],
+              "yaxis": { "include_zero": false },
+              "markers": [
+                {
+                  "label": "Message chunk size",
+                  "value": "y = 64k",
+                  "display_type": "warning dashed"
+                },
+                {
+                  "label": "Maximum message size",
+                  "value": "y = 256k",
+                  "display_type": "error dashed"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 3, "width": 4, "height": 3 }
+          },
+          {
+            "id": 4710616223742388,
+            "definition": {
+              "title": "Oldest Message By Deadletter Queue",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 500, "order": "desc" } }],
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 604800 },
+                    {
+                      "custom_bg_color": "#d9d9d9",
+                      "comparator": ">",
+                      "palette": "white_on_yellow",
+                      "value": 0
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.sqs.approximate_age_of_oldest_message{$aws_account,$env,$service,queuename:*dlq*} by {queuename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 8, "y": 3, "width": 4, "height": 3 }
+          },
+          {
+            "id": 2322929942865662,
+            "definition": {
+              "title": "Messages Received From Queues",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "style": { "palette": "grey" },
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_received{$aws_account,$env,$service,$queuename} by {queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3643248026113318,
+            "definition": {
+              "title": "Empty Receives By Queue",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "style": { "palette": "grey" },
+                  "conditional_formats": [
+                    { "comparator": ">=", "palette": "white_on_red", "value": 10 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_empty_receives{$aws_account,$env,$service,$queuename} by {queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 4, "y": 6, "width": 4, "height": 3 }
+          },
+          {
+            "id": 2287678123382986,
+            "definition": {
+              "title": "Visible Messages In Deadletter Queues",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "style": { "palette": "grey" },
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_red", "value": 5 },
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.approximate_number_of_messages_visible{$env,$aws_account,$service,queuename:*dlq*} by {queuename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 8, "y": 6, "width": 4, "height": 3 }
+          },
+          {
+            "id": 8188674990441016,
+            "definition": {
+              "title": "Messages Deleted From Queues",
+              "title_size": "13",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 500, "order": "desc" } }],
+                  "style": { "palette": "grey" },
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "sum:aws.sqs.number_of_messages_deleted{$env,$aws_account,$service,$queuename} by {queuename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "custom_links": [],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 7, "width": 4, "height": 2 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 64, "width": 12, "height": 10 }
+    },
+    {
+      "id": 1754237040976100,
+      "definition": {
+        "title": "DynamoDB",
+        "background_color": "vivid_orange",
+        "show_title": true,
+        "type": "group",
+        "layout_type": "ordered",
+        "widgets": [
+          {
+            "id": 990875559502396,
+            "definition": {
+              "type": "note",
+              "content": "Overview",
+              "background_color": "vivid_orange",
+              "font_size": "24",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": true,
+              "tick_pos": "50%",
+              "tick_edge": "right",
+              "has_padding": true
+            },
+            "layout": { "x": 0, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 1971860848426886,
+            "definition": {
+              "title": "Tables Size",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.dynamodb.table_size{$aws_account,$env,$service,$tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 2, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 232327632646780,
+            "definition": {
+              "title": "Indexes Size",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.dynamodb.global_secondary_indexes.index_size_bytes{$aws_account,$env,$service,$tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 4, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 5533577333473600,
+            "definition": {
+              "title": "Avg WCU Usage",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.dynamodb.consumed_write_capacity_units{$aws_account,$env,$service,$tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 6, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 8053237357299940,
+            "definition": {
+              "title": "Avg RCU Usage",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_green", "value": 0 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "avg:aws.dynamodb.consumed_read_capacity_units{$aws_account,$env,$service,$tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 8, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 5289562696410582,
+            "definition": {
+              "title": "Avg Latency",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "requests": [
+                {
+                  "conditional_formats": [
+                    { "comparator": ">", "palette": "white_on_yellow", "value": 10 },
+                    { "comparator": "<=", "palette": "white_on_green", "value": 10 }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "avg:aws.dynamodb.successful_request_latency{$aws_account,$env,$service,$tablename}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [{ "formula": "query1" }]
+                }
+              ],
+              "autoscale": true,
+              "text_align": "center",
+              "custom_links": [],
+              "precision": 1,
+              "timeseries_background": { "yaxis": {}, "type": "bars" }
+            },
+            "layout": { "x": 10, "y": 0, "width": 2, "height": 2 }
+          },
+          {
+            "id": 4237296431759000,
+            "definition": {
+              "type": "note",
+              "content": "Tables & Indexes",
+              "background_color": "vivid_blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 0, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 3627095533533522,
+            "definition": {
+              "type": "note",
+              "content": "Capacity Units",
+              "background_color": "blue",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 4, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 193561990501510,
+            "definition": {
+              "type": "note",
+              "content": "Errors",
+              "background_color": "vivid_pink",
+              "font_size": "18",
+              "text_align": "center",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "bottom"
+            },
+            "layout": { "x": 8, "y": 2, "width": 4, "height": 1 }
+          },
+          {
+            "id": 6722496524878802,
+            "definition": {
+              "title": "Table Size",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "number_format": {
+                        "unit": { "type": "canonical_unit", "unit_name": "gigabyte" },
+                        "unit_scale": { "type": "canonical_unit", "unit_name": "gigabyte" }
+                      },
+                      "formula": "query1 / 1073741824",
+                      "limit": { "count": 25, "order": "desc" }
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.dynamodb.table_size{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 7163375523037578,
+            "definition": {
+              "title": "Consumed RCU by Table (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.dynamodb.consumed_read_capacity_units{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "markers": [],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 2275453510214550,
+            "definition": {
+              "title": "Errors by Table, Operation",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "number_format": {
+                        "unit": { "type": "canonical_unit", "unit_name": "error" }
+                      },
+                      "formula": "query1",
+                      "limit": { "count": 25, "order": "desc" }
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "query": "sum:aws.dynamodb.system_errors{$aws_account,$env,$service,$tablename} by {tablename,operation}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" }
+                  ]
+                }
+              ],
+              "style": { "display": { "type": "flat" }, "palette": "red" }
+            },
+            "layout": { "x": 8, "y": 3, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3441230815256752,
+            "definition": {
+              "title": "Global Indexes Size",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    {
+                      "number_format": {
+                        "unit": { "type": "canonical_unit", "unit_name": "gigabyte" },
+                        "unit_scale": { "type": "canonical_unit", "unit_name": "gigabyte" }
+                      },
+                      "formula": "query1 / 1073741824",
+                      "limit": { "count": 100, "order": "desc" }
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.dynamodb.global_secondary_indexes.index_size_bytes{$aws_account,$env,$service,$tablename} by {index-name,tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 5841151298368094,
+            "definition": {
+              "title": "Consumed WCU by Table (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1" }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.dynamodb.consumed_write_capacity_units{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  },
+                  "display_type": "line"
+                }
+              ],
+              "markers": [],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 5288650693492998,
+            "definition": {
+              "title": "Conditional Checks Failed by Table",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 10, "order": "desc" } }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.dynamodb.conditional_check_failed_requests{$aws_account,$env,$service,$tablename} by {tablename}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" }
+                  ]
+                }
+              ],
+              "style": { "display": { "type": "flat" } }
+            },
+            "layout": { "x": 8, "y": 5, "width": 4, "height": 2 }
+          },
+          {
+            "id": 3302437808256644,
+            "definition": {
+              "title": "Items Count by Table & Indexes",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [
+                    { "formula": "query1 + query2", "limit": { "count": 25, "order": "desc" } }
+                  ],
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "query": "max:aws.dynamodb.item_count{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "last"
+                    },
+                    {
+                      "query": "max:aws.dynamodb.global_secondary_indexes.item_count{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query2",
+                      "aggregator": "last"
+                    }
+                  ]
+                }
+              ],
+              "style": {}
+            },
+            "layout": { "x": 0, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 1172681204242710,
+            "definition": {
+              "title": "Requests Latency by Table (Timeline)",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": false,
+              "legend_layout": "auto",
+              "legend_columns": ["avg", "min", "max", "value", "sum"],
+              "type": "timeseries",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "top(query1, 10, 'mean', 'desc')" }],
+                  "queries": [
+                    {
+                      "query": "avg:aws.dynamodb.successful_request_latency{$aws_account,$env,$service,$tablename} by {tablename}",
+                      "data_source": "metrics",
+                      "name": "query1"
+                    }
+                  ],
+                  "response_format": "timeseries",
+                  "style": { "palette": "dog_classic" },
+                  "display_type": "line"
+                }
+              ],
+              "custom_links": []
+            },
+            "layout": { "x": 4, "y": 7, "width": 4, "height": 2 }
+          },
+          {
+            "id": 7473982548238372,
+            "definition": {
+              "title": "Throttles by Table, Operation",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "toplist",
+              "requests": [
+                {
+                  "formulas": [{ "formula": "query1", "limit": { "count": 25, "order": "desc" } }],
+                  "queries": [
+                    {
+                      "query": "sum:aws.dynamodb.throttled_requests{$aws_account,$env,$service,$tablename} by {tablename,operation}.as_count()",
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "response_format": "scalar",
+                  "conditional_formats": [
+                    { "comparator": ">", "value": 0, "palette": "white_on_red" }
+                  ]
+                }
+              ],
+              "style": { "display": { "type": "flat" } }
+            },
+            "layout": { "x": 8, "y": 7, "width": 4, "height": 2 }
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 74, "width": 12, "height": 10, "is_column_break": true }
+    }
+  ],
+  "template_variables": [
+    { "name": "aws_account", "prefix": "aws_account", "available_values": [], "default": "*" },
+    { "name": "env", "prefix": "env", "available_values": [], "default": "*" },
+    { "name": "service", "prefix": "service", "available_values": [], "default": "*" },
+    { "name": "functionname", "prefix": "functionname", "available_values": [], "default": "*" },
+    { "name": "apiname", "prefix": "apiname", "available_values": [], "default": "*" },
+    {
+      "name": "statemachinename",
+      "prefix": "statemachinename",
+      "available_values": [],
+      "default": "*"
+    },
+    { "name": "instance_id", "prefix": "instance_id", "available_values": [], "default": "*" },
+    { "name": "queuename", "prefix": "queuename", "available_values": [], "default": "*" },
+    { "name": "tablename", "prefix": "tablename", "available_values": [], "default": "*" }
+  ],
+  "layout_type": "ordered",
+  "notify_list": [],
+  "template_variable_presets": [
+    {
+      "name": "ALL",
+      "template_variables": [
+        { "name": "aws_account", "value": "*" },
+        { "name": "env", "value": "*" },
+        { "name": "service", "value": "*" },
+        { "name": "functionname", "value": "*" },
+        { "name": "apiname", "value": "*" },
+        { "name": "statemachinename", "value": "*" },
+        { "name": "instance_id", "value": "*" },
+        { "name": "queuename", "value": "*" },
+        { "name": "tablename", "value": "*" }
+      ]
+    },
+    {
+      "name": "All PROD",
+      "template_variables": [
+        { "name": "aws_account", "value": "*" },
+        { "name": "env", "value": "production" },
+        { "name": "service", "value": "*" },
+        { "name": "functionname", "value": "*" },
+        { "name": "apiname", "value": "*" },
+        { "name": "statemachinename", "value": "*" },
+        { "name": "instance_id", "value": "*" },
+        { "name": "queuename", "value": "*" },
+        { "name": "tablename", "value": "*" }
+      ]
+    },
+    {
+      "name": "All STAGE",
+      "template_variables": [
+        { "name": "aws_account", "value": "*" },
+        { "name": "env", "value": "stage" },
+        { "name": "service", "value": "*" },
+        { "name": "functionname", "value": "*" },
+        { "name": "apiname", "value": "*" },
+        { "name": "statemachinename", "value": "*" },
+        { "name": "instance_id", "value": "*" },
+        { "name": "queuename", "value": "*" },
+        { "name": "tablename", "value": "*" }
+      ]
+    }
+  ],
+  "reflow_type": "fixed"
+}

@@ -8,7 +8,7 @@
     "build": "esbuild src/index.ts --bundle --minify --sourcemap --platform=node --outfile=dist/index.js",
     "docker:build": "TAG=$(git rev-parse --short HEAD) && docker build --platform linux/x86_64 -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:$TAG -t 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:latest .",
     "docker:push": "TAG=$(git rev-parse --short HEAD) && docker push 563373298995.dkr.ecr.us-west-2.amazonaws.com/importer:$TAG",
-    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore",
+    "format": "prettier --check \"**/*.{ts,json}\" --write --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "lint:all": "eslint .",
     "test": "vitest",
@@ -30,12 +30,12 @@
     "@core/sqs": "workspace:*",
     "@core/test-utils": "workspace:*",
     "aws-sdk": "2.1502.0",
-    "axios": "^1.9.0",
+    "cross-spawn": "7.0.6",
     "cuid": "^3.0.0",
     "lodash": "^4.17.21",
     "minimist": "~1.2.5",
     "uuid": "^9.0.1",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
     "@core/eslint-config": "workspace:*",
@@ -50,7 +50,7 @@
     "esbuild": "^0.19.9",
     "source-map-support": "^0.5.21",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.2",
+    "typescript": "~5.3.3",
     "vitest": "^2.1.9"
   },
   "eslintConfig": {

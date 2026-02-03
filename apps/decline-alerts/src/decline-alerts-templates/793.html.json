@@ -1,5 +1,5 @@
 {
-  "subject": "CenterCard Decline Notification - {{cardholder}} - Low Program Funds",
+  "subject": "CenterCard Decline Notification - Low Program Funds",
   "plainText": "Hey {{fname}},\n\nWe noticed your ${{amount}} {{merchant}} transaction on your card ending in {{cardLastFour}} was declined. This is due to the fact that your program funds are running low in Center. Once the account is funded, this transaction should go through successfully without a problem.\n\nIf you need help with anything, please feel free to reach out us at {{fromEmailAddress}}\n\nThanks,\nCenter Team",
   "sendCopy": true,
   "sendToManager": true,

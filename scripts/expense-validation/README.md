@@ -65,8 +65,9 @@ Highlighted are (in order): `recordType`, `postedDateTime`, `controlNumber`, `ap
 
 - First copy `options.json.example` to `options.json`, use this file to set `search.orgId` and `search.idMatchNumber` variables for the script
 - Update `options.json` with values from CloudWatch, `search.orgId` and `search.idMatchNumber` are required, `search.amount` and `search.date` are optional
-- Make sure your AWS credentials are up to date and you have permission to invoke `expenses` lambda
-- Run the script using `npm run search` or `node index.js search`
+- Make sure your AWS SSO credentials are up to date. See [`aws sso configure`](./aws-sso.md)
+- When on Amex Laptop, make sure you are using Authenticated proxy and not a default anonymous proxy
+- Run the script using `AWS_SDK_LOAD_CONFIG=1 AWS_PROFILE=core pnpm run search`
 
 ## Judgement Call
 
@@ -78,7 +79,9 @@ If record seems to be duplicated - check fingerprints. Sometimes there can be va
 ## Removing Duplicates
 
 - Add all expenses you want to remove to `options.json` `remove` array as `{ "orgId": org-uuid, "expenseId": expense-uuid }`
-- Run `npm run delete` or `node index.js delete`
+- Make sure your AWS SSO credentials are up to date. See [`aws sso configure`](./aws-sso.md)
+- When on Amex Laptop, make sure you are using Authenticated proxy and not a default anonymous proxy
+- Run the script using `AWS_SDK_LOAD_CONFIG=1 AWS_PROFILE=core pnpm run delete`
 - Run search again for those idMatchNumbers to confirm that all dups are now gone
 
 \* Reconsider Removal? (as in "oh crap, i didn't want to remove _that_")
@@ -95,5 +98,7 @@ fields @timestamp, @message
 
 - If you have too many results you can narrow down by adding more filters, like `meta.data.body.elements.0.postedAmount`;
 - Once you find a webhook for the missing expense in logs - export it to JSON (`Export results` -> `Copy table to clipboard (JSON)`) and paste to `options.json` `restore` section
-- Run `npm run restore` or `node index.js restore`
+- Make sure your AWS SSO credentials are up to date. See [`aws sso configure`](./aws-sso.md)
+- When on Amex Laptop, make sure you are using Authenticated proxy and not a default anonymous proxy
+- Run the script using `AWS_SDK_LOAD_CONFIG=1 AWS_PROFILE=core pnpm run restore`
 - Run search again to confirm that expense is restored and visible

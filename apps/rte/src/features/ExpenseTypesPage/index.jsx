@@ -212,6 +212,7 @@ const ExpenseTypesPage = ({ history, authUser }) => {
           <Button
             id="create-new-expense-type-btn"
             data-testid="create-new-expense-type-btn"
+            aria-label="Add new expense"
             text="Add"
             iconName="Plus"
             iconPosition="left"
@@ -233,6 +234,7 @@ const ExpenseTypesPage = ({ history, authUser }) => {
         data-testid="toggle-showing-expense-type"
         defaultChecked={filterState.showDeactivated}
         onChange={(e) => handleDeactivationToggle(e.target.checked)}
+        aria-label="Toggle showing deactivate types"
       >
         Show deactivated expense types
       </CheckboxStyled>

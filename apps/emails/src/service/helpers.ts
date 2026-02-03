@@ -1,7 +1,13 @@
 import _ from "lodash";
 
-import type { ExpenseStatusType, IExpense } from "@core/center-sdk";
+import type {
+  ExpenseStatusType,
+  IExpense,
+  IUserCommunicationPreferences,
+  NotificationRecipient,
+} from "@core/center-sdk";
 import {
+  EmailStatus,
   Utils,
   type IContext,
   type ILambdaServiceRequest,
@@ -10,7 +16,6 @@ import {
 } from "@core/common";
 
 import { serviceAPIs } from "../consts";
-import type { EmailRecipient } from "../types/api/ReimbursementEmail";
 import { EmailSender } from "./EmailSender";
 import { LambdaRequest } from "./LambdaRequest";
 
@@ -35,8 +40,7 @@ export type ISMTPConfig = {
 };
 
 // cache this
-// @ts-expect-error TS2322
-let smtpConfig: ISMTPConfig = null;
+let smtpConfig: ISMTPConfig | undefined = undefined;
 
 const { COMMUNICATION_PREFERENCES, EXPENSES, USERS } = serviceAPIs;
 
@@ -47,7 +51,26 @@ export const getSMTPConfig = async (ctx): Promise<ISMTPConfig> => {
     ctx.logger.verbose(`Getting SMTP config for environment ${ctx.env}`);
     smtpConfig = await ctx.queryConfig("smtp.json");
   }
-  return smtpConfig;
+  return smtpConfig!;
+};
+
+export const areNotificationsDisabled = async (
+  ctx: IContext,
+  { orgID, user }: { user: NotificationRecipient; orgID?: never } | { orgID: string; user?: never },
+): Promise<boolean> => {
+  return (
+    (await ctx.params!.featureFlags!.getFlagValue(
+      user
+        ? {
+            organization: { key: user.orgID },
+            user: { key: user.ID, email: user.emailAddress || user.loginID },
+          }
+        : {
+            organization: { key: orgID },
+          },
+      "kill-switch-disable-notifications",
+    )) ?? false
+  );
 };
 
 export const queryConstructor = (params) => {
@@ -73,12 +96,14 @@ export const queryConstructor = (params) => {
   return queryString;
 };
 
-export const transformArrToObj = (itemsArr, key = "ID") => {
-  const obj = {};
-  itemsArr.forEach((item) => {
-    const objKey = item[key];
-    obj[objKey] = item;
-  });
+export const transformArrToObj = <T extends Record<string, any> = Record<string, any>>(
+  itemsArr: T[],
+  key: keyof T = "ID",
+) => {
+  const obj: Record<string, T> = {};
+  for (const item of itemsArr) {
+    obj[item[key]] = item;
+  }
   return obj;
 };
 
@@ -99,7 +124,8 @@ export const constructTemplate = (string, vars, transformFuncs = {}) => {
     let elementIdx = labelElements.indexOf(key);
     if (elementIdx > 0 && labelElements[elementIdx - 1] === "${") elementIdx = -1;
     if (_.isString(element) && !hasNonStringElement) {
-      constructedString = constructedString.replace(`\${${key}}`, element);
+      const placeholder = "${" + key + "}";
+      constructedString = constructedString.replace(placeholder, element);
     } else {
       hasNonStringElement = true;
     }
@@ -112,18 +138,18 @@ export const constructTemplate = (string, vars, transformFuncs = {}) => {
     : constructedString;
 };
 
-export const getPaginatedCollection = async (
+export const getPaginatedCollection = async <T>(
   ctx,
   apiCall,
   queryParams: ILambdaServiceRequest["queryParams"] = {},
   path = "",
   // eslint-disable-next-line max-params
 ) => {
-  let items: IExpense[] = [];
+  let items: T[] = [];
   let page = 0;
   for (;;) {
     // Get the next page of expenses...
-    const response = await LambdaRequest.call<IPaginatedResponse<IExpense>>(
+    const response = await LambdaRequest.call<IPaginatedResponse<T>>(
       ctx,
       apiCall,
       queryParams,
@@ -147,16 +173,23 @@ export const getPaginatedCollection = async (
 
 export const getUsers = async (ctx, params = {}): Promise<Record<string, IUser>> => {
   ctx.logger.verbose("Getting users for emails…");
-  const userItems = await getPaginatedCollection(ctx, USERS, { limit: 500, ...params });
+  const userItems = await getPaginatedCollection<IUser>(ctx, USERS, { limit: 500, ...params });
   return transformArrToObj(userItems);
 };
 
-export const getCommPrefs = async (ctx, params = {}) => {
+export const getCommPrefs = async (
+  ctx,
+  params = {},
+): Promise<Record<string, IUserCommunicationPreferences>> => {
   ctx.logger.verbose("Getting comm prefs…");
-  const commPrefsItems = await getPaginatedCollection(ctx, COMMUNICATION_PREFERENCES, {
-    limit: 500,
-    ...params,
-  });
+  const commPrefsItems = await getPaginatedCollection<IUserCommunicationPreferences>(
+    ctx,
+    COMMUNICATION_PREFERENCES,
+    {
+      limit: 500,
+      ...params,
+    },
+  );
   return transformArrToObj(commPrefsItems, "userID");
 };
 
@@ -200,7 +233,7 @@ export type GetExpensesParams = {
 
 export const getExpenses = async (ctx: IContext, params: GetExpensesParams = {}) => {
   ctx.logger.verbose("Getting expenses…", { params });
-  return getPaginatedCollection(
+  return getPaginatedCollection<IExpense>(
     ctx,
     EXPENSES,
     { limit: 500, view: "reminders", ...params },
@@ -208,14 +241,16 @@ export const getExpenses = async (ctx: IContext, params: GetExpensesParams = {})
   );
 };
 
-export async function isTestEmail(ctx: IContext, emailAddress: string) {
+export async function isTestEmail(ctx: IContext, emailAddress: string): Promise<boolean> {
   if (!domainsToIgnore) {
     ctx.logger.verbose("getting domainsToIgnore config");
     domainsToIgnore = await ctx.queryConfig<string[]>("emails/domains-to-ignore.json");
   }
 
   for (const suffix of domainsToIgnore) {
-    if (emailAddress.endsWith(suffix)) return true;
+    if (emailAddress.endsWith(suffix)) {
+      return true;
+    }
   }
 
   return false;
@@ -232,9 +267,9 @@ export async function isTestEmail(ctx: IContext, emailAddress: string) {
  */
 export const sendWithRetry = async (
   ctx: IContext,
-  transporter,
+  transporter: any,
   emailAddress: string,
-  email,
+  email: any,
   retryCount: number,
   rawResults?: boolean,
   // eslint-disable-next-line max-params
@@ -280,9 +315,18 @@ export const sendWithRetry = async (
   return false;
 };
 
-export const isStatusAllowed = (emailStatus?: string): boolean => {
+export const isAllowedToReceiveEmail = async (
+  ctx: IContext,
+  user: NotificationRecipient,
+): Promise<boolean> => {
+  if (user.loginDecommissioned) {
+    return false;
+  }
+  if (await areNotificationsDisabled(ctx, { user })) {
+    return false;
+  }
   // allow anything but 'undeliverable'
-  return emailStatus !== "undeliverable";
+  return user.emailStatus !== EmailStatus.undeliverable;
 };
 
 export const getCsSignedAttachmentUrl = async (
@@ -302,7 +346,7 @@ export const getCsSignedAttachmentUrl = async (
   );
 };
 
-export const getRecipientsList = (list: EmailRecipient[]) => {
+export const getRecipientsList = (list: NotificationRecipient[]) => {
   if (!list || list.length === 0) return "";
   return list
     .filter((user) => user?.emailAddress)

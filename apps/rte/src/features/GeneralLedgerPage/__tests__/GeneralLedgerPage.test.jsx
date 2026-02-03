@@ -286,7 +286,12 @@ describe("GeneralLedgerPage component", () => {
 
     render(<TestComponent mocks={getGLsSuccessMock} history={history} />);
 
-    const flyouts = await screen.findAllByRole("img", { name: /actions menu/i });
+    await waitFor(() => {
+      const flyouts = screen.getAllByTestId(/invoke-actions-btn-/);
+      expect(flyouts.length).toBeGreaterThan(0);
+    });
+
+    const flyouts = screen.getAllByTestId(/invoke-actions-btn-/);
 
     fireEvent.click(flyouts[0]);
     fireEvent.click(screen.getByText("Edit GL account"));

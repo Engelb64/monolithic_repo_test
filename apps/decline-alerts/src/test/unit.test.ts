@@ -153,7 +153,7 @@ describe("Utils", () => {
     };
 
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;
@@ -183,7 +183,7 @@ describe("Utils", () => {
       merchant: "SNEAKY JOE",
     };
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;
@@ -234,7 +234,6 @@ describe("Utils", () => {
                 spender: "test user (test-user@example.com)",
                 merchant: "SNEAKY JOE",
                 cardLastFour: "1234",
-                cardholder: "test user",
                 code: "10",
                 orgname: org.name,
                 accountcode: "AC-001, AC-002",
@@ -267,7 +266,7 @@ describe("Utils", () => {
     };
 
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;
@@ -347,7 +346,6 @@ describe("Utils", () => {
                 spender: "test user (test-user@example.com)",
                 merchant: "SNEAKY JOE",
                 cardLastFour: "1234",
-                cardholder: "test user",
                 code: "1",
                 orgname: org.name,
                 accountcode: "AC-001, AC-002",
@@ -371,7 +369,7 @@ describe("Utils", () => {
     };
 
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;
@@ -451,7 +449,6 @@ describe("Utils", () => {
                 manager: "freaking manager (f-manager@example.com)",
                 merchant: "SNEAKY JOE",
                 cardLastFour: "1234",
-                cardholder: "test user",
                 code: "1",
                 orgname: org.name,
                 accountcode: "AC-001, AC-002",
@@ -475,7 +472,7 @@ describe("Utils", () => {
     };
 
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;
@@ -555,7 +552,6 @@ describe("Utils", () => {
                 spender: "test user (test-user@example.com)",
                 merchant: "SNEAKY JOE",
                 cardLastFour: "1234",
-                cardholder: "test user",
                 code: "2",
                 orgname: org.name,
                 accountcode: "AC-001, AC-002",
@@ -579,7 +575,7 @@ describe("Utils", () => {
     };
 
     try {
-      const res = await utils.prepareEmail(ctx, message);
+      const res = await utils.prepareEmail(message);
       return res;
     } catch (err) {
       return err;

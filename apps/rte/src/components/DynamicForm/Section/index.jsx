@@ -4,8 +4,8 @@ import PropTypes from "prop-types";
 import styled from "styled-components";
 
 import { useFlag } from "@core/feature-flags/clients";
-import { AnimatedHeight } from "@core/ui";
-import { Collapse, Icon, Tooltip } from "@core/ui-legacy";
+import { AnimatedHeight, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui";
+import { Collapse, Icon } from "@core/ui-legacy";
 import Colors from "@core/ui-legacy/themes/colors";
 
 import ConfigurationIcon from "../../../assets/imgs/configuration-icon.svg?react";
@@ -63,15 +63,62 @@ const CollapseStyled = styled(Collapse)`
 
 const HeadingIcon = styled.span(({ $style }) => $style);
 
+const HelpTooltipButton = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  color: ${Colors.monumental};
+  margin-left: 0.25rem;
+`;
+
+const TooltipContentStyled = styled(TooltipContent)`
+  font-size: 12px;
+  min-width: 200px;
+  max-width: 300px;
+`;
+
+const TooltipText = styled.p`
+  margin: 0;
+`;
+
 const HelpTooltip = ({ tooltip }) => {
+  const [tooltipOpen, setTooltipOpen] = useState(false);
+
   if (isNil(tooltip)) {
     return null;
   }
 
   return (
-    <Tooltip {...{ title: tooltip.title }}>
-      <Icon {...tooltip.option} />
-    </Tooltip>
+    <TooltipProvider delayDuration={300}>
+      <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
+        <TooltipTrigger asChild>
+          <HelpTooltipButton
+            type="button"
+            aria-label="Information about this section"
+            onMouseEnter={() => setTooltipOpen(true)}
+            onMouseLeave={() => setTooltipOpen(false)}
+            onFocus={() => setTooltipOpen(true)}
+            onBlur={() => setTooltipOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setTooltipOpen(!tooltipOpen);
+              } else if (e.key === "Escape") {
+                setTooltipOpen(false);
+              }
+            }}
+          >
+            <Icon {...tooltip.option} />
+          </HelpTooltipButton>
+        </TooltipTrigger>
+        <TooltipContentStyled side="top" align="start" sideOffset={5}>
+          <TooltipText>{tooltip.title}</TooltipText>
+        </TooltipContentStyled>
+      </Tooltip>
+    </TooltipProvider>
   );
 };
 
@@ -123,7 +170,10 @@ const Content = ({ decorator, divider, entity, fields, name, options, tooltip })
     >
       {options?.expandable ? (
         <CollapseStyled isAdvancedCardControlsUserForm={isAdvancedCardControlsUserForm}>
-          <Panel header={<Header name={name} options={options} tooltip={tooltip} />}>
+          <Panel
+            header={<Header name={name} options={options} tooltip={tooltip} />}
+            aria-label={name ? `Toggle ${name} section` : "Toggle section"}
+          >
             <SectionDetails entity={entity} fields={fields} isTopLevel={false} />
           </Panel>
         </CollapseStyled>

@@ -1,10 +1,10 @@
 import { writeFileSync } from "fs";
 import * as AWS from "aws-sdk";
-import axios from "axios";
 
 import {
   FeatureTogglesV2,
   getCtx,
+  HttpClient,
   loadConfig,
   Services,
   UserAdapter,
@@ -16,9 +16,9 @@ import { Connectors } from "@core/erp-connectors/src/lib/connectors/base/Connect
 import type { IntacctERPConnectorV2 } from "@core/erp-connectors/src/lib/connectors/intacct/IntacctERPConnectorV2";
 import type { NetSuiteConnectorV2 } from "@core/erp-connectors/src/lib/connectors/netsuite/NetSuiteConnectorV2";
 import type { QuickBooksOnlineConnector } from "@core/erp-connectors/src/lib/connectors/quickbooks/QuickBooksOnlineConnector";
+import { LaunchDarklyClient } from "@core/feature-flags/src/server";
 import { CenterLogger, type ILogger } from "@core/logger";
 
-import { LaunchDarklyClient } from "../../../../packages/feature-flags/src/server";
 import input from "../inputs/base.json";
 
 export const USERS_TABLE = "UsersMapping";
@@ -40,7 +40,7 @@ export const getContextForLogin = async ({
     dbClient: new DynamoDBClient(),
     SecretsManager: AWS.SecretsManager,
     LambdaServiceRequest: Services.LambdaServiceRequest,
-    axiosInstance: axios.create({ validateStatus: (status) => status < 500 }),
+    httpClient: new HttpClient({ validateStatus: (status) => status < 500 }),
   });
 
   const users = await getDBClient(ctx).read<IUser>("UsersMapping", {
@@ -56,9 +56,28 @@ export const getContextForLogin = async ({
 
   ctx.user = user;
 
+  const proxyUrl = new URL(
+    process.env.HTTPS_PROXY ||
+      process.env.HTTP_PROXY ||
+      process.env.https_proxy ||
+      process.env.http_proxy ||
+      "",
+  );
+
   ctx.params = {
     ...ctx.params,
-    featureFlags: new LaunchDarklyClient({ sdkKey: process.env.FEATURE_FLAGS_SDK_KEY }),
+    featureFlags: new LaunchDarklyClient({
+      sdkKey: process.env.FEATURE_FLAGS_SDK_KEY,
+      apiKey: process.env.FEATURE_FLAGS_API_KEY,
+      proxyOptions: proxyUrl.host
+        ? {
+            host: proxyUrl.hostname,
+            port: Number(proxyUrl.port),
+            scheme: proxyUrl.protocol?.replace(":", ""),
+            auth: proxyUrl.username ? `${proxyUrl.username}:${proxyUrl.password}` : undefined,
+          }
+        : undefined,
+    }),
   };
 
   return ctx;

@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 1
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -79,7 +79,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -117,7 +117,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -142,7 +142,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -169,7 +169,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -223,7 +223,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
@@ -250,7 +250,7 @@ jobs:
           ref: ${{ needs.install.outputs.commit_ref }}
       - uses: pnpm/action-setup@v2.4.1
         with:
-          version: 8.9.0
+          version: 10.17.1
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:

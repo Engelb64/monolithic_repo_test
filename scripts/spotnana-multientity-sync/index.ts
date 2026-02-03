@@ -49,7 +49,10 @@ const updateIntegrationInfo = async (
     );
 
     user.integrationInfo ??= {};
-    user.integrationInfo.spotnana ??= { externalID: "" };
+
+    // @ts-expect-error TS2741
+    user.integrationInfo.spotnana ??= { externalID: "" }; // FIXME: add persona type
+    // @ts-expect-error TS2741
     user.integrationInfo.spotnana.externalID = spotnanaUserID;
 
     await dbClient.write({ tableName: USERS_TABLE, itemToPut: user });
@@ -148,7 +151,9 @@ const main = async function () {
         );
         if (migrationParams.dryRun) {
           user.integrationInfo ??= {};
-          user.integrationInfo.spotnana ??= { externalID: "" };
+          // @ts-expect-error TS2741
+          user.integrationInfo.spotnana ??= { externalID: "" }; // FIXME: add persona type
+          // @ts-expect-error TS2741
           user.integrationInfo.spotnana.externalID = activeSpotnanaUser.id;
           fileLogger.logger(JSON.stringify(user, null, 4));
         } else {

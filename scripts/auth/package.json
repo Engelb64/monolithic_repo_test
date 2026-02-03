@@ -10,7 +10,7 @@
     "lint": "CI='true' ESLINT_PLUGIN_DIFF_COMMIT='HEAD' eslint . --fix --cache --cache-location 'node_modules/.cache/.eslintcache'",
     "migrate-permissions": "rm -f dist/migrate* && pnpm run build:migrate-permissions && node --trace-warnings ./dist/migratePermissions",
     "audit-permissions": "rm -f dist/audit* && pnpm run build:audit-permissions && node --trace-warnings ./dist/auditPermissions",
-    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore"
+    "format": "prettier --check \"**/*.{ts,json}\" --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -31,7 +31,7 @@
     "@types/node": "^20.17.47",
     "@types/uuid": "^9.0.7",
     "esbuild": "^0.19.9",
-    "typescript": "^5.2.2"
+    "typescript": "~5.3.3"
   },
   "eslintConfig": {
     "root": true,

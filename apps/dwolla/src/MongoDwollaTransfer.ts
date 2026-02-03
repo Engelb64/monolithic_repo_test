@@ -1,11 +1,13 @@
 import _ from "lodash";
 import type { Document, Filter, UpdateFilter, UpdateResult } from "mongodb";
 
+import { ReimbursementStatus } from "@core/center-sdk";
 import { CIDError, type IContext } from "@core/common";
 import {
   DefaultTransformer,
   fromMongoUUID,
   MongoInstance,
+  stringifyMongo,
   toDate,
   toMongoUUID,
   type MongoUUID,
@@ -203,10 +205,27 @@ class DwollaTransferTransformer extends DefaultTransformer<IDwollaTransfer> {
 
     return transfer;
   }
+
+  /**
+   * Ensures that an update sets any additional properties needed to
+   * keep the document consistent.
+   */
+  public toUpdateDoc(update: UpdateFilter<Document>): UpdateFilter<Document> {
+    update["$set"] ??= {};
+
+    if (update["$set"].lastStatusEventDateTime) {
+      update["$set"]["_search.lastEventOrCreatedDate"] = update["$set"].lastStatusEventDateTime;
+    } else if (update["$set"].createdDateTime) {
+      update["$set"]["_search.lastEventOrCreatedDate"] = update["$set"].createdDateTime;
+    }
+
+    update["$set"].updatedDateTime = new Date();
+
+    return update;
+  }
 }
 
 export class MongoDwollaTransfer {
-  private static _instance: MongoInstance | undefined = undefined;
   private _wrapper: MongoWrapper<IDwollaTransfer> | undefined = undefined;
   private _transformer: DwollaTransferTransformer;
 
@@ -218,20 +237,13 @@ export class MongoDwollaTransfer {
     return this._transformer;
   }
 
-  public static async closeInstance() {
-    this._instance = undefined;
-    await MongoInstance.close();
-  }
-
   private async getWrapper(): Promise<MongoWrapper<IDwollaTransfer>> {
     if (!this._wrapper) {
-      if (!MongoDwollaTransfer._instance) {
-        MongoDwollaTransfer._instance = new MongoInstance(this.ctx, "Center");
+      if (!this.ctx?.params?.MongoInstance) {
+        throw new CIDError("MongoInstance instance was not initialized on ctx");
       }
-      this._wrapper = await MongoDwollaTransfer._instance.getWrapper(
-        "DwollaTransfer",
-        this.transformer,
-      );
+      const instance = this.ctx.params.MongoInstance as MongoInstance;
+      this._wrapper = await instance.getWrapper("DwollaTransfer", this.transformer);
     }
     return this._wrapper;
   }
@@ -260,7 +272,7 @@ export class MongoDwollaTransfer {
     const setFields = {};
     const updateFilter: Document = { $set: setFields };
     for (const [key, value] of Object.entries(updates)) {
-      if (key === "status" && value === "Paid - Indirect") {
+      if (key === "status" && value === ReimbursementStatus.paidIndirect) {
         setFields["paymentDateTime"] = new Date();
       }
       setFields[key] = value;
@@ -290,17 +302,11 @@ export class MongoDwollaTransfer {
     condition?: Document,
   ): Promise<UpdateResult> {
     const wrapper = await this.getWrapper();
-    let updateSet = update["$set"];
-    if (!updateSet) {
-      updateSet = {};
-      update["$set"] = updateSet;
-    }
 
     const _id = this.transformer.getMongoID(transferID);
     const query: Document = condition ? { ...condition, _id } : { _id };
 
-    updateSet.updatedDateTime = new Date();
-    return await wrapper.update(query, update);
+    return await wrapper.update(query, this.transformer.toUpdateDoc(update));
   }
 
   async deleteTransferByID(transferID: string): Promise<void> {
@@ -373,12 +379,6 @@ export class MongoDwollaTransfer {
     orgID: string,
     { from, to, batchID }: { from: Date; to: Date; batchID?: string },
   ): Promise<ITransferSummary[]> {
-    this.ctx.logger.verbose(
-      `Aggregating transfers for ${orgID} from ${String(from)} to ${String(to)}${
-        batchID ? ` including ${batchID}` : ""
-      }.`,
-    );
-
     const pipeline: Document[] = [
       {
         $match: {
@@ -397,7 +397,11 @@ export class MongoDwollaTransfer {
                   retriedByTransferID: null,
                 },
                 // 2. its status has been updated with either success or failure.
-                { status: { $in: ["Paid - Direct", "Payment Error"] } },
+                {
+                  status: {
+                    $in: [ReimbursementStatus.paidDirect, ReimbursementStatus.paymentError],
+                  },
+                },
               ],
             },
           ],
@@ -406,6 +410,14 @@ export class MongoDwollaTransfer {
       { $group: { _id: "$status", totalAmount: { $sum: "$totalAmount" } } },
       { $project: { status: "$_id", totalAmount: 1, _id: 0 } },
     ];
+
+    // TODO: switch this to verbose after FIR-266 is closed
+    this.ctx.logger.info(
+      `Aggregating transfers for ${orgID} from ${String(from)} to ${String(to)}${
+        batchID ? ` including ${batchID}` : ""
+      }.`,
+      { pipeline: stringifyMongo(pipeline) },
+    );
 
     const wrapper = await this.getWrapper();
     const result = await wrapper.aggregateArray(pipeline);
@@ -425,7 +437,7 @@ export class MongoDwollaTransfer {
     });
     const query = {
       "expenses.ID": { $in: expenseIDs },
-      status: { $nin: ["Payment Error", "Payment Cancelled"] },
+      status: { $nin: [ReimbursementStatus.paymentError, ReimbursementStatus.paymentCancelled] },
       retriedByTransferID: null,
       expiresOn: null,
     };

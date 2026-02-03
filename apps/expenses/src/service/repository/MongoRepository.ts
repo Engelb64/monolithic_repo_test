@@ -3838,7 +3838,7 @@ export class MongoRepository extends ExpenseRepository {
               ]
             : []),
           {
-            $group: {
+           $group: {
               _id: "$_id",
               isOOP: {
                 $first: "$isOOP",
@@ -3977,6 +3977,15 @@ export class MongoRepository extends ExpenseRepository {
               },
               costCenterRank: {
                 $first: "$costCenterRank",
+              },
+              hasTravelRelatedMerchant: {
+                $first: "$hasTravelRelatedMerchant",
+              },
+              comments: {
+                $first: "$comments",
+              },
+              events: {
+                $first: "$events",
               },
               splits: {
                 $push: "$splits",

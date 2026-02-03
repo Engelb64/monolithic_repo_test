@@ -279,14 +279,32 @@ export class ExpenseForm {
 
     for (const key of fieldsToUpdate) {
       if (key === "customFields") {
-        for (const customFieldKey of Object.keys(body.customFields)) {
-          await ExpenseForm.setValueByKey(ctx, {
-            key: `customFields.${customFieldKey}`,
-            body,
-            form,
-            expense,
-            event,
-          });
+        // Handle customFields - but only those defined in the form
+        // This is by design - you cannot set arbitrary properties on expense
+        if (body.customFields && typeof body.customFields === "object") {
+          for (const customFieldKey of Object.keys(body.customFields)) {
+            // Check if this customField is defined in the form
+            const fieldProperty = `customFields.${customFieldKey}`;
+            const field = _.find(form.fields, (f) => f.property === fieldProperty);
+            
+            // Only process if the field exists in the form
+            if (field) {
+              const newValue = body.customFields[customFieldKey];
+              const originalValue = _.get(expense, `customFields.${customFieldKey}`);
+              // Allow update if values are different
+              // null is used to remove/clear a value (by design)
+              if (!_.isEqual(newValue, originalValue)) {
+                _.set(expense, `customFields.${customFieldKey}`, newValue);
+                if (event) {
+                  // Ensure customFields exists in event
+                  if (!event.customFields) {
+                    event.customFields = {};
+                  }
+                  event.customFields[customFieldKey] = newValue;
+                }
+              }
+            }
+          }
         }
       } else if (key === "fields") {
         // We want to keep whatever we have in fields already

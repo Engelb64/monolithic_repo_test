@@ -642,14 +642,17 @@ export class ExpensePolicies {
     let rule = executionLog.getNextRuleToExecuteFrom(null, ctx);
     while (rule) {
       // Comparing UTC ISO time strings should be safe
-      if (
+      const mappingAlreadyEvaluated =
         rule.type === RuleType.mappingConfiguration &&
         (!rule.validatedDateTime ||
           (expense.policyRanDateTime &&
             // @ts-expect-error TS18048
             expense.lastEventTimeStamp < expense.policyRanDateTime &&
-            rule.validatedDateTime < expense.policyRanDateTime))
-      ) {
+            rule.validatedDateTime < expense.policyRanDateTime));
+      const shouldReEvaluateMappingDuringPolicyRun =
+        ctx.params?.IsPolicyRun &&
+        ruleTypesToExecute?.includes(ExpenseEvaluationRuleType.MappingRules);
+      if (mappingAlreadyEvaluated && !shouldReEvaluateMappingDuringPolicyRun) {
         ctx.logger.verbose(
           `Mapping rule ${rule.ID} was already evaluated during one of previous policy runs and nothing has changed since. Skipping..`,
         );

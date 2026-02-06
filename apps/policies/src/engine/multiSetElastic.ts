@@ -135,7 +135,12 @@ class MultiSetElastic {
         return conditionPropertyValue.includes(expenseValue);
       }
       if (conditionPropertyValue === null) {
-        return expenseValue === null || expenseValue === undefined;
+        // "Blank" condition: match null, undefined, or empty string
+        return (
+          expenseValue === null ||
+          expenseValue === undefined ||
+          expenseValue === ""
+        );
       }
 
       return expenseValue === conditionPropertyValue;

@@ -248,7 +248,7 @@ export class Util {
       }
       // Check for splits AND check to make sure that the splits add up to the expense amount
       if (
-        (expense.splits?.length ?? 0) === 0 ||
+        (expense.splits?.length ?? 0) === 0 || 
         // If this is an insights export, then an expense service will return only those splits that match the filter
         (isInsightsExport ? expense.areSplitsInDraft : splitsTotalAmount !== expense.amount)
       ) {
@@ -809,14 +809,12 @@ export class Util {
     return new Transform({
       objectMode: true,
       transform(expenses: IExportExpense[], encoding, callback) {
-        // chunk = 100 expenses
         ctx.logger.info(`Transform expenses ${expenses.length}`);
         try {
           if (!job.expenseStatuses) {
             throw new Error("Missing expense statuses");
           }
 
-          // Filtering expenses by date
           let expensesToProcess = Util.filterByStatus(
             expenses,
             job.expenseStatuses,
@@ -877,107 +875,119 @@ export class Util {
             totalExpenses: expensesToProcess.length,
           });
 
-          // transforms expenses
-          for (const expense of expensesToProcess as IExportExpense[]) {
-            try {
-              const user = usersMap[expense.userID];
-              const travelerID = expense.fields?.travel?.travelerID;
-              const bookerUserID = expense.fields?.travel?.booking?.bookerUserID;
-              const traveler = travelerID && usersMap[travelerID];
-              const booker = bookerUserID && usersMap[bookerUserID];
+          try {
+            for (const expense of expensesToProcess as IExportExpense[]) {
+                try {
+                  const user = usersMap[expense.userID];
+                  const travelerID = expense.fields?.travel?.travelerID;
+                  const bookerUserID = expense.fields?.travel?.booking?.bookerUserID;
+                  const traveler = travelerID && usersMap[travelerID];
+                  const booker = bookerUserID && usersMap[bookerUserID];
 
-              if (traveler) {
-                expense.fields ??= {};
-                expense.fields.travel ??= {};
-                expense.fields.travel.travelerName = `${traveler.firstName} ${traveler.lastName}`;
-              }
-              if (booker) {
-                expense.fields ??= {};
-                expense.fields.travel ??= {};
-                expense.fields.travel.bookerName = `${booker.firstName} ${booker.lastName}`;
-              }
-
-              // Inverted condition here to reduce nesting and add warning that user is not found for expense
-              // Before this change such expenses were actually skipped from further processing!
-              if (!user) {
-                ctx.logger.warn(
-                  `Missing user ${expense.userID} data in cache for expense ${expense.ID}.`,
-                );
-              }
-
-              const costCenter = costCentersMap[expense.costCenterID];
-              if (costCenter) {
-                expense.costCenterName = costCenter.name;
-              }
-
-              expense.userFullName = user ? `${user?.firstName} ${user?.lastName}` : "";
-              let expenseTypeName: string | undefined = "";
-              let expenseGLCode: string | undefined = "";
-              let expenseGLName: string | undefined = "";
-
-              if (expense.expenseTypeID && expenseTypesMap[expense.expenseTypeID]) {
-                expenseTypeName = expenseTypesMap[expense.expenseTypeID]?.name;
-                const glCodeID = _.has(expenseTypesMap[expense.expenseTypeID], "glCode")
-                  ? expenseTypesMap[expense.expenseTypeID]?.glCode.ID
-                  : expenseTypesMap[expense.expenseTypeID]?.glCodeID;
-
-                if (glCodeID) {
-                  const glCode = glCodesMap[glCodeID];
-                  if (glCode) {
-                    expenseGLCode = glCode.code;
-                    expenseGLName = glCode.name;
-                  } else {
-                    ctx.logger.verbose(
-                      `Missing GL Code Mapping ${glCodeID} for expense ${expense.ID} with expenseType ${expense.expenseTypeID}`,
-                    );
-                    expenseGLCode = "Missing Mapping";
-                    expenseGLName = "Missing Mapping";
+                  if (traveler) {
+                    expense.fields ??= {};
+                    expense.fields.travel ??= {};
+                    expense.fields.travel.travelerName = `${traveler.firstName} ${traveler.lastName}`;
                   }
-                }
-              }
-              expense.glCode = expenseGLCode;
-              expense.glName = expenseGLName;
-              if (!expense.expenseTypeName) {
-                expense.expenseTypeName = expenseTypeName;
-              }
+                  if (booker) {
+                    expense.fields ??= {};
+                    expense.fields.travel ??= {};
+                    expense.fields.travel.bookerName = `${booker.firstName} ${booker.lastName}`;
+                  }
 
-              if (expense.card) {
-                // if the expense has the last4 and it's not the last 4 characters of 'undefined' then use it
-                if (expense.card.last4 && expense.card.last4 !== "ined") {
-                  // Credit expenses include the last4
-                  expense.cardLast4 = expense.card.last4;
-                } else {
-                  // Debit expenses - find match from card referenceID's
-                  const card = _.find(
-                    cards,
-                    (c) => expense.card?.referenceID === c.cardReferenceID,
+                  // Inverted condition here to reduce nesting and add warning that user is not found for expense
+                  // Before this change such expenses were actually skipped from further processing!
+                  if (!user) {
+                    ctx.logger.warn(
+                      `Missing user ${expense.userID} data in cache for expense ${expense.ID}.`,
+                    );
+                  }
+
+                  const costCenter = costCentersMap[expense.costCenterID];
+                  if (costCenter) {
+                    expense.costCenterName = costCenter.name;
+                  }
+
+                  expense.userFullName = user ? `${user?.firstName} ${user?.lastName}` : "";
+                  let expenseTypeName: string | undefined = "";
+                  let expenseGLCode: string | undefined = "";
+                  let expenseGLName: string | undefined = "";
+
+                  if (expense.expenseTypeID && expenseTypesMap[expense.expenseTypeID]) {
+                    expenseTypeName = expenseTypesMap[expense.expenseTypeID]?.name;
+                    const glCodeID = _.has(expenseTypesMap[expense.expenseTypeID], "glCode")
+                      ? expenseTypesMap[expense.expenseTypeID]?.glCode.ID
+                      : expenseTypesMap[expense.expenseTypeID]?.glCodeID;
+
+                    if (glCodeID) {
+                      const glCode = glCodesMap[glCodeID];
+                      if (glCode) {
+                        expenseGLCode = glCode.code;
+                        expenseGLName = glCode.name;
+                      } else {
+                        ctx.logger.verbose(
+                          `Missing GL Code Mapping ${glCodeID} for expense ${expense.ID} with expenseType ${expense.expenseTypeID}`,
+                        );
+                        expenseGLCode = "Missing Mapping";
+                        expenseGLName = "Missing Mapping";
+                      }
+                    }
+                  }
+                  expense.glCode = expenseGLCode;
+                  expense.glName = expenseGLName;
+                  if (!expense.expenseTypeName) {
+                    expense.expenseTypeName = expenseTypeName;
+                  }
+
+                  if (expense.card) {
+                    // if the expense has the last4 and it's not the last 4 characters of 'undefined' then use it
+                    if (expense.card.last4 && expense.card.last4 !== "ined") {
+                      // Credit expenses include the last4
+                      expense.cardLast4 = expense.card.last4;
+                    } else {
+                      // Debit expenses - find match from card referenceID's
+                      const card = _.find(
+                        cards,
+                        (c) => expense.card?.referenceID === c.cardReferenceID,
+                      );
+                      expense.cardLast4 = card?.last4 ?? "N/A";
+                    }
+                  } else {
+                    // OOP/Mileage expenses
+                    expense.cardLast4 = "N/A";
+                  }
+                  // CV3-6628 Export Employee ID to csv export
+                  expense.employeeID = user?.employeeID ?? "";
+
+                  const isExportDateTimeFieldExist = exportFieldsMap.some(
+                    (field) => !field.property && field.uiType === FieldUIType.dateField,
                   );
-                  expense.cardLast4 = card?.last4 ?? "N/A";
+                  // Must save the last value of the Export Date/Time field for the change report (https://centerid.atlassian.net/browse/CV3-18356)
+                  if (
+                    ctx.user.hasToggle("expense.export.formDriven") &&
+                    isExportDateTimeFieldExist
+                  ) {
+                    expense.lastExportDateTime = expense.lastExportDateTime || Time.now();
+                  }
+                  this.push(expense);
+                } catch (expenseErr) {
+                  ctx.logger.warn("Skipping corrupted expense", {
+                    expenseID: expense.ID,
+                    error: CIDError.exposeErrorProperties(expenseErr),
+                    jobID: job.ID,
+                  });
                 }
-              } else {
-                // OOP/Mileage expenses
-                expense.cardLast4 = "N/A";
               }
-              // CV3-6628 Export Employee ID to csv export
-              expense.employeeID = user?.employeeID ?? "";
-
-              const isExportDateTimeFieldExist = exportFieldsMap.some(
-                (field) => !field.property && field.uiType === FieldUIType.dateField,
-              );
-              // Must save the last value of the Export Date/Time field for the change report (https://centerid.atlassian.net/browse/CV3-18356)
-              if (ctx.user.hasToggle("expense.export.formDriven") && isExportDateTimeFieldExist) {
-                expense.lastExportDateTime = expense.lastExportDateTime || Time.now();
-              }
-              this.push(expense);
-            } catch (expenseErr) {
-              ctx.logger.warn("Skipping corrupted expense", {
-                expenseID: expense.ID,
-                error: CIDError.exposeErrorProperties(expenseErr),
-                jobID: job.ID,
-              });
-            }
+            callback();
+          } catch (err) {
+            /* c8 ignore next */
+            ctx.logger.error("Error in transform expenses stream", {
+              error: CIDError.exposeErrorProperties(err),
+              expensesCount: expenses?.length,
+              jobID: job.ID,
+            });
+            callback();
           }
-          callback();
         } catch (err) {
           /* c8 ignore next */
           ctx.logger.error("Error in transform expenses stream", {
@@ -985,8 +995,6 @@ export class Util {
             expensesCount: expenses?.length,
             jobID: job.ID,
           });
-          // This allows the export to complete even with corrupted expenses
-          // Instead of failing the entire stream, continue with empty result
           callback();
         }
       },

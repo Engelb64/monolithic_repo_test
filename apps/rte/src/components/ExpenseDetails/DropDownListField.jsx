@@ -57,7 +57,7 @@ const DropDownListField = ({
 
   const displayValue = initialValue?.name ?? initialValue;
 
-  const { form, updateExpense, canEdit } = useContext(ExpenseDetailsContext);
+  const { form, updateExpense, canEdit, isExpenseHubView } = useContext(ExpenseDetailsContext);
   const { isASplit, ID: expenseID } = expense;
 
   const fieldID = useMemo(() => {
@@ -123,7 +123,8 @@ const DropDownListField = ({
         children: values,
         variables: {
           fieldID: referenceID ?? field.ID,
-          ruleIDs: visibilityRuleIDs?.join(",") ?? null,
+          showHidden: isExpenseHubView ?? false,
+          ruleIDs: isExpenseHubView ? null : visibilityRuleIDs?.join(",") ?? null,
         },
         isNotCallEmptyQuery: true,
         placeholder: `Choose ${name.toLowerCase()}`,

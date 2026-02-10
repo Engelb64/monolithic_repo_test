@@ -339,7 +339,14 @@ export class Forms {
     returnCustomField = false,
     returnFieldWithInvalidValue = false,
     shouldHideDistanceMode = false,
-  ) => ({
+    expenseBody?: { fields?: { mileage?: { distance?: number } }; customFields?: { distance?: number } },
+  ) => {
+    const distance =
+      _.get(expenseBody, "fields.mileage.distance") ?? _.get(expenseBody, "customFields.distance") ?? 0;
+    const rate = 57.5;
+    const calculatedAmount = distance ? Math.round((rate * distance) / 100) : 0;
+
+    return {
     ID: Forms.mileageID,
     name: "Mileage Expense Form",
     isExpenseReadyToSubmit: true,
@@ -399,6 +406,9 @@ export class Forms {
         uiType: "input-text-field",
         valueType: "int",
         isUserDefined: false,
+        ...(calculatedAmount > 0 && {
+          calculatedProperties: [{ property: "amount", value: calculatedAmount, rate }],
+        }),
       },
       {
         isEnabled: false,
@@ -506,7 +516,8 @@ export class Forms {
         ],
       },
     ],
-  });
+  };
+  };
 
   static personalForm = (returnFieldWithInvalidValue = false) => ({
     ID: Forms.personalID,
@@ -1099,7 +1110,12 @@ export class MockServiceRequest extends Mocks.ServiceRequest {
         ];
 
         if (this.body?.isMileage) {
-          return Forms.mileageForm(false, returnFieldWithInvalidValue, shouldHideDistanceMode);
+          return Forms.mileageForm(
+            false,
+            returnFieldWithInvalidValue,
+            shouldHideDistanceMode,
+            this.body,
+          );
         }
         if (this.body?.isPersonal) {
           return {

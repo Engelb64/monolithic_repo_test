@@ -4,6 +4,7 @@ import _isObject from "lodash/isObject";
 import PropTypes from "prop-types";
 
 import { useFlag } from "@core/feature-flags/clients";
+import { RoleCode } from "@core/access-checker";
 import { Form } from "@core/ui-legacy";
 
 import ExpenseDetailsContext from "../../common/ExpenseDetailsContext";
@@ -57,7 +58,7 @@ const DropDownListField = ({
 
   const displayValue = initialValue?.name ?? initialValue;
 
-  const { form, updateExpense, canEdit, isExpenseHubView } = useContext(ExpenseDetailsContext);
+  const { form, updateExpense, canEdit, prioritizeRole } = useContext(ExpenseDetailsContext) ?? {};
   const { isASplit, ID: expenseID } = expense;
 
   const fieldID = useMemo(() => {
@@ -123,8 +124,9 @@ const DropDownListField = ({
         children: values,
         variables: {
           fieldID: referenceID ?? field.ID,
-          showHidden: isExpenseHubView ?? false,
-          ruleIDs: isExpenseHubView ? null : visibilityRuleIDs?.join(",") ?? null,
+          showHidden: prioritizeRole === RoleCode.FM,
+          ruleIDs:
+            prioritizeRole === RoleCode.FM ? null : visibilityRuleIDs?.join(",") ?? null,
         },
         isNotCallEmptyQuery: true,
         placeholder: `Choose ${name.toLowerCase()}`,

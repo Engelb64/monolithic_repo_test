@@ -53,7 +53,6 @@ import { featureFlags } from "../../utils/featureFlags";
 import {
   constructRoute,
   EXPENSE_HUB,
-  EXPENSEHUB_EXPENSE_DETAILS,
   INSIGHTS_DRILL_DOWN,
   INSIGHTS_EXPENSE,
   INSIGHTS_EXPENSE_DRILL_DOWN,
@@ -599,19 +598,12 @@ const ExpenseDetailsPage = ({ match, history, form }) => {
     [showBookingWarningModal],
   );
 
-  // Don't put anything that can change into context
-  // All data below is static within this page
-  // TODO check ref in deps
-  // Only FM viewing from Expense Hub should bypass visibility rules for list fields (FIR-1168)
-  const isExpenseHubView = path === EXPENSEHUB_EXPENSE_DETAILS && isFM;
-
   const expenseDetailsContext = useMemo(
     () => ({
       canEdit,
       delegateOf,
       fieldTypeMap,
       form,
-      isExpenseHubView,
       loadingFieldsRef,
       orgDwollaCustomerData,
       prioritizeRole,
@@ -635,7 +627,6 @@ const ExpenseDetailsPage = ({ match, history, form }) => {
       canEdit,
       delegateOf,
       form,
-      isExpenseHubView,
       loadingFieldsRef,
       orgDwollaCustomerData,
       prioritizeRole,

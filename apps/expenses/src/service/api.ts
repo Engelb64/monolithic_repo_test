@@ -1982,6 +1982,23 @@ export class API extends LambdaApi {
           );
           expense = evaluatedExpense!;
           form = evaluatedForm!;
+
+          // FIR-909: Block mileage expenses with $0 amount (calculation not completed yet).
+          if (expense.isMileage && expense.amount === 0) {
+            if (eventData) {
+              await RepositoryProvider.getInstance(ctx).writeEventAndSnapshot({
+                orgID,
+                eventType: "update",
+                data: eventData,
+                snapshot: expense,
+                oldExpense,
+              });
+            }
+            throw ApiResponse.invalidRequest(
+              "Mileage expense cannot be submitted with $0 amount. Please ensure the distance calculation has completed before submitting.",
+            );
+          }
+
           // store the 'update' event and updated snapshot in memory to handle them later
           // it's needed in order to not invoke other services (e.g. policies service) to start handle events until we finish this request
           if (eventData) {

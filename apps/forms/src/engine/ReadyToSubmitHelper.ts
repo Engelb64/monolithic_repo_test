@@ -114,6 +114,14 @@ export default class ReadyToSubmitHelper {
       return ["Split cannot have 0 amount"];
     }
 
+    // FIR-909: Mileage expenses must not be submitted before the calculation step has completed.
+    // If amount is still 0, the distance/amount calculation may not have run yet (e.g. async map).
+    if (expense.isMileage && (value === 0 || value === undefined)) {
+      return [
+        "Mileage calculation has not completed. Please wait for the distance and amount to be calculated before submitting.",
+      ];
+    }
+
     return [];
   }
 

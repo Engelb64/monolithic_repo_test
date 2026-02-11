@@ -1985,15 +1985,6 @@ export class API extends LambdaApi {
 
           // FIR-909: Block mileage expenses with $0 amount (calculation not completed yet).
           if (expense.isMileage && expense.amount === 0) {
-            if (eventData) {
-              await RepositoryProvider.getInstance(ctx).writeEventAndSnapshot({
-                orgID,
-                eventType: "update",
-                data: eventData,
-                snapshot: expense,
-                oldExpense,
-              });
-            }
             throw ApiResponse.invalidRequest(
               "Mileage expense cannot be submitted with $0 amount. Please ensure the distance calculation has completed before submitting.",
             );

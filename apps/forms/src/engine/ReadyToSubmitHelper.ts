@@ -115,8 +115,8 @@ export default class ReadyToSubmitHelper {
     }
 
     // FIR-909: Mileage expenses must not be submitted before the calculation step has completed.
-    // If amount is still 0, the distance/amount calculation may not have run yet (e.g. async map).
-    if (expense.isMileage && (value === 0 || value === undefined)) {
+    // If amount is still falsy (0, undefined, null, ""), the distance/amount calculation may not have run yet.
+    if (expense.isMileage && !value) {
       return [
         "Mileage calculation has not completed. Please wait for the distance and amount to be calculated before submitting.",
       ];

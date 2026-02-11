@@ -339,7 +339,7 @@ export class Forms {
     returnCustomField = false,
     returnFieldWithInvalidValue = false,
     shouldHideDistanceMode = false,
-    expenseBody?: { fields?: { mileage?: { distance?: number } }; customFields?: { distance?: number } },
+    expenseBody?: { customFields?: { distance?: number }; fields?: { mileage?: { distance?: number } } },
   ) => {
     const distance =
       _.get(expenseBody, "fields.mileage.distance") ?? _.get(expenseBody, "customFields.distance") ?? 0;
@@ -406,9 +406,9 @@ export class Forms {
         uiType: "input-text-field",
         valueType: "int",
         isUserDefined: false,
-        ...(calculatedAmount > 0 && {
-          calculatedProperties: [{ property: "amount", value: calculatedAmount, rate }],
-        }),
+        ...(calculatedAmount > 0
+          ? { calculatedProperties: [{ property: "amount", value: calculatedAmount, rate }] }
+          : {}),
       },
       {
         isEnabled: false,

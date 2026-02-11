@@ -239,6 +239,7 @@ export class FormsEvaluation {
             fieldItemsLimit: fieldItemsLimit!,
             orgID,
             ctx,
+            prioritizeRole,
           });
           const insertListItemsFinishTime = performance.now();
           ctx.logger.info(

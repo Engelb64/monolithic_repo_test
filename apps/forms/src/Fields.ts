@@ -940,20 +940,15 @@ export class Fields {
     fieldItemsLimit,
     orgID,
     ctx,
+    prioritizeRole,
   }: {
-    ctx;
+    ctx: IContext;
     expense: IExpense;
     fieldItemsLimit: number;
     formFields: IEvaluatedFormField[];
     orgID: string;
+    prioritizeRole?: string | null;
   }) {
-    let ruleIDs = new Array<string>();
-    formFields.forEach((field) => {
-      if (field.visibilityRuleIDs?.length) {
-        ruleIDs = [...ruleIDs, ...field.visibilityRuleIDs];
-      }
-    });
-
     await this.evaluateDefaultValueOfFields(orgID, formFields, ctx);
     await this.evaluateExpenseFieldValues({
       expense,
@@ -961,11 +956,26 @@ export class Fields {
       fields: formFields,
       ctx,
     });
+
+    // FIR-1168: In Expense Hub (FM view) visibility rules are for reference only; show all list values
+    const isExpenseHubView = prioritizeRole === RoleCode.FM;
+    const ruleIDs = isExpenseHubView
+      ? null
+      : (() => {
+          const ids: string[] = [];
+          formFields.forEach((field) => {
+            if (field.visibilityRuleIDs?.length) {
+              ids.push(...field.visibilityRuleIDs);
+            }
+          });
+          return ids;
+        })();
+
     await this.insertListItemsInto({
       fields: formFields,
       filterByRuleIDs: ruleIDs,
       fieldItemsLimit,
-      showHidden: false,
+      showHidden: isExpenseHubView,
       orgID,
       ctx,
     });

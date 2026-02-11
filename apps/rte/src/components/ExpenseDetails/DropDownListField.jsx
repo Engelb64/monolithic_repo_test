@@ -45,6 +45,9 @@ const DropDownListField = ({
         subText: releaseListItemDescription && value.description,
       }));
 
+  const { form, updateExpense, canEdit, prioritizeRole } =
+    useContext(ExpenseDetailsContext) ?? {};
+
   const initialValue = useMemo(() => {
     const initValue = _get(expense, readProperty ?? property);
 
@@ -58,7 +61,6 @@ const DropDownListField = ({
 
   const displayValue = initialValue?.name ?? initialValue;
 
-  const { form, updateExpense, canEdit, prioritizeRole } = useContext(ExpenseDetailsContext) ?? {};
   const { isASplit, ID: expenseID } = expense;
 
   const fieldID = useMemo(() => {

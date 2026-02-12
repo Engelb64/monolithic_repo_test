@@ -650,8 +650,8 @@ export class ExpensePolicies {
             expense.lastEventTimeStamp < expense.policyRanDateTime &&
             rule.validatedDateTime < expense.policyRanDateTime));
       const shouldReEvaluateMappingDuringPolicyRun =
-        ctx.params?.IsPolicyRun &&
-        ruleTypesToExecute?.includes(ExpenseEvaluationRuleType.MappingRules);
+        ruleTypesToExecute?.includes(ExpenseEvaluationRuleType.MappingRules) &&
+        (ctx.params?.IsPolicyRun || ruleTypesToExecute?.length === 1);
       if (mappingAlreadyEvaluated && !shouldReEvaluateMappingDuringPolicyRun) {
         ctx.logger.verbose(
           `Mapping rule ${rule.ID} was already evaluated during one of previous policy runs and nothing has changed since. Skipping..`,

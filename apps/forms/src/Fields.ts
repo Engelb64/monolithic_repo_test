@@ -957,8 +957,10 @@ export class Fields {
       ctx,
     });
 
-    // FIR-1168: In Expense Hub (FM view) visibility rules are for reference only; show all list values
-    const isExpenseHubView = prioritizeRole === RoleCode.FM;
+    // FIR-1168: FM users see all expense types; use prioritizeRole or user role
+    const isExpenseHubView =
+      (prioritizeRole?.toUpperCase?.() ?? "") === (RoleCode.FM ?? "").toUpperCase() ||
+      (ctx.user?.hasRole?.(RoleCode.FM) ?? false);
     const ruleIDs = isExpenseHubView
       ? null
       : (() => {
@@ -971,14 +973,31 @@ export class Fields {
           return ids;
         })();
 
+    // FIR-1168: use higher limit for FM view
+    const effectiveLimit = isExpenseHubView
+      ? Math.max(fieldItemsLimit, VALUES_NUMBER_LIMIT)
+      : fieldItemsLimit;
+
     await this.insertListItemsInto({
       fields: formFields,
       filterByRuleIDs: ruleIDs,
-      fieldItemsLimit,
+      fieldItemsLimit: effectiveLimit,
       showHidden: isExpenseHubView,
       orgID,
       ctx,
     });
+
+    // FIR-1168: Clear visibilityRuleIDs for FM so no consumer filters options
+    if (isExpenseHubView) {
+      formFields.forEach((field) => {
+        if (
+          field.uiType === FieldUIType.listSearch ||
+          field.uiType === FieldUIType.list
+        ) {
+          field.visibilityRuleIDs = [];
+        }
+      });
+    }
   }
 
   static async insertListItemsInto({

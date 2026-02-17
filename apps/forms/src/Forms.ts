@@ -563,7 +563,9 @@ export class Forms {
           let values = null;
           ctx.logger.verbose(`Determining source of values ${fieldRecord.property}...`);
 
-          if (fieldRecord.property !== "costCenterID" || prioritizeRole === RoleCode.FM) {
+          const isFMRole =
+            (prioritizeRole?.toUpperCase?.() ?? "") === (RoleCode.FM ?? "").toUpperCase();
+          if (fieldRecord.property !== "costCenterID" || isFMRole) {
             values = await Fields.getExternalFieldValues(ctx, fieldRecord.property, true);
             if (fieldRecord.property === "costCenterID") {
               // @ts-expect-error TS18047

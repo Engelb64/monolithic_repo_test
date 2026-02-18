@@ -5,6 +5,7 @@ import type { IContext } from "@core/common";
 import type { IAction } from "@core/rule-builder";
 
 import { MappingRuleItemsAdapter } from "../MappingRuleItemsAdapter";
+import { SpecialValues } from "../Types";
 import { ActionExecutionStatus, type IActionHandler } from "./Types";
 
 class MultiSetElastic {
@@ -130,6 +131,13 @@ class MultiSetElastic {
 
       if (property === "amount") {
         return MultiSetElastic.isAmountMatch(_.get(conditions, property), expenseValue);
+      }
+      if (
+        conditionPropertyValue === SpecialValues.AnyValue ||
+        conditionPropertyValue === "[any value]"
+      ) {
+        // "Any Value" condition: match any expense value (including null/blank)
+        return true;
       }
       if (Array.isArray(conditionPropertyValue)) {
         return conditionPropertyValue.includes(expenseValue);

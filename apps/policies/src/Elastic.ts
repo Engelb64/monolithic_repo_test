@@ -18,7 +18,7 @@ import type {
   IRuleListItemView,
   RuleType,
 } from "./rules";
-import type { IRuleItemsResponse } from "./Types";
+import { type IRuleItemsResponse, SpecialValues } from "./Types";
 
 const APPROVAL_RULES_INDEX = "approval-rules";
 
@@ -857,6 +857,19 @@ export class ElasticClient extends ElasticClientBase {
             )
             .build(),
         });
+        // Rule items with "Any Value" for this property match any expense value
+        if (key !== "amount") {
+          a.orFilter("nested", {
+            path: "conditions",
+            ...BDB()
+              .query("bool", (b) =>
+                b
+                  .andFilter("term", "conditions.property", key)
+                  .andFilter("term", "conditions.value", SpecialValues.AnyValue),
+              )
+              .build(),
+          });
+        }
         if (key === "amount" && value !== null) {
           [ConditionOperator.GT, ConditionOperator.LT].forEach((operator) => {
             a.orFilter("nested", {

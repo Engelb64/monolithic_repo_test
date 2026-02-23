@@ -3,8 +3,9 @@
 
     #set( $params = {
         "delegateof": $ctx.info.variables.delegateOf,
-        "prioritizerole": $ctx.info.variables.prioritizeRole,
-        "sections": true
+        "prioritizerole": $util.defaultIfNull($ctx.info.variables.prioritizeRole, ""),
+        "sections": true,
+        "fielditemslimit": 1000
     } )
     #parse("buildQueryStringFromParams.vtl")
 

@@ -640,7 +640,8 @@ export class Level2BookingSource extends BookingSource<BookingDataSource.level2>
     // SPOTNANA* F #############
     // SPOTNANA*#############
     // AGENT FEE SPOTNANA TECH NY
-    if (/spotnana/i.test(name)) {
+    // SPTHOTEL*############# (hotel charges from Spotnana bookings, FIR-694)
+    if (/spotnana|spthotel/i.test(name)) {
       return BookingDataSource.spotnana;
     }
 
@@ -655,13 +656,19 @@ export class Level2BookingSource extends BookingSource<BookingDataSource.level2>
       return undefined;
     }
 
-    // spotnana match
-    const spotnanaMatch = name.trim().match(/^spotnana\*(\d+)\b/i);
+    const trimmed = name.trim();
+
+    // Spotnana hotel/booking: SPOTNANA*<digits>
+    const spotnanaMatch = trimmed.match(/^spotnana\*(\d+)\b/i);
     if (spotnanaMatch) {
       return spotnanaMatch[1];
     }
 
-    // other options... we may see examples of this in aggregators and the like
+    // Spotnana hotel charges often appear as SPTHOTEL*<digits> on the card (FIR-694 / B-08W)
+    const spthotelMatch = trimmed.match(/^spthotel\*(\d+)\b/i);
+    if (spthotelMatch) {
+      return spthotelMatch[1];
+    }
 
     return undefined;
   }

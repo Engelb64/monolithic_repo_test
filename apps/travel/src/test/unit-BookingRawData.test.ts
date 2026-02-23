@@ -296,6 +296,9 @@ describe("Bookings and Sources", () => {
         ["SPOTNANA*9135510191608", "9135510191608"],
         // trim
         ["SPOTNANA*9135510191608    ", "9135510191608"],
+        // SPTHOTEL* 
+        ["SPTHOTEL*9070416285615", "9070416285615"],
+        ["SPTHOTEL*9069373554721", "9069373554721"],
         // NOT valid
         ["GANT*9135510191608", undefined],
         // FEES
@@ -317,6 +320,32 @@ describe("Bookings and Sources", () => {
       const expense = fake.expenses.expense();
       // @ts-expect-error TS18048
       expense.merchantData.name = ["SPOTNANA", confirmationNumber].join("*");
+
+      const level2Source = Level2BookingSource.create({
+        type: BookingType.hotel,
+        orgID: "orgID",
+        expenseID: "expenseID",
+        spenderUserID: "userID",
+        userID: undefined,
+      });
+
+      await level2Source.mergeExpenseData(ctx, expense);
+
+      const booking = level2Source.project(fake.cid.ID());
+      Expect.exists(booking);
+      expect(booking.confirmationNumber).to.equal(confirmationNumber);
+      expect(booking.tmc.hasTMC).to.be.true;
+      expect(booking.tmc.tmcName).to.equal(BookingDataSource.spotnana);
+    });
+
+    it("should project vendor confirmation number and Spotnana TMC for SPTHOTEL* merchant (FIR-694)", async ({
+      expect,
+      ctx,
+    }) => {
+      const confirmationNumber = "9070416285615";
+      const expense = fake.expenses.expense();
+      // @ts-expect-error TS18048
+      expense.merchantData.name = ["SPTHOTEL", confirmationNumber].join("*");
 
       const level2Source = Level2BookingSource.create({
         type: BookingType.hotel,

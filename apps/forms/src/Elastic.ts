@@ -139,7 +139,7 @@ export class ESListItemsQuery {
         bdbQuery.andFilter("bool", (a) => {
           a.orFilter("bool", (b) => b.notFilter("exists", "field", "ruleIDs"));
 
-          if (_.isArray(ruleIDs)) {
+          if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
             a.orFilter("terms", "ruleIDs", ruleIDs);
           }
 
@@ -163,7 +163,7 @@ export class ESListItemsQuery {
         // https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations.html#return-only-agg-results
         bdbQuery.rawOption("size", 0);
       }
-    } else if (_.isArray(ruleIDs)) {
+    } else if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
       bdbQuery.filter("terms", "ruleIDs", ruleIDs);
     }
 
@@ -2236,7 +2236,7 @@ export class CIDElasticClient extends ElasticClient {
           listItemBuilder.andFilter("bool", (a) => {
             a.orFilter("bool", (b) => b.notFilter("exists", "field", "ruleIDs"));
 
-            if (_.isArray(ruleIDs)) {
+            if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
               a.orFilter("terms", "ruleIDs", ruleIDs);
             }
 

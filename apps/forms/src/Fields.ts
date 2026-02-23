@@ -246,37 +246,52 @@ export class Fields {
     orgID: string;
     fetchPrevNames?: boolean;
     size?: number;
-  }): Promise<{ duplicated: TListItem[]; new: TListItem[]; updatedListItems: TListItem[] }> {
+  }): Promise<{
+    duplicated: TListItem[];
+    inactiveDuplicated: TListItem[];
+    new: TListItem[];
+    updatedListItems: TListItem[];
+  }> {
     const { ID: fieldID } = field;
 
-    const duplicatesArray: { externalID: string; name: string }[][] = await forEachBatch(
-      listItems,
-      (items) =>
+    const duplicatesArray: { externalID: string; isDeleted: boolean; name: string }[][] =
+      await forEachBatch(listItems, (items) =>
         CIDElasticClient.getInstance(ctx).QueryListItemDuplicates({
           orgID,
           fieldID,
           listItems: items,
           size,
         }),
-    );
+      );
 
     const duplicates = duplicatesArray.flat();
-    const externalIDs = new Set<string>();
-    const names = new Set<string>();
-    for (const { name, externalID } of duplicates) {
-      names.add(name);
-      if (externalID) externalIDs.add(externalID);
+    const activeExternalIDs = new Set<string>();
+    const activeNames = new Set<string>();
+    const inactiveExternalIDs = new Set<string>();
+    const inactiveNames = new Set<string>();
+
+    for (const { name, externalID, isDeleted } of duplicates) {
+      if (isDeleted) {
+        inactiveNames.add(name);
+        if (externalID) inactiveExternalIDs.add(externalID);
+      } else {
+        activeNames.add(name);
+        if (externalID) activeExternalIDs.add(externalID);
+      }
     }
 
     const newListItems: TListItem[] = [];
     const duplicatedListItems: TListItem[] = [];
+    const inactiveDuplicatedListItems: TListItem[] = [];
 
     listItems.forEach((item) => {
-      if (names.has(item.name.toLowerCase())) {
+      const nameLower = item.name.toLowerCase();
+      const extID = item.externalID;
+
+      if (activeNames.has(nameLower) || (extID && activeExternalIDs.has(extID))) {
         duplicatedListItems.push(item);
-        // @ts-expect-error TS2345
-      } else if (externalIDs.has(item.externalID)) {
-        duplicatedListItems.push(item);
+      } else if (inactiveNames.has(nameLower) || (extID && inactiveExternalIDs.has(extID))) {
+        inactiveDuplicatedListItems.push(item);
       } else {
         newListItems.push(item);
       }
@@ -306,6 +321,7 @@ export class Fields {
       new: newListItems,
       updatedListItems,
       duplicated: duplicatedListItems,
+      inactiveDuplicated: inactiveDuplicatedListItems,
     };
   }
 
@@ -343,7 +359,11 @@ export class Fields {
   }): Promise<IListItemUpdatingResult> {
     const preparedValues = this.prepareListItemsNames(values);
 
-    const { new: newListItems, duplicated: duplicatedListItems } = await Fields.findDuplicatesFor({
+    const {
+      new: newListItems,
+      duplicated: duplicatedListItems,
+      inactiveDuplicated: inactiveListItems,
+    } = await Fields.findDuplicatesFor({
       listItems: preparedValues,
       orgID,
       field,
@@ -366,8 +386,24 @@ export class Fields {
       });
     }
 
+    // Reactivate items that exist but are inactive (isDeleted=true), replicating the UI bulk behavior
+    if (!_.isEmpty(inactiveListItems)) {
+      ctx.logger.verbose(
+        `Reactivating ${inactiveListItems.length} inactive list items in field ${field.ID}`,
+      );
+      await forEachBatch(inactiveListItems, (items) =>
+        CIDElasticClient.getInstance(ctx).UpdateListItemsStatusByNames({
+          fieldID: field.ID,
+          names: items.map((item) => item.name),
+          queryStatus: true,
+          newStatus: false,
+        }),
+      );
+    }
+
     return {
       appliedChanges: listItemsToAdd,
+      reactivatedChanges: inactiveListItems,
       notAppliedChanges: duplicatedListItems.map((changes) => ({
         changes,
         reason: `Duplicated. Item with name '${changes.name}'${
@@ -957,10 +993,8 @@ export class Fields {
       ctx,
     });
 
-    // FIR-1168: FM users see all expense types; use prioritizeRole or user role
-    const isExpenseHubView =
-      (prioritizeRole?.toUpperCase?.() ?? "") === (RoleCode.FM ?? "").toUpperCase() ||
-      (ctx.user?.hasRole?.(RoleCode.FM) ?? false);
+    const isExpenseHubView = prioritizeRole === RoleCode.FM;
+
     const ruleIDs = isExpenseHubView
       ? null
       : (() => {
@@ -973,31 +1007,14 @@ export class Fields {
           return ids;
         })();
 
-    // FIR-1168: use higher limit for FM view
-    const effectiveLimit = isExpenseHubView
-      ? Math.max(fieldItemsLimit, VALUES_NUMBER_LIMIT)
-      : fieldItemsLimit;
-
     await this.insertListItemsInto({
       fields: formFields,
       filterByRuleIDs: ruleIDs,
-      fieldItemsLimit: effectiveLimit,
+      fieldItemsLimit,
       showHidden: isExpenseHubView,
       orgID,
       ctx,
     });
-
-    // FIR-1168: Clear visibilityRuleIDs for FM so no consumer filters options
-    if (isExpenseHubView) {
-      formFields.forEach((field) => {
-        if (
-          field.uiType === FieldUIType.listSearch ||
-          field.uiType === FieldUIType.list
-        ) {
-          field.visibilityRuleIDs = [];
-        }
-      });
-    }
   }
 
   static async insertListItemsInto({

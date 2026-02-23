@@ -263,6 +263,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 1);
 
@@ -288,6 +289,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 1);
 
@@ -312,6 +314,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 2);
 
@@ -335,6 +338,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 3);
 
@@ -359,6 +363,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 1);
     });
@@ -474,6 +479,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 3);
 
@@ -499,6 +505,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 1);
 
@@ -529,6 +536,7 @@ describe("Forms evaluation tests", { timeout: 20_000, sequential: true }, () => 
         null,
         true,
         updatedFormField.visibilityRuleIDs,
+        false,
       );
       expect(paginatedResponse.body.pagination.totalItems).to.equal(totalItems - 1);
     });

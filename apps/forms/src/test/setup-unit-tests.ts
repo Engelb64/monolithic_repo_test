@@ -1016,7 +1016,6 @@ export class Forms {
     prioritizeRole = null,
     sections = "false",
     shouldGetDependency = false,
-    fieldItemsLimit: number | null = null,
   ) {
     testLog(`Calling eval endpoint with ${JSON.stringify(expense)}...`);
 
@@ -1040,9 +1039,6 @@ export class Forms {
     }
     if (shouldGetDependency) {
       request.queryParams.includeformrefreshfields = shouldGetDependency;
-    }
-    if (fieldItemsLimit != null) {
-      request.queryParams.fielditemslimit = String(fieldItemsLimit);
     }
     const response = await UnitTestRequest.callAPI(api, request, userContext);
     expect(response.statusCode).to.equal(expectedStatusCode);

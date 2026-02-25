@@ -132,10 +132,7 @@ class MultiSetElastic {
       if (property === "amount") {
         return MultiSetElastic.isAmountMatch(_.get(conditions, property), expenseValue);
       }
-      if (
-        conditionPropertyValue === SpecialValues.AnyValue ||
-        conditionPropertyValue === "[any value]"
-      ) {
+      if (conditionPropertyValue === SpecialValues.AnyValue) {
         // "Any Value" condition: match any expense value (including null/blank)
         return true;
       }

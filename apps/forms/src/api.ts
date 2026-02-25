@@ -669,10 +669,6 @@ export class API extends LambdaApi {
     if (_.isString(visibilityRuleIDs)) {
       visibilityRuleIDs = visibilityRuleIDs.split(",");
     }
-    // FIR-1168: When showHidden (FM view), do not filter by rules; empty ruleids must not apply filter
-    if (showHidden && (_.isEmpty(visibilityRuleIDs) || _.isNil(visibilityRuleIDs))) {
-      visibilityRuleIDs = null;
-    }
     let externalIDs: string[] = body?.externalids;
     if (_.isString(externalIDs)) {
       externalIDs = externalIDs.split(",");
@@ -1092,6 +1088,7 @@ export class API extends LambdaApi {
                 expenseTypesImport ? "expense types" : "list items"
               } were imported. Download the error file for details`,
               downloadURI: result.downloadURI,
+              errorFileKey: result.errorFileKey,
             },
             true,
           );
@@ -2318,9 +2315,7 @@ export class API extends LambdaApi {
   static async evaluateForm(request: IRequest, ctx: IContext) {
     const expenseID = _.get(request, "queryParams.expenseid");
     const splitID = _.get(request, "queryParams.splitid");
-    const rawFieldItemsLimit = Number(_.get(request, "queryParams.fielditemslimit"));
-    const fieldItemsLimit =
-      Number.isNaN(rawFieldItemsLimit) || rawFieldItemsLimit <= 0 ? 1000 : rawFieldItemsLimit;
+    const fieldItemsLimit = Number(_.get(request, "queryParams.fielditemslimit"));
     const skipValues = _.isEqual(_.get(request, "queryParams.skipvalues", "false"), "true");
     const prioritizeRole = _.get(request, "queryParams.prioritizerole", null);
     const supportSections = _.isEqual(_.get(request, "queryParams.sections", "false"), "true");

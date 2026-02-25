@@ -994,7 +994,6 @@ export class Fields {
     });
 
     const isExpenseHubView = prioritizeRole === RoleCode.FM;
-
     const ruleIDs = isExpenseHubView
       ? null
       : (() => {

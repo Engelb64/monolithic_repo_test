@@ -139,7 +139,7 @@ export class ESListItemsQuery {
         bdbQuery.andFilter("bool", (a) => {
           a.orFilter("bool", (b) => b.notFilter("exists", "field", "ruleIDs"));
 
-          if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
+          if (_.isArray(ruleIDs)) {
             a.orFilter("terms", "ruleIDs", ruleIDs);
           }
 
@@ -163,7 +163,7 @@ export class ESListItemsQuery {
         // https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations.html#return-only-agg-results
         bdbQuery.rawOption("size", 0);
       }
-    } else if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
+    } else if (_.isArray(ruleIDs)) {
       bdbQuery.filter("terms", "ruleIDs", ruleIDs);
     }
 
@@ -1359,7 +1359,7 @@ export class CIDElasticClient extends ElasticClient {
     orgID: string;
     size?: number;
     // @ts-expect-error TS2366
-  }): Promise<{ name: string; externalID?: string }[]> {
+  }): Promise<{ isDeleted: boolean; name: string; externalID?: string }[]> {
     try {
       const config: IElasticConfig = await this.getConfig();
 
@@ -1388,7 +1388,7 @@ export class CIDElasticClient extends ElasticClient {
           });
         }
       });
-      queryBuilder.rawOption("_source", { includes: ["name", "externalID"] });
+      queryBuilder.rawOption("_source", { includes: ["name", "externalID", "isDeleted"] });
 
       const esQuery = queryBuilder.build();
       const searchParams: RequestParams.Search = {
@@ -1414,6 +1414,7 @@ export class CIDElasticClient extends ElasticClient {
           return hits.map((hit) => ({
             name: hit._source.name.toLowerCase(),
             externalID: hit._source.externalID,
+            isDeleted: hit._source.isDeleted,
           }));
         }
         return hits;
@@ -2236,7 +2237,7 @@ export class CIDElasticClient extends ElasticClient {
           listItemBuilder.andFilter("bool", (a) => {
             a.orFilter("bool", (b) => b.notFilter("exists", "field", "ruleIDs"));
 
-            if (_.isArray(ruleIDs) && ruleIDs.length > 0) {
+            if (_.isArray(ruleIDs)) {
               a.orFilter("terms", "ruleIDs", ruleIDs);
             }
 

@@ -338,7 +338,7 @@ describe("Bookings and Sources", () => {
       expect(booking.tmc.tmcName).to.equal(BookingDataSource.spotnana);
     });
 
-    it("should project vendor confirmation number and Spotnana TMC for SPTHOTEL* merchant (FIR-694)", async ({
+    it("should project vendor confirmation number and Spotnana TMC for SPTHOTEL* merchant (FIR-694)", ({
       expect,
       ctx,
     }) => {
@@ -355,7 +355,7 @@ describe("Bookings and Sources", () => {
         userID: undefined,
       });
 
-      await level2Source.mergeExpenseData(ctx, expense);
+      level2Source.mergeExpenseData(ctx, expense);
 
       const booking = level2Source.project(fake.cid.ID());
       Expect.exists(booking);

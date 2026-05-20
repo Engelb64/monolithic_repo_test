@@ -41,7 +41,7 @@
     "@nivo/pie": "^0.87.0",
     "@tanstack/react-query": "^4.35.3",
     "@tanstack/react-query-devtools": "^4.35.3",
-    "antd": "3.26.6",
+    "antd": "6.4.3",
     "antd-mask-input": "2.0.7",
     "antd-virtualized-table": "npm:antd@5.11.1",
     "apollo-cache-inmemory": "1.6.6",

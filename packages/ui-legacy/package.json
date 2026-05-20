@@ -18,7 +18,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "antd": "3.26.6",
+    "antd": "6.4.3",
     "antd-virtualized-table": "npm:antd@5.11.1",
     "google-map-react": "^2.2.0",
     "lodash": "^4.17.21",

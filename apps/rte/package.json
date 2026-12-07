@@ -57,7 +57,7 @@
     "cross-spawn": "7.0.6",
     "date-fns": "~2.29.3",
     "dayjs": "^1.11.11",
-    "fast-equals": "^5.0.1",
+    "fast-equals": "^6.4.3",
     "graphql": "15.3.0",
     "graphql-anywhere": "4.2.7",
     "graphql-tag": "2.11.0",

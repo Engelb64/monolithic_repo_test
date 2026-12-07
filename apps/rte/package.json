@@ -35,7 +35,7 @@
     "@frontegg/react": "^6.0.48",
     "@iconify/icons-ant-design": "^1.1.0",
     "@iconify/react": "^1.1.4",
-    "@intercom/messenger-js-sdk": "^0.0.14",
+    "@intercom/messenger-js-sdk": "^0.0.20",
     "@mergeapi/react-merge-link": "^2.1.2",
     "@nivo/bar": "^0.87.0",
     "@nivo/pie": "^0.87.0",
